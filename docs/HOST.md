@@ -1,6 +1,6 @@
 # Implementing a Modtopia host
 
-A *host* is a game build that runs Modtopia mods: Pokopia Native today, Recompia next. This page is everything a host must do. It is
+A *host* is a game build that runs Modtopia mods: Pokopia Native and Recompia. This page is everything a host must do. It is
 written so a host can be built from it alone, in its own codebase, under its own licence: link the MIT core (or write your own against
 the same behaviour) and pass the example mods as tests.
 

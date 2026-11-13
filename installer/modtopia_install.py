@@ -12,7 +12,7 @@ its id is already there. An older .pkmod of the same mod is replaced; the player
 Hosts:
 - Pokopia Native: a build folder (version.txt, windows/play.json or linux/play.json). Its runtime has Modtopia from the release that ships it;
   an older build is asked to update first.
-- Recompia: its host side is not released yet; this installer learns its layout when it is.
+- Recompia: needs no installer. Modtopia is part of it, and its launcher sets the mods folder up itself.
 
 Python 3.9 or newer, standard library only. MIT."""
 import json

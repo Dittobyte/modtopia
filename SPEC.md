@@ -253,7 +253,8 @@ loader updates within a major version.
 | iPhone | yes, baked in by the builder | **baked in at build time** from `bin/source/` (iOS doesn't allow loading new code) |
 | Android | yes, baked in by the builder | **baked in at build time** |
 
-A host that doesn't run on a platform simply doesn't offer it. Today Recompia is Windows, plus Linux through Proton.
+A host that doesn't run on a platform simply doesn't offer it. Recompia runs on Windows, and from its 0.12.0 natively on Linux and (very
+experimental) on macOS with Apple silicon.
 
 ## 15. Safety
 
@@ -353,7 +354,8 @@ This is a promise the loader keeps for mods that use it, not a sandbox: a mod's 
 plain statement of where a mod talks to, and gives honest mods one audited way to do it.
 
 Hosts: Pokopia Native implements it on Windows (WinHTTP) and, from 1.5.0, on Linux (libcurl, opened when a mod first asks; without
-it on the system the call fails and the mod does without). No other host yet.
+it on the system the call fails and the mod does without). Recompia implements it as well: WinHTTP on Windows, the system's libcurl on Linux
+and macOS (loaded at the first request).
 
 ## 21. Sound (API 0.5)
 
@@ -364,7 +366,8 @@ play at once. Nothing is heard while the game has no sound output open, and a ho
 
 A mod cannot hear, change or silence the game's own sound through this.
 
-Hosts: Pokopia Native on Windows and Linux (the same code; a test tone was measured in the output of both). No other host yet.
+Hosts: Pokopia Native on Windows and Linux (the same code; a test tone was measured in the output of both).
+Recompia fills `audio_write`, `audio_queued` and `audio_clear` too, and mixes the voices under the game's output.
 
 ## 22. A message with a picture (API 0.6)
 
@@ -373,4 +376,4 @@ channel, not interlaced; grey, RGB, RGBA or a palette), usually one of its own u
 square of 128 pixels (its shape kept), and hands the pixels to the host. Where the host shows no pictures, or the file cannot be read,
 the text is shown alone: a mod needs no second path.
 
-Hosts: Pokopia Native on Windows and Linux draws it (the same code; seen on both). Elsewhere the text is shown.
+Hosts: Pokopia Native on Windows and Linux draws it (the same code; seen on both). Recompia hands the picture to its message overlay. Elsewhere the text is shown.
