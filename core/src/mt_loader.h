@@ -46,12 +46,18 @@ struct MtMod {
     void *cfg_user;
     uint64_t draw_frame; /* the frame its drawn shapes are counted for, + 1 (API 0.10) */
     int draw_n;
+    float wheel_read;    /* of MtLoader.wheel_seen, what this mod has been given (API 0.11, pointer_read) */
     void *lib;
     int order_pos;       /* the player's order (mods/modtopia.toml), INT_MAX when not listed */
     int held;            /* held back this run: 1 by mt_loader_hold, 2 for a mod that needs a held one (its points stay in the plan) */
 };
 typedef struct MtMod Mod;
 int mt_net_request(MtMod *m, const char *method, const char *url, const char *body, MtNetFn done, void *user);
+/* mt_ask.c (API 0.11) */
+int mt_defer(MtMod *m, void (*fn)(MtMod *mod, void *user), void *user);
+int mt_ask(MtMod *m, int kind, const char *title, const char *initial, int max_bytes, MtAnswerFn done, void *user);
+int mt_provide(MtMod *m, const char *name, const void *api);
+const void *mt_find(MtMod *m, const char *name);
 
 typedef struct HookReg { Mod *mod; int kind; MtHookFn fn; void *user; } HookReg;
 typedef struct Site {
@@ -98,6 +104,12 @@ struct MtLoader {
     uint32_t area_off, area_size;
     uint32_t ready_off, ready_size;   /* [core] area's ready field: the world is up while it is not zero (0 size: no such field) */
     int world;                        /* the world was up at the last read */
+    uint64_t online_global;           /* [core] online (API 0.11): a pointer global, a field of what it points at, a bit of the field */
+    uint32_t online_off, online_size, online_bit;
+    int online;                       /* a Link Play session was open at the last read */
+    MtStrs svc_names;                 /* what mods provide each other (API 0.11): "<mod id>:<name>" and its pointer */
+    const void **svc;
+    float wheel_seen;                 /* the pointer's wheel: all the host has reported (each mod reads on from where it last was) */
     int started;
 };
 

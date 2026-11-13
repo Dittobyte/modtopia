@@ -100,6 +100,7 @@ MtLoader *mt_loader_new(const MtOptions *opt, const MtBackend *be) {
     L->world = 0;
     mt_lock_init(&L->lock);
     mt_net_init();
+    mt_ask_init();
     mt_host_init(L);
     return L;
 }
@@ -119,6 +120,8 @@ static void mod_free(Mod *m) {
 void mt_loader_free(MtLoader *L) {
     if (!L) return;
     mt_net_forget(L);
+    mt_ask_forget(L);
+    mt_strs_free(&L->svc_names);
     for (int i = 0; i < L->nmods; i++) mod_free(L->mods[i]);
     free(L->mods), free(L->order), free(L->plan);
     mt_strs_free(&L->player_order), mt_strs_free(&L->disabled), mt_strs_free(&L->overlay), mt_strs_free(&L->overlay_ids);

@@ -140,7 +140,8 @@ which it installs itself (like Forge's own patches), produce the first set of ev
 - `AreaEntered`: the area changes. The area is read through the mappings' `[core]` entry, so a host needs no code of its own for it.
 - `SaveWritten`: after each save the game commits.
 
-API 0.9 adds `PointerClick` (cancellable): a pointer button over the game's picture (section 23).
+API 0.9 adds `PointerClick` (cancellable): a pointer button over the game's picture (section 23). API 0.11 adds `LinkPlayStarted` and
+`LinkPlayEnded` (section 25).
 
 Mods can post their own events, so other mods can build on them. The event list grows with the mappings; each new event is added to the core
 by the loader's maintainers, so every host gets it. **v0:** a mod's own events are named `"<its id>:<name>"`.
@@ -439,3 +440,38 @@ the game's 2D space of 1920 by 1080, with colours as `0xRRGGBBAA`.
 - A host that does not draw for mods gives `MT_ERR_VERSION`.
 
 Hosts: none yet.
+
+## 25. Mods that work together, the game's thread, questions to the player (API 0.11)
+
+What a set of mods needs once there are more than a few, each from a case in the catalog or in Recompia's built-in mods.
+
+**What mods offer each other.** `provide(mod, name, api)` puts a pointer (a table of functions, a structure) under
+`"<the mod's id>:<name>"`; `find(mod, "<id>:<name>")` gives it to another mod, or NULL. The two mods agree on what the pointer is.
+- It is for library mods: the three camera mods share one way to find the follow camera, the prompts in the game's key guides are one
+  piece of code for every mod that adds a prompt, and a mod that moves the camera to the shoulder can tell an aiming mod by how much.
+- Mods start in load order. A mod names the one it uses in `[[dependencies]]` to start after it, with `required = false` when it also
+  works alone.
+- Events (section 7) stay the way to tell other mods that something happened; this is the way to ask them for something.
+
+**The game's thread.** `defer(mod, fn, user)` runs `fn` once at the start of the next frame, on the game's thread, before `FrameStart`.
+Any thread may call it. A settings callback runs on the menu's thread, where a mod may not call the game; with `defer` it hands the
+work over. A mod has 256 such calls waiting at most.
+
+**A clock.** `time_ns()` only goes forward, in nanoseconds. It is for the time between two calls: a hold of half a second, a fade.
+
+**The pointer's place.** `pointer_read(mod, &p)` gives where the pointer is in the game's 2D space of 1920 by 1080, its buttons, whether it
+is over the game's picture, and the notches its wheel turned since the mod last asked. `PointerClick` (section 23) stays the way to take
+a click from the game.
+
+**Questions to the player.** `ask_text(mod, title, initial, max_bytes, done, user)` asks for a line of text, and
+`ask_confirm(mod, question, done, user)` asks yes or no, before a mod does what cannot be undone.
+- The host shows its own box, which names the mod that asks, and a keyboard on screen where there is no other.
+- The call returns at once. `done(mod, ok, text, user)` runs at the start of a later frame, on the game's thread.
+- A mod has one question open at a time.
+- A host that cannot ask gives `MT_ERR_VERSION`. A mod may then use the game's own keyboard through a guest call, as before.
+
+**Link Play.** `LinkPlayStarted` and `LinkPlayEnded` are core events with no data. The loader reads one bit through the mappings'
+`[core] online` entry every 8 frames, as it reads the area, so a host needs no code for them. A game version whose mappings have no
+such entry never posts them.
+
+Hosts: none yet for the pointer and the questions. The rest is the core's own and works on every host that has this core.

@@ -38,7 +38,7 @@
 extern "C" {
 #endif
 
-#define MT_CORE_VERSION "0.8.0"
+#define MT_CORE_VERSION "0.9.0"
 
 typedef struct MtLoader MtLoader;
 
@@ -161,7 +161,20 @@ typedef struct MtBackend {
     int (*draw_rect)(void *user, float x, float y, float w, float h, uint32_t rgba);   /* filled */
     /* one line of UTF-8 text (at most 255 bytes, valid during the call) in the host's own font: top left at x, y, a line size high */
     int (*draw_text)(void *user, float x, float y, float size, uint32_t rgba, const char *text);
+
+    /* API 0.11 */
+    /* The pointer now: its place in the game's 2D space of 1920 by 1080, its buttons as bits (1 << MT_POINTER_*), inside 1 while it is
+       over the game's picture, and in wheel the notches turned since the last call (the core shares them out to the mods). MT_OK. NULL:
+       no pointer on this host */
+    int (*pointer_read)(void *user, MtPointer *out);
+    /* A question to the player in the host's own box, which names the mod (mod_id): kind MT_ASK_TEXT, a line of text of at most max_bytes
+       bytes of UTF-8, starting as initial; or MT_ASK_CONFIRM, yes or no. It returns at once. done(token, ok, text) is called once, from any
+       thread: ok 1 and the text when the player agreed, 0 when they closed it. MT_OK when the box will be shown (then done will be called),
+       anything else when not (then it must not be). The core lets each mod have one question open. NULL: this host cannot ask */
+    int (*ask)(void *user, const char *mod_id, int kind, const char *title, const char *initial, int max_bytes,
+               void (*done)(void *token, int ok, const char *text), void *token);
 } MtBackend;
+enum { MT_ASK_TEXT = 1, MT_ASK_CONFIRM = 2 };
 #define MT_AUDIO_VOICES 8
 #define MT_NOTIFY_IMAGE 128
 #define MT_GUEST_ALLOC_MAX (1u << 20)   /* the most game memory one mod may ask for in all (guest_alloc) */
@@ -208,7 +221,9 @@ int mt_loader_hold(MtLoader *L, const char *id, const char *why);
    mods started */
 int mt_loader_start(MtLoader *L);
 /* Once a game frame (at each present), on the game's thread: posts FrameStart, and every 8 frames reads the mappings' [core] area: AreaEntered
-   when the area changes while the world is up, SaveLoaded each time the world comes up from the title (the ready field turns non-zero) */
+   when the area changes while the world is up, SaveLoaded each time the world comes up from the title (the ready field turns non-zero); and
+   the mappings' [core] online: LinkPlayStarted and LinkPlayEnded when its bit changes (API 0.11). Before FrameStart it runs what waited for
+   the game's thread: the network's answers, the mods' deferred calls, the player's answers */
 void mt_loader_frame(MtLoader *L);
 /* After the game commits its save: posts SaveWritten */
 void mt_loader_save_written(MtLoader *L);

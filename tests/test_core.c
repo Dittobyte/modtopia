@@ -580,6 +580,17 @@ static char g_draw_text[32];
 static int t_draw_line(void *u, float x0, float y0, float x1, float y1, float w, uint32_t c) { g_lines += x1 == 100 && w == 2; g_draw_rgba = c; return MT_OK; }
 static int t_draw_rect(void *u, float x, float y, float w, float h, uint32_t c) { g_rects++; return MT_OK; }
 static int t_draw_text(void *u, float x, float y, float s, uint32_t c, const char *t) { g_texts++; snprintf(g_draw_text, sizeof g_draw_text, "%s", t); return MT_OK; }
+/* API 0.11: the pointer (two notches of the wheel a call), and a question the test answers later, as another thread would */
+static int t_pointer_read(void *u, MtPointer *o) { o->x = 100, o->y = 200, o->buttons = 1u << MT_POINTER_RIGHT, o->wheel = 2, o->inside = 1; return MT_OK; }
+static void (*g_ask_done)(void *token, int ok, const char *text);
+static void *g_ask_token;
+static int g_ask_kind, g_ask_max;
+static char g_ask_title[64], g_ask_initial[64], g_ask_mod[32];
+static int t_ask(void *u, const char *id, int kind, const char *title, const char *initial, int max, void (*done)(void *, int, const char *), void *token) {
+    snprintf(g_ask_mod, sizeof g_ask_mod, "%s", id), snprintf(g_ask_title, sizeof g_ask_title, "%s", title), snprintf(g_ask_initial, sizeof g_ask_initial, "%s", initial);
+    g_ask_kind = kind, g_ask_max = max, g_ask_done = done, g_ask_token = token;
+    return MT_OK;
+}
 /* sound: what the mods wrote, by voice */
 static int g_snd_frames[MT_AUDIO_VOICES], g_snd_last = -1;
 static int t_snd_write(void *u, int voice, const int16_t *pcm, int frames) { g_snd_frames[voice] += frames, g_snd_last = pcm[2 * frames - 1]; return frames; }
@@ -649,8 +660,10 @@ static void test_runtime(void) {
                                     "[[hooks.\"2.0.1\"]]\nname = \"swap\"\ntarget = \"main+0x300\"\nword = 0xd65f03c0\nkind = \"replace\"\n");
     put("run/mods/unbuilt/mod.toml", "id = \"unbuilt\"\nversion = \"1.0.0\"\n[[hooks.\"2.0.1\"]]\nname = \"u\"\ntarget = \"main+0x380\"\nword = 0\nkind = \"observe\"\n");
     put("run/mods/wrong_word/mod.toml", "id = \"wrong_word\"\nversion = \"1.0.0\"\n[[hooks.\"2.0.1\"]]\nname = \"u\"\ntarget = \"main+0x108\"\nword = 0x99\nkind = \"observe\"\n");
-    put("run/mappings/2.0.1.toml", "game = \"2.0.1\"\n[core]\narea = { global = \"GameMgr\", field = \"GameMgr.stage\", ready = \"GameMgr.permissions\" }\n[globals]\nGameMgr = \"main+0x200\"\n"
+    put("run/mappings/2.0.1.toml", "game = \"2.0.1\"\n[core]\narea = { global = \"GameMgr\", field = \"GameMgr.stage\", ready = \"GameMgr.permissions\" }\n"
+                                   "online = { global = \"GameMgr\", field = \"GameMgr.online\", bit = 2 }\n[globals]\nGameMgr = \"main+0x200\"\n"
                                    "[fields]\n\"GameMgr.stage\" = { offset = 0x18, size = 1 }\n\"GameMgr.permissions\" = { offset = 0x8c, size = 4 }\n"
+                                   "\"GameMgr.online\" = { offset = 0x90, size = 1 }\n"
                                    "[areas]\n\"12\" = \"Palette Town\"\n");
     memset(g_main, 0, sizeof g_main);
     uint32_t w = 0x12345678, r = 0xd65f03c0;
@@ -670,6 +683,7 @@ static void test_runtime(void) {
     be.notify_image = t_notify_image;
     be.guest_alloc = t_guest_alloc, be.request_quit = t_quit;
     be.draw_line = t_draw_line, be.draw_rect = t_draw_rect, be.draw_text = t_draw_text;
+    be.pointer_read = t_pointer_read, be.ask = t_ask;
     MtOptions o = {mods, NULL, NULL, maps, 0, 0};
     MtLoader *L = g_run = mt_loader_new(&o, &be);
     CHECK(!mt_loader_scan(L));
@@ -800,6 +814,40 @@ static void test_runtime(void) {
     CHECK(counts(88) == MT_DRAW_MAX - 3 && g_rects == 1 + MT_DRAW_MAX - 3);
     mt_loader_frame(L);
     CHECK(counts(88) == MT_DRAW_MAX);
+    /* API 0.11: what a mod offers is found by its full name; a call handed to the game's thread runs at the next frame, in order; the
+       clock goes forward; the pointer, with the wheel's notches since the mod last asked */
+    CHECK(counts(91) == -1 && counts(90) == MT_OK && counts(91) == 77 && counts(92) == 1);
+    CHECK(counts(93) == 1 && counts(94) == 0);
+    mt_loader_frame(L);
+    CHECK(counts(94) == 25);
+    mt_loader_frame(L);
+    CHECK(counts(94) == 25 && counts(95) == 1);
+    CHECK(counts(96) == 2 && counts(96) == 2);
+    /* a question to the player: the host shows it with the mod's name, one of a mod at a time; the answer comes at the next frame */
+    CHECK(counts(101) == 1 && !g_ask_done);
+    CHECK(counts(97) == MT_OK && g_ask_done && g_ask_kind == MT_ASK_TEXT && g_ask_max == 32 && !strcmp(g_ask_mod, "test_mod") && !strcmp(g_ask_title, "Search")
+          && !strcmp(g_ask_initial, "ber"));
+    CHECK(counts(98) == MT_ERR_STATE);
+    g_ask_done(g_ask_token, 1, "berry");
+    CHECK(counts(99) == -1);   /* not before the frame */
+    mt_loader_frame(L);
+    CHECK(counts(99) == 11 && counts(100) == 1);
+    CHECK(counts(98) == MT_OK && g_ask_kind == MT_ASK_CONFIRM && !strcmp(g_ask_title, "Set the stack to 99?"));
+    g_ask_done(g_ask_token, 0, NULL);
+    mt_loader_frame(L);
+    CHECK(counts(99) == 20 && counts(100) == 0);
+    CHECK(counts(98) == MT_OK);   /* left open: its answer comes after the loader is gone, and is dropped */
+    void (*late_ask)(void *, int, const char *) = g_ask_done;
+    void *late_ask_token = g_ask_token;
+    /* Link Play: the mappings' bit turns on, then off */
+    CHECK(counts(102) == 0);
+    g_main[0x40 + 0x90] = 4;
+    for (int k = 0; k < 8; k++) mt_loader_frame(L);
+    CHECK(counts(102) == 10);
+    for (int k = 0; k < 8; k++) mt_loader_frame(L);
+    g_main[0x40 + 0x90] = 3;
+    for (int k = 0; k < 8; k++) mt_loader_frame(L);
+    CHECK(counts(102) == 11);
     /* API 0.5: the mod's sound goes to its voice (the first mod to play gets voice 0) */
     CHECK(counts(51) == 0 && counts(50) == 4 && g_snd_frames[0] == 4 && g_snd_last == 8);
     CHECK(counts(50) == 4 && counts(51) == 8 && counts(52) == MT_OK && counts(51) == 0);
@@ -824,6 +872,7 @@ static void test_runtime(void) {
     CHECK(!mt_loader_trust_code(L));
     mt_loader_free(L);
     late(late_token, 200, "late", 4);   /* an answer after its loader is gone: dropped */
+    late_ask(late_ask_token, 1, "late");
     L = mt_loader_new(&o, &be);
     mt_loader_scan(L);
     CHECK((i = info(L, "test_mod")) && !(i->flags & MT_MOD_NEW_CODE));

@@ -31,7 +31,7 @@ extern "C" {
 #endif
 
 #define MT_API_VERSION_MAJOR 0
-#define MT_API_VERSION_MINOR 10
+#define MT_API_VERSION_MINOR 11
 #define MT_API_VERSION ((uint32_t)(MT_API_VERSION_MAJOR << 16 | MT_API_VERSION_MINOR))
 
 #if defined(_WIN32)
@@ -82,8 +82,8 @@ typedef int (*MtHookFn)(MtHookCtx *ctx, void *user);
 enum { MT_REG_X0 = 0, MT_REG_X30 = 30, MT_REG_SP = 31, MT_REG_PC = 32, MT_REG_NZCV = 33, MT_REG_FPCR = 34, MT_REG_FPSR = 35 };
 
 /* ---------------------------------------------------------------- events (SPEC §7)
- * Core events (names): "FrameStart", "SaveLoaded", "SaveWritten", "AreaEntered", and from API 0.9 "PointerClick" (cancellable). Mods may
- * post their own, named "<mod id>:<name>".
+ * Core events (names): "FrameStart", "SaveLoaded", "SaveWritten", "AreaEntered", and from API 0.9 "PointerClick" (cancellable), from API 0.11
+ * "LinkPlayStarted" and "LinkPlayEnded" (no data: a Link Play session opened or closed). Mods may post their own, named "<mod id>:<name>".
  * Priorities run highest first; a cancellable event stops at the first handler that returns MT_CANCEL. */
 enum { MT_PRIORITY_HIGHEST = 200, MT_PRIORITY_HIGH = 150, MT_PRIORITY_NORMAL = 100, MT_PRIORITY_LOW = 50, MT_PRIORITY_LOWEST = 0 };
 enum { MT_EVENT_CONTINUE = 0, MT_CANCEL = 1 };
@@ -131,6 +131,19 @@ typedef struct MtPad {
     uint32_t buttons;
     int16_t lx, ly, rx, ry;
 } MtPad;
+
+/* ---------------------------------------------------------------- the pointer, and questions to the player (API 0.11)
+ * Where the pointer is now, in the game's 2D space of 1920 by 1080 (as PointerClick's): buttons as bits (1 << MT_POINTER_LEFT, ...),
+ * wheel the notches turned since this mod last asked (up is positive), inside 1 while the pointer is over the game's picture */
+typedef struct MtPointer {
+    float x, y;
+    uint32_t buttons;
+    float wheel;
+    int32_t inside;
+} MtPointer;
+/* The player's answer to ask_text or ask_confirm, on the game's thread: ok 1 with the text (a confirm: "") when they agreed, ok 0 and ""
+   when they closed the question. text is valid during the call */
+typedef void (*MtAnswerFn)(MtMod *mod, int ok, const char *text, void *user);
 
 /* ---------------------------------------------------------------- config (SPEC §11)
  * The settings are declared in mod.toml ([[settings]]); the player's values live in config/<id>.toml. A callback hears every change the
@@ -266,6 +279,30 @@ struct MtHost {
     int (*draw_rect)(MtMod *mod, float x, float y, float w, float h, uint32_t rgba);                   /* filled */
     /* One line of text (UTF-8, up to 255 bytes) in the host's own font, its top left at x, y, a line size high */
     int (*draw_text)(MtMod *mod, float x, float y, float size, uint32_t rgba, const char *text);
+
+    /* ---- API 0.11 */
+    /* What this mod offers other mods: a pointer (a table of functions, a structure; the two mods agree on what it is) under the name
+       "<this mod's id>:<name>". It must stay valid until the game ends. MT_ERR_STATE: the mod already provides that name */
+    int (*provide)(MtMod *mod, const char *name, const void *api);
+    /* What another mod provides, by its full name "<that mod's id>:<name>", or NULL when there is none: that mod is not there, is off,
+       or has not provided it yet. Mods start in load order, so name the other mod in [[dependencies]] to start after it (required =
+       false when your mod also works without it), or ask again at the first FrameStart */
+    const void *(*find)(MtMod *mod, const char *name);
+    /* fn(mod, user) runs once on the game's thread, at the start of the next frame, before FrameStart. Any thread may call this: it is how
+       a settings callback (the menu's thread), or a thread of the mod's own, hands work to the game's thread, where call_guest is allowed.
+       At most 256 of a mod's calls wait at a time (MT_ERR_STATE beyond) */
+    int (*defer)(MtMod *mod, void (*fn)(MtMod *mod, void *user), void *user);
+    /* A clock that only goes forward, in nanoseconds from some start: for measuring time between two calls. Any thread */
+    uint64_t (*time_ns)(void);
+    /* Where the pointer is and which of its buttons are down. MT_ERR_VERSION on a host without a pointer */
+    int (*pointer_read)(MtMod *mod, MtPointer *out);
+    /* Asks the player for a line of text, in the host's own box (a keyboard on screen where there is no other): title says what for,
+       initial is what the box starts with (or NULL), max_bytes the longest answer in bytes of UTF-8 (1 to 1024). It returns at once; done
+       runs at the start of a later frame. The box names the mod that asks. One question of a mod at a time (MT_ERR_STATE while one is
+       open). The game goes on meanwhile unless the host stops it. MT_ERR_VERSION where the host cannot ask */
+    int (*ask_text)(MtMod *mod, const char *title, const char *initial, int max_bytes, MtAnswerFn done, void *user);
+    /* Asks the player a yes or no question the same way, before a mod does what cannot be undone */
+    int (*ask_confirm)(MtMod *mod, const char *question, MtAnswerFn done, void *user);
 };
 
 #define MT_HOST_HAS(host, field) ((host)->size >= offsetof(MtHost, field) + sizeof((host)->field))

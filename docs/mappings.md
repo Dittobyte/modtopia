@@ -12,6 +12,7 @@ build_id = "76a489f3bd3642fa5e18bd83d32c98ba"   # main's build ID (a prefix is e
 
 [core]                                           # what the loader itself reads (AreaEntered, SaveLoaded)
 area = { global = "GameMgr", field = "GameMgr.stage" }
+online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayStarted, LinkPlayEnded: this bit of the field
 
 [functions]                                      # name = { at = "module+offset", word = the instruction at the entry }
 "Camera::BuildProjection" = { at = "main+0x1f12114", word = 0xd503237f }
