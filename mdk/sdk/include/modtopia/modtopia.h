@@ -31,7 +31,7 @@ extern "C" {
 #endif
 
 #define MT_API_VERSION_MAJOR 0
-#define MT_API_VERSION_MINOR 6
+#define MT_API_VERSION_MINOR 9
 #define MT_API_VERSION ((uint32_t)(MT_API_VERSION_MAJOR << 16 | MT_API_VERSION_MINOR))
 
 #if defined(_WIN32)
@@ -82,7 +82,8 @@ typedef int (*MtHookFn)(MtHookCtx *ctx, void *user);
 enum { MT_REG_X0 = 0, MT_REG_X30 = 30, MT_REG_SP = 31, MT_REG_PC = 32, MT_REG_NZCV = 33, MT_REG_FPCR = 34, MT_REG_FPSR = 35 };
 
 /* ---------------------------------------------------------------- events (SPEC §7)
- * Core events (names): "FrameStart", "SaveLoaded", "SaveWritten", "AreaEntered". Mods may post their own, named "<mod id>:<name>".
+ * Core events (names): "FrameStart", "SaveLoaded", "SaveWritten", "AreaEntered", and from API 0.9 "PointerClick" (cancellable). Mods may
+ * post their own, named "<mod id>:<name>".
  * Priorities run highest first; a cancellable event stops at the first handler that returns MT_CANCEL. */
 enum { MT_PRIORITY_HIGHEST = 200, MT_PRIORITY_HIGH = 150, MT_PRIORITY_NORMAL = 100, MT_PRIORITY_LOW = 50, MT_PRIORITY_LOWEST = 0 };
 enum { MT_EVENT_CONTINUE = 0, MT_CANCEL = 1 };
@@ -99,6 +100,12 @@ typedef int (*MtEventFn)(MtMod *mod, const MtEvent *ev, void *user);
 typedef struct MtFrameData { uint64_t frame; } MtFrameData;                               /* FrameStart */
 typedef struct MtAreaData { int32_t area; int32_t previous; const char *name; } MtAreaData; /* AreaEntered: the game's area (stage) id; name or NULL */
 typedef struct MtSaveData { uint32_t count; } MtSaveData;                                  /* SaveLoaded / SaveWritten: how many so far this run */
+/* PointerClick (API 0.9): the player pressed or let go of a pointer button (a mouse; a touch counts as the left button) over the game's
+   picture. x and y are in the game's own 2D space, 1920 by 1080 whatever the window's size (the space Ui::WorldToScreen answers in), y down.
+   A handler that returns MT_CANCEL takes the click: the game and the mods after it do not see it. On a host without a pointer the event
+   never comes */
+enum { MT_POINTER_LEFT = 0, MT_POINTER_RIGHT = 1, MT_POINTER_MIDDLE = 2 };
+typedef struct MtPointerData { float x, y; uint32_t button; uint32_t down; } MtPointerData;   /* button: MT_POINTER_*; down: 1 pressed, 0 let go */
 
 /* ---------------------------------------------------------------- guest calls
  * x0..x7 and v0..v7 in; on return x0..x7 and v0..v7 hold what the game function left (x0/x1 and v0..v3 are its results). Only on a game
@@ -228,6 +235,18 @@ struct MtHost {
        a side). Where the host cannot show pictures, or the file cannot be read, the text is shown alone. A mod's own files are under
        mod_dir */
     int (*notify_image)(MtMod *mod, const char *text, double seconds, const char *png_path);
+
+    /* ---- API 0.9 */
+    /* n bytes of game memory for this mod's own use, as a guest address: 16-byte aligned, zeroed, the mod's until the game ends (there is
+       no free: ask once for what you need and keep it). It is for what a game function wants a guest address for: a text to show, a
+       structure to fill, a place for a result (call_guest passes registers only). Read and write it with mem_read / mem_write. 0 when
+       the host has none to give, when a mod asks for more than 1 MiB in all, or while the game's memory is not there yet (at mod_init on
+       some hosts: ask again at the first FrameStart) */
+    uint64_t (*guest_alloc)(MtMod *mod, size_t n);
+    /* Asks the host to end the game, as closing its window does. ask 1: the host puts its own question to the player first (and they may
+       say no); ask 0: at once. The game does not save because of this call. MT_OK when the request was taken; the game ends later, not
+       inside the call */
+    int (*request_quit)(MtMod *mod, int ask);
 };
 
 #define MT_HOST_HAS(host, field) ((host)->size >= offsetof(MtHost, field) + sizeof((host)->field))

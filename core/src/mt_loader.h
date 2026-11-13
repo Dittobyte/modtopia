@@ -38,6 +38,7 @@ struct MtMod {
     uint8_t blocking[MT_PLAYERS];
     int hides_ui;
     int voice;           /* its sound voice + 1 (API 0.5), 0 while it has not played */
+    size_t guest_bytes;  /* game memory it has been given (API 0.9), at most MT_GUEST_ALLOC_MAX */
     MtPoint *pts;
     int npts;
     MtCfgVal *cfg;

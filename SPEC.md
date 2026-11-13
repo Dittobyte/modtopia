@@ -140,6 +140,8 @@ which it installs itself (like Forge's own patches), produce the first set of ev
 - `AreaEntered`: the area changes. The area is read through the mappings' `[core]` entry, so a host needs no code of its own for it.
 - `SaveWritten`: after each save the game commits.
 
+API 0.9 adds `PointerClick` (cancellable): a pointer button over the game's picture (section 23).
+
 Mods can post their own events, so other mods can build on them. The event list grows with the mappings; each new event is added to the core
 by the loader's maintainers, so every host gets it. **v0:** a mod's own events are named `"<its id>:<name>"`.
 
@@ -382,3 +384,30 @@ square of 128 pixels (its shape kept), and hands the pixels to the host. Where t
 the text is shown alone: a mod needs no second path.
 
 Hosts: Pokopia Native on Windows and Linux draws it (the same code; seen on both). Recompia hands the picture to its message overlay. Elsewhere the text is shown.
+
+## 23. Game memory of a mod's own, the pointer, ending the game (API 0.9)
+
+Three things mods that add to the game's own menus need. Recompia's built-in gameplay mods (a Search prompt in the crafting menu, a
+Quit prompt on the title screen, a click on the bag's Sort prompt) were the cases to think with.
+
+**Game memory.** `guest_alloc(mod, n)` gives the mod `n` bytes of game memory as a guest address: 16-byte aligned, zeroed, and the
+mod's until the game ends. `call_guest` passes registers only, so this is where a mod puts what a game function wants an address for:
+a text to show, a structure to fill, a place for a result.
+- There is no free. A mod asks once for what it needs and keeps it; it may have 1 MiB in all.
+- The answer is 0 when the host has none to give, or while the game's memory is not there yet (at `mod_init` on some hosts: ask again
+  at the first `FrameStart`).
+- The host decides where it comes from: a region it maps for mods, or the game's own allocator. The core zeroes it and keeps count.
+
+**The pointer.** `PointerClick` is a core event, and it is cancellable. The host posts it (`mt_loader_pointer`) on the game's thread each
+time the player presses or lets go of a pointer button over the game's picture: a mouse, or a touch, which counts as the left button.
+- Its data is `MtPointerData`: `x` and `y` in the game's own 2D space of 1920 by 1080 whatever the window's size (the space
+  `Ui::WorldToScreen` answers in), the `button`, and `down` (1 pressed, 0 let go).
+- A handler that returns `MT_CANCEL` takes the click: the mods after it do not see it, and the host keeps it from the game.
+- What is under the pointer is the mod's to work out, from the game's own layout in its memory.
+- A host without a pointer never posts it. A mod must work without it.
+
+**Ending the game.** `request_quit(mod, ask)` asks the host to end the game as closing its window does. With `ask` 1 the host puts its
+own question to the player first; with 0 it ends at once. The game does not save because of the call, and the game ends later, not
+inside it. The log names the mod that asked. A host without it gives `MT_ERR_VERSION`.
+
+Hosts: none yet.

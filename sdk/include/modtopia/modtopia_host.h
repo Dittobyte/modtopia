@@ -22,6 +22,7 @@
  *     ... the game runs ...
  *     at a built-in hook point:   if (mt_hook_dispatch(L, site, host_ctx) == MT_HANDLED) return from the game function;
  *     once a game frame:          mt_loader_frame(L);              on the game's thread
+ *     a pointer button over the game's picture:  if (mt_loader_pointer(L, &p)) keep the click from the game;   on the game's thread
  *     after the game commits its save: mt_loader_save_written(L);
  *
  * Threads: mt_hook_dispatch is safe on any number of game threads at once and takes no lock. mt_loader_frame and mt_loader_save_written are
@@ -37,7 +38,7 @@
 extern "C" {
 #endif
 
-#define MT_CORE_VERSION "0.6.1"
+#define MT_CORE_VERSION "0.7.0"
 
 typedef struct MtLoader MtLoader;
 
@@ -139,9 +140,22 @@ typedef struct MtBackend {
     /* API 0.6: notify with a picture beside the text: MT_NOTIFY_IMAGE x MT_NOTIFY_IMAGE pixels of RGBA (not premultiplied; the core has
        read and fitted the mod's PNG; valid during the call). NULL: the core calls notify, and the text goes out alone */
     int (*notify_image)(void *user, const char *mod_id, const char *text, double seconds, const uint8_t *rgba);
+
+    /* API 0.9 */
+    /* n bytes of guest memory for a mod (n is a multiple of 16, at most MT_GUEST_ALLOC_MAX for one mod in all): its guest address, 16-byte
+       aligned, readable and writable through mem_read / mem_write and by the game's own code, never given out again and never moved while
+       the game runs; or 0 when there is none (the game's memory is not there yet, or the host's room for mods is used up). The core zeroes
+       it. Where it comes from is the host's choice: a region it maps for mods, or the game's own allocator. Called on a mod's thread (a
+       game thread). NULL: no game memory for mods on this host (guest_alloc returns 0) */
+    uint64_t (*guest_alloc)(void *user, size_t n);
+    /* A mod asks for the game to end, as closing its window does: ask 1 with the host's own question to the player first, 0 at once. It
+       must return before the game ends (set a flag the host's own loop acts on). MT_OK when taken. NULL: mods cannot end the game on this
+       host (request_quit returns MT_ERR_VERSION) */
+    int (*request_quit)(void *user, const char *mod_id, int ask);
 } MtBackend;
 #define MT_AUDIO_VOICES 8
 #define MT_NOTIFY_IMAGE 128
+#define MT_GUEST_ALLOC_MAX (1u << 20)   /* the most game memory one mod may ask for in all (guest_alloc) */
 
 typedef struct MtOptions {
     const char *mods_dir;        /* the game's mods folder (UTF-8). Required */
@@ -188,6 +202,12 @@ int mt_loader_start(MtLoader *L);
 void mt_loader_frame(MtLoader *L);
 /* After the game commits its save: posts SaveWritten */
 void mt_loader_save_written(MtLoader *L);
+/* API 0.9. The player pressed or let go of a pointer button over the game's picture: posts PointerClick (cancellable) with p, whose x and y
+   are in the game's 2D space of 1920 by 1080 (the host maps its window to it, leaving out its own bars and menus). Returns 1 when a mod took
+   the click: the host then keeps it from the game. 0 otherwise. The host calls it for a press and for its release alike, whoever took the
+   press. On the game's thread, as mt_loader_frame is: a host whose window has a thread of its own keeps the clicks until the game's next
+   frame. A host without a pointer never calls it */
+int mt_loader_pointer(MtLoader *L, const MtPointerData *p);
 /* This build's platform tag: "windows-x64", "windows-arm64", "linux-x64", "linux-arm64", "macos-arm64", "android-arm64" */
 const char *mt_platform(void);
 

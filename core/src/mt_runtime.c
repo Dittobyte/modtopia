@@ -420,6 +420,43 @@ static int h_color_matrix(MtMod *m, const float *m12) {
     return r;
 }
 
+/* ---------------------------------------------------------------- API 0.9: game memory of a mod's own, ending the game */
+static uint64_t h_guest_alloc(MtMod *m, size_t n) {
+    MtLoader *L = m->L;
+    if (!L->be.guest_alloc || !L->be.mem_write || !n || n > MT_GUEST_ALLOC_MAX) return 0;
+    n = (n + 15) & ~(size_t)15;
+    mt_lock(&L->lock);
+    int room = m->guest_bytes + n <= MT_GUEST_ALLOC_MAX;
+    if (room) m->guest_bytes += n;
+    mt_unlock(&L->lock);
+    if (!room) {
+        mt_log(L, MT_LOG_WARN, "%s asked for more than %u KiB of game memory in all: refused", m->m.id, MT_GUEST_ALLOC_MAX >> 10);
+        return 0;
+    }
+    uint64_t a = L->be.guest_alloc(L->be.user, n);
+    if (a && !(a & 15)) {   /* zeroed here, so every host gives the same; memory that cannot be written is no use to a mod */
+        static const uint8_t zero[256];
+        size_t done = 0;
+        while (done < n) {
+            size_t k = n - done < sizeof zero ? n - done : sizeof zero;
+            if (L->be.mem_write(L->be.user, a + done, zero, k) != MT_OK) break;
+            done += k;
+        }
+        if (done == n) return a;
+    }
+    if (a) mt_log(L, MT_LOG_ERROR, "the host's game memory for %s at %#llx is not aligned or cannot be written", m->m.id, (unsigned long long)a);
+    mt_lock(&L->lock);
+    m->guest_bytes -= n;   /* none was given (yet): the mod may ask again */
+    mt_unlock(&L->lock);
+    return 0;
+}
+static int h_request_quit(MtMod *m, int ask) {
+    MtLoader *L = m->L;
+    if (!L->be.request_quit) return MT_ERR_VERSION;
+    mt_log(L, MT_LOG_INFO, "%s asks to end the game%s", m->m.id, ask ? " (the player is asked first)" : "");
+    return L->be.request_quit(L->be.user, m->m.id, ask != 0);
+}
+
 void mt_host_init(MtLoader *L) {
     MtHost *h = &L->host;
     h->size = sizeof *h;
@@ -463,6 +500,8 @@ void mt_host_init(MtLoader *L) {
     h->audio_queued = h_audio_queued;
     h->audio_clear = h_audio_clear;
     h->notify_image = h_notify_image;
+    h->guest_alloc = h_guest_alloc;
+    h->request_quit = h_request_quit;
 }
 
 /* ---------------------------------------------------------------- start: check the points against the game, load the code */
@@ -588,4 +627,9 @@ void mt_loader_frame(MtLoader *L) {
 void mt_loader_save_written(MtLoader *L) {
     MtSaveData sd = {++L->saves_written};
     post(L, NULL, "SaveWritten", &sd, sizeof sd, 0);
+}
+int mt_loader_pointer(MtLoader *L, const MtPointerData *p) {
+    if (!L || !p) return 0;
+    MtPointerData d = *p;   /* the mods get a copy of the host's */
+    return post(L, NULL, "PointerClick", &d, sizeof d, 1);
 }
