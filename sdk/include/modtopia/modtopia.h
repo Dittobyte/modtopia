@@ -31,7 +31,7 @@ extern "C" {
 #endif
 
 #define MT_API_VERSION_MAJOR 0
-#define MT_API_VERSION_MINOR 9
+#define MT_API_VERSION_MINOR 10
 #define MT_API_VERSION ((uint32_t)(MT_API_VERSION_MAJOR << 16 | MT_API_VERSION_MINOR))
 
 #if defined(_WIN32)
@@ -247,6 +247,25 @@ struct MtHost {
        say no); ask 0: at once. The game does not save because of this call. MT_OK when the request was taken; the game ends later, not
        inside the call */
     int (*request_quit)(MtMod *mod, int ask);
+
+    /* ---- API 0.10 */
+    /* The mod changes one of its own settings: value as config/<id>.toml would hold it ("true" / "false", a number, a choice's name, a
+       text). It is clamped and saved as the player's own change would be, and the mod's on_config_changed callback is not called for it.
+       MT_ERR_UNKNOWN: no such setting, or not one of the choices; MT_ERR_STATE: an action, which has no value */
+    int (*config_set)(MtMod *mod, const char *key, const char *value);
+    /* New choices for one of the mod's choice settings, for a list only the running game knows (the items in the bag, the save's towns):
+       n names (1 to 256), each a text of 1 to 127 bytes and no two the same, copied. The setting keeps its value when that name is still
+       there, and takes the first otherwise. The list lasts until the game ends: at the next start the mod.toml's choices are there again,
+       and a saved name that is not one of them gives the default. MT_ERR_UNKNOWN: no such choice setting; MT_ERR: a bad list */
+    int (*config_set_choices)(MtMod *mod, const char *key, const char *const *names, int n);
+    /* Drawing over the game's picture, for a mod's own markers and read-outs. Places and sizes are in the game's 2D space of 1920 by 1080
+       (as PointerClick's), colours 0xRRGGBBAA. What a mod draws is shown once, with the next picture the game presents, over the game's
+       own 2D and under the host's menus: draw again each frame (from FrameStart, or from a hook). Only on a game thread. At most 2048
+       shapes a mod a frame (MT_ERR_STATE beyond). MT_ERR_VERSION where the host does not draw for mods */
+    int (*draw_line)(MtMod *mod, float x0, float y0, float x1, float y1, float width, uint32_t rgba);
+    int (*draw_rect)(MtMod *mod, float x, float y, float w, float h, uint32_t rgba);                   /* filled */
+    /* One line of text (UTF-8, up to 255 bytes) in the host's own font, its top left at x, y, a line size high */
+    int (*draw_text)(MtMod *mod, float x, float y, float size, uint32_t rgba, const char *text);
 };
 
 #define MT_HOST_HAS(host, field) ((host)->size >= offsetof(MtHost, field) + sizeof((host)->field))

@@ -411,3 +411,31 @@ own question to the player first; with 0 it ends at once. The game does not save
 inside it. The log names the mod that asked. A host without it gives `MT_ERR_VERSION`.
 
 Hosts: none yet.
+
+## 24. Settings a mod changes, and drawing (API 0.10)
+
+Two more things from Recompia's built-in mods: an Items page that lists what is in the bag and sets a stack's count, and a debug view
+that draws where a tool is aimed.
+
+**Settings as a small menu.** The Mods menu every host already has is the one place a mod gets rows of its own, so a mod builds its
+controls from settings instead of drawing a menu:
+- `type = "action"` in `mod.toml` is a button. It has a label and no value; pressing it calls the mod's `on_config_changed` with its
+  key, and nothing is saved.
+- `config_set(mod, key, value)` changes one of the mod's own settings, as the player's change would (clamped, saved), without calling
+  the mod back.
+- `config_set_choices(mod, key, names, n)` gives a `choice` setting a new list while the game runs: up to 256 names, no two the same.
+  The setting keeps its value when that name is still in the list and takes the first otherwise. The list lasts until the game ends;
+  at the next start the `mod.toml`'s choices are back.
+- For hosts: `MtSettingInfo.nchoices` and `.choices` may change while the game runs, so a menu reads them each time it draws. An old
+  list stays readable. A menu shows an action as a row to press, and calls `mt_setting_set_number(.., 1)` for it.
+
+**Drawing.** `draw_line`, `draw_rect` (filled) and `draw_text` (one line, the host's own font) put shapes over the game's picture, in
+the game's 2D space of 1920 by 1080, with colours as `0xRRGGBBAA`.
+- A shape is shown once, with the next picture the game presents: over the game's own 2D, under the host's menus. A mod draws again
+  each frame, from `FrameStart` or from a hook, on a game thread.
+- A mod has 2048 shapes a frame. The core refuses numbers that are not finite and sizes that are not above 0.
+- `Ui::WorldToScreen` (in the mappings) turns a place in the world into this space.
+- It is for markers and read-outs, not for menus: there is no input in it, and `PointerClick` (section 23) is the only pointer a mod has.
+- A host that does not draw for mods gives `MT_ERR_VERSION`.
+
+Hosts: none yet.

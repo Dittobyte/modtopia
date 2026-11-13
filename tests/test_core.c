@@ -573,6 +573,13 @@ static uint64_t t_guest_alloc(void *u, size_t n) {
     return a;
 }
 static int t_quit(void *u, const char *id, int ask) { g_quit_asks = !strcmp(id, "test_mod") ? ask : -2; return MT_OK; }
+/* API 0.10: what the mods draw */
+static int g_lines, g_rects, g_texts;
+static uint32_t g_draw_rgba;
+static char g_draw_text[32];
+static int t_draw_line(void *u, float x0, float y0, float x1, float y1, float w, uint32_t c) { g_lines += x1 == 100 && w == 2; g_draw_rgba = c; return MT_OK; }
+static int t_draw_rect(void *u, float x, float y, float w, float h, uint32_t c) { g_rects++; return MT_OK; }
+static int t_draw_text(void *u, float x, float y, float s, uint32_t c, const char *t) { g_texts++; snprintf(g_draw_text, sizeof g_draw_text, "%s", t); return MT_OK; }
 /* sound: what the mods wrote, by voice */
 static int g_snd_frames[MT_AUDIO_VOICES], g_snd_last = -1;
 static int t_snd_write(void *u, int voice, const int16_t *pcm, int frames) { g_snd_frames[voice] += frames, g_snd_last = pcm[2 * frames - 1]; return frames; }
@@ -635,6 +642,8 @@ static void test_runtime(void) {
     put("run/mods/tester/mod.toml", "id = \"test_mod\"\nversion = \"1.0.0\"\nentry = \"start_here\"\n"
                                     "network = [\"stats.example.org\"]\n"
                                     "[[settings]]\nkey = \"speed\"\ntype = \"number\"\nmin = 0\nmax = 5\ndefault = 2\n"
+                                    "[[settings]]\nkey = \"item\"\ntype = \"choice\"\nchoices = [\"(none)\"]\n"
+                                    "[[settings]]\nkey = \"go\"\ntype = \"action\"\nlabel = \"Do it\"\n"
                                     "[[hooks.\"2.0.1\"]]\nname = \"take\"\ntarget = \"main+0x100\"\nword = 0x12345678\nkind = \"take_over\"\n"
                                     "[[hooks.\"2.0.1\"]]\nname = \"watch\"\ntarget = \"main+0x104\"\nword = 0\nkind = \"observe\"\n"
                                     "[[hooks.\"2.0.1\"]]\nname = \"swap\"\ntarget = \"main+0x300\"\nword = 0xd65f03c0\nkind = \"replace\"\n");
@@ -660,6 +669,7 @@ static void test_runtime(void) {
     be.audio_write = t_snd_write, be.audio_queued = t_snd_queued, be.audio_clear = t_snd_clear;
     be.notify_image = t_notify_image;
     be.guest_alloc = t_guest_alloc, be.request_quit = t_quit;
+    be.draw_line = t_draw_line, be.draw_rect = t_draw_rect, be.draw_text = t_draw_text;
     MtOptions o = {mods, NULL, NULL, maps, 0, 0};
     MtLoader *L = g_run = mt_loader_new(&o, &be);
     CHECK(!mt_loader_scan(L));
@@ -765,6 +775,31 @@ static void test_runtime(void) {
         CHECK(mt_loader_pointer(L, &at) == 0 && counts(74) == 4);
         CHECK(mt_loader_pointer(L, NULL) == 0 && counts(74) == 4);
     }
+    /* API 0.10: an action is a button (the mod hears it, nothing is kept); the mod changes its own settings without hearing itself, and
+       gives a choice setting the list the running game has (the value kept by its name) */
+    {
+        const MtSettingInfo *si = mt_setting_info(L, m, 2);
+        char shown[32] = "?";
+        int calls = counts(4);
+        CHECK(si && si->type == MT_SET_ACTION && !strcmp(si->label, "Do it") && !mt_setting_get_text(L, m, 2, shown, sizeof shown) && !*shown);
+        CHECK(!mt_setting_set_number(L, m, 2, 1) && counts(4) == calls + 1);
+        CHECK(counts(80) == MT_OK && counts(8) == 50 && counts(4) == calls + 1 && mt_setting_get_number(L, m, 0) == 5);
+        CHECK(counts(81) == 1);
+        si = mt_setting_info(L, m, 1);
+        CHECK(si && si->nchoices == 1 && counts(82) == MT_OK && si->nchoices == 3 && !strcmp(si->choices[2], "Leaf") && mt_setting_get_number(L, m, 1) == 0);
+        CHECK(counts(83) == 1 && mt_setting_get_number(L, m, 1) == 2);
+        CHECK(counts(84) == 1 && si->nchoices == 2 && mt_setting_get_number(L, m, 1) == 0 && counts(85) == 1 && si->nchoices == 2);
+        CHECK(!mt_setting_set_text(L, m, 1, "Stone") && mt_setting_get_number(L, m, 1) == 1 && mt_setting_set_text(L, m, 1, "Apple") == MT_ERR_UNKNOWN);
+        char *cf = wpath("run/config/test_mod.toml"), *saved = mt_read_file(cf, NULL);
+        CHECK(saved && strstr(saved, "item = \"Stone\"") && strstr(saved, "speed = 5.0") && !strstr(saved, "go ="));
+        free(cf), free(saved);
+    }
+    /* API 0.10: drawing reaches the host; a shape that is not one is refused; a mod has so many a frame, and as many again the next */
+    CHECK(counts(86) == 1 && g_lines == 1 && g_rects == 1 && g_texts == 1 && g_draw_rgba == 0xff0000ffu && !strcmp(g_draw_text, "42 m"));
+    CHECK(counts(87) == 1 && g_rects == 1);
+    CHECK(counts(88) == MT_DRAW_MAX - 3 && g_rects == 1 + MT_DRAW_MAX - 3);
+    mt_loader_frame(L);
+    CHECK(counts(88) == MT_DRAW_MAX);
     /* API 0.5: the mod's sound goes to its voice (the first mod to play gets voice 0) */
     CHECK(counts(51) == 0 && counts(50) == 4 && g_snd_frames[0] == 4 && g_snd_last == 8);
     CHECK(counts(50) == 4 && counts(51) == 8 && counts(52) == MT_OK && counts(51) == 0);

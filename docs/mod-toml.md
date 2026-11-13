@@ -85,7 +85,7 @@ The command line does the same: `modtopia affects <mods> fs-my-translation visua
 ```toml
 [[settings]]
 key = "speed"           # letters, digits, _ - .
-type = "number"         # bool, number (or int, float), choice, text, key
+type = "number"         # bool, number (or int, float), choice, text, key, action
 min = 0.5
 max = 3.0
 step = 0.1              # optional
@@ -103,6 +103,11 @@ hidden = false          # true: an advanced setting that menus leave out
 - A value outside the range is clamped; a wrong type falls back to the default with a warning.
 - A `hidden` setting is kept in `config/<id>.toml`, read, clamped and defaulted like any other; menus and launchers don't list it. A player
   can still edit the file.
+- `action` (API 0.10) is a button: a `key` and a `label`, no value and no `default`. The menu shows it, and pressing it calls the mod's
+  `on_config_changed` with its key. Nothing is written to `config/<id>.toml`.
+- A mod can change its own settings while the game runs (API 0.10): `config_set` for a value, `config_set_choices` to give a `choice`
+  setting a list only the running game knows, such as the items in the bag. Declare such a setting with one placeholder choice
+  (`choices = ["(none)"]`); the list from the mod lasts until the game ends.
 
 ## The player's switches
 

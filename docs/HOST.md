@@ -62,6 +62,9 @@ be.guest_alloc = ...;                 /* API 0.9: n bytes of guest memory for a 
                                          it and holds a mod to MT_GUEST_ALLOC_MAX); 0 when there is none. NULL: none for mods on this host */
 be.request_quit = ...;                /* API 0.9: a mod asks for the game to end as closing the window does, with the host's question to the
                                          player first (ask 1) or at once (0); returns before the game ends. NULL: mods cannot */
+be.draw_line = ...; be.draw_rect = ...; be.draw_text = ...;
+                                      /* API 0.10: shapes over the game's picture in its 2D space of 1920 by 1080, colours 0xRRGGBBAA: shown
+                                         once with the next picture presented, over the game's own 2D and under the host's menus. NULL: none */
 be.audio_write = ...; be.audio_queued = ...; be.audio_clear = ...;
                                       /* API 0.5: PCM16 stereo at 48000 Hz a voice (MT_AUDIO_VOICES of them), mixed under the game's
                                          own output; any thread calls them. NULL: no sound for mods on this host */

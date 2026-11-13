@@ -38,7 +38,7 @@
 extern "C" {
 #endif
 
-#define MT_CORE_VERSION "0.7.0"
+#define MT_CORE_VERSION "0.8.0"
 
 typedef struct MtLoader MtLoader;
 
@@ -152,10 +152,20 @@ typedef struct MtBackend {
        must return before the game ends (set a flag the host's own loop acts on). MT_OK when taken. NULL: mods cannot end the game on this
        host (request_quit returns MT_ERR_VERSION) */
     int (*request_quit)(void *user, const char *mod_id, int ask);
+
+    /* API 0.10: what the mods draw over the game's picture, in the game's 2D space of 1920 by 1080 (the host scales it to its picture),
+       colours 0xRRGGBBAA, not premultiplied. The host keeps the shapes in the order they come and shows them once, with the next picture
+       it presents, over the game's own 2D and under its own menus; then it forgets them. Called on a game thread. The core has checked
+       the numbers are finite and holds each mod to MT_DRAW_MAX shapes a frame. Each may be NULL: that shape returns MT_ERR_VERSION */
+    int (*draw_line)(void *user, float x0, float y0, float x1, float y1, float width, uint32_t rgba);
+    int (*draw_rect)(void *user, float x, float y, float w, float h, uint32_t rgba);   /* filled */
+    /* one line of UTF-8 text (at most 255 bytes, valid during the call) in the host's own font: top left at x, y, a line size high */
+    int (*draw_text)(void *user, float x, float y, float size, uint32_t rgba, const char *text);
 } MtBackend;
 #define MT_AUDIO_VOICES 8
 #define MT_NOTIFY_IMAGE 128
 #define MT_GUEST_ALLOC_MAX (1u << 20)   /* the most game memory one mod may ask for in all (guest_alloc) */
+#define MT_DRAW_MAX 2048                /* the most shapes one mod may draw in a frame (draw_line, draw_rect, draw_text) */
 
 typedef struct MtOptions {
     const char *mods_dir;        /* the game's mods folder (UTF-8). Required */
@@ -305,13 +315,15 @@ int mt_loader_trust_code(MtLoader *L);
 int mt_loader_trust_mod(MtLoader *L, const char *id);
 
 /* ---------------------------------------------------------------- settings, for a settings screen (mod: the mod list's index) */
-enum { MT_SET_BOOL = 1, MT_SET_NUMBER = 2, MT_SET_CHOICE = 3, MT_SET_TEXT = 4, MT_SET_KEY = 5 };
+enum { MT_SET_BOOL = 1, MT_SET_NUMBER = 2, MT_SET_CHOICE = 3, MT_SET_TEXT = 4, MT_SET_KEY = 5,
+       MT_SET_ACTION = 6 };   /* API 0.10: a button. It has no value: a menu shows its label and calls mt_setting_set_number(.., 1) when pressed */
 typedef struct MtSettingInfo {
     const char *key, *label, *description;
     int type, restart;          /* restart: a change takes effect at the next start (the mod is not told now) */
     double min, max, step;      /* numbers */
     int nchoices;
-    const char *const *choices; /* choices */
+    const char *const *choices; /* choices. A mod may give a setting new ones while the game runs (API 0.10, config_set_choices): read both
+                                   again each time the menu is drawn. An old list stays readable */
     int hidden;                 /* an advanced setting: a menu leaves it out; it is stored and read like any other */
 } MtSettingInfo;
 int mt_setting_count(MtLoader *L, int mod);
@@ -319,8 +331,8 @@ const MtSettingInfo *mt_setting_info(MtLoader *L, int mod, int i);
 int mt_setting_get_text(MtLoader *L, int mod, int i, char *out, size_t n);   /* the value as shown: On / Off, a number, the choice, the text */
 double mt_setting_get_number(MtLoader *L, int mod, int i);                   /* bool 0/1, number, choice index */
 /* A new value: clamped to min..max and the step (numbers), wrapped into range (choices), 0/1 (bools); saved to config/<id>.toml; then the mod's
-   on_config_changed callback runs on the calling thread unless the setting is restart. MT_OK, MT_ERR_UNKNOWN (no such setting), MT_ERR_STATE
-   (text through set_number, or the reverse) */
+   on_config_changed callback runs on the calling thread unless the setting is restart. An action (MT_SET_ACTION) keeps nothing: set_number
+   only runs the callback. MT_OK, MT_ERR_UNKNOWN (no such setting), MT_ERR_STATE (text through set_number, or the reverse) */
 int mt_setting_set_number(MtLoader *L, int mod, int i, double v);
 int mt_setting_set_text(MtLoader *L, int mod, int i, const char *v);         /* text, key, or a choice by its name */
 
