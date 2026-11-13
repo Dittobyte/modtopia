@@ -246,6 +246,7 @@ enum { MT_MOD_HAS_CODE = 1, MT_MOD_HAS_DATA = 2, MT_MOD_LAYEREDFS = 4, MT_MOD_GA
        MT_MOD_KIND_GUESSED = 32,     /* GAMEPLAY decided by the loader from a LayeredFS mod's files (see mt_loader_set_affects) */
        MT_MOD_HAS_PATCHES = 64,      /* patches/ against the game's own files */
        MT_MOD_NETWORK = 128,         /* its mod.toml names hosts it may reach (MtModInfo.network) */
+       MT_MOD_LOCAL = 256,           /* affects = "local": changes the game only for the player who has it; not GAMEPLAY, so Link Play does not ask for it */
        MT_MOD_HELD = 512 };          /* held back for this run (mt_loader_hold, MtOptions.allowed_code_only): off now, and as the player left it */
 typedef struct MtModInfo {
     const char *id, *name, *version, *authors, *description, *license;
@@ -266,7 +267,8 @@ int mt_loader_count(MtLoader *L);
 const MtModInfo *mt_loader_info(MtLoader *L, int i);                 /* NULL out of range */
 int mt_loader_find(MtLoader *L, const char *id);                     /* its index, -1 when none */
 
-/* The player's choices, saved at once to mods/modtopia.toml (0, or -1 when it cannot be written); they take effect at the next start */
+/* The player's choices, saved at once to mods/modtopia.toml (0, or -1 when it cannot be written); they take effect at the next start.
+   A mod with enabled = false in its mod.toml is off until the player switches it on, only while it is not in the player's order */
 int mt_loader_set_enabled(MtLoader *L, const char *id, int on);
 int mt_loader_move(MtLoader *L, const char *id, int delta);           /* earlier (-1) or later (+1) in the player's order; MT_ERR_STATE at an end */
 int mt_loader_save_list(MtLoader *L);
@@ -290,6 +292,7 @@ typedef struct MtSettingInfo {
     double min, max, step;      /* numbers */
     int nchoices;
     const char *const *choices; /* choices */
+    int hidden;                 /* an advanced setting: a menu leaves it out; it is stored and read like any other */
 } MtSettingInfo;
 int mt_setting_count(MtLoader *L, int mod);
 const MtSettingInfo *mt_setting_info(MtLoader *L, int mod, int i);

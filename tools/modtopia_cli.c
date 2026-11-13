@@ -58,9 +58,10 @@ static char *plan_json(MtLoader *L, const char *game) {
         mt_buf_str(&b, ", \"source\": "), json_str(&b, m->source);
         mt_buf_fmt(&b, ", \"state\": \"%s\", \"enabled\": %s, \"order\": %d", state_name(m->state), m->enabled ? "true" : "false", m->load_index);
         mt_buf_fmt(&b, ", \"kind_guessed\": %s", m->flags & MT_MOD_KIND_GUESSED ? "true" : "false");
-        mt_buf_fmt(&b, ", \"code\": %s, \"data\": %s, \"layeredfs\": %s, \"gameplay\": %s, \"new_code\": %s, \"held\": %s, \"hook_points\": %d",
+        mt_buf_fmt(&b, ", \"code\": %s, \"data\": %s, \"layeredfs\": %s, \"gameplay\": %s, \"local\": %s, \"new_code\": %s, \"held\": %s, \"hook_points\": %d",
                    m->flags & MT_MOD_HAS_CODE ? "true" : "false", m->flags & MT_MOD_HAS_DATA ? "true" : "false", m->flags & MT_MOD_LAYEREDFS ? "true" : "false",
-                   m->flags & MT_MOD_GAMEPLAY ? "true" : "false", m->flags & MT_MOD_NEW_CODE ? "true" : "false", m->flags & MT_MOD_HELD ? "true" : "false", m->hook_points);
+                   m->flags & MT_MOD_GAMEPLAY ? "true" : "false", m->flags & MT_MOD_LOCAL ? "true" : "false", m->flags & MT_MOD_NEW_CODE ? "true" : "false",
+                   m->flags & MT_MOD_HELD ? "true" : "false", m->hook_points);
         mt_buf_str(&b, ", \"sha256\": "), json_str(&b, m->sha256);
         mt_buf_str(&b, ", \"message\": "), json_str(&b, m->message);
         mt_buf_str(&b, "}");
@@ -89,7 +90,7 @@ static void print_list(MtLoader *L) {
     for (int i = 0; i < n; i++) {
         const MtModInfo *m = mt_loader_info(L, i);
         printf("%-6s %-24s %-10s %s%s%s%s%s%s%s\n", state_name(m->state), m->id, m->version, m->flags & MT_MOD_HAS_CODE ? "[code] " : "",
-               m->flags & MT_MOD_HAS_DATA ? "[data] " : "", m->flags & MT_MOD_LAYEREDFS ? "[LayeredFS] " : "", m->flags & MT_MOD_GAMEPLAY ? "[gameplay] " : "[visual] ",
+               m->flags & MT_MOD_HAS_DATA ? "[data] " : "", m->flags & MT_MOD_LAYEREDFS ? "[LayeredFS] " : "", m->flags & MT_MOD_GAMEPLAY ? "[gameplay] " : m->flags & MT_MOD_LOCAL ? "[local] " : "[visual] ",
                m->flags & MT_MOD_KIND_GUESSED ? "(guessed) " : "", m->flags & MT_MOD_NEW_CODE ? "[new code] " : "", m->flags & MT_MOD_HELD ? "[held] " : "");
         if (m->message[0]) printf("       %s\n", m->message);
     }
@@ -228,7 +229,10 @@ static int cmd_check(const char *path) {
         else if (mt_manifest_parse(text, &m, err, sizeof err)) printf("%s: %s\n", path, err);
         else {
             printf("%s %s (%s): mod.toml is valid; affects %s; %d dependencies, %d settings, hook points for %d game versions\n", m.id, m.version, m.name,
-                   m.gameplay ? "gameplay" : "visuals only", m.ndeps, m.nsettings, m.nhooks);
+                   m.gameplay ? "gameplay" : m.local ? "local (only for the player who has it)" : "visuals only", m.ndeps, m.nsettings, m.nhooks);
+            if (m.default_off) puts("  off until the player switches it on (enabled = false)");
+            for (int i = 0; i < m.nsettings; i++)
+                if (m.settings[i].info.hidden) printf("  setting %s is hidden from menus\n", m.settings[i].info.key);
             for (int i = 0; i < m.nhooks; i++) printf("  %s: %d hook points\n", m.hooks[i].game, m.hooks[i].n);
             for (int i = 0; i < m.network.n; i++) printf("  may reach %s\n", m.network.v[i]);
             mt_manifest_free(&m);

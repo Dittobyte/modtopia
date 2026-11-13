@@ -383,6 +383,7 @@ static void mod_code_and_data(MtLoader *L, Mod *m) {
         if (r.hit) mt_mod_message(m, MT_STATE_ERROR, "refused: a patch of it carries the game's own data, and a patch may carry only the change");
     }
     if (m->m.gameplay) m->info.flags |= MT_MOD_GAMEPLAY;
+    if (m->m.local) m->info.flags |= MT_MOD_LOCAL;
     if ((m->info.flags & MT_MOD_HAS_CODE) && m->sha) {
         int k = mt_strs_find(&L->known_ids, m->m.id);
         if (k < 0 || strcmp(L->known_shas.v[k], m->sha)) m->info.flags |= MT_MOD_NEW_CODE;
@@ -727,8 +728,10 @@ static void resolve(MtLoader *L) {
     /* the player's switches and order; the same id twice keeps the newer version */
     for (int i = 0; i < L->nmods; i++) {
         Mod *m = L->mods[i];
-        m->info.enabled = mt_strs_find(&L->disabled, m->m.id) < 0;
         m->order_pos = mt_strs_find(&L->player_order, m->m.id);
+        /* enabled = false counts only for a mod the player never had: one in their order was on, or was switched on by them,
+           so an update that adds enabled = false leaves it as it was */
+        m->info.enabled = mt_strs_find(&L->disabled, m->m.id) < 0 && (!m->m.default_off || m->order_pos >= 0);
         if (m->order_pos < 0) m->order_pos = INT_MAX;
         if (m->info.state != MT_STATE_OK) continue;
         for (int j = 0; j < i; j++) {
@@ -741,7 +744,11 @@ static void resolve(MtLoader *L) {
     for (int i = 0; i < L->nmods; i++) {
         Mod *m = L->mods[i];
         if (m->info.state != MT_STATE_OK) continue;
-        if (!m->info.enabled) { mt_mod_message(m, MT_STATE_OFF, "switched off"); continue; }
+        if (!m->info.enabled) {
+            int never = m->m.default_off && mt_strs_find(&L->disabled, m->m.id) < 0;   /* the player never had it on */
+            mt_mod_message(m, MT_STATE_OFF, never ? "off until you switch it on" : "switched off");
+            continue;
+        }
         check_mod(L, m);
     }
     for (int changed = 1; changed;) {   /* a mod that fails can take its dependents with it */
@@ -1047,11 +1054,11 @@ int mt_loader_scan(MtLoader *L) {
     build_plan(L);
     overlay_build(L);
     for (int i = 0; i < L->nmods; i++) mt_info_refresh(L->mods[i]);
-    /* new mods join the player's order at its end, so the list file shows everything */
+    /* new mods that load join the player's order at its end, saved at once: a later enabled = false reads the order to know the player has the mod */
     int added = 0;
     for (int i = 0; i < L->norder; i++)
         if (mt_strs_find(&L->player_order, L->order[i]->m.id) < 0) mt_strs_add(&L->player_order, L->order[i]->m.id), added = 1;
-    (void)added;
+    if (added && !L->allowed_code_only) mt_loader_save_list(L);   /* a held run writes nothing; the next full run saves them */
     if (L->allowed_code_only) {   /* after the plan and the player's order, which a held mod stays in */
         for (int i = 0; i < L->nmods; i++)
             if ((L->mods[i]->info.flags & MT_MOD_HAS_CODE) && (L->mods[i]->info.flags & MT_MOD_NEW_CODE)) hold_mod(L->mods[i], NULL);

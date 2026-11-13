@@ -78,12 +78,15 @@ icon.png, README.md, LICENSE
 `mod.toml` fields:
 - **Identity:** `id` (lowercase, unique), `name`, `version` (semver), `authors`, `description`, `license`, `homepage`, `icon`.
 - **Fit:** `loader` (version range of the loader API), `game` (game versions supported, e.g. `["2.0.1", "1.0.5"]`), `platforms` (if not all).
-- **Kind:** `affects = "gameplay"` or `"visual"`. Gameplay mods count for Link Play (§12); visual-only ones, such as textures or UI, don't.
+- **Kind:** `affects = "gameplay"`, `"visual"` or `"local"`. Gameplay mods count for Link Play (§12); visual-only ones, such as textures or UI, don't.
+  A **local** mod changes the game only for the player who has it (their own movement, their own menus), so it doesn't count either.
   **v0:** a mod that leaves it out counts as gameplay, the safe side for Link Play.
+- **Switch:** `enabled = false` makes a mod off until the player switches it on (default `true`). The player's choice, on or off, wins and is
+  kept in `mods/modtopia.toml` (`disabled = [...]`). It counts only for a mod the player does not have yet (not in `order`).
 - **Dependencies:** `[[dependencies]]` with `id`, `version` range, `required` (true or false), and `order` (`before` or `after`).
 - **Entry:** for code mods, the native entry point's name (default `mod_init`).
 - **Settings:** each option's key, type (bool, number with range, choice, text, key), default and label, so every launcher can draw the mod's
-  switches without running it (§11).
+  switches without running it (§11). `hidden = true` marks an advanced option that menus leave out.
 - **Hook points, per game version** (`[[hooks."2.0.1"]]`, `[[hooks."1.0.5"]]`): each has a `name`, its target and its kind (§8):
   - **v0:** the code registers its handler by the point's `name`, so one library serves every game version its manifest covers;
   - the target is a mapped name (with an optional `offset` into the function), or a module (`main` or `sdk`) plus an offset;
@@ -214,7 +217,7 @@ so.
 
 Each mod declares its options (bool, number with range, choice, text, key) with defaults in `config.toml`. The player's values live in
 `config/<id>.toml` beside the build. **v0:** the options are declared in `mod.toml` (`[[settings]]`). The **Mods** tab in F1 (and the builder's Mods page) lists mods and edits their options. Options marked
-`restart` take effect at the next start.
+`restart` take effect at the next start. Options marked `hidden` are not listed in menus; they are still stored in `config/<id>.toml` and read like any other.
 
 ## 12. Link Play
 
@@ -223,7 +226,7 @@ Like Forge's network version check:
   - sorted, so the players' load orders don't matter;
   - each added with the co-op module's `coop_mods_add`, after the host's own features (Interact everywhere, Story co-op). Pokopia Native already has one, used for Interact
   everywhere. Players with different gameplay mods are refused, with a message naming what differs.
-- **Visual** mods never block a session.
+- **Visual** and **local** mods never block a session.
 - Mods can open a **mod channel** over Link Play, to send their own messages between players' games.
 
 ## 13. The mod template (MDK)
