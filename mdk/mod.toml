@@ -7,7 +7,8 @@ description = "Logs a hello every few hundred frames."
 license = "MIT"
 loader = ">=0.1.0 <1.0.0"      # the Modtopia versions it works with
 game = ["2.0.1", "1.0.5"]      # the game versions it works with
-affects = "visual"             # "gameplay" if it changes what happens in the game (it then counts for Link Play)
+affects = "visual"             # "gameplay" if it changes what happens in the game (it then counts for Link Play); "local" if only you are changed
+# enabled = false              # optional: off until the player switches it on
 
 [[settings]]
 key = "every"

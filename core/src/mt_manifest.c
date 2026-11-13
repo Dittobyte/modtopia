@@ -50,6 +50,7 @@ static int parse_setting(const MtToml *t, MtSetting *s, char *err, size_t errn) 
     i->label = mt_strdup(mt_toml_str(t, "label", key));
     i->description = mt_strdup(mt_toml_str(t, "description", ""));
     i->restart = mt_toml_bool(t, "restart", 0);
+    i->hidden = mt_toml_bool(t, "hidden", 0);
     MtToml *def = mt_toml_get(t, "default");
     if (!strcmp(type, "bool")) {
         i->type = MT_SET_BOOL;
@@ -156,8 +157,12 @@ int mt_manifest_parse(const char *text, MtManifest *m, char *err, size_t errn) {
     for (int i = 0; i < m->network.n; i++)
         if (!mt_net_host_valid(m->network.v[i])) { bad(err, errn, "'network' names hosts only, like \"stats.example.org\": '%s' is not one", m->network.v[i]); goto out; }
     const char *affects = mt_toml_str(t, "affects", "gameplay");
-    if (strcmp(affects, "gameplay") && strcmp(affects, "visual")) { bad(err, errn, "affects must be \"gameplay\" or \"visual\""); goto out; }
+    if (strcmp(affects, "gameplay") && strcmp(affects, "visual") && strcmp(affects, "local")) { bad(err, errn, "affects must be \"gameplay\", \"visual\" or \"local\""); goto out; }
     m->gameplay = !strcmp(affects, "gameplay");
+    m->local = !strcmp(affects, "local");
+    MtToml *en = mt_toml_get(t, "enabled");
+    if (en && en->type != MT_T_BOOL) { bad(err, errn, "'enabled' must be true or false"); goto out; }
+    m->default_off = en && !en->b;
 
     MtToml *deps = mt_toml_get(t, "dependencies");
     if (deps) {

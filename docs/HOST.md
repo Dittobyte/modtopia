@@ -115,7 +115,7 @@ layout (N, Z, C, V in bits 31..28).
 6. **Once a game frame, on the game's thread** (at its present): `mt_loader_frame(L)`. FrameStart, then AreaEntered and SaveLoaded from the
    mappings' `[core] area`.
 7. **After the game commits its save:** `mt_loader_save_written(L)`.
-8. **For Link Play:** `mt_loader_gameplay_mods(L, fn, user)` gives each gameplay mod's `id@version`. Sort them, then add each to the session's
+8. **For Link Play:** `mt_loader_gameplay_mods(L, fn, user)` gives each gameplay mod's `id@version` (mods with `affects = "local"` or `"visual"` are left out). Sort them, then add each to the session's
    mods fingerprint with the co-op module's `coop_mods_add`, after the host's own features. Two hosts then refuse the same mismatches.
 
 ## 4. Hook points: what the host must build
@@ -151,7 +151,7 @@ layout (N, Z, C, V in bits 31..28).
 | File | What |
 |---|---|
 | `mods/` | what the player put in |
-| `mods/modtopia.toml` | the player's order and switches (the core writes it) |
+| `mods/modtopia.toml` | the player's order and switches, `disabled` and `enabled` (the core writes it) |
 | `mods/.modtopia/` | unpacked packages; `known-code.toml`: code the player has allowed |
 | `config/<id>.toml` | each mod's settings (the core writes it) |
 

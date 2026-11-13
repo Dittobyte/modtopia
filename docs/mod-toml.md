@@ -20,7 +20,8 @@ the mod fits, what it needs, its settings and its hook points all come from here
 | `loader` | | the Modtopia versions it works with, a range: `">=0.1.0 <1.0.0"`, `"^0.1"` |
 | `game` | | the game versions it works with: `["2.0.1", "1.0.5"]`. Left out: any. Another version turns it off with a message |
 | `platforms` | | `["windows-x64", "linux-x64", "macos-arm64"]`. Left out: all |
-| `affects` | | `"gameplay"` (the default) or `"visual"`. Gameplay mods count for Link Play: players need the same ones |
+| `affects` | | `"gameplay"` (the default), `"visual"` or `"local"`. Gameplay mods count for Link Play: players need the same ones. `"local"` is for a mod that changes the game only for the player who has it (their own movement, their own menus): other players don't need it, so it never counts for Link Play |
+| `enabled` | | `false`: the mod is off until the player switches it on (the default is `true`). What the player chose, on or off, wins and is kept |
 | `network` | | The hosts the mod may reach, like `["stats.example.org"]`: names only, no `https://`, port or path. Mod lists show them to the player, and the mod's requests (`net_request`, API 0.4) go nowhere else. Without it the mod has no network call |
 
 **Ranges:**
@@ -42,6 +43,7 @@ order = "after"       # load after it (the default), "before" it, or "none"
 
 - A required dependency that is missing, switched off or at a version outside the range turns the mod off, and the message names it.
 - Mods load dependencies first, then in the player's order (F1 or `mods/modtopia.toml`).
+- A mod with `enabled = false` that the player has never switched on is off, and mod lists say "off until you switch it on".
 - Before/after loops are an error.
 
 ## Code
@@ -75,7 +77,8 @@ lists show the kind and "(guessed)". The player can decide in `mods/modtopia.tom
 "fs-my-translation" = "visual"
 ```
 
-The command line does the same: `modtopia affects <mods> fs-my-translation visual` (or `gameplay`, or `auto` for the loader's guess).
+The command line does the same: `modtopia affects <mods> fs-my-translation visual` (or `gameplay`, or `auto` for the loader's guess). Only
+`gameplay` and `visual` are accepted here: `local` is for a mod's own `mod.toml`.
 
 ## Settings
 
@@ -90,6 +93,7 @@ default = 1.5
 label = "Run speed"
 description = "How fast you run."   # optional, shown as a hint
 restart = false         # true: a change takes effect at the next start
+hidden = false          # true: an advanced setting that menus leave out
 ```
 
 - `int` and `float` are other names for `number`: the same kind of setting, with a range. A number needs `min` and `max`; `step` is optional, and
@@ -97,6 +101,21 @@ restart = false         # true: a change takes effect at the next start
 - `choice` needs `choices = ["a", "b"]` and a `default` that is one of them.
 - The player's values live in `config/<id>.toml`, written by the game's F1 menu and the launchers.
 - A value outside the range is clamped; a wrong type falls back to the default with a warning.
+- A `hidden` setting is kept in `config/<id>.toml`, read, clamped and defaulted like any other; menus and launchers don't list it. A player
+  can still edit the file.
+
+## The player's switches
+
+`mods/modtopia.toml` holds the player's order and switches:
+
+```toml
+order = ["base", "my_mod"]
+disabled = ["old_mod"]          # switched off
+```
+
+- A mod is on unless it is in `disabled`, or it says `enabled = false` and is not in `order`.
+- `enabled = false` counts only the first time: a mod the player already has is in `order` (the core adds new mods that load and
+  saves the file), so an update that adds `enabled = false` does not switch it off.
 
 ## Hook points
 

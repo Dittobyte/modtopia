@@ -37,6 +37,8 @@ typedef struct MtManifest {
     MtStrs games, platforms;
     MtStrs network;  /* the hosts it may reach (API 0.4) */
     int gameplay;    /* affects = "gameplay" */
+    int local;       /* affects = "local": only the player who has it is changed, so Link Play does not ask for it */
+    int default_off; /* enabled = false: off until the player switches it on */
     MtDep *deps;
     int ndeps;
     MtSetting *settings;

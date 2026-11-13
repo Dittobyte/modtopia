@@ -199,6 +199,13 @@ static void test_manifest(void) {
     CHECK(m.nsettings == 2 && m.settings[0].def_num == 1.5 && m.settings[1].def_num == 1);
     CHECK(m.nhooks == 1 && m.hooks[0].n == 1 && m.hooks[0].h[0].word == 0xd503237f && m.hooks[0].h[0].kind == MT_HOOK_TAKE_OVER);
     CHECK(m.network.n == 0);
+    CHECK(!m.local && !m.default_off && !m.settings[0].info.hidden);
+    mt_manifest_free(&m);
+    CHECK(!mt_manifest_parse("id = \"loc\"\nversion = \"1.0.0\"\naffects = \"local\"\nenabled = false\n"
+                             "[[settings]]\nkey = \"adv\"\ntype = \"bool\"\nhidden = true\n[[settings]]\nkey = \"shown\"\ntype = \"bool\"\n", &m, err, sizeof err));
+    CHECK(m.local && !m.gameplay && m.default_off && m.settings[0].info.hidden == 1 && m.settings[1].info.hidden == 0);
+    mt_manifest_free(&m);
+    CHECK(!mt_manifest_parse("id = \"on_ok\"\nversion = \"1.0.0\"\nenabled = true\n", &m, err, sizeof err) && !m.default_off);
     mt_manifest_free(&m);
     {   /* the network's addresses: https to a named host only; http for localhost alone; no user@host tricks */
         MtStrs hosts = {0};
@@ -216,6 +223,7 @@ static void test_manifest(void) {
         {"id = \"Bad\"\nversion = \"1.0.0\"\n", "lowercase"},
         {"id = \"ok\"\nversion = \"1.0\"\n", "semantic version"},
         {"id = \"ok\"\nversion = \"1.0.0\"\naffects = \"both\"\n", "affects"},
+        {"id = \"ok\"\nversion = \"1.0.0\"\nenabled = \"no\"\n", "enabled"},
         {"id = \"ok\"\nversion = \"1.0.0\"\n[[hooks.\"2.0.1\"]]\nname = \"h\"\ntarget = \"main+0x10\"\nkind = \"observe\"\n", "instruction word"},
         {"id = \"ok\"\nversion = \"1.0.0\"\n[[hooks.\"2.0.1\"]]\nname = \"h\"\ntarget = \"F\"\nkind = \"maybe\"\n", "kind must be"},
         {"id = \"ok\"\nversion = \"1.0.0\"\n[[hooks.\"2.0.1\"]]\nname = \"h\"\ntarget = \"F\"\noffset = 8\nword = 1\nkind = \"replace\"\n", "entry"},
@@ -232,6 +240,69 @@ static void test_manifest(void) {
         CHECK(rc == -1 && strstr(err, bad[i][1]));
         if (rc != -1 || !strstr(err, bad[i][1])) fprintf(stderr, "  case %d: %s\n", i, err);
     }
+}
+
+/* ---------------------------------------------------------------- enabled = false and affects = "local" */
+static const MtModInfo *info(MtLoader *L, const char *id);
+static void gp_count(void *user, const char *id_at_version) { (*(int *)user)++; (void)id_at_version; }
+static void gp_find(void *user, const char *id_at_version) { if (!strcmp(id_at_version, "loc_mod@1.0.0")) (*(int *)user)++; }
+
+static void test_default_off(void) {
+    put("dflt/mods/loc_mod/mod.toml", "id = \"loc_mod\"\nversion = \"1.0.0\"\naffects = \"local\"\nenabled = false\n");
+    put("dflt/mods/plain_mod/mod.toml", "id = \"plain_mod\"\nversion = \"1.0.0\"\n");
+    put("dflt/mods/modtopia.toml", "order = [\"plain_mod\"]\ndisabled = []\n");
+    char *mods = wpath("dflt/mods"), *list = wpath("dflt/mods/modtopia.toml");
+    MtOptions o = {mods, NULL, NULL, NULL, 1, 0};
+    MtLoader *L = mt_loader_new(&o, NULL);
+    CHECK(!mt_loader_scan(L));
+    const MtModInfo *i;
+    CHECK((i = info(L, "loc_mod")) && i->state == MT_STATE_OFF && !i->enabled && strstr(i->message, "off until you switch it on"));
+    CHECK(i && (i->flags & MT_MOD_LOCAL) && !(i->flags & MT_MOD_GAMEPLAY));
+    CHECK((i = info(L, "plain_mod")) && i->state == MT_STATE_OK && i->enabled && (i->flags & MT_MOD_GAMEPLAY) && !(i->flags & MT_MOD_LOCAL));
+    CHECK(!mt_loader_set_enabled(L, "plain_mod", 1));
+    char *text = mt_read_file(list, NULL);
+    CHECK(text && !strstr(text, "loc_mod"));   /* a mod that starts off joins the order only when the player switches it on */
+    free(text);
+    /* switched on: saved, and kept by a new loader; local, so not in the Link Play list */
+    CHECK(!mt_loader_set_enabled(L, "loc_mod", 1));
+    text = mt_read_file(list, NULL);
+    CHECK(text && strstr(text, "disabled = []") && strstr(text, "\"loc_mod\"]"));
+    free(text);
+    mt_loader_free(L);
+    L = mt_loader_new(&o, NULL);
+    mt_loader_scan(L);
+    CHECK((i = info(L, "loc_mod")) && i->state == MT_STATE_OK && i->enabled && (i->flags & MT_MOD_LOCAL));
+    int n = 0, found = 0;
+    CHECK(mt_loader_gameplay_mods(L, gp_count, &n) == 1 && n == 1);   /* plain_mod only */
+    CHECK(mt_loader_gameplay_mods(L, gp_find, &found) == 1 && found == 0);
+    /* switched off again: saved as a switch-off */
+    CHECK(!mt_loader_set_enabled(L, "loc_mod", 0));
+    text = mt_read_file(list, NULL);
+    CHECK(text && strstr(text, "disabled = [\"loc_mod\"]"));
+    free(text);
+    mt_loader_free(L);
+    L = mt_loader_new(&o, NULL);
+    mt_loader_scan(L);
+    CHECK((i = info(L, "loc_mod")) && i->state == MT_STATE_OFF && !i->enabled && strstr(i->message, "switched off"));
+    /* and on once more after that */
+    CHECK(!mt_loader_set_enabled(L, "loc_mod", 1));
+    mt_loader_free(L);
+    L = mt_loader_new(&o, NULL);
+    mt_loader_scan(L);
+    CHECK((i = info(L, "loc_mod")) && i->state == MT_STATE_OK && i->enabled);
+    CHECK(mt_loader_set_affects(L, "loc_mod", "local") == MT_ERR_UNKNOWN);   /* the player's override stays gameplay or visual */
+    mt_loader_free(L);
+    /* a mod the player already has (its first scan saved the order): an update that adds enabled = false leaves it on */
+    put("dflt/mods/new_mod/mod.toml", "id = \"new_mod\"\nversion = \"1.0.0\"\n");
+    L = mt_loader_new(&o, NULL);
+    mt_loader_scan(L);
+    mt_loader_free(L);
+    put("dflt/mods/new_mod/mod.toml", "id = \"new_mod\"\nversion = \"1.1.0\"\nenabled = false\n");
+    L = mt_loader_new(&o, NULL);
+    mt_loader_scan(L);
+    CHECK((i = info(L, "new_mod")) && i->state == MT_STATE_OK && i->enabled);
+    mt_loader_free(L);
+    free(mods), free(list);
 }
 
 /* ---------------------------------------------------------------- the loader without a game (what a launcher's plan sees) */
@@ -399,15 +470,18 @@ static void test_config(void) {
                                   "[[settings]]\nkey = \"on\"\ntype = \"bool\"\ndefault = true\n"
                                   "[[settings]]\nkey = \"speed\"\ntype = \"number\"\nmin = 0\nmax = 10\nstep = 0.5\ndefault = 2\n"
                                   "[[settings]]\nkey = \"mode\"\ntype = \"choice\"\nchoices = [\"slow\", \"fast\"]\ndefault = \"slow\"\n"
-                                  "[[settings]]\nkey = \"who\"\ntype = \"text\"\ndefault = \"me\"\n");
-    put("cfg/config/conf.toml", "speed = 99\nmode = \"fast\"\nwho = 5\n");
+                                  "[[settings]]\nkey = \"who\"\ntype = \"text\"\ndefault = \"me\"\n"
+                                  "[[settings]]\nkey = \"adv\"\ntype = \"number\"\nmin = 0\nmax = 5\ndefault = 1\nhidden = true\n");
+    put("cfg/config/conf.toml", "speed = 99\nmode = \"fast\"\nwho = 5\nadv = 9\n");
     char *mods = wpath("cfg/mods");
     MtOptions o = {mods, NULL, NULL, NULL, 1, 0};
     MtLoader *L = mt_loader_new(&o, NULL);
     mt_loader_scan(L);
     int m = mt_loader_find(L, "conf");
-    CHECK(m >= 0 && mt_setting_count(L, m) == 4);
+    CHECK(m >= 0 && mt_setting_count(L, m) == 5);
     CHECK(mt_setting_get_number(L, m, 0) == 1);
+    CHECK(mt_setting_info(L, m, 4)->hidden == 1 && mt_setting_info(L, m, 1)->hidden == 0);   /* a menu leaves it out; it is read and clamped as any */
+    CHECK(mt_setting_get_number(L, m, 4) == 5);
     CHECK(mt_setting_get_number(L, m, 1) == 10);   /* clamped */
     char v[64];
     mt_setting_get_text(L, m, 2, v, sizeof v);
@@ -774,6 +848,7 @@ static void test_hold(void) {
     /* allowed_code_only: held inside the scan, so the overlay is right at once; nothing is written */
     MtOptions only = o;
     only.allowed_code_only = 1;
+    mt_remove_file(list);   /* the full runs above saved the order */
     L = mt_loader_new(&only, &be);
     CHECK(!mt_loader_scan(L));
     CHECK(mt_loader_overlay_count(L) == 2 && !overlay_has(L, "new_mod"));
@@ -798,9 +873,9 @@ static void test_hold(void) {
     mt_loader_free(L);
     /* mt_loader_hold on a named mod, with the player's list in place: the same bytes afterwards */
     put("hold/mods/modtopia.toml", "order = [\"wants_new\", \"new_mod\"]\ndisabled = [\"nobody\"]\n");
-    char *before = mt_read_file(list, NULL);
     L = mt_loader_new(&o, &be);
-    CHECK(!mt_loader_scan(L));
+    CHECK(!mt_loader_scan(L));   /* the scan adds needs_new to the order */
+    char *before = mt_read_file(list, NULL);
     CHECK(mt_loader_hold(L, "nobody", "x") == MT_ERR_UNKNOWN);
     CHECK((i = info(L, "new_mod")) && i->state == MT_STATE_OK && mt_loader_overlay_count(L) == 4);
     CHECK(mt_loader_hold(L, "new_mod", "the player has not said yes yet") == MT_OK);
@@ -993,6 +1068,7 @@ int main(void) {
     test_manifest();
     test_png();
     test_resolve();
+    test_default_off();
     test_config();
     test_runtime();
     test_hold();

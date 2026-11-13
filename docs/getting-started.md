@@ -8,7 +8,8 @@ with Modtopia installed to try it in.
 Copy [`mdk/`](../mdk/) to a folder of your own (or make a GitHub repository from it). In `mod.toml`, change:
 - `id`: unique, and never changed once published;
 - `name`, `authors`, `description`;
-- `affects`: `"visual"` if it changes nothing other players would notice, `"gameplay"` otherwise.
+- `affects`: `"visual"` if it changes nothing other players would notice, `"local"` if it changes the game only for you (your own movement or menus),
+  `"gameplay"` otherwise.
 
 ## 2. Build it
 
