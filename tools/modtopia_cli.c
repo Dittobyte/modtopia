@@ -1,6 +1,7 @@
 /* modtopia: the loader core on the command line, for launchers, builders and mod authors. MIT.
  *
- *   modtopia list    <mods dir> [--game V] [--build-id ID] [--mappings DIR] [--json]
+ *   modtopia list    <mods dir> [--game V] [--build-id ID] [--mappings DIR] [--json] [--allowed-code-only]
+ *                    --allowed-code-only: shows what a host that holds code the player has not allowed would run (those mods: "held")
  *   modtopia plan    <mods dir> --game V [--build-id ID] [--mappings DIR] [--out hooks.tsv] [--json plan.json]
  *                    the hook points the recompiler builds in, and their hash (printed: "hash <hex>", empty when there are none)
  *   modtopia enable  <mods dir> <id>        modtopia disable <mods dir> <id>
@@ -57,9 +58,9 @@ static char *plan_json(MtLoader *L, const char *game) {
         mt_buf_str(&b, ", \"source\": "), json_str(&b, m->source);
         mt_buf_fmt(&b, ", \"state\": \"%s\", \"enabled\": %s, \"order\": %d", state_name(m->state), m->enabled ? "true" : "false", m->load_index);
         mt_buf_fmt(&b, ", \"kind_guessed\": %s", m->flags & MT_MOD_KIND_GUESSED ? "true" : "false");
-        mt_buf_fmt(&b, ", \"code\": %s, \"data\": %s, \"layeredfs\": %s, \"gameplay\": %s, \"new_code\": %s, \"hook_points\": %d",
+        mt_buf_fmt(&b, ", \"code\": %s, \"data\": %s, \"layeredfs\": %s, \"gameplay\": %s, \"new_code\": %s, \"held\": %s, \"hook_points\": %d",
                    m->flags & MT_MOD_HAS_CODE ? "true" : "false", m->flags & MT_MOD_HAS_DATA ? "true" : "false", m->flags & MT_MOD_LAYEREDFS ? "true" : "false",
-                   m->flags & MT_MOD_GAMEPLAY ? "true" : "false", m->flags & MT_MOD_NEW_CODE ? "true" : "false", m->hook_points);
+                   m->flags & MT_MOD_GAMEPLAY ? "true" : "false", m->flags & MT_MOD_NEW_CODE ? "true" : "false", m->flags & MT_MOD_HELD ? "true" : "false", m->hook_points);
         mt_buf_str(&b, ", \"sha256\": "), json_str(&b, m->sha256);
         mt_buf_str(&b, ", \"message\": "), json_str(&b, m->message);
         mt_buf_str(&b, "}");
@@ -87,9 +88,9 @@ static void print_list(MtLoader *L) {
     if (!n) { puts("no mods"); return; }
     for (int i = 0; i < n; i++) {
         const MtModInfo *m = mt_loader_info(L, i);
-        printf("%-6s %-24s %-10s %s%s%s%s%s%s\n", state_name(m->state), m->id, m->version, m->flags & MT_MOD_HAS_CODE ? "[code] " : "",
+        printf("%-6s %-24s %-10s %s%s%s%s%s%s%s\n", state_name(m->state), m->id, m->version, m->flags & MT_MOD_HAS_CODE ? "[code] " : "",
                m->flags & MT_MOD_HAS_DATA ? "[data] " : "", m->flags & MT_MOD_LAYEREDFS ? "[LayeredFS] " : "", m->flags & MT_MOD_GAMEPLAY ? "[gameplay] " : "[visual] ",
-               m->flags & MT_MOD_KIND_GUESSED ? "(guessed) " : "", m->flags & MT_MOD_NEW_CODE ? "[new code] " : "");
+               m->flags & MT_MOD_KIND_GUESSED ? "(guessed) " : "", m->flags & MT_MOD_NEW_CODE ? "[new code] " : "", m->flags & MT_MOD_HELD ? "[held] " : "");
         if (m->message[0]) printf("       %s\n", m->message);
     }
 }
@@ -235,7 +236,7 @@ static int cmd_check(const char *path) {
         }
         free(text);
     } else {
-        MtOptions o = {mods, NULL, NULL, NULL, 1};
+        MtOptions o = {mods, NULL, NULL, NULL, 1, 0};
         char *copy = mt_path_join(mods, mt_path_base(path));
         size_t n;
         char *d = mt_read_file(path, &n);
@@ -289,7 +290,7 @@ int main(int argc, char **argv) {
         return !strcmp(cmd, "diff") ? cmd_diff(argv[2], argv[3], argv[4]) : cmd_patch(argv[2], argv[3], argv[4]);
     }
     const char *mods = argv[2], *game = NULL, *build = NULL, *maps = NULL, *out = NULL, *json = NULL, *id = NULL, *dir = NULL;
-    int as_json = 0;
+    int as_json = 0, held_only = 0;
     const char *only = NULL;
     for (int i = 3; i < argc; i++) {
         const char *a = argv[i];
@@ -298,6 +299,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(a, "--mappings") && i + 1 < argc) maps = argv[++i];
         else if (!strcmp(a, "--out") && i + 1 < argc) out = argv[++i];
         else if (!strcmp(a, "--json") && !strcmp(cmd, "list")) as_json = 1;
+        else if (!strcmp(a, "--allowed-code-only") && !strcmp(cmd, "list")) held_only = 1;
         else if (!strcmp(a, "--json") && i + 1 < argc) json = argv[++i];
         else if (!strcmp(a, "--only") && i + 1 < argc && !strcmp(cmd, "trust")) only = argv[++i];
         else if (!id) id = a;
@@ -308,7 +310,7 @@ int main(int argc, char **argv) {
     be.host_name = "modtopia (command line)";
     be.game_version = game;
     be.game_build_id = build;
-    MtOptions o = {mods, NULL, NULL, maps, 1};
+    MtOptions o = {mods, NULL, NULL, maps, 1, held_only};
     MtLoader *L = mt_loader_new(&o, &be);
     int rc = 0;
     if (mt_loader_scan(L) && strcmp(cmd, "list") && strcmp(cmd, "plan")) { fprintf(stderr, "modtopia: no mods folder at %s\n", mods); mt_loader_free(L); return 1; }

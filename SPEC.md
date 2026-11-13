@@ -261,6 +261,8 @@ experimental) on macOS with Apple silicon.
 Code mods are native code with the player's rights, as in Forge; no loader can sandbox that. So:
 - The builder and F1 show which mods contain code.
 - A new or changed code mod is pointed out before it first runs.
+- A host can hold it for that run until the player has allowed it: its code is not loaded, its data and patches are left out with it, and the
+  mods that need it do not start. The other mods run as usual, and the player's own switch and the hook plan are not changed.
 - Package checksums are shown, so players can match them to the author's release.
 - Install only from sources you trust. A reviewed index can come later.
 

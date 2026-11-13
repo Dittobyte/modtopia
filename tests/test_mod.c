@@ -79,6 +79,10 @@ MT_EXPORT int test_counts(int what) {
     }
 }
 
+/* the entry of the hold tests' mods: one observe handler at the point called "pt" */
+MT_EXPORT int quiet_start(const MtHost *host, MtMod *mod) {
+    return host->hook(mod, "pt", observe, 0);
+}
 MT_EXPORT int start_here(const MtHost *host, MtMod *mod) {
     H = host;
     M = mod;

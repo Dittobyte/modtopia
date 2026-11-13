@@ -96,6 +96,16 @@ if(rc EQUAL 0)
   message(FATAL_ERROR "trust --only of a mod that is not there should fail")
 endif()
 
+# list --allowed-code-only: the new code (hello_events) is held, the allowed code (field_of_view) is not; the plan is the same
+run(${CLI} list ${M} --game 2.0.1 --mappings ${MAPPINGS} --allowed-code-only --json)
+if(NOT OUT_TEXT MATCHES "\"id\": \"hello_events\"[^\n]*\"state\": \"off\"[^\n]*\"held\": true" OR NOT OUT_TEXT MATCHES "\"id\": \"field_of_view\"[^\n]*\"held\": false")
+  message(FATAL_ERROR "list --allowed-code-only should hold hello_events and not field_of_view:\n${OUT_TEXT}")
+endif()
+run(${CLI} list ${M} --game 2.0.1 --mappings ${MAPPINGS} --allowed-code-only)
+if(NOT OUT_TEXT MATCHES "hello_events[^\n]*\\[held\\]")
+  message(FATAL_ERROR "list --allowed-code-only shows no [held]:\n${OUT_TEXT}")
+endif()
+
 # version: one line, for programs that call the tool
 run(${CLI} version)
 if(NOT OUT_TEXT MATCHES "^modtopia [0-9]+\\.[0-9]+\\.[0-9]+")

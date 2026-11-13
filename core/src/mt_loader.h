@@ -45,6 +45,7 @@ struct MtMod {
     void *cfg_user;
     void *lib;
     int order_pos;       /* the player's order (mods/modtopia.toml), INT_MAX when not listed */
+    int held;            /* held back this run: 1 by mt_loader_hold, 2 for a mod that needs a held one (its points stay in the plan) */
 };
 typedef struct MtMod Mod;
 int mt_net_request(MtMod *m, const char *method, const char *url, const char *body, MtNetFn done, void *user);
@@ -66,6 +67,7 @@ struct MtLoader {
     MtBackend be;
     char *mods_dir, *config_dir, *cache_dir, *mappings_dir;
     int no_code;
+    int allowed_code_only;   /* hold every code mod whose code the player has not allowed (mt_loader_scan) */
     Mod **mods;
     int nmods;
     Mod **order;

@@ -291,7 +291,7 @@ static void test_resolve(void) {
     MtBackend be = {.size = sizeof be};
     be.game_version = "2.0.1";
     be.platform = "testos-x64";
-    MtOptions o = {mods, NULL, NULL, maps, 1};
+    MtOptions o = {mods, NULL, NULL, maps, 1, 0};
     MtLoader *L = mt_loader_new(&o, &be);
     CHECK(!mt_loader_scan(L));
     const MtModInfo *i;
@@ -402,7 +402,7 @@ static void test_config(void) {
                                   "[[settings]]\nkey = \"who\"\ntype = \"text\"\ndefault = \"me\"\n");
     put("cfg/config/conf.toml", "speed = 99\nmode = \"fast\"\nwho = 5\n");
     char *mods = wpath("cfg/mods");
-    MtOptions o = {mods, NULL, NULL, NULL, 1};
+    MtOptions o = {mods, NULL, NULL, NULL, 1, 0};
     MtLoader *L = mt_loader_new(&o, NULL);
     mt_loader_scan(L);
     int m = mt_loader_find(L, "conf");
@@ -575,7 +575,7 @@ static void test_runtime(void) {
     be.net_request = t_net;
     be.audio_write = t_snd_write, be.audio_queued = t_snd_queued, be.audio_clear = t_snd_clear;
     be.notify_image = t_notify_image;
-    MtOptions o = {mods, NULL, NULL, maps, 0};
+    MtOptions o = {mods, NULL, NULL, maps, 0, 0};
     MtLoader *L = g_run = mt_loader_new(&o, &be);
     CHECK(!mt_loader_scan(L));
     const MtModInfo *i = info(L, "test_mod");
@@ -689,6 +689,138 @@ static void test_runtime(void) {
     CHECK((i = info(L, "test_mod")) && !(i->flags & MT_MOD_NEW_CODE));
     mt_loader_free(L);
     free(mods), free(maps), free(dl), free(dst), free(bytes), free(lib);
+}
+
+/* ---------------------------------------------------------------- code the player has not allowed: held for one run */
+static int g_size_calls;
+static int64_t t_file_size(void *u, const char *p) { g_size_calls++; return -1; }
+static int64_t t_file_read(void *u, const char *p, uint64_t off, void *buf, uint64_t n) { return -1; }
+static void t_quiet_log(void *u, int level, const char *line) {}
+static void gameplay_count(void *u, const char *s) { (*(int *)u)++; }
+static int overlay_has(MtLoader *L, const char *id) {
+    for (int k = 0; k < mt_loader_overlay_count(L); k++)
+        if (!strcmp(mt_loader_overlay_mod(L, k), id)) return 1;
+    return 0;
+}
+static void hold_code_mod(const char *id, const char *point, const char *lib, size_t n, const char *libname) {
+    char *rel = mt_fmt("hold/mods/%s/bin/%s", id, mt_platform()), *dst = wpath(rel), *f = mt_path_join(dst, libname);
+    mt_mkdirs(dst);
+    CHECK(!mt_write_file(f, lib, n));
+    free(rel), free(dst), free(f);
+    char *toml = mt_fmt("id = \"%s\"\nversion = \"1.0.0\"\nentry = \"quiet_start\"\n[[hooks.\"2.0.1\"]]\nname = \"pt\"\ntarget = \"main+%s\"\nword = 0\nkind = \"observe\"\n",
+                        id, point);
+    char *tp = mt_fmt("hold/mods/%s/mod.toml", id), *ap = mt_fmt("hold/mods/%s/assets/ui/%s.txt", id, id);
+    put(tp, toml), put(ap, id);
+    free(toml), free(tp), free(ap);
+}
+/* what both ways of holding share: allowed_mod runs; new_mod and what needs it do not; the plan is as without the hold */
+static void hold_checks(MtLoader *L, const char *why, int plan_n, const char *plan_hash) {
+    const MtModInfo *i;
+    CHECK((i = info(L, "allowed_mod")) && i->state == MT_STATE_OK && !(i->flags & MT_MOD_HELD) && !(i->flags & MT_MOD_NEW_CODE));
+    CHECK((i = info(L, "new_mod")) && i->state == MT_STATE_OFF && (i->flags & MT_MOD_HELD) && (i->flags & MT_MOD_NEW_CODE) && i->enabled && i->load_index < 0);
+    if (i) CHECKS(i->message, why);
+    CHECK((i = info(L, "needs_new")) && i->state == MT_STATE_OFF && !(i->flags & MT_MOD_HELD) && i->enabled && strstr(i->message, "needs new_mod"));
+    CHECK((i = info(L, "wants_new")) && i->state == MT_STATE_OK && i->enabled);
+    CHECK(mt_plan_count(L) == plan_n && !strcmp(mt_plan_hash(L), plan_hash));
+    CHECK(mt_loader_overlay_count(L) == 2 && overlay_has(L, "allowed_mod") && overlay_has(L, "wants_new") && !overlay_has(L, "new_mod") && !overlay_has(L, "needs_new"));
+    CHECK(mt_loader_point_count(L) == 1);
+    CHECK(mt_loader_start(L) == 1);
+    CHECK((i = info(L, "allowed_mod")) && i->started);
+    CHECK((i = info(L, "new_mod")) && !i->started && i->state == MT_STATE_OFF);
+    CHECK(mt_hook_active(L, 0x7100000110ull) && !mt_hook_active(L, 0x7100000114ull) && !mt_hook_active(L, 0x7100000118ull));
+    int g = 0;
+    CHECK(mt_loader_gameplay_mods(L, gameplay_count, &g) == 2 && g == 2);
+    CHECK(mt_loader_hold(L, "allowed_mod", NULL) == MT_ERR_STATE);   /* too late */
+}
+static void test_hold(void) {
+    char *lib = mt_strdup(MT_TEST_MOD);
+    size_t n;
+    char *bytes = mt_read_file(lib, &n);
+    CHECK(bytes != NULL);
+    const char *libname = mt_ends_with(lib, ".dll") ? "mod.dll" : mt_ends_with(lib, ".dylib") ? "mod.dylib" : "mod.so";
+    hold_code_mod("allowed_mod", "0x110", bytes, n, libname);
+    hold_code_mod("new_mod", "0x114", bytes, n, libname);
+    put("hold/mods/new_mod/patches/ui/new_mod.txt.mtpatch", "not a patch");
+    put("hold/mods/needs_new/mod.toml", "id = \"needs_new\"\nversion = \"1.0.0\"\n[[dependencies]]\nid = \"new_mod\"\n"
+                                        "[[hooks.\"2.0.1\"]]\nname = \"pt\"\ntarget = \"main+0x118\"\nword = 0\nkind = \"observe\"\n");
+    put("hold/mods/needs_new/assets/ui/needs_new.txt", "needs_new");
+    put("hold/mods/wants_new/mod.toml", "id = \"wants_new\"\nversion = \"1.0.0\"\n[[dependencies]]\nid = \"new_mod\"\nrequired = false\n");
+    put("hold/mods/wants_new/assets/ui/wants_new.txt", "wants_new");
+    memset(g_main, 0, sizeof g_main);
+    char *mods = wpath("hold/mods"), *maps = wpath("run/mappings"), *list = wpath("hold/mods/modtopia.toml");
+    MtBackend be = {.size = sizeof be};
+    be.game_version = "2.0.1";
+    be.host_name = "the test host";
+    be.log = t_quiet_log;
+    be.mem_read = t_mem_read, be.mem_write = t_mem_write, be.module_base = t_base, be.hook_built_in = t_built;
+    be.game_file_size = t_file_size, be.game_read = t_file_read;
+    MtOptions o = {mods, NULL, NULL, maps, 0, 0};
+    const MtModInfo *i;
+    /* the player allows allowed_mod only; this run, with no hold, gives the plan and the overlay to compare with */
+    MtLoader *L = mt_loader_new(&o, &be);
+    CHECK(!mt_loader_scan(L));
+    CHECK(!mt_loader_trust_mod(L, "allowed_mod"));
+    CHECK((i = info(L, "new_mod")) && (i->flags & MT_MOD_NEW_CODE) && !(i->flags & MT_MOD_HELD));
+    int plan_n = mt_plan_count(L);
+    char plan_hash[65];
+    snprintf(plan_hash, sizeof plan_hash, "%s", mt_plan_hash(L));
+    CHECK(plan_n == 3 && plan_hash[0] && mt_loader_overlay_count(L) == 4);
+    mt_loader_free(L);
+    MtOptions launcher = o;   /* a launcher's plan runs with no_code */
+    launcher.no_code = 1;
+    L = mt_loader_new(&launcher, &be);
+    CHECK(!mt_loader_scan(L) && mt_plan_count(L) == plan_n && !strcmp(mt_plan_hash(L), plan_hash));
+    mt_loader_free(L);
+    /* allowed_code_only: held inside the scan, so the overlay is right at once; nothing is written */
+    MtOptions only = o;
+    only.allowed_code_only = 1;
+    L = mt_loader_new(&only, &be);
+    CHECK(!mt_loader_scan(L));
+    CHECK(mt_loader_overlay_count(L) == 2 && !overlay_has(L, "new_mod"));
+    hold_checks(L, "its code is new or changed and has not been allowed yet", plan_n, plan_hash);
+    g_size_calls = 0;
+    mt_loader_apply_patches(L);
+    CHECK(g_size_calls == 0);   /* its patches/ were left alone */
+    CHECK(!mt_is_file(list));
+    mt_loader_free(L);
+    /* a fresh loader without the option starts both code mods, and looks at the patch */
+    L = mt_loader_new(&o, &be);
+    CHECK(!mt_loader_scan(L));
+    CHECK((i = info(L, "new_mod")) && i->state == MT_STATE_OK && !(i->flags & MT_MOD_HELD) && i->enabled);
+    CHECK((i = info(L, "needs_new")) && i->state == MT_STATE_OK);
+    CHECK(mt_loader_overlay_count(L) == 4);
+    g_size_calls = 0;
+    mt_loader_apply_patches(L);
+    CHECK(g_size_calls == 1);
+    CHECK(mt_loader_start(L) == 2);
+    CHECK(mt_hook_active(L, 0x7100000110ull) && mt_hook_active(L, 0x7100000114ull) && !mt_hook_active(L, 0x7100000118ull));
+    CHECK(mt_loader_hold(L, "new_mod", NULL) == MT_ERR_STATE);
+    mt_loader_free(L);
+    /* mt_loader_hold on a named mod, with the player's list in place: the same bytes afterwards */
+    put("hold/mods/modtopia.toml", "order = [\"wants_new\", \"new_mod\"]\ndisabled = [\"nobody\"]\n");
+    char *before = mt_read_file(list, NULL);
+    L = mt_loader_new(&o, &be);
+    CHECK(!mt_loader_scan(L));
+    CHECK(mt_loader_hold(L, "nobody", "x") == MT_ERR_UNKNOWN);
+    CHECK((i = info(L, "new_mod")) && i->state == MT_STATE_OK && mt_loader_overlay_count(L) == 4);
+    CHECK(mt_loader_hold(L, "new_mod", "the player has not said yes yet") == MT_OK);
+    hold_checks(L, "the player has not said yes yet", plan_n, plan_hash);
+    char *after = mt_read_file(list, NULL);
+    CHECK(before && after && !strcmp(before, after));
+    mt_loader_free(L);
+    free(before), free(after);
+    /* the same mod held twice; a mod that is off already stays as it was; the next run loads both */
+    L = mt_loader_new(&o, &be);
+    CHECK(!mt_loader_scan(L));
+    CHECK(mt_loader_hold(L, "new_mod", NULL) == MT_OK && mt_loader_hold(L, "new_mod", NULL) == MT_OK);
+    CHECK((i = info(L, "needs_new")) && i->state == MT_STATE_OFF && strstr(i->message, "needs new_mod"));
+    CHECK(mt_loader_hold(L, "needs_new", "again") == MT_OK && (i = info(L, "needs_new")) && strstr(i->message, "needs new_mod"));
+    mt_loader_free(L);
+    L = mt_loader_new(&o, &be);
+    CHECK(!mt_loader_scan(L));
+    CHECK((i = info(L, "new_mod")) && i->state == MT_STATE_OK && (i = info(L, "needs_new")) && i->state == MT_STATE_OK);
+    mt_loader_free(L);
+    free(mods), free(maps), free(list), free(bytes), free(lib);
 }
 
 /* ---------------------------------------------------------------- patches (SPEC §10) */
@@ -805,7 +937,7 @@ static void test_patches(void) {
     MtBackend be = {.size = sizeof be};
     be.game_version = "2.0.1", be.game_build_id = "76a489f3";
     be.game_has_file = t_game_has, be.game_file_size = t_game_size, be.game_read = t_game_read;
-    MtOptions o = {pmods, NULL, NULL, NULL, 1};
+    MtOptions o = {pmods, NULL, NULL, NULL, 1, 0};
     for (int run = 0; run < 2; run++) {
         MtLoader *L = mt_loader_new(&o, &be);
         CHECK(!mt_loader_scan(L));
@@ -863,6 +995,7 @@ int main(void) {
     test_resolve();
     test_config();
     test_runtime();
+    test_hold();
     test_patches();
     printf("modtopia core: %d checks, %d failed\n", g_checks, g_fail);
     return g_fail ? 1 : 0;
