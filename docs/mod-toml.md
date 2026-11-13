@@ -82,7 +82,7 @@ The command line does the same: `modtopia affects <mods> fs-my-translation visua
 ```toml
 [[settings]]
 key = "speed"           # letters, digits, _ - .
-type = "number"         # bool, number, choice, text, key
+type = "number"         # bool, number (or int, float), choice, text, key
 min = 0.5
 max = 3.0
 step = 0.1              # optional
@@ -92,6 +92,8 @@ description = "How fast you run."   # optional, shown as a hint
 restart = false         # true: a change takes effect at the next start
 ```
 
+- `int` and `float` are other names for `number`: the same kind of setting, with a range. A number needs `min` and `max`; `step` is optional, and
+  only `int` has a default for it (1).
 - `choice` needs `choices = ["a", "b"]` and a `default` that is one of them.
 - The player's values live in `config/<id>.toml`, written by the game's F1 menu and the launchers.
 - A value outside the range is clamped; a wrong type falls back to the default with a warning.

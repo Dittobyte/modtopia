@@ -1,11 +1,13 @@
 # Modtopia
 
 **A mod loader for Pokopia, the way Forge is for Minecraft.** Drop mods into your game's `mods` folder and play. Make mods from a template, in C
-or anything with a C ABI, and the same mod runs on every game build that hosts Modtopia: Pokopia Native today, Recompia next.
+or anything with a C ABI, and the same mod runs on every game build that hosts Modtopia: Pokopia Native and Recompia.
 
 - **For players:**
-  - install Modtopia into your game (below), put `.pkmod` files in `mods/`, start the game;
-  - **F1 > Mods** switches mods on and off and changes their settings.
+  - install Modtopia into your game (below; Recompia has it built in), put `.pkmod` files in `mods/`, start the game;
+  - in Pokopia Native, **F1 > Mods** switches mods on and off and changes their settings;
+  - in Recompia, the launcher's **Mods** page does that (and browses and installs mods), and the **Mods** tab in the game's own Settings has each
+    mod's settings.
 - **For modders:**
   - copy [`mdk/`](mdk/), the template;
   - read [docs/getting-started.md](docs/getting-started.md);
@@ -20,7 +22,7 @@ The design is [SPEC.md](SPEC.md).
 | Your game | How |
 |---|---|
 | Pokopia Native (Windows, Linux) | In the builder, **Mods... > Install Modtopia**. Or run `python installer/modtopia_install.py <your build folder>` |
-| Recompia | Coming: its host side is on the way |
+| Recompia (0.11.1 and later) | Nothing to install: Modtopia is part of it. The launcher's **Mods** page sets up the mods, and asks before a mod's code first runs |
 
 Installing adds two folders to your game: `mods/` for the mods, `config/` for their settings. It changes nothing of the game itself.
 
