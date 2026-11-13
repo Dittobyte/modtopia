@@ -51,6 +51,9 @@ The launcher asks before it runs new or changed code. That's the player's safety
   - It returns `MT_CONTINUE`, or `MT_HANDLED` to return from the game function.
   - [field-of-view](../examples/field-of-view/) changes a float register and carries on; [hook-kinds](../examples/hook-kinds/) observes, and
     replaces a function by calling the game's own.
+- **Calling the game with a text or a structure:** `host->guest_alloc(mod, n)` gives your mod game memory of its own (API 0.9). Write to it
+  with `mem_write`, pass its address to `call_guest`.
+- **Clicks:** subscribe to `PointerClick` (API 0.9); return `MT_CANCEL` for a click that is yours, so the game does not get it too.
 - **Files:** put your own files in `assets/`, at the path the game has them ([original-movie](../examples/original-movie/)).
 
 Finding a hook point means reading the game's code in your own dump: a disassembler, and the instruction word at the address. Prefer mapped

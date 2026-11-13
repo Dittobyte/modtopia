@@ -30,6 +30,13 @@ static void on_config(MtMod *m, const char *key, void *u) { g_config_calls++; }
 static int g_net_status = -1, g_net_len = -1, g_net_calls;
 static void on_net(MtMod *m, int status, const char *body, size_t n, void *u) { g_net_status = status, g_net_len = (int)n + (body[n] == 0 ? 0 : 1000), g_net_calls++; }
 
+static int g_clicks, g_click_x;
+static int on_pointer(MtMod *m, const MtEvent *e, void *u) {   /* a left press in the left 100 pixels is this mod's */
+    const MtPointerData *d = e->data;
+    g_clicks++, g_click_x = (int)d->x;
+    return d->button == MT_POINTER_LEFT && d->down && d->x < 100 ? MT_CANCEL : MT_EVENT_CONTINUE;
+}
+
 static char g_png_path[1024];
 MT_EXPORT void test_png_path(const char *p) { snprintf(g_png_path, sizeof g_png_path, "%s", p); }
 
@@ -75,6 +82,19 @@ MT_EXPORT int test_counts(int what) {
     /* API 0.6 */
     case 60: return MT_HOST_HAS(H, notify_image) ? H->notify_image(M, "with a picture", 2, g_png_path) : -1;
     case 61: return H->notify_image(M, "no such file", 2, "nowhere/none.png");
+    /* API 0.9 */
+    case 70: {   /* game memory of its own: zeroed, written and read back; the answer is its place in "main" */
+        uint64_t a = MT_HOST_HAS(H, request_quit) ? H->guest_alloc(M, 24) : 0;
+        char in[24] = "a text for the game", out[24] = "";
+        uint64_t first = 1;
+        if (!a || H->mem_read(a, &first, 8) != MT_OK || first) return -1;
+        return H->mem_write(a, in, sizeof in) == MT_OK && H->mem_read(a, out, sizeof out) == MT_OK && !strcmp(in, out) ? (int)(a & 0xfff) : -2;
+    }
+    case 71: return H->guest_alloc(M, (1u << 20) + 1) == 0 && H->guest_alloc(M, 0) == 0;
+    case 72: return H->guest_alloc(M, 1) ? 1 : 0;
+    case 73: return H->request_quit(M, 1);
+    case 74: return g_clicks;
+    case 75: return g_click_x;
     default: return -1;
     }
 }
@@ -92,6 +112,7 @@ MT_EXPORT int start_here(const MtHost *host, MtMod *mod) {
     host->subscribe(mod, "AreaEntered", MT_PRIORITY_NORMAL, on_area, 0);
     host->subscribe(mod, "SaveLoaded", MT_PRIORITY_NORMAL, on_save, 0);
     host->subscribe(mod, "test_mod:ping", MT_PRIORITY_HIGH, on_custom, 0);
+    host->subscribe(mod, "PointerClick", MT_PRIORITY_NORMAL, on_pointer, 0);
     host->on_config_changed(mod, on_config, 0);
     return MT_OK;
 }

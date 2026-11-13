@@ -58,6 +58,10 @@ be.net_request = ...;                 /* API 0.4: one HTTP(S) request off the ca
                                          (Pokopia Native: WinHTTP on Windows, libcurl on Linux) */
 be.notify_image = ...;                /* API 0.6: notify with a picture beside the text: MT_NOTIFY_IMAGE x MT_NOTIFY_IMAGE RGBA, already read
                                          from the mod's PNG and fitted by the core. NULL: the text goes out alone through notify */
+be.guest_alloc = ...;                 /* API 0.9: n bytes of guest memory for a mod, 16-byte aligned, never given out again (the core zeroes
+                                         it and holds a mod to MT_GUEST_ALLOC_MAX); 0 when there is none. NULL: none for mods on this host */
+be.request_quit = ...;                /* API 0.9: a mod asks for the game to end as closing the window does, with the host's question to the
+                                         player first (ask 1) or at once (0); returns before the game ends. NULL: mods cannot */
 be.audio_write = ...; be.audio_queued = ...; be.audio_clear = ...;
                                       /* API 0.5: PCM16 stereo at 48000 Hz a voice (MT_AUDIO_VOICES of them), mixed under the game's
                                          own output; any thread calls them. NULL: no sound for mods on this host */
@@ -115,6 +119,9 @@ layout (N, Z, C, V in bits 31..28).
 6. **Once a game frame, on the game's thread** (at its present): `mt_loader_frame(L)`. FrameStart, then AreaEntered and SaveLoaded from the
    mappings' `[core] area`.
 7. **After the game commits its save:** `mt_loader_save_written(L)`.
+   - **When the player presses or lets go of a pointer button over the game's picture** (API 0.9; a host without a pointer skips this):
+     `mt_loader_pointer(L, &p)`, on the game's thread, with the place in the game's 2D space of 1920 by 1080. When it returns 1 a mod took the
+     click: keep it from the game. A host whose window has a thread of its own keeps the clicks until the game's next frame.
 8. **For Link Play:** `mt_loader_gameplay_mods(L, fn, user)` gives each gameplay mod's `id@version` (mods with `affects = "local"` or `"visual"` are left out). Sort them, then add each to the session's
    mods fingerprint with the co-op module's `coop_mods_add`, after the host's own features. Two hosts then refuse the same mismatches.
 

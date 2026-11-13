@@ -563,6 +563,16 @@ static int t_notify_image(void *u, const char *id, const char *text, double secs
     memcpy(g_pic_corner, rgba, 4), memcpy(g_pic_mid, rgba + ((size_t)64 * MT_NOTIFY_IMAGE + 32) * 4, 4);
     return MT_OK;
 }
+/* API 0.9: game memory for mods from the top of "main" (64 bytes, then none), and a mod's wish to end the game */
+static uint64_t g_heap_next = 0x71000003c0ull;
+static int g_quit_asks = -1;
+static uint64_t t_guest_alloc(void *u, size_t n) {
+    if (n & 15 || g_heap_next + n > 0x7100000000ull + sizeof g_main) return 0;
+    uint64_t a = g_heap_next;
+    g_heap_next += n;
+    return a;
+}
+static int t_quit(void *u, const char *id, int ask) { g_quit_asks = !strcmp(id, "test_mod") ? ask : -2; return MT_OK; }
 /* sound: what the mods wrote, by voice */
 static int g_snd_frames[MT_AUDIO_VOICES], g_snd_last = -1;
 static int t_snd_write(void *u, int voice, const int16_t *pcm, int frames) { g_snd_frames[voice] += frames, g_snd_last = pcm[2 * frames - 1]; return frames; }
@@ -649,6 +659,7 @@ static void test_runtime(void) {
     be.net_request = t_net;
     be.audio_write = t_snd_write, be.audio_queued = t_snd_queued, be.audio_clear = t_snd_clear;
     be.notify_image = t_notify_image;
+    be.guest_alloc = t_guest_alloc, be.request_quit = t_quit;
     MtOptions o = {mods, NULL, NULL, maps, 0, 0};
     MtLoader *L = g_run = mt_loader_new(&o, &be);
     CHECK(!mt_loader_scan(L));
@@ -733,6 +744,26 @@ static void test_runtime(void) {
         CHECK(g_pic_mid[0] == 64 && g_pic_mid[1] == 128 && g_pic_mid[2] == 32 && g_pic_mid[3] == 255);   /* (32, 64) of 128 is (4, 8) of 16 */
         CHECK(counts(61) == MT_OK && g_pic_calls == 1);
         free(pp);
+    }
+    /* API 0.9: game memory of the mod's own (zeroed by the core, whatever was there; 24 bytes are 32), too much or none refused without
+       the host being asked, and nothing once the host has no more */
+    memset(g_main + 0x3c0, 0xaa, 0x40);
+    CHECK(counts(70) == 0x3c0 && g_heap_next == 0x71000003e0ull && !strcmp((char *)g_main + 0x3c0, "a text for the game") && g_main[0x3d8] == 0);
+    CHECK(counts(71) == 1 && g_heap_next == 0x71000003e0ull);
+    CHECK(counts(72) == 1 && counts(72) == 1 && counts(72) == 0 && counts(72) == 0);
+    /* a mod asks to end the game: the host hears who and how */
+    CHECK(counts(73) == MT_OK && g_quit_asks == 1);
+    /* a pointer button: every press and release reaches the mod; the one it takes is kept from the game */
+    {
+        MtPointerData at = {50, 500, MT_POINTER_LEFT, 1};
+        CHECK(mt_loader_pointer(L, &at) == 1 && counts(74) == 1 && counts(75) == 50);
+        at.down = 0;
+        CHECK(mt_loader_pointer(L, &at) == 0 && counts(74) == 2);
+        at.down = 1, at.x = 960;
+        CHECK(mt_loader_pointer(L, &at) == 0 && counts(74) == 3 && counts(75) == 960);
+        at.x = 50, at.button = MT_POINTER_RIGHT;
+        CHECK(mt_loader_pointer(L, &at) == 0 && counts(74) == 4);
+        CHECK(mt_loader_pointer(L, NULL) == 0 && counts(74) == 4);
     }
     /* API 0.5: the mod's sound goes to its voice (the first mod to play gets voice 0) */
     CHECK(counts(51) == 0 && counts(50) == 4 && g_snd_frames[0] == 4 && g_snd_last == 8);
