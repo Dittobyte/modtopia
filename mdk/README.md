@@ -31,7 +31,8 @@ To try it without packing, copy `build/<preset>/stage` into the game's `mods` fo
 
 ## Release
 
-GitHub Actions (`.github/workflows/build.yml`) builds all three platforms and packs one `.pkmod`:
+On GitHub, Actions (`.github/workflows/build.yml`) builds all three platforms and packs one `.pkmod`. On GitLab, `.gitlab-ci.yml` builds Linux
+only and packs a `.pkmod` with that library (its comments say what Windows and macOS would need). Delete the file you don't use. Either way:
 - Attach it to a release, with the sha256 that `tools/pack.py` prints.
 - Players see the same checksum in the game's F1 Mods tab.
 
