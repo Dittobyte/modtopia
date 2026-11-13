@@ -95,6 +95,18 @@ MT_EXPORT int test_counts(int what) {
     case 73: return H->request_quit(M, 1);
     case 74: return g_clicks;
     case 75: return g_click_x;
+    /* API 0.10 */
+    case 80: return MT_HOST_HAS(H, draw_text) ? H->config_set(M, "speed", "9") : -1;   /* clamped to 5; this mod's callback stays quiet */
+    case 81: return H->config_set(M, "nope", "1") == MT_ERR_UNKNOWN && H->config_set(M, "speed", "fast") == MT_ERR_UNKNOWN && H->config_set(M, "go", "1") == MT_ERR_STATE;
+    case 82: { const char *names[] = {"Apple", "Berry", "Leaf"}; return H->config_set_choices(M, "item", names, 3); }
+    case 83: return H->config_set(M, "item", "Leaf") == MT_OK && !strcmp(H->config_string(M, "item"), "Leaf");
+    case 84: { const char *names[] = {"Leaf", "Stone"}; return H->config_set_choices(M, "item", names, 2) == MT_OK && !strcmp(H->config_string(M, "item"), "Leaf"); }
+    case 85: { const char *twice[] = {"a", "a"}; return H->config_set_choices(M, "item", twice, 2) == MT_ERR && H->config_set_choices(M, "item", twice, 0) == MT_ERR
+                                                     && H->config_set_choices(M, "speed", twice, 1) == MT_ERR_UNKNOWN; }
+    case 86: return H->draw_line(M, 0, 0, 100, 100, 2, 0xff0000ffu) == MT_OK && H->draw_rect(M, 10, 20, 30, 40, 0x00ff0080u) == MT_OK
+                    && H->draw_text(M, 5, 6, 24, 0xffffffffu, "42 m") == MT_OK;
+    case 87: return H->draw_rect(M, 0, 0, 0, 5, 1) == MT_ERR && H->draw_line(M, 0, 0, 1, 1, 0, 1) == MT_ERR && H->draw_text(M, 0, 0, 24, 1, NULL) == MT_ERR;
+    case 88: { int ok = 0; for (int i = 0; i < 2100; i++) ok += H->draw_rect(M, 0, 0, 1, 1, 1) == MT_OK; return ok; }
     default: return -1;
     }
 }

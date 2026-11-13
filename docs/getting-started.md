@@ -54,6 +54,9 @@ The launcher asks before it runs new or changed code. That's the player's safety
 - **Calling the game with a text or a structure:** `host->guest_alloc(mod, n)` gives your mod game memory of its own (API 0.9). Write to it
   with `mem_write`, pass its address to `call_guest`.
 - **Clicks:** subscribe to `PointerClick` (API 0.9); return `MT_CANCEL` for a click that is yours, so the game does not get it too.
+- **A button, or a list from the running game, in your settings** (API 0.10): a setting of `type = "action"` is a button;
+  `host->config_set_choices` fills a `choice` setting while the game runs ([mod-toml.md](mod-toml.md)).
+- **Drawing** (API 0.10): `host->draw_line`, `draw_rect` and `draw_text` over the game's picture, again each frame.
 - **Files:** put your own files in `assets/`, at the path the game has them ([original-movie](../examples/original-movie/)).
 
 Finding a hook point means reading the game's code in your own dump: a disassembler, and the instruction word at the address. Prefer mapped

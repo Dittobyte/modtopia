@@ -44,6 +44,8 @@ struct MtMod {
     MtCfgVal *cfg;
     MtConfigFn cfg_fn;
     void *cfg_user;
+    uint64_t draw_frame; /* the frame its drawn shapes are counted for, + 1 (API 0.10) */
+    int draw_n;
     void *lib;
     int order_pos;       /* the player's order (mods/modtopia.toml), INT_MAX when not listed */
     int held;            /* held back this run: 1 by mt_loader_hold, 2 for a mod that needs a held one (its points stay in the plan) */
@@ -105,6 +107,8 @@ const char *mt_mapping_area_name(MtLoader *L, int32_t area);
 uint64_t mt_resolve_name(MtLoader *L, const char *name, uint32_t *word, char module[16], uint64_t *offset);
 void mt_mod_message(Mod *m, int state, const char *fmt, ...);
 void mt_info_refresh(Mod *m);
+int mt_config_set(MtLoader *L, Mod *m, const char *key, const char *value);
+int mt_config_set_choices(MtLoader *L, Mod *m, const char *key, const char *const *names, int n);
 
 /* mt_runtime.c */
 void mt_host_init(MtLoader *L);

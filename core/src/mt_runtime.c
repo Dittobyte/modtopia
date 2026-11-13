@@ -457,6 +457,41 @@ static int h_request_quit(MtMod *m, int ask) {
     return L->be.request_quit(L->be.user, m->m.id, ask != 0);
 }
 
+/* ---------------------------------------------------------------- API 0.10: a mod's own settings changed by the mod; drawing */
+static int h_config_set(MtMod *m, const char *key, const char *value) { return mt_config_set(m->L, m, key, value); }
+static int h_config_set_choices(MtMod *m, const char *key, const char *const *names, int n) { return mt_config_set_choices(m->L, m, key, names, n); }
+static int finite4(float a, float b, float c, float d) { return a - a == 0 && b - b == 0 && c - c == 0 && d - d == 0; }
+/* one more shape for the mod this frame: only so many, so a mod in a loop cannot fill the host's list */
+static int draw_room(Mod *m) {
+    uint64_t f = m->L->frame + 1;
+    if (m->draw_frame != f) m->draw_frame = f, m->draw_n = 0;
+    if (m->draw_n >= MT_DRAW_MAX) {
+        if (m->draw_n++ == MT_DRAW_MAX) mt_log(m->L, MT_LOG_WARN, "%s draws more than %d shapes in a frame: the rest are left out", m->m.id, MT_DRAW_MAX);
+        return 0;
+    }
+    m->draw_n++;
+    return 1;
+}
+static int h_draw_line(MtMod *m, float x0, float y0, float x1, float y1, float width, uint32_t rgba) {
+    MtLoader *L = m->L;
+    if (!L->be.draw_line) return MT_ERR_VERSION;
+    if (!finite4(x0, y0, x1, y1) || !(width > 0) || width - width != 0) return MT_ERR;
+    return draw_room(m) ? L->be.draw_line(L->be.user, x0, y0, x1, y1, width, rgba) : MT_ERR_STATE;
+}
+static int h_draw_rect(MtMod *m, float x, float y, float w, float h, uint32_t rgba) {
+    MtLoader *L = m->L;
+    if (!L->be.draw_rect) return MT_ERR_VERSION;
+    if (!finite4(x, y, w, h) || !(w > 0) || !(h > 0)) return MT_ERR;
+    return draw_room(m) ? L->be.draw_rect(L->be.user, x, y, w, h, rgba) : MT_ERR_STATE;
+}
+static int h_draw_text(MtMod *m, float x, float y, float size, uint32_t rgba, const char *text) {
+    MtLoader *L = m->L;
+    if (!L->be.draw_text) return MT_ERR_VERSION;
+    if (!finite4(x, y, size, 0) || !(size > 0) || !text || strlen(text) > 255) return MT_ERR;
+    if (!*text) return MT_OK;
+    return draw_room(m) ? L->be.draw_text(L->be.user, x, y, size, rgba, text) : MT_ERR_STATE;
+}
+
 void mt_host_init(MtLoader *L) {
     MtHost *h = &L->host;
     h->size = sizeof *h;
@@ -502,6 +537,11 @@ void mt_host_init(MtLoader *L) {
     h->notify_image = h_notify_image;
     h->guest_alloc = h_guest_alloc;
     h->request_quit = h_request_quit;
+    h->config_set = h_config_set;
+    h->config_set_choices = h_config_set_choices;
+    h->draw_line = h_draw_line;
+    h->draw_rect = h_draw_rect;
+    h->draw_text = h_draw_text;
 }
 
 /* ---------------------------------------------------------------- start: check the points against the game, load the code */

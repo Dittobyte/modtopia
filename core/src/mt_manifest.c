@@ -81,8 +81,12 @@ static int parse_setting(const MtToml *t, MtSetting *s, char *err, size_t errn) 
         i->type = !strcmp(type, "text") ? MT_SET_TEXT : MT_SET_KEY;
         if (def && def->type != MT_T_STRING) return bad(err, errn, "the setting '%s': default must be a string", key);
         s->def_text = mt_strdup(def ? def->s : "");
+    } else if (!strcmp(type, "action")) {   /* a button: no value, no default */
+        i->type = MT_SET_ACTION;
+        i->restart = 0;
+        if (def) return bad(err, errn, "the setting '%s': an action has no default", key);
     } else {
-        return bad(err, errn, "the setting '%s' has an unknown type '%s' (bool, number, choice, text, key)", key, type);
+        return bad(err, errn, "the setting '%s' has an unknown type '%s' (bool, number, choice, text, key, action)", key, type);
     }
     return 0;
 }

@@ -795,7 +795,7 @@ static void config_load(MtLoader *L, Mod *m) {
         for (int i = 0; t && i < m->m.nsettings; i++) {
             MtSetting *s = &m->m.settings[i];
             MtToml *v = mt_toml_get(t, s->info.key);
-            if (!v) continue;
+            if (!v || s->info.type == MT_SET_ACTION) continue;
             int okv = 1;
             switch (s->info.type) {
             case MT_SET_BOOL: if (v->type == MT_T_BOOL) m->cfg[i].num = v->b; else okv = 0; break;
@@ -826,6 +826,7 @@ static int config_save(MtLoader *L, Mod *m) {
     mt_buf_fmt(&b, "# %s %s: your settings (the game's F1 menu and the launchers change this file too)\n", m->m.name, m->m.version);
     for (int i = 0; i < m->m.nsettings; i++) {
         MtSetting *s = &m->m.settings[i];
+        if (s->info.type == MT_SET_ACTION) continue;   /* a button has no value */
         mt_buf_str(&b, "\n# ");
         mt_buf_str(&b, s->info.label);
         if (s->info.type == MT_SET_NUMBER) mt_buf_fmt(&b, " (%g to %g)", s->info.min, s->info.max);
@@ -876,7 +877,8 @@ int mt_setting_get_text(MtLoader *L, int mod, int i, char *out, size_t n) {
     }
     return MT_OK;
 }
-int mt_setting_set_number(MtLoader *L, int mod, int i, double v) {
+/* quiet: the mod changed its own setting (API 0.10, config_set), so it is not told; only that one call is quiet */
+static int set_number(MtLoader *L, int mod, int i, double v, int quiet) {
     if (i < 0 || i >= mt_setting_count(L, mod) || !listed(L, mod)->cfg) return MT_ERR_UNKNOWN;
     Mod *m = listed(L, mod);
     MtSetting *s = &m->m.settings[i];
@@ -887,21 +889,24 @@ int mt_setting_set_number(MtLoader *L, int mod, int i, double v) {
     } else if (s->info.type == MT_SET_CHOICE) {
         int k = (int)v;
         v = k < 0 ? 0 : k >= s->choices.n ? s->choices.n - 1 : k;
+    } else if (s->info.type == MT_SET_ACTION) {   /* pressed: the mod hears it, nothing is kept */
+        if (!quiet) mt_config_notify(m, s->info.key);
+        return MT_OK;
     } else return MT_ERR_STATE;
     mt_lock(&L->lock);
     m->cfg[i].num = v;
     mt_unlock(&L->lock);
     config_save(L, m);
-    mt_config_notify(m, s->info.key);
+    if (!quiet) mt_config_notify(m, s->info.key);
     return MT_OK;
 }
-int mt_setting_set_text(MtLoader *L, int mod, int i, const char *v) {
+static int set_text(MtLoader *L, int mod, int i, const char *v, int quiet) {
     if (i < 0 || i >= mt_setting_count(L, mod) || !listed(L, mod)->cfg) return MT_ERR_UNKNOWN;
     Mod *m = listed(L, mod);
     MtSetting *s = &m->m.settings[i];
     if (s->info.type == MT_SET_CHOICE) {
         int k = mt_strs_find(&s->choices, v);
-        return k < 0 ? MT_ERR_UNKNOWN : mt_setting_set_number(L, mod, i, k);
+        return k < 0 ? MT_ERR_UNKNOWN : set_number(L, mod, i, k, quiet);
     }
     if (s->info.type != MT_SET_TEXT && s->info.type != MT_SET_KEY) return MT_ERR_STATE;
     mt_lock(&L->lock);
@@ -910,7 +915,65 @@ int mt_setting_set_text(MtLoader *L, int mod, int i, const char *v) {
     mt_unlock(&L->lock);
     (void)old;
     config_save(L, m);
-    mt_config_notify(m, s->info.key);
+    if (!quiet) mt_config_notify(m, s->info.key);
+    return MT_OK;
+}
+int mt_setting_set_number(MtLoader *L, int mod, int i, double v) { return set_number(L, mod, i, v, 0); }
+int mt_setting_set_text(MtLoader *L, int mod, int i, const char *v) { return set_text(L, mod, i, v, 0); }
+
+/* API 0.10: a mod changes its own setting (as the menu would, but the mod is not told what it did itself), or a choice setting's list */
+static int listed_index(MtLoader *L, Mod *m) {
+    for (int k = 0; k < L->nmods; k++)
+        if (listed(L, k) == m) return k;
+    return -1;
+}
+static int setting_at(Mod *m, const char *key) {
+    for (int i = 0; m->cfg && key && i < m->m.nsettings; i++)
+        if (!strcmp(m->m.settings[i].info.key, key)) return i;
+    return -1;
+}
+int mt_config_set(MtLoader *L, Mod *m, const char *key, const char *value) {
+    int i = setting_at(m, key), mod = listed_index(L, m), rc;
+    if (i < 0 || mod < 0 || !value) return MT_ERR_UNKNOWN;
+    MtSetting *s = &m->m.settings[i];
+    if (s->info.type == MT_SET_BOOL) {
+        int on = !strcmp(value, "true") || !strcmp(value, "1"), off = !strcmp(value, "false") || !strcmp(value, "0");
+        rc = on || off ? set_number(L, mod, i, on, 1) : MT_ERR_UNKNOWN;
+    } else if (s->info.type == MT_SET_NUMBER) {
+        char *end = NULL;
+        double d = strtod(value, &end);
+        rc = end != value && !*end && d == d ? set_number(L, mod, i, d, 1) : MT_ERR_UNKNOWN;
+    } else if (s->info.type == MT_SET_ACTION) {
+        rc = MT_ERR_STATE;
+    } else {
+        rc = set_text(L, mod, i, value, 1);
+    }
+    return rc;
+}
+int mt_config_set_choices(MtLoader *L, Mod *m, const char *key, const char *const *names, int n) {
+    int i = setting_at(m, key);
+    if (i < 0 || m->m.settings[i].info.type != MT_SET_CHOICE) return MT_ERR_UNKNOWN;
+    if (!names || n < 1 || n > 256) return MT_ERR;
+    for (int k = 0; k < n; k++) {
+        size_t len = names[k] ? strlen(names[k]) : 0;
+        if (!len || len > 127) return MT_ERR;
+        for (int j = 0; j < k; j++)
+            if (!strcmp(names[j], names[k])) return MT_ERR;   /* a choice is known by its name */
+    }
+    MtSetting *s = &m->m.settings[i];
+    MtStrs nl = {0};
+    for (int k = 0; k < n; k++) mt_strs_add(&nl, names[k]);
+    mt_lock(&L->lock);
+    int at = mt_strs_find(&nl, s->choices.v[(int)m->cfg[i].num]);
+    /* the old list is not freed: a menu on another thread, or the mod itself (config_string), may still be reading it. The value goes to 0
+       first, so a reader between the two sees a place both lists have */
+    m->cfg[i].num = 0;
+    s->choices = nl;
+    s->info.choices = (const char *const *)nl.v;
+    s->info.nchoices = nl.n;
+    m->cfg[i].num = at < 0 ? 0 : at;
+    mt_unlock(&L->lock);
+    config_save(L, m);
     return MT_OK;
 }
 
