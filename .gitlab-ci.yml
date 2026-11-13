@@ -1,0 +1,16 @@
+# Builds Modtopia and runs its tests on Linux (the GitLab shared runners' Docker executor) for every merge request and for main.
+# A branch with an open merge request runs once, as the merge request's pipeline.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+test:
+  image: debian:bookworm
+  before_script:
+    # nodejs: the Community Achievements service test (catalog.achievements_service) runs only where node is installed
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends build-essential cmake ninja-build python3 nodejs
+  script:
+    - cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+    - cmake --build build
+    - ctest --test-dir build --output-on-failure

@@ -1,0 +1,29 @@
+# The GitLab counterpart of .github/workflows/build.yml, for a mod in its own repository: builds the mod and packs one .pkmod.
+#
+# Only Linux is built here. GitHub's workflow builds Windows, Linux and macOS and packs all three into one package. On GitLab:
+# - Linux runs on the default Docker runners, as below.
+# - Windows needs GitLab's hosted Windows runners (tag saas-windows-medium-amd64) with clang, CMake and Ninja set up by hand; that job is not
+#   included, because it has not been checked.
+# - macOS needs a project with macOS runners; it is not included either.
+# To ship all three, build each platform's stage (build/<preset>/stage) as an artifact and pack them together:
+# python tools/pack.py stage-windows-x64 stage-linux-x64 stage-macos-arm64 --out dist
+# A package with only a Linux library is off for players on the other platforms.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH || $CI_COMMIT_TAG
+
+build-linux-x64:
+  image: debian:bookworm   # CMake 3.25 (the presets need it) and Python 3.11 (tools/pack.py needs it)
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends build-essential cmake ninja-build python3
+  script:
+    - cmake --preset linux-x64
+    - cmake --build --preset linux-x64
+    - python3 tools/pack.py build/linux-x64/stage --out dist
+  artifacts:
+    name: package
+    paths:
+      - dist/*.pkmod
