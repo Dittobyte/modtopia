@@ -43,6 +43,7 @@ static const char *lib_name(const char *platform) {
 }
 
 static Mod *listed(MtLoader *L, int i);
+static void overlay_build(MtLoader *L);
 int mt_mod_is_ok(const Mod *m) { return m->info.state == MT_STATE_OK; }
 void mt_mod_message(Mod *m, int state, const char *fmt, ...) {
     va_list ap;
@@ -94,6 +95,7 @@ MtLoader *mt_loader_new(const MtOptions *opt, const MtBackend *be) {
     if (opt->cache_dir) free(cache);
     L->mappings_dir = opt->mappings_dir ? mt_path_abs(opt->mappings_dir) : NULL;
     L->no_code = opt->no_code;
+    L->allowed_code_only = opt->allowed_code_only;
     L->area = -1;
     L->world = 0;
     mt_lock_init(&L->lock);
@@ -957,6 +959,48 @@ int mt_plan_write(MtLoader *L, const char *path) {
     return rc;
 }
 
+/* ---------------------------------------------------------------- holding a mod back for this run */
+/* The plan is built before any hold and not again, so a held mod's points stay in it. Nothing is saved: the player's switch is not touched */
+static void hold_mod(Mod *m, const char *why) {
+    if (m->info.state != MT_STATE_OK) return;   /* off or broken already: it stays as it was */
+    m->held = 1;
+    m->info.flags |= MT_MOD_HELD;
+    mt_mod_message(m, MT_STATE_OFF, "%s", why ? why : "its code is new or changed and has not been allowed yet");
+}
+/* After holds: a mod that needs a held one is held too (a mod is one unit, and its dependent cannot work without it); then the lists */
+static void hold_settle(MtLoader *L) {
+    for (int changed = 1; changed;) {
+        changed = 0;
+        for (int i = 0; i < L->nmods; i++) {
+            Mod *m = L->mods[i];
+            if (m->info.state != MT_STATE_OK) continue;
+            for (int k = 0; k < m->m.ndeps && m->info.state == MT_STATE_OK; k++) {
+                if (!m->m.deps[k].required) continue;
+                for (int j = 0; j < L->nmods; j++)
+                    if (L->mods[j]->held && !strcmp(L->mods[j]->m.id, m->m.deps[k].id)) {
+                        m->held = 2;
+                        mt_mod_message(m, MT_STATE_OFF, "needs %s, which is held this time", m->m.deps[k].id);
+                        changed = 1;
+                        break;
+                    }
+            }
+        }
+    }
+    for (int i = 0; i < L->nmods; i++) L->mods[i]->info.load_index = -1;
+    build_order(L);
+    overlay_build(L);
+    for (int i = 0; i < L->nmods; i++) mt_info_refresh(L->mods[i]);
+}
+int mt_loader_hold(MtLoader *L, const char *id, const char *why) {
+    if (L->started) return MT_ERR_STATE;
+    int found = 0;
+    for (int i = 0; i < L->nmods; i++)
+        if (!strcmp(L->mods[i]->m.id, id)) found = 1, hold_mod(L->mods[i], why);
+    if (!found) return MT_ERR_UNKNOWN;
+    hold_settle(L);
+    return MT_OK;
+}
+
 /* ---------------------------------------------------------------- scan */
 /* the overlay: the last mod loaded wins, so it comes first; a mod's own files win over its patched ones */
 static void overlay_build(MtLoader *L) {
@@ -1008,6 +1052,11 @@ int mt_loader_scan(MtLoader *L) {
     for (int i = 0; i < L->norder; i++)
         if (mt_strs_find(&L->player_order, L->order[i]->m.id) < 0) mt_strs_add(&L->player_order, L->order[i]->m.id), added = 1;
     (void)added;
+    if (L->allowed_code_only) {   /* after the plan and the player's order, which a held mod stays in */
+        for (int i = 0; i < L->nmods; i++)
+            if ((L->mods[i]->info.flags & MT_MOD_HAS_CODE) && (L->mods[i]->info.flags & MT_MOD_NEW_CODE)) hold_mod(L->mods[i], NULL);
+        hold_settle(L);
+    }
     mt_sites_build(L);
     return 0;
 }

@@ -12,6 +12,7 @@
  *
  *     MtLoader *L = mt_loader_new(&opt, &backend);    before the game starts
  *     mt_loader_scan(L);                               discover, unpack, resolve (a launcher's "plan" stops here, with no game)
+ *     mt_loader_hold(L, id, why);                      optional, any number of times: keep a mod's code from running this time
  *     for i < mt_loader_overlay_count(L):              lay mt_loader_overlay_root(L, i) over the game's RomFS, index 0 first
  *     mt_loader_start(L);                              check the points against the game, load the code mods, call their entry points
  *     ... the game boots ...
@@ -148,6 +149,8 @@ typedef struct MtOptions {
     const char *cache_dir;       /* unpacked packages and known-code.toml (NULL: <mods_dir>/.modtopia) */
     const char *mappings_dir;    /* the folder of <game version>.toml mappings (NULL: none: mapped names do not resolve, no AreaEntered) */
     int no_code;                 /* 1: no code is ever loaded (a launcher's plan, a safe mode); data mods still are */
+    int allowed_code_only;       /* 1: a mod with code that the player has not allowed (MT_MOD_NEW_CODE) is held this run, see mt_loader_hold; the
+                                    others run. 0: it runs, and mt_loader_start only logs a warning. Takes effect in mt_loader_scan */
 } MtOptions;
 
 /* ---------------------------------------------------------------- lifecycle */
@@ -161,6 +164,20 @@ void mt_loader_free(MtLoader *L);
    order and conflicts, loads each mod's settings, builds the hook plan and the overlay list, and (with module_base) the hook sites.
    Logs nothing for a healthy mod; each mod's state and message say what happened. 0, or -1 when mods_dir is not a folder (then nothing loads) */
 int mt_loader_scan(MtLoader *L);
+/* Holds a mod back for this run, for any reason the host has (code the player has not allowed yet, a safe mode for one mod): call it after
+   mt_loader_scan and before mt_loader_start, once for each mod. MtOptions.allowed_code_only does the same for every mod with new code. A held mod:
+   - is not started: its library is never loaded, its state is MT_STATE_OFF, its flags have MT_MOD_HELD, and its message is `why` (NULL: "its code
+     is new or changed and has not been allowed yet");
+   - loses its data with it (a mod is one unit): its folders leave the overlay list now, and mt_loader_apply_patches skips its patches/;
+   - registers no handlers, and is not in mt_loader_gameplay_mods or mt_loader_point;
+   - keeps its hook points in the plan, and the plan's hash does not change: allowing it later needs no rebuild of the game, and a launcher's
+     plan (which runs with no_code) agrees with the game.
+   A mod that needs a held mod (a required dependency) does not start either: it is MT_STATE_OFF with a message that names the held one (no
+   MT_MOD_HELD on it). A mod that wants it only as an optional dependency starts without it. Nothing is written: mods/modtopia.toml and
+   MtModInfo.enabled stay as the player left them, and the next run without the hold loads the mod. Returns MT_OK (also for a mod that is off or
+   broken already: it stays as it was), MT_ERR_UNKNOWN when no mod has that id, MT_ERR_STATE after mt_loader_start. Rebuilds the load order and
+   the overlay list, so index the mod list again */
+int mt_loader_hold(MtLoader *L, const char *id, const char *why);
 /* For each mod that is on, in load order: checks its points (the word at each address with mem_read; hook_built_in), then loads its library,
    checks its SDK version (same major, minor not above the core's) and calls its entry point with the MtHost table. A mod that fails any step
    is off or in error with a message; the others carry on. Call it before the game runs, after the overlay is applied. Returns how many code
@@ -228,7 +245,8 @@ enum { MT_STATE_OK = 0, MT_STATE_OFF = 1, MT_STATE_ERROR = 2 };
 enum { MT_MOD_HAS_CODE = 1, MT_MOD_HAS_DATA = 2, MT_MOD_LAYEREDFS = 4, MT_MOD_GAMEPLAY = 8, MT_MOD_NEW_CODE = 16,
        MT_MOD_KIND_GUESSED = 32,     /* GAMEPLAY decided by the loader from a LayeredFS mod's files (see mt_loader_set_affects) */
        MT_MOD_HAS_PATCHES = 64,      /* patches/ against the game's own files */
-       MT_MOD_NETWORK = 128 };       /* its mod.toml names hosts it may reach (MtModInfo.network) */
+       MT_MOD_NETWORK = 128,         /* its mod.toml names hosts it may reach (MtModInfo.network) */
+       MT_MOD_HELD = 512 };          /* held back for this run (mt_loader_hold, MtOptions.allowed_code_only): off now, and as the player left it */
 typedef struct MtModInfo {
     const char *id, *name, *version, *authors, *description, *license;
     const char *source;      /* the file or folder in mods/ */
@@ -257,7 +275,8 @@ int mt_loader_save_list(MtLoader *L);
    guess again ([affects] in mods/modtopia.toml). MT_ERR_UNKNOWN for any other word (the choice already saved stays) */
 int mt_loader_set_affects(MtLoader *L, const char *id, const char *affects);
 /* Code mods are pointed out before they first run (MT_MOD_NEW_CODE: new, or changed since the player last allowed it). Once the player agrees,
-   this records the checksum of every code mod found now (known-code.toml in cache_dir) */
+   this records the checksum of every code mod found now (known-code.toml in cache_dir). A mod held this run (MT_MOD_HELD) stays held until the
+   next start: the host tells the player so */
 int mt_loader_trust_code(MtLoader *L);
 /* The same for the one mod of that id: what an installer records after the player's yes for the file it just put in place, so other
    new code is still pointed out. MT_ERR_UNKNOWN when there is no mod of that id with code */

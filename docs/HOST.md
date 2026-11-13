@@ -74,6 +74,8 @@ layout (N, Z, C, V in bits 31..28).
    MtLoader *L = mt_loader_new(&opt, &be);
    mt_loader_scan(L);                 /* discover, unpack, resolve; reads mods/modtopia.toml and config/ */
    ```
+   Before the player has allowed a mod's code, the host keeps it from running (see "Code the player has not allowed" below). Set
+   `opt.allowed_code_only = 1` before `mt_loader_new`, or call `mt_loader_hold(L, id, why)` after the scan.
 2. **Lay the data mods over the game's files.** `mt_loader_overlay_root(L, i)` for `i < mt_loader_overlay_count(L)`. Index 0 has the highest
    priority (the last mod loaded). The player's own LayeredFS folder, if the host has one, may stay first. Files with the same path: the root
    that comes first wins. Folders merge.
@@ -83,6 +85,23 @@ layout (N, Z, C, V in bits 31..28).
    - calls each entry point.
 
    The game has not run yet.
+
+   **Code the player has not allowed.** A mod whose code is new or changed has `MT_MOD_NEW_CODE` (the checksum is not in `known-code.toml`).
+   `mt_loader_start` only logs a warning for it. A host that must ask the player first holds it for this run, with either:
+   - `opt.allowed_code_only = 1`: every mod with `MT_MOD_NEW_CODE` is held, from the scan on;
+   - `mt_loader_hold(L, id, why)`: that one mod, for any reason the host has. Call it after the scan and before `mt_loader_start`.
+
+   A held mod is not started and its library is never loaded. Its state is off, its flags have `MT_MOD_HELD`, and its message says why. Its data
+   goes with it: its folders are not in the overlay list and its `patches/` are not applied. A mod that needs it (a required dependency) does
+   not start either, and its message names the held mod; a mod that only wants it as an optional dependency starts without it. Every other mod
+   runs, including other code mods the player has allowed.
+
+   The hook plan does not change, so allowing the mod later needs no rebuild of the game, and the launcher's `modtopia plan` agrees with the
+   game. Nothing is written to `mods/modtopia.toml`: the player's switch stays as it was, and the next run without the hold loads the mod.
+
+   When the player allows it (`mt_loader_trust_mod`), it runs from the next start. Do not use `mt_loader_set_enabled` for this: that saves a
+   change to the player's own switch. Do not use `no_code` either: that holds every code mod, the allowed ones too. `modtopia list
+   --allowed-code-only` shows which mods a host with this option would hold.
 4. **When the game's files can be read** (its RomFS is mounted), before the game reads them:
    - `mt_loader_apply_patches(L)`: each mod's `patches/` applied to the game's own files (`game_file_size`, `game_read`), once per patch
      and game build ([patches.md](patches.md)). When it returns more than 0, lay the overlay again (step 2): the list now has the patched
