@@ -65,6 +65,10 @@ be.request_quit = ...;                /* API 0.9: a mod asks for the game to end
 be.draw_line = ...; be.draw_rect = ...; be.draw_text = ...;
                                       /* API 0.10: shapes over the game's picture in its 2D space of 1920 by 1080, colours 0xRRGGBBAA: shown
                                          once with the next picture presented, over the game's own 2D and under the host's menus. NULL: none */
+be.pointer_read = ...;                /* API 0.11: where the pointer is in the game's 2D space, its buttons, the wheel's notches since the last
+                                         call, and whether it is over the game's picture. NULL: no pointer */
+be.ask = ...;                         /* API 0.11: a question to the player in the host's own box, which names the mod: a line of text
+                                         (MT_ASK_TEXT) or yes / no (MT_ASK_CONFIRM); answered once through done() from any thread. NULL: none */
 be.audio_write = ...; be.audio_queued = ...; be.audio_clear = ...;
                                       /* API 0.5: PCM16 stereo at 48000 Hz a voice (MT_AUDIO_VOICES of them), mixed under the game's
                                          own output; any thread calls them. NULL: no sound for mods on this host */
@@ -120,7 +124,8 @@ layout (N, Z, C, V in bits 31..28).
    ```
    `site` is the point's guest address.
 6. **Once a game frame, on the game's thread** (at its present): `mt_loader_frame(L)`. FrameStart, then AreaEntered and SaveLoaded from the
-   mappings' `[core] area`.
+   mappings' `[core] area`, and LinkPlayStarted and LinkPlayEnded from `[core] online` (API 0.11). Before FrameStart it runs what waited for
+   the game's thread: the network's answers, the mods' deferred calls and the player's answers.
 7. **After the game commits its save:** `mt_loader_save_written(L)`.
    - **When the player presses or lets go of a pointer button over the game's picture** (API 0.9; a host without a pointer skips this):
      `mt_loader_pointer(L, &p)`, on the game's thread, with the place in the game's 2D space of 1920 by 1080. When it returns 1 a mod took the

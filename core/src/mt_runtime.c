@@ -492,6 +492,27 @@ static int h_draw_text(MtMod *m, float x, float y, float size, uint32_t rgba, co
     return draw_room(m) ? L->be.draw_text(L->be.user, x, y, size, rgba, text) : MT_ERR_STATE;
 }
 
+/* ---------------------------------------------------------------- API 0.11: the pointer, questions (the rest is in mt_ask.c) */
+static int h_pointer_read(MtMod *m, MtPointer *out) {
+    MtLoader *L = m->L;
+    if (!L->be.pointer_read) return MT_ERR_VERSION;
+    if (!out) return MT_ERR;
+    memset(out, 0, sizeof *out);
+    mt_lock(&L->lock);   /* the host counts the wheel since its last call: kept here in all, so each mod gets what turned since its own last call */
+    int r = L->be.pointer_read(L->be.user, out);
+    if (r == MT_OK) {
+        if (out->wheel - out->wheel == 0) L->wheel_seen += out->wheel;
+        out->wheel = L->wheel_seen - m->wheel_read;
+        m->wheel_read = L->wheel_seen;
+    }
+    mt_unlock(&L->lock);
+    return r;
+}
+static int h_ask_text(MtMod *m, const char *title, const char *initial, int max_bytes, MtAnswerFn done, void *user) {
+    return mt_ask(m, MT_ASK_TEXT, title, initial, max_bytes, done, user);
+}
+static int h_ask_confirm(MtMod *m, const char *question, MtAnswerFn done, void *user) { return mt_ask(m, MT_ASK_CONFIRM, question, NULL, 0, done, user); }
+
 void mt_host_init(MtLoader *L) {
     MtHost *h = &L->host;
     h->size = sizeof *h;
@@ -542,6 +563,13 @@ void mt_host_init(MtLoader *L) {
     h->draw_line = h_draw_line;
     h->draw_rect = h_draw_rect;
     h->draw_text = h_draw_text;
+    h->provide = mt_provide;
+    h->find = mt_find;
+    h->defer = mt_defer;
+    h->time_ns = mt_time_ns;
+    h->pointer_read = h_pointer_read;
+    h->ask_text = h_ask_text;
+    h->ask_confirm = h_ask_confirm;
 }
 
 /* ---------------------------------------------------------------- start: check the points against the game, load the code */
@@ -595,6 +623,22 @@ int mt_loader_start(MtLoader *L) {
             }
         }
     }
+    if (L->mappings && L->be.module_base) {   /* Link Play for LinkPlayStarted / Ended: a bit of a field of what a global points at ([core] online) */
+        char module[16];
+        uint64_t off;
+        MtToml *on = mt_toml_get(mt_toml_get(L->mappings, "core"), "online");
+        const char *gname = on && on->type == MT_T_TABLE ? mt_toml_str(on, "global", NULL) : NULL;
+        const char *fname = on && on->type == MT_T_TABLE ? mt_toml_str(on, "field", NULL) : NULL;
+        MtToml *f = fname ? mt_toml_get(mt_toml_get(L->mappings, "fields"), fname) : NULL;
+        if (gname && mt_resolve_name(L, gname, NULL, module, &off) && f && f->type == MT_T_TABLE) {
+            uint64_t base = L->be.module_base(L->be.user, module);
+            L->online_global = base ? base + off : 0;
+            L->online_off = (uint32_t)mt_toml_int(f, "offset", 0);
+            L->online_size = (uint32_t)mt_toml_int(f, "size", 1);
+            if (L->online_size != 1 && L->online_size != 2 && L->online_size != 4) L->online_size = 1;
+            L->online_bit = (uint32_t)mt_toml_int(on, "bit", 0) & 31;
+        }
+    }
     int started = 0;
     for (int i = 0; i < L->norder; i++) {
         Mod *m = L->order[i];
@@ -632,11 +676,26 @@ int mt_loader_start(MtLoader *L) {
 }
 
 /* ---------------------------------------------------------------- per frame */
+/* a Link Play session opened or closed since the last read (the mappings' [core] online) */
+static void link_poll(MtLoader *L) {
+    uint64_t obj = 0;
+    uint32_t v = 0;
+    if (!L->online_global || !L->be.mem_read) return;
+    if (L->be.mem_read(L->be.user, L->online_global, &obj, 8) != MT_OK || !obj) return;
+    if (L->be.mem_read(L->be.user, obj + L->online_off, &v, L->online_size) != MT_OK) return;
+    int on = (int)(v >> L->online_bit & 1);
+    if (on == L->online) return;
+    L->online = on;
+    mt_log(L, MT_LOG_INFO, "%s (frame %llu)", on ? "LinkPlayStarted" : "LinkPlayEnded", (unsigned long long)L->frame);
+    post(L, NULL, on ? "LinkPlayStarted" : "LinkPlayEnded", NULL, 0, 0);
+}
 void mt_loader_frame(MtLoader *L) {
     uint64_t f = ++L->frame;
     MtFrameData fd = {f};
     mt_net_frame(L);
+    mt_ask_frame(L);
     post(L, NULL, "FrameStart", &fd, sizeof fd, 0);
+    if (!(f & 7)) link_poll(L);
     if (!L->area_global || !L->be.mem_read || (f & 7)) return;   /* the area: read every 8 frames */
     uint64_t obj = 0;
     if (L->be.mem_read(L->be.user, L->area_global, &obj, 8) != MT_OK || !obj) return;

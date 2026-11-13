@@ -1,6 +1,7 @@
 /* A code mod for the core's tests: every kind of hook, events, settings and guest calls, against the test's stand-in host. MIT. */
 #include <modtopia/modtopia.h>
 
+#include <stdint.h>
 #include <string.h>
 
 MT_DECLARE_MOD()
@@ -36,6 +37,13 @@ static int on_pointer(MtMod *m, const MtEvent *e, void *u) {   /* a left press i
     g_clicks++, g_click_x = (int)d->x;
     return d->button == MT_POINTER_LEFT && d->down && d->x < 100 ? MT_CANCEL : MT_EVENT_CONTINUE;
 }
+
+static int g_link_on, g_link_off, g_deferred, g_answers, g_answer_ok = -1;
+static char g_answer[64];
+static const int g_service = 77;
+static int on_link(MtMod *m, const MtEvent *e, void *u) { if (u) g_link_on++; else g_link_off++; return MT_EVENT_CONTINUE; }
+static void later(MtMod *m, void *u) { g_deferred += (int)(intptr_t)u; }
+static void on_answer(MtMod *m, int ok, const char *text, void *u) { g_answers++, g_answer_ok = ok, snprintf(g_answer, sizeof g_answer, "%s", text); }
 
 static char g_png_path[1024];
 MT_EXPORT void test_png_path(const char *p) { snprintf(g_png_path, sizeof g_png_path, "%s", p); }
@@ -107,6 +115,20 @@ MT_EXPORT int test_counts(int what) {
                     && H->draw_text(M, 5, 6, 24, 0xffffffffu, "42 m") == MT_OK;
     case 87: return H->draw_rect(M, 0, 0, 0, 5, 1) == MT_ERR && H->draw_line(M, 0, 0, 1, 1, 0, 1) == MT_ERR && H->draw_text(M, 0, 0, 24, 1, NULL) == MT_ERR;
     case 88: { int ok = 0; for (int i = 0; i < 2100; i++) ok += H->draw_rect(M, 0, 0, 1, 1, 1) == MT_OK; return ok; }
+    /* API 0.11 */
+    case 90: return MT_HOST_HAS(H, ask_confirm) ? H->provide(M, "calc", &g_service) : -1;
+    case 91: { const int *p = H->find(M, "test_mod:calc"); return p ? *p : -1; }
+    case 92: return H->provide(M, "calc", &g_service) == MT_ERR_STATE && H->provide(M, "a:b", &g_service) == MT_ERR && !H->find(M, "test_mod:nope") && !H->find(M, "other:calc");
+    case 93: return H->defer(M, later, (void *)(intptr_t)5) == MT_OK && H->defer(M, later, (void *)(intptr_t)20) == MT_OK;
+    case 94: return g_deferred;
+    case 95: { uint64_t a = H->time_ns(), b = H->time_ns(); return a > 0 && b >= a; }
+    case 96: { MtPointer p; return H->pointer_read(M, &p) == MT_OK && p.x == 100 && p.y == 200 && p.buttons == 1u << MT_POINTER_RIGHT && p.inside ? (int)p.wheel : -1; }
+    case 97: return H->ask_text(M, "Search", "ber", 32, on_answer, 0);
+    case 98: return H->ask_confirm(M, "Set the stack to 99?", on_answer, 0);
+    case 99: return g_answers * 10 + g_answer_ok;
+    case 100: return !strcmp(g_answer, "berry");
+    case 101: return H->ask_text(M, "", NULL, 32, on_answer, 0) == MT_ERR && H->ask_text(M, "Search", NULL, 5000, on_answer, 0) == MT_ERR;
+    case 102: return g_link_on * 10 + g_link_off;
     default: return -1;
     }
 }
@@ -125,6 +147,8 @@ MT_EXPORT int start_here(const MtHost *host, MtMod *mod) {
     host->subscribe(mod, "SaveLoaded", MT_PRIORITY_NORMAL, on_save, 0);
     host->subscribe(mod, "test_mod:ping", MT_PRIORITY_HIGH, on_custom, 0);
     host->subscribe(mod, "PointerClick", MT_PRIORITY_NORMAL, on_pointer, 0);
+    host->subscribe(mod, "LinkPlayStarted", MT_PRIORITY_NORMAL, on_link, (void *)1);
+    host->subscribe(mod, "LinkPlayEnded", MT_PRIORITY_NORMAL, on_link, 0);
     host->on_config_changed(mod, on_config, 0);
     return MT_OK;
 }

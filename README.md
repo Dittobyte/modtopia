@@ -38,7 +38,7 @@ Modtopia ships with two mods, which the installer puts in `mods/`:
 | Kind | How | Example |
 |---|---|---|
 | Add or replace game files | `assets/` in the package (your own work only) | [original-movie](examples/original-movie/) |
-| React to the game | events: `FrameStart`, `SaveLoaded`, `SaveWritten`, `AreaEntered`, and other mods' own | [hello-events](examples/hello-events/) |
+| React to the game | events: `FrameStart`, `SaveLoaded`, `SaveWritten`, `AreaEntered`, clicks, Link Play starting and ending, and other mods' own | [hello-events](examples/hello-events/) |
 | Have settings | `[[settings]]` in `mod.toml`: bool, number, choice, text, key | [hello-events](examples/hello-events/) |
 | Change what a game function does | hook points: observe, take over, replace | [field-of-view](examples/field-of-view/), [hook-kinds](examples/hook-kinds/) |
 

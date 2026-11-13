@@ -57,6 +57,12 @@ The launcher asks before it runs new or changed code. That's the player's safety
 - **A button, or a list from the running game, in your settings** (API 0.10): a setting of `type = "action"` is a button;
   `host->config_set_choices` fills a `choice` setting while the game runs ([mod-toml.md](mod-toml.md)).
 - **Drawing** (API 0.10): `host->draw_line`, `draw_rect` and `draw_text` over the game's picture, again each frame.
+- **Working with another mod** (API 0.11): `host->provide(mod, "name", &your_table)` offers something; `host->find(mod, "their_id:name")`
+  gets what another mod offers. Name that mod in `[[dependencies]]`.
+- **From a settings callback to the game:** the callback runs on the menu's thread. `host->defer(mod, fn, user)` runs `fn` at the next
+  frame on the game's thread, where `call_guest` works (API 0.11).
+- **Asking the player** (API 0.11): `host->ask_text` for a line of text, `host->ask_confirm` for yes or no; the answer comes in a callback.
+- **Link Play:** subscribe to `LinkPlayStarted` and `LinkPlayEnded` (API 0.11).
 - **Files:** put your own files in `assets/`, at the path the game has them ([original-movie](../examples/original-movie/)).
 
 Finding a hook point means reading the game's code in your own dump: a disassembler, and the instruction word at the address. Prefer mapped
