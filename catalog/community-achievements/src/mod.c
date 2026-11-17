@@ -4,6 +4,9 @@
    ("id<TAB>unix time") and shown in data_dir/achievements.html; a message appears when one is earned. The whole list is in
    data_dir/list.tsv for other programs (the app's Home): "id<TAB>name<TAB>text<TAB>need<TAB>value" a line, in the table's order, the
    value being the counter at the last check (empty while it was never read); a line starting with # is a comment.
+   All of it in one file for other programs is data_dir/achievements.json: a list with an object an achievement, in the table's order
+   ("id", "name", "description", "unlocked", "unlockTime" (unix time), "progress" and "total", "rarity" (the percent of the sharing
+   players who have it) and "unlockedIcon" (the picture, from the file's folder); null where a value is not known).
    Each achievement has a picture (images/<id>.png in the mod's folder: our own pixel art, made by images/make_pixel_art.py): it is
    shown beside the message (API 0.6; the text alone on a host without pictures) and on the page (copied to data_dir/img once).
    Sharing (the "share" setting, on unless the player turns it off): the ids of the earned achievements are sent to the counting service
@@ -499,6 +502,7 @@ static void say(MtMod *mod, const char *text, const char *id) {
     else H->notify(mod, text, 5);
 }
 /* the pictures beside the page, copied once (the page is in data_dir, the pictures came with the mod) */
+static uint8_t g_has_pic[NLIST];   /* data_dir/img/<id>.png is there */
 static void copy_pictures(MtMod *mod) {
     char dir[2048], from[2048], to[2200];
     static char buf[1 << 16];
@@ -513,12 +517,12 @@ static void copy_pictures(MtMod *mod) {
         picture_path(mod, k_list[i].id, from, sizeof from);
         snprintf(to, sizeof to, "%s" SEP "%s.png", dir, k_list[i].id);
         FILE *have = fopen(to, "rb");
-        if (have) { fclose(have); continue; }
+        if (have) { fclose(have); g_has_pic[i] = 1; continue; }
         FILE *in = fopen(from, "rb"), *out = in ? fopen(to, "wb") : NULL;
         size_t n;
         while (out && (n = fread(buf, 1, sizeof buf, in)) > 0) fwrite(buf, 1, n, out);
         if (in) fclose(in);
-        if (out) fclose(out);
+        if (out) fclose(out), g_has_pic[i] = 1;
     }
 }
 static int sharing(MtMod *mod) { return g_share_on = CAN(net_request) && H->config_bool(mod, "share"); }
@@ -667,10 +671,57 @@ static void write_list(MtMod *mod) {
     }
     if (!fclose(f)) remove(p), rename(tmp, p);
 }
+/* a text as a JSON string */
+static void json_str(FILE *f, const char *s) {
+    fputc('"', f);
+    for (; *s; s++) {
+        unsigned char ch = (unsigned char)*s;
+        if (ch == '"' || ch == '\\') fputc('\\', f), fputc(ch, f);
+        else if (ch < 0x20) fprintf(f, "\\u%04x", ch);
+        else fputc(ch, f);
+    }
+    fputc('"', f);
+}
+/* everything in one file for other programs: the list with what is earned and when, the progress, the share of the players and the
+   picture. Every key is in every object, null where the value is not known. */
+static void write_json(MtMod *mod) {
+    char p[2048], tmp[2100];
+    int n = 0;
+    path_of(mod, "achievements.json", p, sizeof p);
+    snprintf(tmp, sizeof tmp, "%s.new", p);
+    FILE *f = fopen(tmp, "wb");   /* \n line ends on every system */
+    if (!f) return;
+    fputs("[\n", f);
+    for (int i = 0; i < NLIST; i++) {
+        if (!SHOWN(i)) continue;
+        int c = counter_index(k_list[i].counter), got = LIVE(i) && g_earned[i];
+        uint32_t need = k_list[i].need;
+        fputs(n++ ? ",\n{\"id\":" : "{\"id\":", f), json_str(f, k_list[i].id);
+        fputs(",\"name\":", f), json_str(f, k_list[i].name);
+        fputs(",\"description\":", f), json_str(f, k_list[i].text);
+        fprintf(f, ",\"unlocked\":%s", got ? "true" : "false");
+        if (got) fprintf(f, ",\"unlockTime\":%lld", g_earned[i]);
+        else fputs(",\"unlockTime\":null", f);
+        if (got && need) fprintf(f, ",\"progress\":%u,\"total\":%u", need, need);
+        else if ((LIVE(i) || k_list[i].wait == WAIT) && need && c >= 0 && g_known[c])
+            fprintf(f, ",\"progress\":%u,\"total\":%u", g_value[c] < need ? g_value[c] : need, need);
+        else fputs(",\"progress\":null,\"total\":null", f);
+        if (LIVE(i) && g_players && g_share_on) {   /* in tenths of a percent, by whole numbers: no decimal comma in any locale */
+            uint32_t t = (uint32_t)(((uint64_t)g_count[i] * 1000 + g_players / 2) / g_players);
+            if (t > 1000) t = 1000;
+            fprintf(f, ",\"rarity\":%u.%u", t / 10, t % 10);
+        } else fputs(",\"rarity\":null", f);
+        if (g_has_pic[i]) fprintf(f, ",\"unlockedIcon\":\"img/%s.png\"}", k_list[i].id);
+        else fputs(",\"unlockedIcon\":null}", f);
+    }
+    fputs("\n]\n", f);
+    if (!fclose(f)) remove(p), rename(tmp, p);
+}
 static void write_all(MtMod *mod) {
     char p[2048], tmp[2100];
     int got = 0, shown = 0;
     write_list(mod);
+    write_json(mod);
     path_of(mod, "earned.tsv", p, sizeof p);
     snprintf(tmp, sizeof tmp, "%s.new", p);
     FILE *f = fopen(tmp, "w");
@@ -858,6 +909,7 @@ MT_EXPORT int mod_init(const MtHost *host, MtMod *mod) {
     tracked_load(mod);
     write_list(mod);   /* this version's names and texts, before any save is loaded */
     copy_pictures(mod);
+    write_json(mod);
     host->subscribe(mod, "SaveLoaded", MT_PRIORITY_LOW, on_loaded, NULL);
     host->subscribe(mod, "SaveWritten", MT_PRIORITY_LOW, on_saved, NULL);
     host->subscribe(mod, "FrameStart", MT_PRIORITY_LOW, on_frame, NULL);
