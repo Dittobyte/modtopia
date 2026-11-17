@@ -1,8 +1,8 @@
 id = "community_achievements"
 name = "Community Achievements"
-version = "0.3.0"
+version = "0.4.0"
 authors = ["The Modtopia contributors"]
-description = "Achievements for what you do in Pokopia: your Pokedex, habitats, items, recipes, your towns. A message when you earn one, a page of them all in its folder (achievements.html), and how many players have each. It only reads your save; sharing sends the list of your achievements under a random number, never your name or your save."
+description = "Achievements for what you do in Pokopia: your Pokedex, habitats, recipes, relics, your towns, your Cloud Island and more. A message when you earn one, a page of them all in its folder (achievements.html), and how many players have each. It only reads your save; sharing sends the list of your achievements under a random number, never your name or your save."
 license = "MIT"
 loader = ">=0.6.0 <1.0.0"
 game = ["2.0.1"]
