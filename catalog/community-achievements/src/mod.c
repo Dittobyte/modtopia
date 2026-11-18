@@ -74,15 +74,15 @@ static const Counter k_counters[] = {
     {"dishes", "dishes cooked", K_COUNT, PLAYER(0x6d200c), 101, 1, 0xff},                     /* m_cookHistory */
     {"memory", "memory pieces", K_COUNT, PLAYER(0x73a44a), 300, 1, 0xff},                     /* m_memoryPieceHistory_v2 */
     {"gates", "gates", K_COUNT, PLAYER(0x73b0a2), 32, 1, 0xff},                               /* m_gateHistory */
-    {"places", "places visited", K_RECS, PLAYER(0x6d766c), 1664, 52, 4},                      /* m_stageHistoryVer2: 52 bytes a place, its name at 4 */
+    {"places", "places visited", K_RECS, PLAYER(0x6d766c), 1664, 52, 1},                      /* m_stageHistoryVer2: 52 bytes a place, visited at 1 (the name at 4 is set for unvisited places too) */
     {"moves", "moves learned", K_RECS, PLAYER(0x6d81e4), 512, 8, 4},                          /* m_pokeSkillHistory: a move's uses (32 bits), learned (32) */
     {"wasteland", "Withered Wasteland's level", K_U8, PLAYER(0x74138c + 1), 0, 0, 0},         /* m_developmentLevel: a byte a place, as in the places' list */
     {"beach", "Bleak Beach's level", K_U8, PLAYER(0x74138c + 2), 0, 0, 0},
     {"ridges", "Rocky Ridges' level", K_U8, PLAYER(0x74138c + 3), 0, 0, 0},
     {"skylands", "Sparkling Skylands' level", K_U8, PLAYER(0x74138c + 4), 0, 0, 0},
     {"regions", "the lowest level of the four regions", K_MIN8, PLAYER(0x74138c + 1), 4, 0, 0},
-    {"skyvisit", "Sparkling Skylands visited", K_SET, PLAYER(0x6d766c + 52 * 4 + 4), 1, 0, 0},   /* the place's name is there once visited */
-    {"cloudvisit", "a Cloud Island visited", K_SET, PLAYER(0x6d766c + 52 * 17 + 4), 1, 0, 0},
+    {"skyvisit", "Sparkling Skylands visited", K_SET, PLAYER(0x6d766c + 52 * 4 + 1), 1, 0, 0},   /* the place's visited byte */
+    {"cloudvisit", "a Cloud Island visited", K_SET, PLAYER(0x6d766c + 52 * 17 + 1), 1, 0, 0},
     {"movesday", "most moves used in one day", K_MOVESDAY, PLAYER(0x6d81e4), 512, 8, 0},
     {"night", "regions visited at night", K_TRACKED, 0, 0, 0, 0},
     {"rain", "regions visited in the rain", K_TRACKED, 0, 0, 1, 0},
@@ -827,6 +827,33 @@ static void dump(MtMod *mod, uint64_t root, const char *name) {
     fclose(f);
     mt_logf(H, mod, MT_LOG_INFO, "%s written", name);
 }
+/* 0.4.0 read the places' name byte, which is set for places not visited yet: these achievements could be earned too early. Once, at
+   the first check after the update, those whose counter (now the visited byte) is still under the need are taken back; they are earned
+   again when the player gets there. data_dir/recheck-places.done marks it done. */
+static const char *const k_recheck[] = {"identity_revealed", "cloud_pioneer", "first_steps", "wanderer", "cartographer"};
+static int g_recheck = -1;   /* -1: not looked at yet, 0: done */
+static int recheck_places(MtMod *mod) {
+    char p[2048];
+    int taken = 0;
+    path_of(mod, "recheck-places.done", p, sizeof p);
+    if (g_recheck < 0) {
+        FILE *f = fopen(p, "r");
+        g_recheck = !f;
+        if (f) fclose(f);
+    }
+    if (!g_recheck) return 0;
+    for (int i = 0; i < NLIST; i++)
+        for (size_t k = 0; k < sizeof k_recheck / sizeof k_recheck[0]; k++) {
+            int c = counter_index(k_list[i].counter);
+            if (strcmp(k_list[i].id, k_recheck[k]) || !g_earned[i] || c < 0 || g_value[c] >= k_list[i].need) continue;
+            g_earned[i] = 0, taken++;
+            mt_logf(H, mod, MT_LOG_INFO, "taken back: %s (%s), %u of %u", k_list[i].name, k_list[i].id, g_value[c], k_list[i].need);
+        }
+    if (taken) write_all(mod);
+    FILE *f = fopen(p, "w");
+    if (f) fputs("0.4.1\n", f), fclose(f), g_recheck = 0;
+    return taken;
+}
 static void check(MtMod *mod) {
     uint64_t root = 0;
     int fresh = 0, last = -1, moved = 0;
@@ -846,6 +873,7 @@ static void check(MtMod *mod) {
     }
     if (g_dump == 2 && !g_dumped) dump_image(mod, root);
     if (g_dump) dump(mod, root, g_dumped++ ? "dump.txt" : "dump-first.txt");
+    if (recheck_places(mod)) g_dirty = 1;
     for (int i = 0; i < NLIST; i++) {
         int c = counter_index(k_list[i].counter);
         if (g_earned[i] || c < 0 || !SHOWN(i) || !LIVE(i) || !k_list[i].need || g_value[c] < k_list[i].need) continue;
