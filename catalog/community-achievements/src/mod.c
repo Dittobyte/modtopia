@@ -1,16 +1,22 @@
 /* Community Achievements: achievements earned from what the game itself keeps count of in the loaded save, and how many players have
    each. Each row of the table below names a counter (a number in the save, or how many entries of one of its history lists are filled)
-   and the amount that earns the achievement. The mod only reads the save. What is earned is kept in data_dir/earned.tsv
-   ("id<TAB>unix time") and shown in data_dir/achievements.html; a message appears when one is earned. The whole list is in
-   data_dir/list.tsv for other programs (the app's Home): "id<TAB>name<TAB>text<TAB>need<TAB>value" a line, in the table's order, the
-   value being the counter at the last check (empty while it was never read); a line starting with # is a comment.
-   All of it in one file for other programs is data_dir/achievements.json: a list with an object an achievement, in the table's order
+   and the amount that earns the achievement. The mod only reads the save.
+   Each player's achievements are their own (0.4.2): the player's files are in data_dir/accounts/<key>/, the key being the save identity
+   (the selected account, 32 hex digits as the host's account folders name it). On a host without save identities (Modtopia's own SDK
+   ends at API 0.6) they stay in data_dir, as before. Until the identity is known no player's file is read or written. The first player
+   seen after the update keeps the progress so far: when no accounts/ folder exists yet, the files below move from data_dir into theirs.
+   The player's files: what is earned in earned.tsv ("id<TAB>unix time"), shown in achievements.html; a message appears when one is
+   earned. All of it in one file for other programs is achievements.json: a list with an object an achievement, in the table's order
    ("id", "name", "description", "unlocked", "unlockTime" (unix time), "progress" and "total", "rarity" (the percent of the sharing
-   players who have it) and "unlockedIcon" (the picture, from the file's folder); null where a value is not known).
+   players who have it) and "unlockedIcon" (the picture, from the file's folder); null where a value is not known). What is counted
+   while playing is in tracked.tsv, the random id for sharing in player.id.
+   Shared by every player, in data_dir: the whole list in list.tsv for other programs (the app's Home): "id<TAB>name<TAB>text<TAB>need<TAB>
+   value" a line, in the table's order, the value being the counter at the last check of whoever played last (empty while it was never
+   read); a line starting with # is a comment. The service's counts in shared.tsv, and the pictures in img/.
    Each achievement has a picture (images/<id>.png in the mod's folder: our own pixel art, made by images/make_pixel_art.py): it is
    shown beside the message (API 0.6; the text alone on a host without pictures) and on the page (copied to data_dir/img once).
    Sharing (the "share" setting, on unless the player turns it off): the ids of the earned achievements are sent to the counting service
-   (service/) under a random id made here (data_dir/player.id), and its answer says how many players have each (kept in
+   (service/) under a random id made here (player.id, one for each player), and its answer says how many players have each (kept in
    data_dir/shared.tsv for the next start). Nothing else is sent.
    MIT. */
 #define _CRT_RAND_S
@@ -23,8 +29,10 @@
 #include <math.h>
 #ifdef _WIN32
 #include <direct.h>
+#include <io.h>
 #define SEP "\\"
 #else
+#include <dirent.h>
 #include <sys/stat.h>
 #define SEP "/"
 #endif
@@ -226,10 +234,25 @@ static uint64_t g_loaded;
 static char g_player[33];                     /* this player's random id, "" until made */
 static uint32_t g_players, g_count[NLIST];    /* the service's last answer: players in all, and how many have each; 0 players: none yet */
 static int g_dirty = 1, g_waiting, g_sent, g_said_shared, g_share_on;
+static unsigned g_gen;                        /* counts the players bound this run: an answer for an earlier one does not count */
 static time_t g_last_send;
 static void write_all(MtMod *mod);
 
+/* a shared file, in data_dir */
 static void path_of(MtMod *mod, const char *name, char *out, size_t n) { snprintf(out, n, "%s" SEP "%s", H->data_dir(mod), name); }
+/* a file of the player's own, in their folder (bind, below); 0 while the player is not known */
+static char g_dir[2048];              /* the player's folder, "" while not known */
+static const char *g_img = "img/";    /* data_dir/img, from the player's folder */
+static int player_path(const char *name, char *out, size_t n) {
+    return g_dir[0] && (size_t)snprintf(out, n, "%s" SEP "%s", g_dir, name) < n;   /* a path too long for out: none */
+}
+static void make_dir(const char *p) {
+#ifdef _WIN32
+    _mkdir(p);
+#else
+    mkdir(p, 0755);
+#endif
+}
 /* what is counted while playing (K_MOVESDAY), kept in data_dir/tracked.tsv between sessions */
 #define NMOVES 64
 static uint32_t g_md_base[NMOVES], g_md_best;
@@ -372,8 +395,7 @@ static uint32_t moves_day(const uint8_t *buf) {
 }
 static void tracked_save(MtMod *mod) {
     char p[2048], tmp[2100];
-    if (!g_md_dirty) return;
-    path_of(mod, "tracked.tsv", p, sizeof p);
+    if (!g_md_dirty || !player_path("tracked.tsv", p, sizeof p)) return;
     snprintf(tmp, sizeof tmp, "%s.new", p);
     FILE *f = fopen(tmp, "wb");
     if (!f) return;
@@ -396,7 +418,7 @@ static void tracked_save(MtMod *mod) {
 }
 static void tracked_load(MtMod *mod) {
     char p[2048], line[1024];
-    path_of(mod, "tracked.tsv", p, sizeof p);
+    if (!player_path("tracked.tsv", p, sizeof p)) return;
     FILE *f = fopen(p, "r");
     if (!f) return;
     while (fgets(line, sizeof line, f)) {
@@ -507,11 +529,7 @@ static void copy_pictures(MtMod *mod) {
     char dir[2048], from[2048], to[2200];
     static char buf[1 << 16];
     path_of(mod, "img", dir, sizeof dir);
-#ifdef _WIN32
-    _mkdir(dir);
-#else
-    mkdir(dir, 0755);
-#endif
+    make_dir(dir);
     for (int i = 0; i < NLIST; i++) {
         if (!SHOWN(i)) continue;
         picture_path(mod, k_list[i].id, from, sizeof from);
@@ -540,8 +558,7 @@ static int player_id(MtMod *mod) {
     char p[2048];
     unsigned char b[16];
     int ok = 0;
-    if (g_player[0]) return 0;
-    path_of(mod, "player.id", p, sizeof p);
+    if (g_player[0] || !player_path("player.id", p, sizeof p)) return 0;
     FILE *f = fopen(p, "r");
     if (f) {
         char line[64] = "";
@@ -569,7 +586,7 @@ static void on_answer(MtMod *mod, int status, const char *body, size_t n, void *
     int have = 0;
     for (int i = 0; i < NLIST; i++) have += g_earned[i] && LIVE(i);
     g_waiting = 0;
-    if (status == 200 && have == g_sent) g_dirty = 0;   /* 429 (too soon) and failures: again later */
+    if (status == 200 && have == g_sent && (uintptr_t)user == g_gen) g_dirty = 0;   /* 429 (too soon), failures, another player's: again later */
     const char *pl = strstr(body, "\"players\":");
     if (!pl) {
         if (status != 200) mt_logf(H, mod, MT_LOG_INFO, "the counting service did not answer (%d): your own achievements work as before", status);
@@ -608,11 +625,12 @@ static void report(MtMod *mod) {
     snprintf(body + at, sizeof body - at, "]}");
     snprintf(url, sizeof url, "%s/api/report", base && base[0] ? base : SERVICE);
     g_last_send = now;
-    if (H->net_request(mod, "POST", url, body, on_answer, NULL) == MT_OK) g_waiting = 1, g_sent = have;
+    if (H->net_request(mod, "POST", url, body, on_answer, (void *)(uintptr_t)g_gen) == MT_OK) g_waiting = 1, g_sent = have;
 }
-static void load(MtMod *mod) {
+/* what the player earned */
+static void load_earned(void) {
     char p[2048], line[256];
-    path_of(mod, "earned.tsv", p, sizeof p);
+    if (!player_path("earned.tsv", p, sizeof p)) return;
     FILE *f = fopen(p, "r");
     if (!f) return;
     g_first = 0;
@@ -624,7 +642,11 @@ static void load(MtMod *mod) {
             if (!strcmp(k_list[i].id, line)) g_earned[i] = atoll(tab + 1);
     }
     fclose(f);
-    /* the counts the service last gave */
+}
+/* the counts the service last gave */
+static void load_shared(MtMod *mod) {
+    char p[2048], line[256];
+    FILE *f;
     path_of(mod, "shared.tsv", p, sizeof p);
     if (!(f = fopen(p, "r"))) return;
     while (fgets(line, sizeof line, f)) {
@@ -687,7 +709,7 @@ static void json_str(FILE *f, const char *s) {
 static void write_json(MtMod *mod) {
     char p[2048], tmp[2100];
     int n = 0;
-    path_of(mod, "achievements.json", p, sizeof p);
+    if (!player_path("achievements.json", p, sizeof p)) return;
     snprintf(tmp, sizeof tmp, "%s.new", p);
     FILE *f = fopen(tmp, "wb");   /* \n line ends on every system */
     if (!f) return;
@@ -711,7 +733,7 @@ static void write_json(MtMod *mod) {
             if (t > 1000) t = 1000;
             fprintf(f, ",\"rarity\":%u.%u", t / 10, t % 10);
         } else fputs(",\"rarity\":null", f);
-        if (g_has_pic[i]) fprintf(f, ",\"unlockedIcon\":\"img/%s.png\"}", k_list[i].id);
+        if (g_has_pic[i]) fprintf(f, ",\"unlockedIcon\":\"%s%s.png\"}", g_img, k_list[i].id);
         else fputs(",\"unlockedIcon\":null}", f);
     }
     fputs("\n]\n", f);
@@ -721,8 +743,8 @@ static void write_all(MtMod *mod) {
     char p[2048], tmp[2100];
     int got = 0, shown = 0;
     write_list(mod);
+    if (!player_path("earned.tsv", p, sizeof p)) return;
     write_json(mod);
-    path_of(mod, "earned.tsv", p, sizeof p);
     snprintf(tmp, sizeof tmp, "%s.new", p);
     FILE *f = fopen(tmp, "w");
     if (f) {
@@ -732,7 +754,7 @@ static void write_all(MtMod *mod) {
     }
     for (int i = 0; i < NLIST; i++)
         if (SHOWN(i) && LIVE(i)) shown++, got += g_earned[i] != 0;
-    path_of(mod, "achievements.html", p, sizeof p);
+    if (!player_path("achievements.html", p, sizeof p)) return;
     snprintf(tmp, sizeof tmp, "%s.new", p);
     if (!(f = fopen(tmp, "w"))) return;
     fprintf(f, "<!doctype html><meta charset=\"utf-8\"><title>Pokopia: achievements</title>\n"
@@ -745,7 +767,7 @@ static void write_all(MtMod *mod) {
         for (int i = 0; i < NLIST; i++) {
             if (!SHOWN(i) || (pass == 2) == LIVE(i) || (pass < 2 && (g_earned[i] != 0) == pass)) continue;
             if (pass == 2) {
-                fprintf(f, "<li class=\"no\"><img src=\"img/%s.png\" width=\"56\" height=\"56\" alt=\"\"><div><b>%s</b><small>%s</small>In progress: coming in an update</div></li>\n", k_list[i].id, k_list[i].name, k_list[i].text);
+                fprintf(f, "<li class=\"no\"><img src=\"%s%s.png\" width=\"56\" height=\"56\" alt=\"\"><div><b>%s</b><small>%s</small>In progress: coming in an update</div></li>\n", g_img, k_list[i].id, k_list[i].name, k_list[i].text);
                 continue;
             }
             int c = counter_index(k_list[i].counter);
@@ -757,14 +779,14 @@ static void write_all(MtMod *mod) {
                 time_t t = (time_t)g_earned[i];
                 struct tm *tm = localtime(&t);
                 if (tm) strftime(day, sizeof day, "%Y-%m-%d", tm);
-                fprintf(f, "<li><img src=\"img/%s.png\" width=\"56\" height=\"56\" alt=\"\"><div><b>%s</b><small>%s Earned %s.%s</small></div></li>\n", k_list[i].id,
+                fprintf(f, "<li><img src=\"%s%s.png\" width=\"56\" height=\"56\" alt=\"\"><div><b>%s</b><small>%s Earned %s.%s</small></div></li>\n", g_img, k_list[i].id,
                         k_list[i].name, k_list[i].text, day, who);
             } else if (!k_list[i].need)   /* a row still to be checked, its total not known yet */
-                fprintf(f, "<li class=\"no\"><img src=\"img/%s.png\" width=\"56\" height=\"56\" alt=\"\"><div><b>%s</b><small>%s</small>%u so far"
-                           " (the game's total is still to be checked)</div></li>\n", k_list[i].id, k_list[i].name, k_list[i].text, v);
+                fprintf(f, "<li class=\"no\"><img src=\"%s%s.png\" width=\"56\" height=\"56\" alt=\"\"><div><b>%s</b><small>%s</small>%u so far"
+                           " (the game's total is still to be checked)</div></li>\n", g_img, k_list[i].id, k_list[i].name, k_list[i].text, v);
             else
-                fprintf(f, "<li class=\"no\"><img src=\"img/%s.png\" width=\"56\" height=\"56\" alt=\"\"><div><b>%s</b><small>%s%s</small>"
-                           "<progress max=\"%u\" value=\"%u\"></progress> %u / %u</div></li>\n", k_list[i].id, k_list[i].name, k_list[i].text,
+                fprintf(f, "<li class=\"no\"><img src=\"%s%s.png\" width=\"56\" height=\"56\" alt=\"\"><div><b>%s</b><small>%s%s</small>"
+                           "<progress max=\"%u\" value=\"%u\"></progress> %u / %u</div></li>\n", g_img, k_list[i].id, k_list[i].name, k_list[i].text,
                         who, k_list[i].need, v < k_list[i].need ? v : k_list[i].need, v, k_list[i].need);
         }
     fprintf(f, "</ul>\n<p><small>Written by the Community Achievements mod for Modtopia. Pictures: the mod's own pixel art.</small></p>\n");
@@ -854,12 +876,111 @@ static int recheck_places(MtMod *mod) {
     if (f) fputs("0.4.1\n", f), fclose(f), g_recheck = 0;
     return taken;
 }
+/* Whose achievements (0.4.2). Recompia's host has save_identity, the selected account, right after notify_image: API 0.7 of its own
+   copy of the SDK. This mod is built against Modtopia's SDK, which ends at notify_image (0.6); Modtopia's next API (0.9) has another
+   call in that place, so the call is taken only from a host that says exactly 0.7. */
+typedef struct { uint64_t title_id; uint8_t account_id[16]; } SaveIdentity;   /* MtSaveIdentity of Recompia's SDK */
+typedef int (*SaveIdentityFn)(MtMod *mod, SaveIdentity *out);
+#define SAVE_IDENTITY_AT (offsetof(MtHost, notify_image) + sizeof(void *))
+static int save_identity(MtMod *mod, SaveIdentity *out) {   /* MT_ERR_VERSION: the host has no such call */
+    SaveIdentityFn fn = NULL;
+    if (H->api_version != 7u || H->size < SAVE_IDENTITY_AT + sizeof fn) return MT_ERR_VERSION;
+    memcpy(&fn, (const char *)H + SAVE_IDENTITY_AT, sizeof fn);
+    return fn ? fn(mod, out) : MT_ERR_VERSION;
+}
+/* the player's own files, the same in the launcher (achievements.rs) */
+static const char *const k_own[] = {"earned.tsv", "tracked.tsv", "achievements.html", "achievements.json", "player.id"};
+/* 1 when dir has a folder in it */
+static int has_folder(const char *dir) {
+    int found = 0;
+#ifdef _WIN32
+    char pat[2100];
+    struct _finddata_t fd;
+    snprintf(pat, sizeof pat, "%s" SEP "*", dir);
+    intptr_t h = _findfirst(pat, &fd);
+    if (h == -1) return 0;
+    do found = (fd.attrib & _A_SUBDIR) && strcmp(fd.name, ".") && strcmp(fd.name, "..");
+    while (!found && _findnext(h, &fd) == 0);
+    _findclose(h);
+#else
+    DIR *d = opendir(dir);
+    struct dirent *e;
+    if (!d) return 0;
+    while (!found && (e = readdir(d))) {
+        char p[2300];
+        DIR *sub;
+        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
+        snprintf(p, sizeof p, "%s" SEP "%s", dir, e->d_name);
+        if ((sub = opendir(p))) closedir(sub), found = 1;   /* not stat: the library keeps the glibc it needed (2.4) */
+    }
+    closedir(d);
+#endif
+    return found;
+}
+/* The first player after the update keeps the progress so far: when their folder has no earned.tsv, data_dir has one and no player
+   has a folder yet, the player's files move from data_dir into theirs. Once any player has a folder, data_dir's are left alone. */
+static void take_over_old(MtMod *mod, const char *accounts) {
+    char from[2048], to[2200];
+    FILE *f;
+    if (player_path("earned.tsv", to, sizeof to) && (f = fopen(to, "r"))) { fclose(f); return; }
+    path_of(mod, "earned.tsv", from, sizeof from);
+    if (!(f = fopen(from, "r"))) return;
+    fclose(f);
+    if (has_folder(accounts)) return;   /* before this player's folder is made */
+    make_dir(accounts), make_dir(g_dir);
+    for (size_t k = 0; k < sizeof k_own / sizeof k_own[0]; k++) {
+        path_of(mod, k_own[k], from, sizeof from);
+        player_path(k_own[k], to, sizeof to);
+        if ((f = fopen(from, "rb"))) fclose(f), rename(from, to);
+    }
+    mt_logf(H, mod, MT_LOG_INFO, "the achievements so far are this player's now (moved into accounts" SEP "<this player>)");
+}
+/* forgets the last player: what they earned, what was counted while they played, their id */
+static void forget_player(void) {
+    memset(g_earned, 0, sizeof g_earned), memset(g_value, 0, sizeof g_value), memset(g_known, 0, sizeof g_known);
+    g_first = 1, g_have = 0, g_player[0] = 0, g_dirty = 1, g_sent = 0;
+    memset(g_md_base, 0, sizeof g_md_base), g_md_best = 0, g_md_day = 0, g_md_have = 0, g_md_dirty = 0;
+    memset(g_pos, 0, sizeof g_pos), memset(g_climb, 0, sizeof g_climb), g_seg_low = 0, g_walk_cm = 0, g_pos_have = 0, g_pos_place = 0;
+    memset(g_style, 0, sizeof g_style), memset(g_worn, 0, sizeof g_worn), g_outfit_day = 0, g_outfit_n = 0, g_style_have = 0;
+    memset(g_tr, 0, sizeof g_tr), g_night = g_rain = g_speed_day = g_speed_mask = g_peace_s = g_peace_best_s = g_wg_last = g_moves_last = 0;
+    g_peace_at = 0, g_wg_have = 0;
+    memset(g_seen, 0, sizeof g_seen), memset(g_nseen, 0, sizeof g_nseen), g_together_s = 0, g_together_at = 0;
+}
+/* Finds the player (on a game thread: at SaveLoaded and at each check) and, when it is another one than before, saves the last one's
+   counts, forgets them and reads the new one's. 1: the player is known. A host without save identities has one player, in data_dir;
+   a host with them but no account selected has none, and nothing is read, written or earned until there is one. */
+static int bind(MtMod *mod) {
+    char want[2048] = "", accounts[2048] = "";
+    SaveIdentity id;
+    int r = save_identity(mod, &id);
+    if (r == MT_ERR_VERSION) snprintf(want, sizeof want, "%s", H->data_dir(mod));
+    else if (r == MT_OK) {
+        char key[33];
+        for (int i = 0; i < 16; i++) snprintf(key + 2 * i, 3, "%02x", id.account_id[i]);   /* as the host's account folders */
+        path_of(mod, "accounts", accounts, sizeof accounts);
+        snprintf(want, sizeof want, "%s" SEP "%s", accounts, key);
+    }
+    if (!strcmp(want, g_dir)) return g_dir[0] != 0;
+    if (g_dir[0]) tracked_save(mod);
+    forget_player();
+    snprintf(g_dir, sizeof g_dir, "%s", want);
+    g_img = accounts[0] ? "../../img/" : "img/";
+    g_gen++;
+    if (!g_dir[0]) { mt_logf(H, mod, MT_LOG_INFO, "no account selected: achievements wait for one"); return 0; }
+    if (accounts[0]) take_over_old(mod, accounts), make_dir(accounts), make_dir(g_dir);
+    load_earned();
+    tracked_load(mod);
+    int have = 0;
+    for (int i = 0; i < NLIST; i++) have += g_earned[i] != 0;
+    mt_logf(H, mod, MT_LOG_INFO, "%s: %d achievements earned", accounts[0] ? "this player's achievements" : "achievements (one player)", have);
+    return 1;
+}
 static void check(MtMod *mod) {
     uint64_t root = 0;
     int fresh = 0, last = -1, moved = 0;
     uint32_t now[NCOUNT];
     sharing(mod);
-    if (H->mem_read(g_save, &root, 8) != MT_OK || !root) return;
+    if (!bind(mod) || H->mem_read(g_save, &root, 8) != MT_OK || !root) return;
     track(root);
     for (int i = 0; i < NCOUNT; i++)
         if (!read_counter(&k_counters[i], root, &now[i])) return;
@@ -898,6 +1019,7 @@ static void check(MtMod *mod) {
 static int on_loaded(MtMod *mod, const MtEvent *ev, void *user) {
     g_loaded = ev->frame, g_logged = 0;
     g_peace_at = 0, g_wg_have = 0, g_style_have = 0, g_pos_have = 0, g_together_at = 0;   /* another save: nothing counted across it */
+    bind(mod);
     return MT_EVENT_CONTINUE;
 }
 static int on_saved(MtMod *mod, const MtEvent *ev, void *user) {
@@ -932,12 +1054,10 @@ MT_EXPORT int mod_init(const MtHost *host, MtMod *mod) {
         int c = counter_index(k_list[i].counter);
         if (c >= 0) g_used[c] = 1;
     }
-    load(mod);
+    load_shared(mod);
     load_list(mod);
-    tracked_load(mod);
     write_list(mod);   /* this version's names and texts, before any save is loaded */
-    copy_pictures(mod);
-    write_json(mod);
+    copy_pictures(mod);   /* the player's files wait for the player (bind) */
     host->subscribe(mod, "SaveLoaded", MT_PRIORITY_LOW, on_loaded, NULL);
     host->subscribe(mod, "SaveWritten", MT_PRIORITY_LOW, on_saved, NULL);
     host->subscribe(mod, "FrameStart", MT_PRIORITY_LOW, on_frame, NULL);
