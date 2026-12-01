@@ -33,7 +33,9 @@ Achievements for things the game itself keeps count of, and, for players who tur
 - On a host without save identities everything stays in the mod's folder, as in 0.4.1. A host with them but no account selected
   earns nothing until there is one.
 - The first player seen after the update keeps the progress so far: when their folder has no `earned.tsv`, the mod's folder has one
-  and no `accounts/*` folder exists yet, the player's files move into their folder. The Recompia launcher does the same move with
+  and no `accounts/*` folder exists yet, the player's files are copied into their folder (0.4.3; 0.4.2 moved them). The mod's folder
+  keeps its own, so going back to an older version still shows them. The copy is made in `accounts.adopt/` beside `accounts/` and
+  renamed into place whole, so a copy cut off half way is never a player's folder. The Recompia launcher makes the same copy with
   the same rule before the first start, and reads the active player's `earned.tsv` for its Achievements page.
 
 ## The shared half
