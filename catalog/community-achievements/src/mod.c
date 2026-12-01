@@ -4,7 +4,8 @@
    Each player's achievements are their own (0.4.2): the player's files are in data_dir/accounts/<key>/, the key being the save identity
    (the selected account, 32 hex digits as the host's account folders name it). On a host without save identities (Modtopia's own SDK
    ends at API 0.6) they stay in data_dir, as before. Until the identity is known no player's file is read or written. The first player
-   seen after the update keeps the progress so far: when no accounts/ folder exists yet, the files below move from data_dir into theirs.
+   seen after the update keeps the progress so far: when no accounts/ folder exists yet, the files below are copied from data_dir into
+   theirs (0.4.3; data_dir keeps them for an older version).
    The player's files: what is earned in earned.tsv ("id<TAB>unix time"), shown in achievements.html; a message appears when one is
    earned. All of it in one file for other programs is achievements.json: a list with an object an achievement, in the table's order
    ("id", "name", "description", "unlocked", "unlockTime" (unix time), "progress" and "total", "rarity" (the percent of the sharing
@@ -917,23 +918,51 @@ static int has_folder(const char *dir) {
 #endif
     return found;
 }
+/* copies the file `from` to `to` whole (replacing it): 1 when done */
+static int copy_file(const char *from, const char *to) {
+    char buf[8192];
+    size_t n;
+    int ok = 1;
+    FILE *in = fopen(from, "rb"), *out;
+    if (!in) return 0;
+    if (!(out = fopen(to, "wb"))) { fclose(in); return 0; }
+    while (ok && (n = fread(buf, 1, sizeof buf, in)) > 0) ok = fwrite(buf, 1, n, out) == n;
+    if (ferror(in)) ok = 0;
+    fclose(in);
+    if (fclose(out)) ok = 0;
+    return ok;
+}
 /* The first player after the update keeps the progress so far: when their folder has no earned.tsv, data_dir has one and no player
-   has a folder yet, the player's files move from data_dir into theirs. Once any player has a folder, data_dir's are left alone. */
+   has a folder yet, the player's files are copied from data_dir into theirs (0.4.3; 0.4.2 moved them). data_dir keeps its own, so an
+   older version of the mod, with one file for all, still shows them. The copy is made in data_dir/accounts.adopt and renamed into
+   place whole, so a copy cut off half way is never a player's folder; the Recompia launcher (achievements.rs) does the same with the same
+   rule before the first start. Once any player has a folder, data_dir's are left alone. */
 static void take_over_old(MtMod *mod, const char *accounts) {
-    char from[2048], to[2200];
+    char from[2048], part[2048], to[2200];
     FILE *f;
     if (player_path("earned.tsv", to, sizeof to) && (f = fopen(to, "r"))) { fclose(f); return; }
     path_of(mod, "earned.tsv", from, sizeof from);
     if (!(f = fopen(from, "r"))) return;
     fclose(f);
     if (has_folder(accounts)) return;   /* before this player's folder is made */
-    make_dir(accounts), make_dir(g_dir);
+    path_of(mod, "accounts.adopt", part, sizeof part);
+    make_dir(part);
     for (size_t k = 0; k < sizeof k_own / sizeof k_own[0]; k++) {
         path_of(mod, k_own[k], from, sizeof from);
-        player_path(k_own[k], to, sizeof to);
-        if ((f = fopen(from, "rb"))) fclose(f), rename(from, to);
+        snprintf(to, sizeof to, "%s" SEP "%s", part, k_own[k]);
+        if (!(f = fopen(from, "rb"))) { remove(to); continue; }   /* (left from a copy cut off before) */
+        fclose(f);
+        if (!copy_file(from, to)) {
+            mt_logf(H, mod, MT_LOG_WARN, "the achievements so far could not be copied for this player (%s); they stay in the mod's folder", k_own[k]);
+            return;
+        }
     }
-    mt_logf(H, mod, MT_LOG_INFO, "the achievements so far are this player's now (moved into accounts" SEP "<this player>)");
+    make_dir(accounts);
+    if (rename(part, g_dir)) {
+        mt_logf(H, mod, MT_LOG_WARN, "the achievements so far could not be put in this player's folder; they stay in the mod's folder");
+        return;
+    }
+    mt_logf(H, mod, MT_LOG_INFO, "the achievements so far are this player's too now (copied into accounts" SEP "<this player>)");
 }
 /* forgets the last player: what they earned, what was counted while they played, their id */
 static void forget_player(void) {
