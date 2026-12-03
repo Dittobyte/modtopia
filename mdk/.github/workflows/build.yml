@@ -1,0 +1,38 @@
+# Builds the mod for Windows, Linux and macOS, then packs one .pkmod with all three (an artifact; attach it to a release by hand).
+name: build
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, preset: windows-x64 }
+          - { os: ubuntu-22.04, preset: linux-x64 }
+          - { os: macos-14, preset: macos-arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: seanmiddleditch/gha-setup-ninja@v5
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage-${{ matrix.preset }}
+          path: build/${{ matrix.preset }}/stage
+  package:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { path: stages }
+      - name: Pack
+        run: python tools/pack.py stages/stage-* --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: dist/*.pkmod

@@ -1,0 +1,128 @@
+# mod.toml
+
+Every mod has a `mod.toml` at the top of its package. It is TOML (dates and times aren't used). A host reads it before anything else: whether
+the mod fits, what it needs, its settings and its hook points all come from here, so a launcher can show and check a mod without running it.
+
+## Identity
+
+| Field | | |
+|---|---|---|
+| `id` | required | 2-64 characters: lowercase letters, digits, `_`, `-`, starting with a letter. Unique, and never changed once published |
+| `version` | required | a semantic version: `1.4.0`, `2.0.0-beta.1` |
+| `name` | | shown to players (default: the id) |
+| `authors` | | a list of names |
+| `description`, `license`, `homepage`, `icon` | | shown in mod lists; `icon` is a PNG in the package |
+
+## Fit
+
+| Field | | |
+|---|---|---|
+| `loader` | | the Modtopia versions it works with, a range: `">=0.1.0 <1.0.0"`, `"^0.1"` |
+| `game` | | the game versions it works with: `["2.0.1", "1.0.5"]`. Left out: any. Another version turns it off with a message |
+| `platforms` | | `["windows-x64", "linux-x64", "macos-arm64"]`. Left out: all |
+| `affects` | | `"gameplay"` (the default) or `"visual"`. Gameplay mods count for Link Play: players need the same ones |
+| `network` | | The hosts the mod may reach, like `["stats.example.org"]`: names only, no `https://`, port or path. Mod lists show them to the player, and the mod's requests (`net_request`, API 0.4) go nowhere else. Without it the mod has no network call |
+
+**Ranges:**
+- comparators: `>=`, `<=`, `>`, `<`, `=`;
+- `^1.2` means 1.2 up to, not including, 2.0; `~1.2` means 1.2 up to 1.3;
+- `1.x` and `*` are wildcards;
+- comparators separated by spaces or commas must all hold;
+- `a || b` means either.
+
+## Dependencies
+
+```toml
+[[dependencies]]
+id = "some_library"
+version = "^1.2"      # optional
+required = true       # the default; false: used when it is there
+order = "after"       # load after it (the default), "before" it, or "none"
+```
+
+- A required dependency that is missing, switched off or at a version outside the range turns the mod off, and the message names it.
+- Mods load dependencies first, then in the player's order (F1 or `mods/modtopia.toml`).
+- Before/after loops are an error.
+
+## Code
+
+| Field | | |
+|---|---|---|
+| `entry` | | the exported entry point (default `mod_init`) |
+
+The library is `bin/<platform>/mod.dll`, `mod.so` or `mod.dylib`. A package with `bin/` but no library for the player's platform is off there.
+
+## Files
+
+| Field | | |
+|---|---|---|
+| `data` | | the package folder laid over the game's files (default `assets`) |
+
+The data folder's layout is the game's RomFS. A file at the same path as a game file replaces it; others are added.
+
+**Only your own original work goes in it:** pictures, movies, sounds and text you made. Never a game file, changed or not: see
+[legal-line.md](legal-line.md). Changes to the game's own files ship as patches against the player's dump: `patches/<path in the game>.mtpatch`,
+made with `modtopia diff` ([patches.md](patches.md)).
+
+## Folders without mod.toml (LayeredFS)
+
+A mod folder or zip with no `mod.toml` is laid over the game as it is: a `romfs/` folder, a named folder with one inside, or game files at its
+top. For Link Play it counts as **gameplay**, unless every file in it is a visual-only kind (textures, movies, fonts, sound, UI layouts). Mod
+lists show the kind and "(guessed)". The player can decide in `mods/modtopia.toml`:
+
+```toml
+[affects]
+"fs-my-translation" = "visual"
+```
+
+The command line does the same: `modtopia affects <mods> fs-my-translation visual` (or `gameplay`, or `auto` for the loader's guess).
+
+## Settings
+
+```toml
+[[settings]]
+key = "speed"           # letters, digits, _ - .
+type = "number"         # bool, number, choice, text, key
+min = 0.5
+max = 3.0
+step = 0.1              # optional
+default = 1.5
+label = "Run speed"
+description = "How fast you run."   # optional, shown as a hint
+restart = false         # true: a change takes effect at the next start
+```
+
+- `choice` needs `choices = ["a", "b"]` and a `default` that is one of them.
+- The player's values live in `config/<id>.toml`, written by the game's F1 menu and the launchers.
+- A value outside the range is clamped; a wrong type falls back to the default with a warning.
+
+## Hook points
+
+Per game version, a list of points. The code asks for each by its `name`, so one library serves every version the manifest covers:
+
+```toml
+[[hooks."2.0.1"]]
+name = "fov"                       # what the code calls it
+target = "Camera::BuildProjection" # a mapped name (mappings/<version>.toml) ...
+offset = 0x34                      # ... and optionally an instruction inside it
+word = 0x1e210800                  # the instruction expected there
+kind = "take_over"                 # observe, take_over (or redirect), replace
+
+[[hooks."1.0.5"]]
+name = "fov"
+target = "main+0x1e22608"          # or a module and an offset
+word = 0x1e210800
+kind = "take_over"
+```
+
+**Rules:**
+- A `module+offset` target, or any `offset`, needs `word`.
+- A mapped function's entry takes its word from the mappings.
+- `replace` is at a function's entry (no offset).
+- Only one mod may replace a function; a second is turned off naming the first.
+- Mods sharing an address must expect the same word.
+- A mod with hook points but none for the game version being played is turned off with a message.
+
+**Rebuilds:** the points are built into the game, so changing them (a new mod, a new version of one, switching one on or off) means the game is
+recompiled. The launcher does that by itself before the next start, and only the parts the points touch are redone. Changing only a mod's code
+needs no rebuild.

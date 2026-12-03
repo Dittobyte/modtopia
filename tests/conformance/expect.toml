@@ -1,0 +1,96 @@
+# What a host must show with the example mods (examples/, staged by the build into <build>/mods) on the real game, read from its log.
+# check_log.py reads this. Each check: a regular expression that must match a log line (anywhere in it: a host may prefix a time), or `absent`
+# that must not. `after` names a check whose first match must come earlier. `game` limits a check to one game version.
+# The run (README.md): start the game with the example mods, wait at the title for 30 seconds, continue the save, stay in the world for a minute.
+
+[[check]]
+id = "loader"
+what = "the core scanned the mods folder and started the code mods"
+match = '\[modtopia\] hello_events 1\.0\.0 started'
+
+[[check]]
+id = "fov_started"
+what = "Field of View started with its default setting"
+match = '\[field_of_view\] field of view: on, x1\.25'
+
+[[check]]
+id = "hello"
+what = "the entry point got the host's table (host name, game version, platform)"
+match = '\[hello_events\] hello from hello_events 1\.0\.0 on .+ \(game (2\.0\.1|1\.0\.5), [a-z]+-[a-z0-9]+\)'
+
+[[check]]
+id = "frames"
+what = "FrameStart every frame (the mod logs every 600)"
+match = '\[hello_events\] frame 600: Hello, Trainer!'
+
+[[check]]
+id = "no_save_at_title"
+what = "SaveLoaded not before the save is continued: the story has not run yet when it comes"
+match = '\[hook_kinds\] frame 1800: the story updated 0 times'
+game = "2.0.1"
+
+[[check]]
+id = "save_loaded"
+what = "SaveLoaded once the world is up"
+match = '\[hello_events\] Hello, Trainer! Your save is loaded'
+after = "no_save_at_title"
+game = "2.0.1"
+
+[[check]]
+id = "save_loaded_105"
+what = "SaveLoaded once the world is up"
+match = '\[hello_events\] Hello, Trainer! Your save is loaded'
+game = "1.0.5"
+
+[[check]]
+id = "area"
+what = "AreaEntered with the save's area"
+match = '\[hello_events\] you entered area [0-9]+'
+after = "save_loaded"
+game = "2.0.1"
+
+[[check]]
+id = "observe"
+what = "an observe point (Story::Update) stops once a frame in the world"
+match = '\[hook_kinds\] frame [0-9]+: the story updated [1-9][0-9]* times'
+after = "save_loaded"
+game = "2.0.1"
+
+[[check]]
+id = "replace"
+what = "a replace point (GameMgr::IsOnline) runs the mod's function, which calls the game's own"
+match = '\[hook_kinds\] frame [0-9]+: the story updated [0-9]+ times, the online check ran [1-9][0-9]* times \(0 online\)'
+game = "2.0.1"
+
+[[check]]
+id = "replace_logged"
+what = "the core logs which mod took a point"
+match = '\[modtopia\] hook_kinds took 0x[0-9a-f]+'
+game = "2.0.1"
+
+[[check]]
+id = "mapped_global"
+what = "resolve() of a mapped global"
+match = '\[hook_kinds\] GameMgr is at 0x[0-9a-f]+'
+game = "2.0.1"
+
+[[check]]
+id = "observe_refuses_writes"
+what = "an observe handler's register write is refused"
+absent = '\[hook_kinds\] an observe hook could change a register'
+
+[[check]]
+id = "data"
+what = "the data mod's file is one of the game's"
+match = '\[modtopia\] original_movie: 1 file over the game.s, 0 new'
+
+[[check]]
+id = "hook_kinds_off_105"
+what = "a mod without hook points for the game version is off, with the reason"
+match = 'hook_kinds.*(made for game version 2\.0\.1|no hook points for game version 1\.0\.5)'
+game = "1.0.5"
+
+[[check]]
+id = "no_errors"
+what = "no example mod failed"
+absent = '\[modtopia\] (hello_events|field_of_view|hook_kinds|original_movie): (its code cannot be loaded|its start failed|built for Modtopia SDK)'

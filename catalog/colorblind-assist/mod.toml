@@ -1,0 +1,38 @@
+id = "colorblind_assist"
+name = "Colorblind Assist"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "Colours easier to tell apart for red-weak, green-weak or blue-weak eyes; or a preview of how the game looks to them. Changes take effect at once."
+license = "MIT"
+loader = ">=0.2.0 <1.0.0"
+game = ["2.0.1", "1.0.5"]
+affects = "visual"
+
+[[settings]]
+key = "on"
+type = "bool"
+default = true
+label = "Adjust the colours"
+
+[[settings]]
+key = "kind"
+type = "choice"
+choices = ["Green-weak (deuteranopia)", "Red-weak (protanopia)", "Blue-weak (tritanopia)"]
+default = "Green-weak (deuteranopia)"
+label = "Colour vision"
+
+[[settings]]
+key = "mode"
+type = "choice"
+choices = ["Make colours easier to tell apart", "Show how the game looks with it"]
+default = "Make colours easier to tell apart"
+label = "What to do"
+
+[[settings]]
+key = "strength"
+type = "number"
+min = 0.1
+max = 1.0
+step = 0.05
+default = 1.0
+label = "Strength"

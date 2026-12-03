@@ -1,0 +1,151 @@
+# Implementing a Modtopia host
+
+A *host* is a game build that runs Modtopia mods: Pokopia Native today, Recompia next. This page is everything a host must do. It is
+written so a host can be built from it alone, in its own codebase, under its own licence: link the MIT core (or write your own against
+the same behaviour) and pass the example mods as tests.
+
+Every mod sees the same things on every host, and they are all about **the game**:
+
+| A mod reaches | Through | Never |
+|---|---|---|
+| game functions and instructions | hook points named in `mod.toml`, checked by the instruction word | a host's own symbols |
+| game memory | `mem_read` / `mem_write` by guest address | raw pointers |
+| registers at a hook | `reg_get` / `reg_set` / `vreg_get` / `vreg_set` | a register-file struct |
+| game files | their RomFS path | a host's folders |
+
+## 1. The pieces
+
+| | What | Licence |
+|---|---|---|
+| `sdk/include/modtopia/modtopia.h` | the mod-facing ABI (`MtHost`, hooks, events, settings). Stable within a major version | MIT |
+| `sdk/include/modtopia/modtopia_host.h` | the core's API for hosts and the `MtBackend` a host fills | MIT |
+| `core/src/*.c` | the shared core: discovery, unpacking, manifests, resolution, settings, the hook plan, the overlay list, code loading, events, hook dispatch | MIT |
+| `tools/modtopia` | the core on the command line, for launchers and builders | MIT |
+| `tests/conformance` | the conformance check a host passes | MIT |
+| `mappings/<game version>.toml` | community names for game functions, globals and fields | MIT |
+
+The core is C11 with no dependencies (Windows, Linux, macOS). A host can compile it into its runtime and call it from any language with a C FFI.
+
+## 2. The host's backend (`MtBackend`)
+
+```c
+MtBackend be = {.size = sizeof be};
+be.host_name = "Recompia 1.0"; be.game_version = "2.0.1"; be.game_build_id = "<main's build id, hex>";
+be.platform = mt_platform();          /* "windows-x64", "linux-x64", ... */
+be.log = ...;                         /* one line, with a level */
+be.mem_read = ...; be.mem_write = ...;      /* guest address, bytes; MT_ERR_FAULT outside the guest's memory or on a fault */
+be.module_base = ...;                 /* "main", "sdk", "subsdk0" -> guest address */
+be.reg_get = ...; be.reg_set = ...;   /* host_ctx: whatever the host passed to mt_hook_dispatch (its register file) */
+be.vreg_get = ...; be.vreg_set = ...; /* v0..v31, 16 bytes each */
+be.call_guest = ...;                  /* a game function on the current game thread; the caller's registers come back unchanged */
+be.call_original = ...;               /* replace hooks: the function at site with host_ctx's registers, its hook skipped once */
+be.hook_built_in = ...;               /* 1 if a point of this kind is built into the game at addr */
+be.game_has_file = ...;               /* "a/b.ext" is one of the game's RomFS files */
+be.file_note = ...;                   /* optional: a note when replacing that file needs more than a restart */
+be.game_file_size = ...;              /* patches: a game file's size in its RomFS, -1 when none (the overlay not counted) */
+be.game_read = ...;                   /* patches: n bytes of it from an offset; how many were read */
+/* API 0.2, each optional (a mod's call then returns MT_ERR_VERSION): */
+be.notify = ...;                      /* a short message over the picture for some seconds */
+be.screenshot = ...;                  /* the next presented picture as a PNG at an absolute path (the host's menus left out) */
+be.save_dir = ...;                    /* the player's save folder */
+be.pad_read = ...; be.pad_hold = ...; /* player p's combined input; the mods' added input (the core combines every mod's) */
+be.key_down = ...;                    /* a keyboard key held, by the name key settings store */
+be.color_matrix = ...;                /* a 3x4 matrix over the final picture (the core picks the last loaded mod's), NULL: none */
+be.pad_block = ...;                   /* API 0.3: input the game must not see (buttons, whole sticks), applied before pad_hold's */
+be.ui_visible = ...;                  /* API 0.3: 0 leaves out what the game draws over its 3D picture (HUD, menus, text) */
+be.net_request = ...;                 /* API 0.4: one HTTP(S) request off the calling thread, answered once through done() from any thread;
+                                         follow no redirects, send no cookies or sign-in. NULL: no network for mods on this host
+                                         (Pokopia Native: WinHTTP on Windows, libcurl on Linux) */
+be.notify_image = ...;                /* API 0.6: notify with a picture beside the text: MT_NOTIFY_IMAGE x MT_NOTIFY_IMAGE RGBA, already read
+                                         from the mod's PNG and fitted by the core. NULL: the text goes out alone through notify */
+be.audio_write = ...; be.audio_queued = ...; be.audio_clear = ...;
+                                      /* API 0.5: PCM16 stereo at 48000 Hz a voice (MT_AUDIO_VOICES of them), mixed under the game's
+                                         own output; any thread calls them. NULL: no sound for mods on this host */
+```
+
+Registers are numbered `x0..x30` = 0..30, `sp` 31, `pc` 32 (read only), `nzcv` 33, `fpcr` 34, `fpsr` 35. `nzcv` is in the NZCV register's own
+layout (N, Z, C, V in bits 31..28).
+
+## 3. The order of calls
+
+1. **Before the game starts:**
+   ```c
+   MtOptions opt = {.mods_dir = "<game>/mods", .mappings_dir = "<where the mappings are>"};
+   MtLoader *L = mt_loader_new(&opt, &be);
+   mt_loader_scan(L);                 /* discover, unpack, resolve; reads mods/modtopia.toml and config/ */
+   ```
+2. **Lay the data mods over the game's files.** `mt_loader_overlay_root(L, i)` for `i < mt_loader_overlay_count(L)`. Index 0 has the highest
+   priority (the last mod loaded). The player's own LayeredFS folder, if the host has one, may stay first. Files with the same path: the root
+   that comes first wins. Folders merge.
+3. **Start the code mods:** `mt_loader_start(L)`. It:
+   - checks each mod's points against the game (the instruction word, and `hook_built_in`);
+   - loads the libraries in load order;
+   - calls each entry point.
+
+   The game has not run yet.
+4. **When the game's files can be read** (its RomFS is mounted), before the game reads them:
+   - `mt_loader_apply_patches(L)`: each mod's `patches/` applied to the game's own files (`game_file_size`, `game_read`), once per patch
+     and game build ([patches.md](patches.md)). When it returns more than 0, lay the overlay again (step 2): the list now has the patched
+     files' folders.
+   - `mt_loader_check_data(L)`: warns about data mods none of whose files is one of the game's.
+5. **At every hook point the game reaches:**
+   ```c
+   if (mt_hook_dispatch(L, site, my_register_file) == MT_HANDLED) { return from the game function now; }
+   ```
+   `site` is the point's guest address.
+6. **Once a game frame, on the game's thread** (at its present): `mt_loader_frame(L)`. FrameStart, then AreaEntered and SaveLoaded from the
+   mappings' `[core] area`.
+7. **After the game commits its save:** `mt_loader_save_written(L)`.
+8. **For Link Play:** `mt_loader_gameplay_mods(L, fn, user)` gives each gameplay mod's `id@version`. Sort them, then add each to the session's
+   mods fingerprint with the co-op module's `coop_mods_add`, after the host's own features. Two hosts then refuse the same mismatches.
+
+## 4. Hook points: what the host must build
+
+- **Before it builds the game,** the host (or its launcher) asks for the plan:
+  ```
+  modtopia plan <game>/mods --game 2.0.1 --mappings <dir> --out hooks.tsv
+  ```
+  `hooks.tsv` is `"modtopia hooks 1"`: comment lines (`# game`, `# hash <sha256>`), then one `module<TAB>offset<TAB>kind<TAB>word` line a
+  point, sorted, one per address.
+- **At each line** the host puts a stop in the game's code, right before that instruction. It refuses a line whose word doesn't match.
+- **Kinds:**
+  - `observe`: call the handlers, carry on.
+  - `take_over`: call them; on `MT_HANDLED` return from the game function at once, with the registers as the handlers left them.
+  - `replace`: the function's entry, the same as take over, but once per call. A loop back to the first instruction doesn't stop again.
+- **The stop calls the core** with the state of the registers as the game has it at that instruction. Before the call, every register value the
+  function holds must be in the register file the handlers read. After it, re-read the ones they may have changed.
+- **When the plan's hash changes, rebuild.** A changed set of points means a rebuild; a changed mod library doesn't. Pokopia Native's launcher
+  compares the hash with the one stored beside the built game.
+- **Tell the core what was built in** (`hook_built_in`), so a mod whose points are missing is turned off with a message instead of silently
+  doing nothing.
+- `call_original` runs the function at `site` with the stop's registers, its own stop at `site` skipped once (a thread-local "skip this site"
+  flag is enough). It leaves the function's results in those registers.
+
+## 5. Threads
+
+- Hooks run on whatever game thread reaches them, possibly several at once; the core's dispatch takes no lock.
+- Event handlers run on the thread that posts. The core events are posted on the game's thread.
+- Settings changes made in a menu reach the mod on the menu's thread.
+
+## 6. Files a host keeps
+
+| File | What |
+|---|---|
+| `mods/` | what the player put in |
+| `mods/modtopia.toml` | the player's order and switches (the core writes it) |
+| `mods/.modtopia/` | unpacked packages; `known-code.toml`: code the player has allowed |
+| `config/<id>.toml` | each mod's settings (the core writes it) |
+
+## 7. Tests a host should pass
+
+[tests/conformance](../tests/conformance/README.md) is the check, the same for every host:
+1. the core's own tests;
+2. the example mods on the real game, with `check_log.py` reading the host's log (the core events at the right moments, the three kinds of hook
+   point, mapped names, the data check);
+3. what a log cannot show: Field of View's visible effect, the settings screen, Link Play with a gameplay mod on one side only, a rebuild when
+   the hook points change.
+
+## 8. Pokopia Native's implementation
+
+For reference, not for copying into a GPL project unless you want to: `src/nxrt/host/mods.c` (the backend), `src/nxlift` (`--hooks`: stops
+compiled into the recompiled code, `nxw_game_hooks` exported), `src/nxrt/front/menu_mods.c` (the F1 Mods tab).

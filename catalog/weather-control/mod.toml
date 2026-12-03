@@ -1,0 +1,25 @@
+id = "weather_control"
+name = "Weather Control"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "Choose the weather: clear, cloudy or rain, kept until you choose another. Rain is the game's own rain: it waters the ground as usual."
+license = "MIT"
+loader = ">=0.2.0 <1.0.0"
+game = ["2.0.1"]
+affects = "gameplay"
+
+[[settings]]
+key = "weather"
+type = "choice"
+choices = ["The game decides", "Clear (1)", "Cloudy (2)", "Rain (3)"]
+default = "The game decides"
+label = "Weather to keep"
+
+[[settings]]
+key = "fade"
+type = "number"
+min = 0
+max = 30
+step = 1
+default = 3
+label = "Seconds the sky takes to change"

@@ -1,0 +1,43 @@
+id = "day_length"
+name = "Day Length"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "The game's day follows the real clock. This makes it pass faster or slower, stops it, or shifts it by hours, as if the console's clock ran differently."
+license = "MIT"
+loader = ">=0.3.0 <1.0.0"
+game = ["2.0.1"]
+affects = "gameplay"
+
+[[settings]]
+key = "speed"
+type = "number"
+min = 0
+max = 72
+step = 0.5
+default = 1
+label = "How fast the day passes (1 = real time, 2 = twice as fast, 0 = stopped)"
+
+[[settings]]
+key = "shift"
+type = "number"
+min = -12
+max = 12
+step = 1
+default = 0
+label = "Shift the clock by this many hours"
+
+[[settings]]
+key = "carry"
+type = "bool"
+default = true
+label = "Keep where the clock got to between sessions (off: back to the real time)"
+
+[[hooks."2.0.1"]]
+name = "set_now"
+target = "Clock::SetNow"
+kind = "replace"
+
+[[hooks."2.0.1"]]
+name = "time_update"
+target = "TimeMgr::Update"
+kind = "take_over"

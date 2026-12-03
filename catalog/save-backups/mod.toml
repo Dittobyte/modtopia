@@ -1,0 +1,33 @@
+id = "save_backups"
+name = "Save Backups"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "A copy of your save after every save, with the date and time, keeping the newest ones. To go back to one, close the game and copy it over your save folder."
+license = "MIT"
+loader = ">=0.2.0 <1.0.0"
+game = ["2.0.1", "1.0.5"]
+affects = "visual"
+
+[[settings]]
+key = "keep"
+type = "number"
+min = 1
+max = 100
+step = 1
+default = 10
+label = "Copies to keep"
+
+[[settings]]
+key = "every"
+type = "number"
+min = 0
+max = 120
+step = 5
+default = 0
+label = "At most one copy every this many minutes (0: every save)"
+
+[[settings]]
+key = "notify"
+type = "bool"
+default = true
+label = "Say so on the screen"

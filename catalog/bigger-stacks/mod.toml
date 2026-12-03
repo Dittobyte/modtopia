@@ -1,0 +1,25 @@
+id = "bigger_stacks"
+name = "Bigger Stacks"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "More of an item in one slot of your bag and boxes, up to 255 (the most the save can hold). Before you remove this mod, split stacks that are larger than the game's own size."
+license = "MIT"
+loader = ">=0.1.0 <1.0.0"
+game = ["2.0.1"]
+affects = "gameplay"
+
+[[settings]]
+key = "size"
+type = "number"
+min = 10
+max = 255
+step = 5
+default = 255
+label = "Most items in one slot (never less than the game's own)"
+
+[[hooks."2.0.1"]]
+name = "max_stack"
+target = "Item::MaxStack"
+offset = 0x70
+word = 0x79400100
+kind = "take_over"

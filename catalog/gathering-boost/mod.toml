@@ -1,0 +1,25 @@
+id = "gathering_boost"
+name = "Gathering Boost"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "More materials from what you gather and break: the extra drops the game rolls are multiplied (the one item a block itself gives stays one)."
+license = "MIT"
+loader = ">=0.1.0 <1.0.0"
+game = ["2.0.1"]
+affects = "gameplay"
+
+[[settings]]
+key = "factor"
+type = "number"
+min = 1
+max = 5
+step = 0.5
+default = 2
+label = "Drops multiplied by"
+
+[[hooks."2.0.1"]]
+name = "drops_rolled"
+target = "Drops::Roll"
+offset = 0x46c
+word = 0xb9400268
+kind = "take_over"

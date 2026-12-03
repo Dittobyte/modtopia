@@ -1,0 +1,20 @@
+# The counting service (worker.js): see README.md. The database_id is not kept here: copy this file to wrangler.local.toml (not in
+# the repository), put the id from `npx wrangler d1 create community-achievements` there, and pass `-c wrangler.local.toml`.
+name = "achievements"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "community-achievements"
+database_id = ""
+
+# at most 6 reports a minute from one address (Cloudflare counts them; nothing is stored by the service)
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "2001"
+
+  [ratelimits.simple]
+  limit = 6
+  period = 60

@@ -1,0 +1,11 @@
+id = "original_movie"
+name = "Original Movie"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "A data mod: our own short animation (made from scratch by make_movie.py) in place of the game's second story movie. Nothing of the game is in it."
+license = "MIT"
+loader = ">=0.1.0 <1.0.0"
+game = ["2.0.1", "1.0.5"]
+affects = "visual"
+# the folder laid over the game's files (the default)
+data = "assets"

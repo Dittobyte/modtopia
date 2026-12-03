@@ -1,0 +1,54 @@
+id = "build_camera"
+name = "Build Camera"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "A view from above for building: one key (or a button) lifts the camera over your character and looks down. Press it again for the game's own camera."
+license = "MIT"
+loader = ">=0.2.0 <1.0.0"
+game = ["2.0.1"]
+affects = "visual"
+
+[[settings]]
+key = "key"
+type = "key"
+default = "F5"
+label = "Keyboard key that switches it"
+
+[[settings]]
+key = "button"
+type = "choice"
+choices = ["None", "Left stick click", "Right stick click"]
+default = "None"
+label = "Controller button that switches it (the game still sees it)"
+
+[[settings]]
+key = "height"
+type = "number"
+min = 1.0
+max = 6.0
+step = 0.25
+default = 2.5
+label = "How high (in the game camera's own distances)"
+
+[[settings]]
+key = "tilt"
+type = "number"
+min = 5
+max = 45
+step = 5
+default = 15
+label = "Tilt from straight down, in degrees"
+
+[[hooks."2.0.1"]]
+name = "cam_before"
+target = "Camera::Update"
+offset = 0x30
+word = 0x94000024
+kind = "take_over"
+
+[[hooks."2.0.1"]]
+name = "cam_after"
+target = "Camera::Update"
+offset = 0x34
+word = 0x39458668
+kind = "take_over"

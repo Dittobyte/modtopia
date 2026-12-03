@@ -1,0 +1,15 @@
+id = "play_stats"
+name = "Play Stats"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "Keeps your play time in each area, your sessions and saves, in a stats page in its folder (stats.html), and can say your total when your save loads."
+license = "MIT"
+loader = ">=0.2.0 <1.0.0"
+game = ["2.0.1", "1.0.5"]
+affects = "visual"
+
+[[settings]]
+key = "summary"
+type = "bool"
+default = true
+label = "Say my total play time when my save loads"

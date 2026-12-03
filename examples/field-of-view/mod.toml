@@ -1,0 +1,52 @@
+id = "field_of_view"
+name = "Field of View"
+version = "1.1.0"
+authors = ["The Modtopia contributors"]
+description = "A wider (or narrower) view in the world: its cameras get a field of view you choose (the title screen keeps its own). Changes take effect at once."
+license = "MIT"
+loader = ">=0.1.0 <1.0.0"
+game = ["2.0.1", "1.0.5"]
+affects = "visual"
+
+[[settings]]
+key = "on"
+type = "bool"
+default = true
+label = "Change the field of view"
+
+[[settings]]
+key = "scale"
+type = "number"
+min = 0.5
+max = 1.6
+step = 0.05
+default = 1.25
+label = "Field of view (1 = the game's own; above wider, below narrower)"
+
+# The camera's projection builder reads its vertical field of view (camera + 0x148), halves it and takes its tangent. Both of its paths
+# multiply by 0.5 with `fmul s0, s0, s1` while s0 still holds the field of view: the take-over there scales s0 and lets the game carry on.
+[[hooks."2.0.1"]]
+name = "fov_perspective"
+target = "Camera::BuildProjection"
+offset = 0x34
+word = 0x1e210800
+kind = "take_over"
+
+[[hooks."2.0.1"]]
+name = "fov_distance"
+target = "Camera::BuildProjection"
+offset = 0xac
+word = 0x1e210800
+kind = "take_over"
+
+[[hooks."1.0.5"]]
+name = "fov_perspective"
+target = "main+0x1e22608"
+word = 0x1e210800
+kind = "take_over"
+
+[[hooks."1.0.5"]]
+name = "fov_distance"
+target = "main+0x1e22680"
+word = 0x1e210800
+kind = "take_over"

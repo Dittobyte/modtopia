@@ -1,0 +1,47 @@
+id = "camera_distance"
+name = "Camera Distance"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "Pull the camera further back or bring it closer than the game's own setting allows, and raise or lower it. Changes take effect at once."
+license = "MIT"
+loader = ">=0.2.0 <1.0.0"
+game = ["2.0.1"]
+affects = "visual"
+
+[[settings]]
+key = "on"
+type = "bool"
+default = true
+label = "Change the camera's distance"
+
+[[settings]]
+key = "distance"
+type = "number"
+min = 0.4
+max = 4.0
+step = 0.1
+default = 1.5
+label = "Distance (1 = the game's own; above further away, below closer)"
+
+[[settings]]
+key = "height"
+type = "number"
+min = -0.5
+max = 2.0
+step = 0.1
+default = 0.0
+label = "Height added to the camera (in the game camera's own distances)"
+
+[[hooks."2.0.1"]]
+name = "cam_before"
+target = "Camera::Update"
+offset = 0x30
+word = 0x94000024
+kind = "take_over"
+
+[[hooks."2.0.1"]]
+name = "cam_after"
+target = "Camera::Update"
+offset = 0x34
+word = 0x39458668
+kind = "take_over"

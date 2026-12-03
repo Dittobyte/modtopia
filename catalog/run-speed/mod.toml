@@ -1,0 +1,41 @@
+id = "run_speed"
+name = "Run Speed"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "Move faster (or slower): a factor on the walking speed and one on the running speed (the stick pushed all the way). Changes take effect at once."
+license = "MIT"
+loader = ">=0.2.0 <1.0.0"
+game = ["2.0.1"]
+affects = "gameplay"
+
+[[settings]]
+key = "walk"
+type = "number"
+min = 0.5
+max = 3.0
+step = 0.1
+default = 1.0
+label = "Walking speed (1 = the game's own)"
+
+[[settings]]
+key = "run"
+type = "number"
+min = 0.5
+max = 3.0
+step = 0.1
+default = 1.5
+label = "Running speed (1 = the game's own)"
+
+[[hooks."2.0.1"]]
+name = "speed_low"
+target = "Player::MoveSpeed"
+offset = 0x988
+word = 0x1e204009
+kind = "take_over"
+
+[[hooks."2.0.1"]]
+name = "speed_high"
+target = "Player::MoveSpeed"
+offset = 0x9dc
+word = 0x1e20400a
+kind = "take_over"

@@ -1,0 +1,93 @@
+/* A code mod for the core's tests: every kind of hook, events, settings and guest calls, against the test's stand-in host. MIT. */
+#include <modtopia/modtopia.h>
+
+#include <string.h>
+
+MT_DECLARE_MOD()
+
+static const MtHost *H;
+static MtMod *M;
+static int g_frames, g_areas, g_last_area, g_saves, g_config_calls, g_custom;
+
+static int take_over(MtHookCtx *c, void *u) {   /* x0 doubled; handled when x1 is 7 */
+    H->reg_set(c, MT_REG_X0, H->reg_get(c, MT_REG_X0) * 2);
+    return H->reg_get(c, 1) == 7 ? MT_HANDLED : MT_CONTINUE;
+}
+static int observe(MtHookCtx *c, void *u) {   /* writes are refused; the result is ignored */
+    return H->reg_set(c, MT_REG_X0, 99) == MT_ERR_STATE ? MT_HANDLED : MT_CONTINUE;
+}
+static int replace(MtHookCtx *c, void *u) {   /* the original's answer + 1 */
+    if (H->call_original(c) != MT_OK) return MT_CONTINUE;
+    H->reg_set(c, MT_REG_X0, H->reg_get(c, MT_REG_X0) + 1);
+    return MT_HANDLED;
+}
+static int on_frame(MtMod *m, const MtEvent *e, void *u) { g_frames++; return MT_EVENT_CONTINUE; }
+static int on_area(MtMod *m, const MtEvent *e, void *u) { g_areas++; g_last_area = ((const MtAreaData *)e->data)->area; return MT_EVENT_CONTINUE; }
+static int on_save(MtMod *m, const MtEvent *e, void *u) { g_saves++; return MT_EVENT_CONTINUE; }
+static int on_custom(MtMod *m, const MtEvent *e, void *u) { g_custom += *(const int *)e->data; return MT_CANCEL; }
+static void on_config(MtMod *m, const char *key, void *u) { g_config_calls++; }
+
+static int g_net_status = -1, g_net_len = -1, g_net_calls;
+static void on_net(MtMod *m, int status, const char *body, size_t n, void *u) { g_net_status = status, g_net_len = (int)n + (body[n] == 0 ? 0 : 1000), g_net_calls++; }
+
+static char g_png_path[1024];
+MT_EXPORT void test_png_path(const char *p) { snprintf(g_png_path, sizeof g_png_path, "%s", p); }
+
+MT_EXPORT int test_counts(int what) {
+    switch (what) {
+    case 0: return g_frames;
+    case 1: return g_areas;
+    case 2: return g_last_area;
+    case 3: return g_saves;
+    case 4: return g_config_calls;
+    case 5: return g_custom;
+    case 6: { int v = 21; return H->post(M, "test_mod:ping", &v, sizeof v, 1); }
+    case 7: { int v = 1; return H->post(M, "Elsewhere", &v, sizeof v, 0); }
+    case 8: return (int)H->config_number(M, "speed") * 10;
+    case 9: { uint32_t w = 0; return H->mem_read(H->resolve(M, "main+0x100"), &w, 4) == MT_OK ? (int)w : -1; }
+    case 10: { MtCall c = {.x = {5, 6}}; return H->call_guest(0x7100000200, &c) == MT_OK ? (int)c.x[0] : -1; }
+    /* API 0.2 */
+    case 20: return MT_HOST_HAS(H, color_matrix) ? H->notify(M, "hello player", 2) : -1;
+    case 21: { MtPad p = {MT_PAD_A, 1000, 0, 0, 0}; return H->pad_hold(M, 0, &p); }
+    case 22: return H->pad_hold(M, 0, NULL);
+    case 23: { float m[12] = {0.5f, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 0.5f, 0.1f}; return H->color_matrix(M, m); }
+    case 24: return H->color_matrix(M, NULL);
+    case 25: { char out[600]; return H->screenshot(M, "photos/a.png", out, sizeof out) == MT_OK && strstr(out, "screenshots") ? 1 : 0; }
+    case 26: return H->data_dir(M) && strstr(H->data_dir(M), "test_mod") ? 1 : 0;
+    case 27: return H->key_down(M, "F2");
+    case 28: { MtPad p; return H->pad_read(M, 1, &p) == MT_OK ? (int)p.buttons : -1; }
+    /* API 0.3 */
+    case 30: { MtPad p = {MT_PAD_LSTICK, 0, 1, 0, 0}; return MT_HOST_HAS(H, ui_visible) ? H->pad_block(M, 0, &p) : -1; }
+    case 31: return H->pad_block(M, 0, NULL);
+    case 32: return H->ui_visible(M, 0);
+    case 33: return H->ui_visible(M, 1);
+    /* API 0.4 */
+    case 40: return MT_HOST_HAS(H, net_request) ? H->net_request(M, "POST", "https://stats.example.org/api/report", "{\"a\":1}", on_net, NULL) : -1;
+    case 41: return H->net_request(M, "GET", "https://elsewhere.example.org/", NULL, on_net, NULL);
+    case 42: return H->net_request(M, "GET", "http://stats.example.org/plain", NULL, on_net, NULL);
+    case 43: return g_net_status;
+    case 44: return g_net_len;
+    case 45: return g_net_calls;
+    /* API 0.5 */
+    case 50: { int16_t pcm[8] = {1, 2, 3, 4, 5, 6, 7, 8}; return MT_HOST_HAS(H, audio_clear) ? H->audio_write(M, pcm, 4) : -1; }
+    case 51: return H->audio_queued(M);
+    case 52: return H->audio_clear(M);
+    /* API 0.6 */
+    case 60: return MT_HOST_HAS(H, notify_image) ? H->notify_image(M, "with a picture", 2, g_png_path) : -1;
+    case 61: return H->notify_image(M, "no such file", 2, "nowhere/none.png");
+    default: return -1;
+    }
+}
+
+MT_EXPORT int start_here(const MtHost *host, MtMod *mod) {
+    H = host;
+    M = mod;
+    if (host->hook(mod, "take", take_over, 0) || host->hook(mod, "watch", observe, 0) || host->hook(mod, "swap", replace, 0)) return 5;
+    if (host->hook(mod, "nope", observe, 0) != MT_ERR_UNKNOWN) return 6;
+    host->subscribe(mod, "FrameStart", MT_PRIORITY_NORMAL, on_frame, 0);
+    host->subscribe(mod, "AreaEntered", MT_PRIORITY_NORMAL, on_area, 0);
+    host->subscribe(mod, "SaveLoaded", MT_PRIORITY_NORMAL, on_save, 0);
+    host->subscribe(mod, "test_mod:ping", MT_PRIORITY_HIGH, on_custom, 0);
+    host->on_config_changed(mod, on_config, 0);
+    return MT_OK;
+}

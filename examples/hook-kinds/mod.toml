@@ -1,0 +1,30 @@
+id = "hook_kinds"
+name = "Hook Kinds"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "A tour of the three kinds of hook points, by mapped name. It changes nothing in the game: it watches the story's per-frame update and wraps the online check, and says so in the log."
+license = "MIT"
+loader = ">=0.1.0 <1.0.0"
+game = ["2.0.1"]
+affects = "visual"
+
+[[settings]]
+key = "every"
+type = "number"
+min = 60
+max = 36000
+step = 60
+default = 1800
+label = "Report every this many frames"
+
+# observe: before the story's per-frame update runs (the game carries on unchanged)
+[[hooks."2.0.1"]]
+name = "story_update"
+target = "Story::Update"
+kind = "observe"
+
+# replace: the online check is the mod's; it asks the game's own (call_original) and answers the same
+[[hooks."2.0.1"]]
+name = "is_online"
+target = "GameMgr::IsOnline"
+kind = "replace"

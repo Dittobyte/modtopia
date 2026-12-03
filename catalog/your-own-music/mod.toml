@@ -1,0 +1,42 @@
+id = "your_own_music"
+name = "Your Own Music"
+version = "0.1.0"
+authors = ["The Modtopia contributors"]
+description = "Plays your own songs while you play. Put them in the mod's music folder (.wav; on Windows also .mp3, .m4a, .flac, .wma). A folder music/area-<number> plays in that area. Turn the game's own music down in its options."
+license = "MIT"
+loader = ">=0.5.0 <1.0.0"
+game = ["2.0.1", "1.0.5"]
+affects = "visual"
+
+[[settings]]
+key = "on"
+type = "bool"
+default = true
+label = "Play my music"
+
+[[settings]]
+key = "volume"
+type = "number"
+min = 0
+max = 100
+step = 5
+default = 60
+label = "Volume"
+
+[[settings]]
+key = "shuffle"
+type = "bool"
+default = true
+label = "Shuffle"
+
+[[settings]]
+key = "next"
+type = "key"
+default = "F9"
+label = "Keyboard key for the next song"
+
+[[settings]]
+key = "announce"
+type = "bool"
+default = true
+label = "Show each song's name when it starts"

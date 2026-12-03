@@ -1,0 +1,25 @@
+# Your mod's manifest: docs/mod-toml.md in the Modtopia repository has every field.
+id = "my_first_mod"            # lowercase letters, digits, _ and -; unique; never change it once published
+name = "My First Mod"
+version = "0.1.0"              # semantic versions: bump it for every release
+authors = ["Your name"]
+description = "Logs a hello every few hundred frames."
+license = "MIT"
+loader = ">=0.1.0 <1.0.0"      # the Modtopia versions it works with
+game = ["2.0.1", "1.0.5"]      # the game versions it works with
+affects = "visual"             # "gameplay" if it changes what happens in the game (it then counts for Link Play)
+
+[[settings]]
+key = "every"
+type = "number"
+min = 60
+max = 6000
+step = 60
+default = 600
+label = "Say hello every this many frames"
+
+# A hook point, per game version (see the examples in the Modtopia repository):
+# [[hooks."2.0.1"]]
+# name = "my_point"
+# target = "Camera::BuildProjection"   # a mapped name, or "main+0x1f12114" with word = 0x...
+# kind = "observe"                     # observe, take_over or replace

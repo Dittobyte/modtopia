@@ -1,0 +1,10 @@
+id = "skip_movies"
+name = "Skip Movies"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "The game's two story movies become one second of black, so the story carries on at once. A data mod: the short movies are our own, made by make_movies.py."
+license = "MIT"
+loader = ">=0.1.0 <1.0.0"
+game = ["2.0.1", "1.0.5"]
+affects = "visual"
+data = "assets"

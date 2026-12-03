@@ -1,0 +1,34 @@
+id = "auto_run"
+name = "Auto-Run"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "Tap once to keep running: your character goes on forward (you still steer) until you tap again, pull the stick back or open a menu."
+license = "MIT"
+loader = ">=0.3.0 <1.0.0"
+game = ["2.0.1", "1.0.5"]
+affects = "visual"
+
+[[settings]]
+key = "button"
+type = "choice"
+choices = ["Left stick click", "Right stick click", "None (keyboard only)"]
+default = "Left stick click"
+label = "Controller button that starts and stops it (the game no longer sees that button)"
+
+[[settings]]
+key = "key"
+type = "key"
+default = "F3"
+label = "Keyboard key that starts and stops it"
+
+[[settings]]
+key = "run"
+type = "bool"
+default = true
+label = "Run (hold B) instead of walking"
+
+[[settings]]
+key = "notify"
+type = "bool"
+default = true
+label = "Say so on the screen"

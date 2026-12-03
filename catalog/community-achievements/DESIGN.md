@@ -1,0 +1,52 @@
+# Community Achievements: design
+
+State: both halves work in the game on 2.0.1 (seen on Windows; Linux has the same loader calls from Pokopia Native 1.5.0). The service runs at https://achievements.pokopia-native.workers.dev since
+2026-11-11, and a game run reported to it and got the counts back.
+
+## What it is
+
+Achievements for things the game itself keeps count of, and, for players who turn sharing on, how many players have earned each one
+("12 % of players have Master Crafter").
+
+## The local half (in `src/mod.c`)
+
+- A table of counters read from the loaded save: a number (things crafted, days in a row), or how many entries of one of the save's
+  history lists are filled (Pokedex, habitats, recipes, relics). The offsets come from the save's own serializer, per game version.
+- A table of achievements: an id, a name, a sentence, a counter and the amount that earns it.
+- The mod only reads. It checks 15 seconds after the save is loaded, every 10 seconds, and at each save.
+- What is earned is kept in the mod's own folder (`earned.tsv`), with a page (`achievements.html`) showing progress on the rest.
+- Each achievement has a picture (`images/`, from Microsoft's Fluent Emoji, MIT, with its licence): beside the message when it is
+  earned, and on the page.
+- A save played before the mod was installed gets one message for everything already earned, not one per achievement.
+
+## The shared half
+
+- **The mod** (`src/mod.c`): with sharing on, it makes a random id once (`player.id` in its folder), and after each check that found
+  something new (and once a session) sends `{ "player", "game", "earned": [ids] }` to the service, at most once a minute. The answer
+  carries the counts; they are kept in `shared.tsv`, shown on the page ("51% of players have it") and in the message for a new one.
+- **The loader** (API 0.4, SPEC section 20): the mod's `mod.toml` names the one host it reaches; the loader refuses any other address.
+- **The service** (`service/`): a Cloudflare Worker with a D1 database. `POST /api/report` and `GET /api/stats`. It keeps the random
+  id, the day of the first report, the reported ids with the day, and the counts. It takes only ids of the mod's own list, and one
+  report every 20 seconds from one id. `node service/test_worker.mjs` tests it; `node service/serve.mjs 8791 40` runs it on this PC
+  with made-up players (start the game with `COMMUNITY_ACHIEVEMENTS_URL=http://localhost:8791` and `"localhost"` added to the test
+  copy's `network` list).
+
+## Privacy
+
+- Sharing is on unless the player turns it off (F1 > Mods > Community Achievements). The first time, a message on the screen says
+  that achievements are shared without a name and where to turn it off, ten seconds before anything is sent.
+- The player id is a random number made on the player's PC and kept in the mod's folder; it is not tied to an account, a name or the
+  save. Deleting the file makes a new one.
+- Only the list of earned achievement ids and the game version are sent. Never the save, the player's name, or anything from the PC.
+- The numbers are for fun: a changed save or a changed mod can report anything.
+
+## Still open
+
+- The service cannot tell a real player from a made-up id. One id may report every 20 seconds, and Cloudflare's rate limiter allows
+  one address 6 reports a minute, but that limiter is loose: in a test about 25 quick reports passed before it refused.
+- On Linux the network for mods comes with Pokopia Native 1.5.0. The mod's report from a Linux game has not been seen yet (the
+  test PC's Linux game does not get past loading); the host's call itself is tested there.
+- The final list of achievements. The counters were checked against one early save; four lists were still empty there (dishes, relics,
+  photos, buildings), so only "the first one" is asked of them for now. The crafting counter, the challenge points, the trainer level
+  and the play time are logged but not used until their meaning is checked.
+- When the list changes, the service's list (`service/worker.js`) must be deployed again with it.

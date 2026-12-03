@@ -1,0 +1,32 @@
+id = "instant_text"
+name = "Instant Text"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "Dialogue text appears at once instead of letter by letter, or several times faster than the game's fastest setting."
+license = "MIT"
+loader = ">=0.1.0 <1.0.0"
+game = ["2.0.1"]
+affects = "visual"
+
+[[settings]]
+key = "mode"
+type = "choice"
+choices = ["At once", "Faster"]
+default = "At once"
+label = "Text appears"
+
+[[settings]]
+key = "factor"
+type = "number"
+min = 1.5
+max = 10
+step = 0.5
+default = 3
+label = "How many times faster (when Faster is chosen)"
+
+[[hooks."2.0.1"]]
+name = "text_speed"
+target = "Message::UpdateSpeed"
+offset = 0x150
+word = 0xbd020260
+kind = "take_over"

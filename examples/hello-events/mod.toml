@@ -1,0 +1,37 @@
+id = "hello_events"
+name = "Hello Events"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "Says hello in the log: every few hundred frames, when your save is loaded, and in each area you enter. Shows events and settings."
+license = "MIT"
+loader = ">=0.1.0 <1.0.0"
+game = ["2.0.1", "1.0.5"]
+affects = "visual"
+
+[[settings]]
+key = "greeting"
+type = "choice"
+choices = ["Hello", "Hi", "Welcome back"]
+default = "Hello"
+label = "Greeting"
+
+[[settings]]
+key = "name"
+type = "text"
+default = "Trainer"
+label = "Your name in the greeting"
+
+[[settings]]
+key = "every"
+type = "number"
+min = 60
+max = 6000
+step = 60
+default = 600
+label = "Log a line every this many frames"
+
+[[settings]]
+key = "areas"
+type = "bool"
+default = true
+label = "Say which area you entered"

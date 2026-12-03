@@ -1,0 +1,34 @@
+id = "discord_status"
+name = "Discord Status"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "Shows what you are doing in Pokopia as your Discord activity: the area you are in, playing alone or in Link Play, and for how long. Needs the Discord app running on this PC."
+license = "MIT"
+loader = ">=0.2.0 <1.0.0"
+game = ["2.0.1", "1.0.5"]
+affects = "visual"
+
+[[settings]]
+key = "on"
+type = "bool"
+default = true
+label = "Show my activity on Discord"
+
+[[settings]]
+key = "area"
+type = "bool"
+default = true
+label = "Show the area I am in"
+
+[[settings]]
+key = "linkplay"
+type = "bool"
+default = true
+label = "Show whether I am in Link Play"
+
+[[settings]]
+key = "app_id"
+type = "text"
+default = "1569957990218469478"
+label = "Discord application ID (leave it: the Pokopia application; or your own from the Discord Developer Portal)"
+restart = true

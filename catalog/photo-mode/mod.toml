@@ -1,0 +1,51 @@
+id = "photo_mode"
+name = "Photo Mode"
+version = "1.0.0"
+authors = ["The Modtopia contributors"]
+description = "A free camera for pictures: fly anywhere around your character, hide the HUD and save the shot. Your character stands still while it is on."
+license = "MIT"
+loader = ">=0.3.0 <1.0.0"
+game = ["2.0.1"]
+affects = "visual"
+
+[[settings]]
+key = "key"
+type = "key"
+default = "F2"
+label = "Keyboard key that starts and ends it"
+
+[[settings]]
+key = "button"
+type = "choice"
+choices = ["L + R + right stick click", "Right stick click", "None (keyboard only)"]
+default = "L + R + right stick click"
+label = "Controller buttons that start and end it"
+
+[[settings]]
+key = "speed"
+type = "number"
+min = 0.25
+max = 4.0
+step = 0.25
+default = 1.0
+label = "How fast the camera flies"
+
+[[settings]]
+key = "hide"
+type = "bool"
+default = true
+label = "Hide the HUD while it is on (X shows and hides it)"
+
+[[hooks."2.0.1"]]
+name = "cam_before"
+target = "Camera::Update"
+offset = 0x30
+word = 0x94000024
+kind = "take_over"
+
+[[hooks."2.0.1"]]
+name = "cam_after"
+target = "Camera::Update"
+offset = 0x34
+word = 0x39458668
+kind = "take_over"
