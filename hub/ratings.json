@@ -1,5 +1,18 @@
 {
  "schema": 1,
- "generated": "2026-12-04T00:00:00Z",
- "mods": {}
+ "generated": "2026-12-04T22:21:15Z",
+ "mods": {
+  "Dittobyte__modtopia__build-camera-v": {
+   "up": 1,
+   "down": 0
+  },
+  "Dittobyte__modtopia__community-achievements-v": {
+   "up": 1,
+   "down": 0
+  },
+  "Dittobyte__modtopia__instant-text-v": {
+   "up": 1,
+   "down": 0
+  }
+ }
 }
