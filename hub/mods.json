@@ -312,6 +312,36 @@
       "tag_prefix": "",
       "asset": "",
       "added": "2026-12-04"
+    },
+    {
+      "repo": "cycalo/Pokopia-Editor",
+      "tag_prefix": "",
+      "asset": "recompia_play_as_pokemon-*.pkmod",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "omarbenjdida97/bigger_portal_pod",
+      "tag_prefix": "",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "MelianLuthien/pokocraft",
+      "tag_prefix": "",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "imhlq/pokopia-block-lens",
+      "tag_prefix": "",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "imhlq/pokopia-pace",
+      "tag_prefix": "",
+      "asset": "",
+      "added": "2026-12-04"
     }
   ]
 }

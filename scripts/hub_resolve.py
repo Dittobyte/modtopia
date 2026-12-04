@@ -78,9 +78,11 @@ def slug(text):
     return re.sub(r"[^A-Za-z0-9_.-]+", "-", text)
 
 
-def key_of(repo, prefix=""):
-    """The ratings key: the repo with / as __ (a repo that releases several mods adds its tag prefix)."""
-    return repo.replace("/", "__") + ("__" + slug(prefix) if prefix else "")
+def key_of(repo, prefix="", asset=""):
+    """The ratings key: the repo with / as __. A repo that releases several mods adds its tag prefix, or the asset pattern's
+    stem when its mods share one release (`recompia_play_as_pokemon-*.pkmod` -> `recompia_play_as_pokemon`)."""
+    stem = re.sub(r"[-_.]*\*.*$", "", asset)
+    return repo.replace("/", "__") + ("__" + slug(prefix) if prefix else "") + ("__" + slug(stem) if stem else "")
 
 
 def load_mods(path=MODS):
@@ -125,9 +127,9 @@ def check_list(data):
                 errs.append(where + ": `legacy` needs url, file, size, sha256 and version")
             elif not lg["url"].startswith(LEGACY_URL):
                 errs.append(where + ": `legacy.url` must start with " + LEGACY_URL)
-        k = (repo.lower(), m.get("tag_prefix", ""))
+        k = (repo.lower(), m.get("tag_prefix", ""), m.get("asset", ""))
         if k in seen:
-            errs.append("%s: %s with that tag_prefix is listed twice" % (where, repo))
+            errs.append("%s: %s with that tag_prefix and asset is listed twice" % (where, repo))
         seen.add(k)
     return errs
 
@@ -242,7 +244,7 @@ def placeholder(entry, info, status):
     prefix = entry.get("tag_prefix", "")
     base = re.sub(r"[-_.]*v?$", "", prefix) or entry["repo"].split("/")[1]
     return {
-        "repo": entry["repo"], "key": key_of(entry["repo"], prefix),
+        "repo": entry["repo"], "key": key_of(entry["repo"], prefix, entry.get("asset", "")),
         "id": re.sub(r"[-.]+", "_", base).lower(), "name": nice(base),
         "source": "https://github.com/" + entry["repo"],
         "page": "https://github.com/%s/releases" % entry["repo"],
@@ -267,7 +269,7 @@ def resolve_legacy(entry, info, prev):
     folder = re.sub(r"-v$", "", prefix)
     here = "https://github.com/%s/tree/main/catalog/%s" % (repo, folder)
     return {
-        "repo": repo, "key": key_of(repo, prefix),
+        "repo": repo, "key": key_of(repo, prefix, entry.get("asset", "")),
         "id": man["id"], "name": man["name"], "version": man["version"],
         "description": man.get("description") or lg.get("description") or lg.get("summary", ""),
         "authors": man.get("authors", []), "license": man.get("license", ""),
@@ -309,7 +311,7 @@ def resolve_entry(entry, prev=None):
         out["page"] = latest["html_url"]
         return out
     return {
-        "repo": repo, "key": key_of(repo, prefix),
+        "repo": repo, "key": key_of(repo, prefix, entry.get("asset", "")),
         "id": man["id"], "name": man["name"], "version": man["version"],
         "description": man.get("description", ""),
         "authors": man.get("authors", []), "license": man.get("license", ""),

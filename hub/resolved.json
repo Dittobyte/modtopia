@@ -1,10 +1,49 @@
 {
   "schema": 2,
-  "generated": "2026-12-04T21:17:15Z",
+  "generated": "2026-12-04T21:37:54Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
-      "key": "cycalo__Pokopia-Editor",
+      "key": "cycalo__Pokopia-Editor__recompia_play_as_pokemon",
+      "id": "play_as_pokemon",
+      "name": "Play as Pokemon",
+      "version": "1.7.17",
+      "description": "Play as any Pokémon: ZL + L3 transforms you and back, ZL + R3 (or F3) lists them all. Camera judders while flying? Turn off Running jump keeps speed in Recompia's settings.",
+      "authors": [
+        "cycalo"
+      ],
+      "license": "GPL-3.0-or-later",
+      "game": [
+        "2.0.1"
+      ],
+      "needs": ">=0.6.0 <1.0.0",
+      "affects": "gameplay",
+      "platforms": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64"
+      ],
+      "network": [],
+      "tag": "v1.10.0",
+      "published": "2026-12-04T18:43:33Z",
+      "download": {
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.10.0/recompia_play_as_pokemon-1.7.17.pkmod",
+        "file": "recompia_play_as_pokemon-1.7.17.pkmod",
+        "size": 225631,
+        "sha256": "3c0e8dfe0c764e49c88645944d49739692c73a4b4732462511cc71a5021eb5cc"
+      },
+      "source": "https://github.com/cycalo/Pokopia-Editor",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.10.0",
+      "warnings": [
+        "native_code",
+        "replaces_functions",
+        "new_repo"
+      ],
+      "status": "ok"
+    },
+    {
+      "repo": "cycalo/Pokopia-Editor",
+      "key": "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range",
       "id": "unlimited_crafting_storage_range",
       "name": "Unlimited Crafting Storage Range",
       "version": "1.1.0",
@@ -821,6 +860,159 @@
       ],
       "status": "ok",
       "legacy": true
+    },
+    {
+      "repo": "imhlq/pokopia-block-lens",
+      "key": "imhlq__pokopia-block-lens",
+      "id": "block_lens",
+      "name": "JADE for Pokopia",
+      "version": "1.2.2",
+      "description": "Shows information about what you are looking at.",
+      "authors": [],
+      "license": "MIT",
+      "game": [
+        "2.0.1"
+      ],
+      "needs": ">=0.7.0 <1.0.0",
+      "affects": "visual",
+      "platforms": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64"
+      ],
+      "network": [],
+      "tag": "v1.2.2",
+      "published": "2026-11-21T03:12:34Z",
+      "download": {
+        "url": "https://github.com/imhlq/pokopia-block-lens/releases/download/v1.2.2/block_lens-1.2.2.pkmod",
+        "file": "block_lens-1.2.2.pkmod",
+        "size": 54715,
+        "sha256": "49b35cab461d423dd0e554e3bbd2a1019241c8313b01192ac759800570fcc8ee"
+      },
+      "source": "https://github.com/imhlq/pokopia-block-lens",
+      "page": "https://github.com/imhlq/pokopia-block-lens/releases/tag/v1.2.2",
+      "warnings": [
+        "native_code",
+        "new_repo"
+      ],
+      "status": "ok"
+    },
+    {
+      "repo": "imhlq/pokopia-pace",
+      "key": "imhlq__pokopia-pace",
+      "id": "builder_boost",
+      "name": "Pokopia Pace · 生活加速",
+      "version": "1.6.4",
+      "description": "Movement, crafting, collection, gameplay waits, cooked-food power-ups and Magnet Rise settings.",
+      "authors": [
+        "Pokopia Pace contributors"
+      ],
+      "license": "MIT",
+      "game": [
+        "2.0.1"
+      ],
+      "needs": ">=0.7.0 <1.0.0",
+      "affects": "gameplay",
+      "platforms": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64"
+      ],
+      "network": [],
+      "tag": "v1.6.4",
+      "published": "2026-11-19T02:58:30Z",
+      "download": {
+        "url": "https://github.com/imhlq/pokopia-pace/releases/download/v1.6.4/builder_boost-1.6.4.pkmod",
+        "file": "builder_boost-1.6.4.pkmod",
+        "size": 124088,
+        "sha256": "d81f6bd12f06ee947e49914ab14bf2a37a09a01f44d50201970462fe6a451014"
+      },
+      "source": "https://github.com/imhlq/pokopia-pace",
+      "page": "https://github.com/imhlq/pokopia-pace/releases/tag/v1.6.4",
+      "warnings": [
+        "native_code",
+        "replaces_functions",
+        "new_repo"
+      ],
+      "status": "ok"
+    },
+    {
+      "repo": "MelianLuthien/pokocraft",
+      "key": "MelianLuthien__pokocraft",
+      "id": "pokocraft",
+      "name": "PokoCraft",
+      "version": "1.0.1",
+      "description": "Crafting never consumes materials, and can optionally work with an empty bag. Code mod, no game files included.",
+      "authors": [
+        "MelianLuthien"
+      ],
+      "license": "MIT",
+      "game": [
+        "2.0.1"
+      ],
+      "needs": ">=0.6.0 <1.0.0",
+      "affects": "gameplay",
+      "platforms": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64"
+      ],
+      "network": [],
+      "tag": "v1.0.1",
+      "published": "2026-11-27T20:30:21Z",
+      "download": {
+        "url": "https://github.com/MelianLuthien/pokocraft/releases/download/v1.0.1/pokocraft-1.0.1.pkmod",
+        "file": "pokocraft-1.0.1.pkmod",
+        "size": 114662,
+        "sha256": "14810325bb94bceb0bba490136968e6fd92e59d0b81ccafc57fedfff31fc4976"
+      },
+      "source": "https://github.com/MelianLuthien/pokocraft",
+      "page": "https://github.com/MelianLuthien/pokocraft/releases/tag/v1.0.1",
+      "warnings": [
+        "native_code",
+        "replaces_functions",
+        "new_repo"
+      ],
+      "status": "ok"
+    },
+    {
+      "repo": "omarbenjdida97/bigger_portal_pod",
+      "key": "omarbenjdida97__bigger_portal_pod",
+      "id": "bigger_portal_pod",
+      "name": "Bigger Portal Pod",
+      "version": "1.0.0",
+      "description": "Expands the Portal Pod storage capacity from 80 up to 140 slots (7 pages). Before removing this mod, move items out of slots 81-140.",
+      "authors": [
+        "Masoreshi"
+      ],
+      "license": "MIT",
+      "game": [
+        "2.0.1"
+      ],
+      "needs": ">=0.1.0 <1.0.0",
+      "affects": "gameplay",
+      "platforms": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64"
+      ],
+      "network": [],
+      "tag": "v1.0.0",
+      "published": "2026-11-29T18:52:50Z",
+      "download": {
+        "url": "https://github.com/omarbenjdida97/bigger_portal_pod/releases/download/v1.0.0/bigger_portal_pod-1.0.0.pkmod",
+        "file": "bigger_portal_pod-1.0.0.pkmod",
+        "size": 10142,
+        "sha256": "628f71468cdc4aad99e964cd81839876d0c50723afcc7590c5c7e1246d8ed892"
+      },
+      "source": "https://github.com/omarbenjdida97/bigger_portal_pod",
+      "page": "https://github.com/omarbenjdida97/bigger_portal_pod/releases/tag/v1.0.0",
+      "warnings": [
+        "native_code",
+        "replaces_functions",
+        "new_repo"
+      ],
+      "status": "ok"
     },
     {
       "repo": "tenn6871/poch",
