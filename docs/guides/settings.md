@@ -6,7 +6,7 @@ nav_order: 2
 
 # Settings
 
-Declare settings in `mod.toml`. The game's Settings (or F1 > Mods) shows them, and the player's values are kept in `config/<id>.toml`.
+Declare settings in `mod.toml`. The game's Settings > Mods (Recompia; F1 > Mods on Pokopia Native) shows them, and the player's values are kept in `config/<id>.toml`.
 
 ```toml
 [[settings]]

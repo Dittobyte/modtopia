@@ -1,7 +1,7 @@
 # The catalog
 
 Mods made by the Modtopia project, published as separate downloads (a `.pkmod` per mod in the GitHub releases). Put one in your game's
-`mods` folder and start the game; F1 > Mods changes its settings. They need Modtopia 0.2 or newer (0.3, 0.4 or 0.5 where a mod says so).
+`mods` folder and start the game; the game's Settings > Mods (Recompia) or F1 > Mods (Pokopia Native) changes its settings. They need Modtopia 0.2 or newer (0.3, 0.4 or 0.5 where a mod says so).
 
 | Mod | What it does | Kind | Seen in the game |
 |---|---|---|---|

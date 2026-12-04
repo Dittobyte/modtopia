@@ -32,10 +32,10 @@ Installing adds two folders to your game: `mods/` for the mods, `config/` for th
 
 Modtopia ships with two mods, which the installer puts in `mods/`:
 
-- **Field of View**: a wider (or narrower) view in the world, set in **F1 > Mods**.
+- **Field of View**: a wider (or narrower) view in the world, set in the game's **Settings > Mods** (Recompia) or **F1 > Mods** (Pokopia Native).
 - **Community Achievements**: achievements for what you do in the game (game 2.0.1), with a message when you earn one and a page of them
   all. It shares the list of your achievements under a random number (never your name or your save) to show how many players have each;
-  **F1 > Mods** turns sharing off.
+  its settings turn sharing off.
 
 ## What a mod can do
 
