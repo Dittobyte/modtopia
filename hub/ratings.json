@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-04T23:26:48Z",
+ "generated": "2026-12-04T23:42:55Z",
  "mods": {
   "Dittobyte__modtopia__build-camera-v": {
    "up": 1,
@@ -19,6 +19,10 @@
    "down": 0
   },
   "Dittobyte__modtopia__save-backups-v": {
+   "up": 1,
+   "down": 0
+  },
+  "cycalo__Pokopia-Editor__recompia_play_as_pokemon": {
    "up": 1,
    "down": 0
   }
