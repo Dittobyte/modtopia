@@ -1,0 +1,284 @@
+{
+  "schema": 2,
+  "generated": "2026-12-04T20:43:21Z",
+  "mods": [
+    {
+      "repo": "cycalo/Pokopia-Editor",
+      "key": "cycalo__Pokopia-Editor",
+      "id": "unlimited_crafting_storage_range",
+      "name": "Unlimited Crafting Storage Range",
+      "version": "1.1.0",
+      "description": "Crafting stations use the items in every storage box, chest, crate and Portal Pod you have placed, at any distance, not only the boxes right next to them. Crafting takes the materials from whichever box holds them, and from your bag if the boxes run short. No buttons. The Pokopia Editor's Unlimited Crafting Storage Range mod, made for Recompia.",
+      "authors": [
+        "cycalo"
+      ],
+      "license": "GPL-3.0-or-later",
+      "game": [
+        "2.0.1"
+      ],
+      "needs": ">=0.6.0 <1.0.0",
+      "affects": "gameplay",
+      "platforms": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64"
+      ],
+      "network": [],
+      "tag": "v1.10.0",
+      "published": "2026-12-04T18:43:33Z",
+      "download": {
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.10.0/recompia_unlimited_crafting_storage_range-1.1.0.pkmod",
+        "file": "recompia_unlimited_crafting_storage_range-1.1.0.pkmod",
+        "size": 122224,
+        "sha256": "2744e1aa35624fbc4f17af65b5271d35e362c23dc8c12722819f4c1728ad70eb"
+      },
+      "source": "https://github.com/cycalo/Pokopia-Editor",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.10.0",
+      "warnings": [
+        "native_code",
+        "replaces_functions",
+        "new_repo"
+      ],
+      "status": "ok"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__auto-run-v",
+      "id": "auto_run",
+      "name": "Auto Run",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__bigger-stacks-v",
+      "id": "bigger_stacks",
+      "name": "Bigger Stacks",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__build-camera-v",
+      "id": "build_camera",
+      "name": "Build Camera",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__camera-distance-v",
+      "id": "camera_distance",
+      "name": "Camera Distance",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__color-presets-v",
+      "id": "color_presets",
+      "name": "Color Presets",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__colorblind-assist-v",
+      "id": "colorblind_assist",
+      "name": "Colorblind Assist",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__community-achievements-v",
+      "id": "community_achievements",
+      "name": "Community Achievements",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__date-time-v",
+      "id": "date_time",
+      "name": "Date Time",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__day-length-v",
+      "id": "day_length",
+      "name": "Day Length",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__discord-status-v",
+      "id": "discord_status",
+      "name": "Discord Status",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__gathering-boost-v",
+      "id": "gathering_boost",
+      "name": "Gathering Boost",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__hide-hud-v",
+      "id": "hide_hud",
+      "name": "Hide Hud",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__instant-text-v",
+      "id": "instant_text",
+      "name": "Instant Text",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__photo-mode-v",
+      "id": "photo_mode",
+      "name": "Photo Mode",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__play-stats-v",
+      "id": "play_stats",
+      "name": "Play Stats",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__run-speed-v",
+      "id": "run_speed",
+      "name": "Run Speed",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__save-backups-v",
+      "id": "save_backups",
+      "name": "Save Backups",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__skip-movies-v",
+      "id": "skip_movies",
+      "name": "Skip Movies",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__weather-control-v",
+      "id": "weather_control",
+      "name": "Weather Control",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__your-own-music-v",
+      "id": "your_own_music",
+      "name": "Your Own Music",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases",
+      "warnings": [],
+      "status": "no_release"
+    },
+    {
+      "repo": "tenn6871/poch",
+      "key": "tenn6871__poch",
+      "id": "personal_cheats",
+      "name": "Simple Cheats",
+      "version": "1.0.1",
+      "description": "Add 1,000 Life Coins with F5, refill PP and bag stacks, and choose the Water Gun area. Single-player only.",
+      "authors": [
+        "Doker"
+      ],
+      "license": "MIT",
+      "game": [
+        "2.0.1"
+      ],
+      "needs": ">=0.2.0 <1.0.0",
+      "affects": "gameplay",
+      "platforms": [
+        "windows-x64",
+        "linux-x64",
+        "macos-arm64"
+      ],
+      "network": [],
+      "tag": "v1.0.1",
+      "published": "2026-11-15T05:39:14Z",
+      "download": {
+        "url": "https://github.com/tenn6871/poch/releases/download/v1.0.1/personal_cheats-1.0.1.pkmod",
+        "file": "personal_cheats-1.0.1.pkmod",
+        "size": 72692,
+        "sha256": "e6b8a7df99b964409af72905bf25d94a8efd9be23fba38bf7b30027117706714"
+      },
+      "source": "https://github.com/tenn6871/poch",
+      "page": "https://github.com/tenn6871/poch/releases/tag/v1.0.1",
+      "warnings": [
+        "native_code",
+        "replaces_functions",
+        "new_repo"
+      ],
+      "status": "ok"
+    }
+  ]
+}

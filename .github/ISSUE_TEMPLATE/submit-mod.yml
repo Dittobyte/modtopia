@@ -1,0 +1,36 @@
+name: Submit a mod
+description: List a mod in the community hub. It is listed at once, without review.
+title: "Submit a mod"
+labels: ["mod-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Name a public GitHub repository whose latest release has your `.pkmod` attached. The hub never stores your file and always uses the
+        repository's latest release. Read [the hub page](https://github.com/Dittobyte/modtopia/blob/main/hub/README.md) first.
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      description: The address of the GitHub repository.
+      placeholder: https://github.com/owner/name
+    validations:
+      required: true
+  - type: input
+    id: asset
+    attributes:
+      label: Asset pattern (optional)
+      description: Only if the release has several files. A pattern for the right one, such as `my_mod-*.pkmod`. Leave it empty if the release has one `.pkmod`.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmations
+      options:
+        - label: This mod is my own work, or I have the right to share it.
+          required: true
+        - label: It has no game files and unlocks no content the player has not bought.
+          required: true
+        - label: I understand it is listed without review, and that anyone can report it.
+          required: true

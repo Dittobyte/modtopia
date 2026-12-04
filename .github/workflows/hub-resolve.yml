@@ -1,0 +1,42 @@
+name: Hub resolve
+
+# Looks up every listed mod's latest release and writes hub/resolved.json.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  push:
+    branches: [main]
+    paths: ["hub/mods.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hub-write
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the list
+        run: python -I scripts/hub_resolve.py --check
+      - name: Resolve
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -I scripts/hub_resolve.py
+      - name: Commit
+        run: |
+          if git diff --quiet -- hub/resolved.json; then exit 0; fi
+          git config user.name "modtopia-hub"
+          git config user.email "modtopia-hub@users.noreply.github.com"
+          git add hub/resolved.json
+          git commit -m "Hub: update resolved.json"
+          git push origin HEAD:main

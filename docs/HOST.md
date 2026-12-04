@@ -1,3 +1,8 @@
+---
+title: Host guide
+nav_order: 9
+---
+
 # Implementing a Modtopia host
 
 A *host* is a game build that runs Modtopia mods: Pokopia Native and Recompia. This page is everything a host must do. It is
@@ -172,7 +177,7 @@ layout (N, Z, C, V in bits 31..28).
 
 ## 7. Tests a host should pass
 
-[tests/conformance](../tests/conformance/README.md) is the check, the same for every host:
+[tests/conformance](https://github.com/Dittobyte/modtopia/blob/main/tests/conformance/README.md) is the check, the same for every host:
 1. the core's own tests;
 2. the example mods on the real game, with `check_log.py` reading the host's log (the core events at the right moments, the three kinds of hook
    point, mapped names, the data check);

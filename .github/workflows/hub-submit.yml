@@ -1,0 +1,53 @@
+name: Hub submit
+
+# Takes the open "Submit a mod" issues: checks each one, lists the good ones, answers and closes every one.
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: hub-write
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: contains(github.event.issue.labels.*.name, 'mod-submission') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check every open submission
+        run: |
+          gh issue list --label mod-submission --state open --limit 50 --json number,title,body > "$RUNNER_TEMP/issues.json"
+          python -I scripts/hub_resolve.py submit "$RUNNER_TEMP/issues.json" "$RUNNER_TEMP/results.json"
+          python -I scripts/hub_resolve.py
+      - name: Commit
+        run: |
+          git config user.name "modtopia-hub"
+          git config user.email "modtopia-hub@users.noreply.github.com"
+          git add hub/mods.json hub/resolved.json
+          git diff --cached --quiet || git commit -m "Hub: list submitted mods"
+          git push origin HEAD:main
+      - name: Answer and close
+        run: |
+          python -I - "$RUNNER_TEMP/results.json" <<'PY'
+          import json, subprocess, sys
+          for r in json.load(open(sys.argv[1])):
+              n = str(r["number"])
+              subprocess.run(["gh", "issue", "comment", n, "--body", r["message"]], check=True)
+              cmd = ["gh", "issue", "close", n]
+              if not r["accepted"]:
+                  cmd += ["--reason", "not planned"]
+              subprocess.run(cmd, check=True)
+          PY

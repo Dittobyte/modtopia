@@ -1,0 +1,20 @@
+title: Modtopia
+description: A mod loader for Pokopia. Mods for players, a template for modders, a spec for game builds.
+remote_theme: just-the-docs/just-the-docs
+url: https://dittobyte.github.io
+baseurl: /modtopia
+
+plugins:
+  - jekyll-remote-theme
+  - jekyll-relative-links
+
+relative_links:
+  enabled: true
+  collections: false
+
+search_enabled: true
+heading_anchors: true
+aux_links:
+  "Modtopia on GitHub":
+    - https://github.com/Dittobyte/modtopia
+footer_content: 'Modtopia is MIT licensed.'

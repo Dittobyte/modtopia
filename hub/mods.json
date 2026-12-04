@@ -1,0 +1,137 @@
+{
+  "schema": 2,
+  "mods": [
+    {
+      "repo": "cycalo/Pokopia-Editor",
+      "tag_prefix": "",
+      "asset": "recompia_unlimited_crafting_storage_range-*.pkmod",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "auto-run-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "bigger-stacks-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "build-camera-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "camera-distance-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "color-presets-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "colorblind-assist-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "community-achievements-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "date-time-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "day-length-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "discord-status-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "gathering-boost-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "hide-hud-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "instant-text-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "photo-mode-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "play-stats-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "run-speed-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "save-backups-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "skip-movies-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "weather-control-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "your-own-music-v",
+      "asset": "",
+      "added": "2026-12-04"
+    },
+    {
+      "repo": "tenn6871/poch",
+      "tag_prefix": "",
+      "asset": "",
+      "added": "2026-12-04"
+    }
+  ]
+}
