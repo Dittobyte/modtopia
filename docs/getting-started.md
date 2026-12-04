@@ -40,7 +40,7 @@ Copy the `stage` folder into your game's `mods` folder under your mod's name (`m
 [my_first_mod] hello at frame 600
 ```
 
-F1 > Mods lists it, with its settings.
+The launcher's Mods page and the game's Settings > Mods list it, with its settings (Recompia; on Pokopia Native, F1 > Mods).
 
 The launcher asks before it runs new or changed code. That's the player's safety net, and it asks you too.
 

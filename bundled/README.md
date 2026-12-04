@@ -5,8 +5,8 @@ kept; only an older `.pkmod` of the same mod is replaced, and the player's setti
 
 | Package | What | sha256 |
 |---|---|---|
-| `field_of_view-1.1.0.pkmod` | [Field of View](../examples/field-of-view/): a wider (or narrower) view in the world, set in F1 > Mods | `30bdf22884fd764eb6cd153a4bcf94557a3cc94626fdce27970ce2006815305e` |
-| `community_achievements-0.3.0.pkmod` | [Community Achievements](../catalog/community-achievements/): achievements from the save's own counters (game 2.0.1), shared under a random number to show how many players have each; F1 > Mods turns sharing off | `487b9ebd6ca10ea25caa04daf93c34bd79540d9126743f48b39a54c83dcf4c53` |
+| `field_of_view-1.1.0.pkmod` | [Field of View](../examples/field-of-view/): a wider (or narrower) view in the world, set in the game's mod settings | `30bdf22884fd764eb6cd153a4bcf94557a3cc94626fdce27970ce2006815305e` |
+| `community_achievements-0.3.0.pkmod` | [Community Achievements](../catalog/community-achievements/): achievements from the save's own counters (game 2.0.1), shared under a random number to show how many players have each; its settings turn sharing off | `487b9ebd6ca10ea25caa04daf93c34bd79540d9126743f48b39a54c83dcf4c53` |
 
 ## How a package here is made
 

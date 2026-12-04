@@ -47,7 +47,7 @@ order = "after"       # load after it (the default), "before" it, or "none"
 ```
 
 - A required dependency that is missing, switched off or at a version outside the range turns the mod off, and the message names it.
-- Mods load dependencies first, then in the player's order (F1 or `mods/modtopia.toml`).
+- Mods load dependencies first, then in the player's order (the launcher's Mods page, the game's menu, or `mods/modtopia.toml`).
 - A mod with `enabled = false` that the player has never switched on is off, and mod lists say "off until you switch it on".
 - Before/after loops are an error.
 
@@ -104,7 +104,7 @@ hidden = false          # true: an advanced setting that menus leave out
 - `int` and `float` are other names for `number`: the same kind of setting, with a range. A number needs `min` and `max`; `step` is optional, and
   only `int` has a default for it (1).
 - `choice` needs `choices = ["a", "b"]` and a `default` that is one of them.
-- The player's values live in `config/<id>.toml`, written by the game's F1 menu and the launchers.
+- The player's values live in `config/<id>.toml`, written by the game's Settings > Mods (F1 on Pokopia Native) and the launchers.
 - A value outside the range is clamped; a wrong type falls back to the default with a warning.
 - A `hidden` setting is kept in `config/<id>.toml`, read, clamped and defaulted like any other; menus and launchers don't list it. A player
   can still edit the file.

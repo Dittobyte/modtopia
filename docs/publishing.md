@@ -20,7 +20,7 @@ Before a release:
 6. **Check it:** `modtopia check my_mod-1.0.0.pkmod` says what a game would say about it.
 7. **Release:**
    - attach the `.pkmod` to a GitHub release, with its sha256 (`tools/pack.py` prints it) in the notes;
-   - players see the same checksum in F1 > Mods;
+   - players see the same checksum in the game's mod list;
    - say which game versions it is for, and whether it changes gameplay.
 
 ## The community hub
