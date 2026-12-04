@@ -26,7 +26,7 @@ The design is [SPEC.md](SPEC.md).
 | Your game | How |
 |---|---|
 | Pokopia Native (Windows, Linux) | In the builder, **Mods... > Install Modtopia**. Or run `python installer/modtopia_install.py <your build folder>` |
-| Recompia (0.11.1 and later) | Nothing to install: Modtopia is part of it. The launcher's **Mods** page sets up the mods, and asks before a mod's code first runs |
+| Recompia (0.11.1 and later) | Nothing to install: Modtopia is part of it. The launcher's **Mods** page sets up the mods, and asks before a mod's code first runs. From 0.23.0 it browses this repository's community hub and rates its mods |
 
 Installing adds two folders to your game: `mods/` for the mods, `config/` for their settings. It changes nothing of the game itself.
 
