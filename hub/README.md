@@ -44,7 +44,18 @@ Nobody reviews community mods. Each mod's card says what it can do:
 | `no_source` | The repository has no source next to the release, so nobody can read what the code does |
 | `new_repo` | The repository or its owner's account is less than 30 days old |
 
-Only install what you trust. Ratings (thumbs up or down) are given in the Recompia launcher and shown here read-only.
+Only install what you trust.
+
+## Ratings
+
+Thumbs up or down are given only in the Recompia launcher, and shown read-only on the site. There are no accounts.
+
+- The launcher opens an issue titled `rating` (label `rating`) whose body is one line:
+  `{"v":1,"uuid":"<the launcher's random id>","mod":"<mod key>","vote":1,"launcher":"<version>"}`. A vote is `1`, `-1`, or `0` to take it back.
+  The mod key is the `key` of the mod in `resolved.json`.
+- The `rating` Action checks it, writes `ratings/<mod key>.json` (`{"<id>": vote}`, one vote per id and mod, a new vote replaces the old),
+  rebuilds `ratings.json` (`{"mods": {"<mod key>": {"up": n, "down": n}}}`), then closes and locks the issue.
+- Anyone can make a new id, so the numbers are a rough community opinion. Please do not open `rating` issues by hand.
 
 ## Report a mod
 

@@ -1,0 +1,55 @@
+name: Rating
+
+# The launcher opens an issue titled `rating`. This counts every open one, commits the result, then closes and locks them.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: hub-write
+  cancel-in-progress: false
+
+jobs:
+  rate:
+    if: github.event.issue.title == 'rating'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Count the open ratings
+        run: |
+          gh issue list --state open --limit 100 --json number,title,body > "$RUNNER_TEMP/all.json"
+          python -I - "$RUNNER_TEMP/all.json" "$RUNNER_TEMP/issues.json" <<'PY'
+          import json, sys
+          issues = [i for i in json.load(open(sys.argv[1])) if i["title"].strip() == "rating"]
+          json.dump(issues, open(sys.argv[2], "w"))
+          PY
+          python -I scripts/rating.py "$RUNNER_TEMP/issues.json" "$RUNNER_TEMP/results.json"
+      - name: Commit
+        run: |
+          git config user.name "modtopia-hub"
+          git config user.email "modtopia-hub@users.noreply.github.com"
+          git add -A hub/ratings hub/ratings.json
+          git diff --cached --quiet || git commit -m "Hub: update ratings"
+          git push origin HEAD:main
+      - name: Close and lock
+        run: |
+          python -I - "$RUNNER_TEMP/results.json" <<'PY'
+          import json, subprocess, sys
+          for r in json.load(open(sys.argv[1])):
+              n = str(r["number"])
+              if not r["ok"]:
+                  subprocess.run(["gh", "issue", "comment", n, "--body", r["message"]], check=True)
+              subprocess.run(["gh", "issue", "close", n], check=True)
+              subprocess.run(["gh", "issue", "lock", n], check=True)
+          PY
