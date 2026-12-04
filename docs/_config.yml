@@ -17,4 +17,11 @@ heading_anchors: true
 aux_links:
   "Modtopia on GitHub":
     - https://github.com/Dittobyte/modtopia
-footer_content: 'Modtopia is MIT licensed.'
+footer_content: 'These docs are written by the community. Something wrong or missing? <a href="https://dittobyte.github.io/modtopia/contributing.html">Fix it with a pull request</a>. Modtopia is MIT licensed.'
+
+gh_edit_link: true
+gh_edit_link_text: "Edit this page on GitHub"
+gh_edit_repository: "https://github.com/Dittobyte/modtopia"
+gh_edit_branch: "main"
+gh_edit_source: docs
+gh_edit_view_mode: "edit"
