@@ -8,6 +8,9 @@ A list of mods made by the community, for players to browse in the Recompia laun
 - Every hour (and after each change to the list) an Action looks up each repository's **latest release**, downloads its `.pkmod`, reads the
   `mod.toml` inside, and writes the result to `resolved.json`. Launchers and the site read that file.
 - A release is the latest when it is not a draft or a pre-release. Publish a new release and the hub follows within the hour.
+- This repository's own catalog mods are an exception for now: an entry may carry a `legacy` download from the old server (only for
+  `Dittobyte/modtopia`, and only from `https://downloads.pokopia-native.workers.dev/mods/`; submissions cannot set it). It is used only while
+  there is no GitHub release for that mod's tag prefix. The first matching release takes over by itself. Such records have `"legacy": true`.
 - A repository with no release yet shows as "Coming soon". A latest release with no valid package shows as a bad package.
 - An entry may also have:
   - `tag_prefix`, for a repository that releases several mods (only the newest release whose tag starts with it counts);
