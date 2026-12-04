@@ -5,6 +5,7 @@
 #include "vectors.h"
 #include "png_vectors.h"
 
+#include <locale.h>
 #include <math.h>
 
 static int g_fail, g_checks;
@@ -95,6 +96,29 @@ static void test_toml(void) {
         CHECK(!t && !strncmp(err, "line ", 5));
         mt_toml_free(t);
     }
+}
+
+/* A comma-decimal C locale (a Linux launcher's toolkit sets it) must not change how numbers read or write. Skipped when the
+   system has none of these locales. */
+static void test_numbers_ignore_locale(void) {
+    static const char *const names[] = {"de_DE.UTF-8", "pt_BR.UTF-8", "de_DE", "de-DE", "German", NULL};
+    const char *was = setlocale(LC_NUMERIC, NULL);
+    char *keep = mt_strdup(was ? was : "C");
+    int set = 0;
+    for (int i = 0; names[i] && !set; i++) set = setlocale(LC_NUMERIC, names[i]) && strcmp(localeconv()->decimal_point, ".");
+    if (set) {
+        char err[256] = {0};
+        MtToml *t = mt_toml_parse("f = 0.25\ng = 1.5e2\n", err, sizeof err);
+        CHECK(t && mt_toml_num(t, "f", 0) == 0.25 && mt_toml_num(t, "g", 0) == 150);
+        mt_toml_free(t);
+        char *end = NULL;
+        CHECK(mt_strtod_c("2.5x", &end) == 2.5 && end && *end == 'x');
+        char *a = mt_num_c("%.1f", 3.0), *b = mt_num_c("%g", 0.25);
+        CHECK(!strcmp(a, "3.0") && !strcmp(b, "0.25"));
+        free(a), free(b);
+    }
+    setlocale(LC_NUMERIC, keep);
+    free(keep);
 }
 
 /* ---------------------------------------------------------------- versions */
@@ -1178,6 +1202,7 @@ int main(void) {
     mt_remove_tree(W);
     mt_mkdirs(W);
     test_toml();
+    test_numbers_ignore_locale();
     test_versions();
     test_packages();
     test_manifest();
