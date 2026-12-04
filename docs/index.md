@@ -9,6 +9,9 @@ permalink: /
 Modtopia is a mod loader for Pokopia, the way Forge is for Minecraft. Mods are small packages (`.pkmod` files). You put them in your
 game's `mods` folder and play. The same mod runs on every game build that hosts Modtopia: Pokopia Native and Recompia.
 
+**These docs are community-managed.** Anyone can add to them, correct them, or remove what is out of date, with a pull request. Every
+page has an "Edit this page on GitHub" link at the bottom. See [Contributing](contributing.html).
+
 ## For players
 
 - Install Modtopia into your game, or use Recompia, which has it built in: [Install and use mods](install.html).
