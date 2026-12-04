@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-04T21:14:51Z",
+  "generated": "2026-12-04T21:17:15Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
@@ -75,8 +75,7 @@
       "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/auto-run",
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/auto-run",
       "warnings": [
-        "native_code",
-        "new_repo"
+        "native_code"
       ],
       "status": "ok",
       "legacy": true
@@ -115,8 +114,7 @@
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/bigger-stacks",
       "warnings": [
         "native_code",
-        "replaces_functions",
-        "new_repo"
+        "replaces_functions"
       ],
       "status": "ok",
       "legacy": true
@@ -155,8 +153,7 @@
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/build-camera",
       "warnings": [
         "native_code",
-        "replaces_functions",
-        "new_repo"
+        "replaces_functions"
       ],
       "status": "ok",
       "legacy": true
@@ -195,8 +192,7 @@
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/camera-distance",
       "warnings": [
         "native_code",
-        "replaces_functions",
-        "new_repo"
+        "replaces_functions"
       ],
       "status": "ok",
       "legacy": true
@@ -235,8 +231,7 @@
       "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/color-presets",
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/color-presets",
       "warnings": [
-        "native_code",
-        "new_repo"
+        "native_code"
       ],
       "status": "ok",
       "legacy": true
@@ -275,8 +270,7 @@
       "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/colorblind-assist",
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/colorblind-assist",
       "warnings": [
-        "native_code",
-        "new_repo"
+        "native_code"
       ],
       "status": "ok",
       "legacy": true
@@ -317,8 +311,7 @@
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/community-achievements",
       "warnings": [
         "native_code",
-        "network",
-        "new_repo"
+        "network"
       ],
       "status": "ok",
       "legacy": true
@@ -357,8 +350,7 @@
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/date-time",
       "warnings": [
         "native_code",
-        "replaces_functions",
-        "new_repo"
+        "replaces_functions"
       ],
       "status": "ok",
       "legacy": true
@@ -397,8 +389,7 @@
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/day-length",
       "warnings": [
         "native_code",
-        "replaces_functions",
-        "new_repo"
+        "replaces_functions"
       ],
       "status": "ok",
       "legacy": true
@@ -437,8 +428,7 @@
       "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/discord-status",
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/discord-status",
       "warnings": [
-        "native_code",
-        "new_repo"
+        "native_code"
       ],
       "status": "ok",
       "legacy": true
@@ -477,8 +467,7 @@
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/gathering-boost",
       "warnings": [
         "native_code",
-        "replaces_functions",
-        "new_repo"
+        "replaces_functions"
       ],
       "status": "ok",
       "legacy": true
@@ -517,8 +506,7 @@
       "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/hide-hud",
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/hide-hud",
       "warnings": [
-        "native_code",
-        "new_repo"
+        "native_code"
       ],
       "status": "ok",
       "legacy": true
@@ -557,8 +545,7 @@
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/instant-text",
       "warnings": [
         "native_code",
-        "replaces_functions",
-        "new_repo"
+        "replaces_functions"
       ],
       "status": "ok",
       "legacy": true
@@ -597,8 +584,7 @@
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/photo-mode",
       "warnings": [
         "native_code",
-        "replaces_functions",
-        "new_repo"
+        "replaces_functions"
       ],
       "status": "ok",
       "legacy": true
@@ -637,8 +623,7 @@
       "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/play-stats",
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/play-stats",
       "warnings": [
-        "native_code",
-        "new_repo"
+        "native_code"
       ],
       "status": "ok",
       "legacy": true
@@ -677,8 +662,7 @@
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/run-speed",
       "warnings": [
         "native_code",
-        "replaces_functions",
-        "new_repo"
+        "replaces_functions"
       ],
       "status": "ok",
       "legacy": true
@@ -717,8 +701,7 @@
       "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/save-backups",
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/save-backups",
       "warnings": [
-        "native_code",
-        "new_repo"
+        "native_code"
       ],
       "status": "ok",
       "legacy": true
@@ -757,8 +740,7 @@
       "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/skip-movies",
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/skip-movies",
       "warnings": [
-        "patches_game_files",
-        "new_repo"
+        "patches_game_files"
       ],
       "status": "ok",
       "legacy": true
@@ -796,8 +778,7 @@
       "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/weather-control",
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/weather-control",
       "warnings": [
-        "native_code",
-        "new_repo"
+        "native_code"
       ],
       "status": "ok",
       "legacy": true
@@ -836,8 +817,7 @@
       "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/your-own-music",
       "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/your-own-music",
       "warnings": [
-        "native_code",
-        "new_repo"
+        "native_code"
       ],
       "status": "ok",
       "legacy": true
