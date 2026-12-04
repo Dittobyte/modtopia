@@ -395,8 +395,12 @@ def check_submission(form, mods, resolver=resolve_entry):
         repo = api("/repos/" + repo)["full_name"]
     except urllib.error.HTTPError:
         return None, "The repository %s cannot be read. It must exist and be public." % repo
-    if any(m["repo"].lower() == repo.lower() for m in mods["mods"]):
-        return None, "%s is already listed. One repository is one listing." % repo
+    same_repo = [m for m in mods["mods"] if m["repo"].lower() == repo.lower()]
+    if same_repo and not asset:
+        return None, ("%s is already listed. If its releases carry several mods, submit again with the asset pattern of this "
+                      "mod's .pkmod (such as `my_mod-*.pkmod`)." % repo)
+    if any(m.get("asset", "") == asset for m in same_repo):
+        return None, "%s is already listed with that asset pattern." % repo
     entry = {"repo": repo, "tag_prefix": "", "asset": asset, "added": now().strftime("%Y-%m-%d")}
     try:
         rec = resolver(entry)

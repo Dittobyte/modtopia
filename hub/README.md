@@ -30,8 +30,9 @@ A submission is turned down when:
 - the repository is not public, or has no release, or the release has no valid package;
 - a box is not ticked.
 
-One repository is one listing. Several mods from one repository (as this repository's own catalog mods do) are added by an owner pull request
-with a `tag_prefix`.
+A repository with one mod is one listing. If one release carries several mods, submit each with its asset pattern (such as
+`my_mod-*.pkmod`): each pattern picks its own `.pkmod`, and each mod is listed and rated on its own. A mod id is still listed only once.
+Mods released under their own tags (as this repository's catalog mods are) are added by an owner pull request with a `tag_prefix`.
 
 ## The warnings
 
