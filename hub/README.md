@@ -1,0 +1,56 @@
+# The community mod hub
+
+A list of mods made by the community, for players to browse in the Recompia launcher and on [the site](https://dittobyte.github.io/modtopia/mods.html).
+
+## How the list works
+
+- `mods.json` is the list. Each entry names a GitHub repository. The hub never stores a mod's file and never pins a version.
+- Every hour (and after each change to the list) an Action looks up each repository's **latest release**, downloads its `.pkmod`, reads the
+  `mod.toml` inside, and writes the result to `resolved.json`. Launchers and the site read that file.
+- A release is the latest when it is not a draft or a pre-release. Publish a new release and the hub follows within the hour.
+- A repository with no release yet shows as "Coming soon". A latest release with no valid package shows as a bad package.
+- An entry may also have:
+  - `tag_prefix`, for a repository that releases several mods (only the newest release whose tag starts with it counts);
+  - `asset`, a pattern such as `my_mod-*.pkmod`, for a release with several files.
+
+`resolved.json` is generated. Never edit it by hand.
+
+## Submit a mod
+
+1. Make a release in your public repository with your `.pkmod` attached ([publishing](https://dittobyte.github.io/modtopia/publishing.html)).
+   The package needs a `mod.toml` with `id`, `name`, `version` and `game`.
+2. Open the [Submit a mod](https://github.com/Dittobyte/modtopia/issues/new?template=submit-mod.yml) form, give the repository, and tick the three boxes.
+3. An Action checks it and answers on the issue within a minute or so. There is no review step: a good submission is listed at once.
+
+A submission is turned down when:
+- the repository is already listed, or a listed mod already has the same mod `id`;
+- the repository is not public, or has no release, or the release has no valid package;
+- a box is not ticked.
+
+One repository is one listing. Several mods from one repository (as this repository's own catalog mods do) are added by an owner pull request
+with a `tag_prefix`.
+
+## The warnings
+
+Nobody reviews community mods. Each mod's card says what it can do:
+
+| Warning | What it means |
+|---|---|
+| `native_code` | The package has code (`bin/`). It runs on your PC with your user's rights and can do anything a program can |
+| `network` | It talks to the internet. Its `mod.toml` lists the hosts |
+| `replaces_functions` | It replaces or takes over functions of the game |
+| `patches_game_files` | It changes game files (`patches/`) or adds files (`assets/`) |
+| `no_license` | Its `mod.toml` names no licence |
+| `no_source` | The repository has no source next to the release, so nobody can read what the code does |
+| `new_repo` | The repository or its owner's account is less than 30 days old |
+
+Only install what you trust. Ratings (thumbs up or down) are given in the Recompia launcher and shown here read-only.
+
+## Report a mod
+
+Use the [Report a mod](https://github.com/Dittobyte/modtopia/issues/new?template=report-mod.yml) form for a mod that carries the game's files,
+unlocks content the player has not bought, or is harmful. An owner can take it off the list.
+
+## Removing your mod
+
+Open a pull request that deletes your entry from `mods.json`, or use the report form.

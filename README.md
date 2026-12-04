@@ -15,6 +15,10 @@ or anything with a C ABI, and the same mod runs on every game build that hosts M
 - **For translators:** the [Fan Translation Kit](translation-kit/) turns your translation of the game's text into a mod.
 - **For game builds (hosts):** [docs/HOST.md](docs/HOST.md) says everything a host provides, and the core does the rest.
 
+- **Docs site:** <https://dittobyte.github.io/modtopia/>.
+- **Community mods:** the [mod hub](hub/) lists mods from the community (the site's [Mods page](https://dittobyte.github.io/modtopia/mods.html)
+  and the Recompia launcher show it). To list yours, see [hub/README.md](hub/README.md).
+
 The design is [SPEC.md](SPEC.md).
 
 ## Install it
@@ -65,7 +69,8 @@ anything that unlocks content the player hasn't bought. [docs/legal-line.md](doc
 | `examples/` | four example mods |
 | `bundled/` | the mods Modtopia ships with, as `.pkmod` packages (Field of View, Community Achievements) |
 | `installer/` | the Modtopia installer |
-| `docs/` | for modders and for hosts |
+| `docs/` | for modders and for hosts (the source of the docs site) |
+| `hub/` | the community mod list, and the Actions that resolve it |
 
 Build it: `scripts/build.cmd` on Windows (clang and Ninja), or `cmake -B build -G Ninja && cmake --build build && ctest --test-dir build`.
 

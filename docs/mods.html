@@ -1,0 +1,102 @@
+---
+title: Mods
+nav_order: 8
+---
+
+<h1>Community mods</h1>
+
+<p>Mods made by the community. Nobody reviews them: read each card's warnings and install only what you trust. Ratings are read-only here:
+rate a mod in the Recompia launcher.</p>
+
+<p>
+  <a class="btn btn-primary" href="https://github.com/Dittobyte/modtopia/issues/new?template=submit-mod.yml">Submit a mod</a>
+  <a class="btn" href="https://github.com/Dittobyte/modtopia/tree/main/hub#readme">How the list works</a>
+</p>
+
+<div id="mods-status">Loading the list...</div>
+<div id="mods-list"></div>
+
+<style>
+  .mod-card { border: 1px solid #ccc; border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+  .mod-card h3 { margin: 0 0 4px 0; }
+  .mod-meta { color: #666; font-size: 0.9em; }
+  .mod-warn { margin: 8px 0 0 0; padding-left: 20px; font-size: 0.9em; }
+  .mod-links a { margin-right: 12px; }
+  .mod-soon { color: #666; font-style: italic; }
+</style>
+
+<script>
+(function () {
+  var RAW = "https://raw.githubusercontent.com/Dittobyte/modtopia/main/hub/resolved.json";
+  var RATINGS = "https://raw.githubusercontent.com/Dittobyte/modtopia-ratings/main/summary.json";
+  var WARNINGS = {
+    native_code: "It has code that runs on your PC with your user's rights and can do anything a program can.",
+    network: "It talks to the internet.",
+    replaces_functions: "It replaces or takes over functions of the game.",
+    patches_game_files: "It changes game files or adds files to the game.",
+    no_license: "It names no licence.",
+    no_source: "Its repository has no source next to the release, so nobody can read what the code does.",
+    new_repo: "Its repository or its owner's account is less than 30 days old."
+  };
+  var GENERAL = "Community mods are not reviewed by anyone.";
+
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    if (text !== undefined) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function link(text, url) {
+    var a = el("a", text);
+    if (/^https:\/\/github\.com\//.test(url)) a.href = url;
+    a.rel = "noopener";
+    return a;
+  }
+  function card(m, ratings) {
+    var c = el("div", undefined, "mod-card");
+    c.appendChild(el("h3", m.name || m.repo));
+    if (m.status === "no_release") {
+      c.appendChild(el("p", "Coming soon: nothing to install yet.", "mod-soon"));
+    } else if (m.status !== "ok") {
+      c.appendChild(el("p", "The latest release has no valid package, so it cannot be installed now.", "mod-soon"));
+    } else {
+      var meta = "Version " + m.version;
+      if (m.authors && m.authors.length) meta += " by " + m.authors.join(", ");
+      if (m.game && m.game.length) meta += " | game " + m.game.join(", ");
+      if (m.affects) meta += " | " + m.affects;
+      c.appendChild(el("div", meta, "mod-meta"));
+      if (m.description) c.appendChild(el("p", m.description));
+      var ul = el("ul", undefined, "mod-warn");
+      (m.warnings || []).forEach(function (w) { if (WARNINGS[w]) ul.appendChild(el("li", WARNINGS[w])); });
+      if (m.network && m.network.length) ul.appendChild(el("li", "Hosts it reaches: " + m.network.join(", ")));
+      ul.appendChild(el("li", GENERAL));
+      c.appendChild(ul);
+      var r = ratings && ratings.mods && ratings.mods[m.key];
+      c.appendChild(el("p", "Thumbs up " + (r ? r.up : 0) + " | thumbs down " + (r ? r.down : 0) + " (rate it in the Recompia launcher)", "mod-meta"));
+    }
+    var links = el("div", undefined, "mod-links");
+    if (m.source) links.appendChild(link("Source", m.source));
+    if (m.page) links.appendChild(link(m.status === "ok" ? "Release" : "Releases", m.page));
+    c.appendChild(links);
+    return c;
+  }
+  function getJson(url) {
+    return fetch(url, { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  Promise.all([getJson(RAW), getJson(RATINGS).catch(function () { return null; })]).then(function (res) {
+    var mods = (res[0].mods || []).slice().sort(function (a, b) {
+      var ra = a.status === "ok" ? 0 : 1, rb = b.status === "ok" ? 0 : 1;
+      return ra - rb || (a.name || "").localeCompare(b.name || "");
+    });
+    var list = document.getElementById("mods-list");
+    mods.forEach(function (m) { list.appendChild(card(m, res[1])); });
+    document.getElementById("mods-status").textContent = mods.length + " mods listed.";
+  }).catch(function () {
+    document.getElementById("mods-status").textContent = "The list could not be loaded. Try again later.";
+  });
+})();
+</script>

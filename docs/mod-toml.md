@@ -1,3 +1,8 @@
+---
+title: mod.toml
+nav_order: 5
+---
+
 # mod.toml
 
 Every mod has a `mod.toml` at the top of its package. It is TOML (dates and times aren't used). A host reads it before anything else: whether

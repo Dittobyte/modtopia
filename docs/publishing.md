@@ -1,3 +1,9 @@
+---
+title: Publishing
+parent: Guides
+nav_order: 8
+---
+
 # Publishing a mod
 
 Before a release:
@@ -16,6 +22,13 @@ Before a release:
    - attach the `.pkmod` to a GitHub release, with its sha256 (`tools/pack.py` prints it) in the notes;
    - players see the same checksum in F1 > Mods;
    - say which game versions it is for, and whether it changes gameplay.
+
+## The community hub
+
+To list your mod for players to find, make sure its latest GitHub release has the `.pkmod` attached, then open the
+[Submit a mod](https://github.com/Dittobyte/modtopia/issues/new?template=submit-mod.yml) form with your repository's address.
+It is listed at once, without review, and the hub follows your latest release from then on. See the
+[hub page](https://github.com/Dittobyte/modtopia/blob/main/hub/README.md) for the rules and the warnings players see.
 
 ## Names
 

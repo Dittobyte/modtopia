@@ -1,0 +1,35 @@
+name: Report a mod
+description: Tell the owners about a listed mod that breaks the rules or is harmful.
+title: "Report a mod"
+labels: ["mod-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for a mod in the community hub that carries game files, unlocks unpaid content, or does something harmful. For a bug in a
+        mod, write to its author on its own repository.
+  - type: input
+    id: mod
+    attributes:
+      label: The mod
+      description: Its repository address, or its name in the hub.
+    validations:
+      required: true
+  - type: dropdown
+    id: reason
+    attributes:
+      label: What is wrong
+      options:
+        - It carries the game's files
+        - It unlocks content the player has not bought
+        - It is harmful or hides what it does
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What you saw, and where. Do not paste anyone's personal data.
+    validations:
+      required: true

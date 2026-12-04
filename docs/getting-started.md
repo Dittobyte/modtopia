@@ -1,3 +1,8 @@
+---
+title: Getting started
+nav_order: 3
+---
+
 # Getting started: your first mod
 
 You need CMake 3.20+, Ninja, a C compiler (clang on Windows, gcc or clang on Linux, Xcode's clang on a Mac), Python 3.11+ for packing, and a game
@@ -5,7 +10,7 @@ with Modtopia installed to try it in.
 
 ## 1. Start from the template
 
-Copy [`mdk/`](../mdk/) to a folder of your own (or make a GitHub repository from it). In `mod.toml`, change:
+Copy [`mdk/`](https://github.com/Dittobyte/modtopia/tree/main/mdk) to a folder of your own (or make a GitHub repository from it). In `mod.toml`, change:
 - `id`: unique, and never changed once published;
 - `name`, `authors`, `description`;
 - `affects`: `"visual"` if it changes nothing other players would notice, `"local"` if it changes the game only for you (your own movement or menus),
@@ -41,15 +46,16 @@ The launcher asks before it runs new or changed code. That's the player's safety
 
 ## 4. Do something
 
-- **Events:** `host->subscribe(mod, "AreaEntered", MT_PRIORITY_NORMAL, fn, user)`. [hello-events](../examples/hello-events/) uses them all.
+- **Events:** `host->subscribe(mod, "AreaEntered", MT_PRIORITY_NORMAL, fn, user)`. [hello-events](https://github.com/Dittobyte/modtopia/tree/main/examples/hello-events) uses them all.
 - **Settings:** declare them in `mod.toml`; read them with `host->config_number`, `config_bool`, `config_string`; hear changes with
   `host->on_config_changed`.
 - **Game memory:** `host->mem_read(addr, &v, sizeof v)`. Find addresses by name with `host->resolve(mod, "GameMgr")`
-  ([hook-kinds](../examples/hook-kinds/)).
+  ([hook-kinds](https://github.com/Dittobyte/modtopia/tree/main/examples/hook-kinds)).
 - **Hooks:** declare the point in `mod.toml` (see [mod-toml.md](mod-toml.md)), then `host->hook(mod, "my_point", handler, user)`.
   - The handler reads and writes registers with `reg_get` / `reg_set` (and `vreg_*` for floats).
   - It returns `MT_CONTINUE`, or `MT_HANDLED` to return from the game function.
-  - [field-of-view](../examples/field-of-view/) changes a float register and carries on; [hook-kinds](../examples/hook-kinds/) observes, and
+  - [field-of-view](https://github.com/Dittobyte/modtopia/tree/main/examples/field-of-view) changes a float register and carries on;
+    [hook-kinds](https://github.com/Dittobyte/modtopia/tree/main/examples/hook-kinds) observes, and
     replaces a function by calling the game's own.
 - **Calling the game with a text or a structure:** `host->guest_alloc(mod, n)` gives your mod game memory of its own (API 0.9). Write to it
   with `mem_write`, pass its address to `call_guest`.
@@ -63,7 +69,7 @@ The launcher asks before it runs new or changed code. That's the player's safety
   frame on the game's thread, where `call_guest` works (API 0.11).
 - **Asking the player** (API 0.11): `host->ask_text` for a line of text, `host->ask_confirm` for yes or no; the answer comes in a callback.
 - **Link Play:** subscribe to `LinkPlayStarted` and `LinkPlayEnded` (API 0.11).
-- **Files:** put your own files in `assets/`, at the path the game has them ([original-movie](../examples/original-movie/)).
+- **Files:** put your own files in `assets/`, at the path the game has them ([original-movie](https://github.com/Dittobyte/modtopia/tree/main/examples/original-movie)).
 
 Finding a hook point means reading the game's code in your own dump: a disassembler, and the instruction word at the address. Prefer mapped
 names (`mappings/<version>.toml`): they keep your manifest readable and are checked by the community. Adding a name you found:

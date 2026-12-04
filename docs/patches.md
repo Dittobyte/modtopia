@@ -1,3 +1,9 @@
+---
+title: Patches
+parent: Guides
+nav_order: 6
+---
+
 # Patches: changing the game's own files
 
 A mod may change one of the game's files only as a **patch**: the difference between the player's own file and the changed one. The patch holds

@@ -1,8 +1,16 @@
+---
+title: Mappings
+nav_order: 7
+has_children: true
+---
+
 # Mappings
 
 `mappings/<game version>.toml` gives community names to the game's functions, globals and fields, the way Forge's mappings name Minecraft's.
 Mods use the names in `mod.toml` and with `host->resolve`; the loader resolves them for the game version being played. A name a version's file
 doesn't have turns the mod off with a message naming it, instead of letting it patch the wrong code.
+
+The [reference](mappings-reference.html) lists every name that exists, with how to hook it.
 
 ## Format
 

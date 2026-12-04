@@ -281,7 +281,7 @@ Code mods are native code with the player's rights, as in Forge; no loader can s
 
 ## 17. Milestones
 
-1. **M1, agree the spec (with Josh):**
+1. **M1, agree the spec (with Recompia's maintainer):**
    - this document;
    - the mappings format and its first names;
    - SDK v0 headers;
@@ -316,10 +316,10 @@ Rough sizes: M2 about 1–2 weeks, M3 about 2–4 weeks, M4 about 1–2 weeks.
   project's repository.
 - **Recompia's existing mods (answered):** Recompia has no mod package format yet, so there's nothing to convert; this spec would be the first.
   - Its data-mods folder is the LayeredFS kind (§10), and the loader accepts that.
-  - Josh's five gameplay mods (running-jump momentum, camera aim, bag Sort, crafting Search, a title-screen Quit) are built into Recompia's
+  - Recompia's maintainer's five gameplay mods (running-jump momentum, camera aim, bag Sort, crafting Search, a title-screen Quit) are built into Recompia's
     runtime as switchable features. They use exactly the mechanism §8 describes: hook points by address in `main`, of the three kinds,
     baked in at setup.
-  - **They'd make ideal first packages:** Josh could repackage his own code under the template's licence. The idea is the same, so the port
+  - **They'd make ideal first packages:** Recompia's maintainer could repackage that code under the template's licence. The idea is the same, so the port
     is straightforward.
 - **Their hook points today are 2.0.1 only.** Mods packaged for the loader can add 1.0.5 points, and the mappings make that easier.
 - **Mappings:** who curates them, and how names are agreed.

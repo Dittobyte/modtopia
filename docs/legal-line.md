@@ -1,3 +1,8 @@
+---
+title: The legal line
+nav_order: 10
+---
+
 # The legal line
 
 Modtopia exists so players can change their own game. It must never become a way to share the game or to get content without buying it.
