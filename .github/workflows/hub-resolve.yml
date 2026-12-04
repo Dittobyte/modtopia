@@ -35,8 +35,8 @@ jobs:
       - name: Commit
         run: |
           if git diff --quiet -- hub/resolved.json; then exit 0; fi
-          git config user.name "modtopia-hub"
-          git config user.email "modtopia-hub@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add hub/resolved.json
           git commit -m "Hub: update resolved.json"
           git push origin HEAD:main

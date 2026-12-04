@@ -37,8 +37,8 @@ jobs:
           python -I scripts/rating.py "$RUNNER_TEMP/issues.json" "$RUNNER_TEMP/results.json"
       - name: Commit
         run: |
-          git config user.name "modtopia-hub"
-          git config user.email "modtopia-hub@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A hub/ratings hub/ratings.json
           git diff --cached --quiet || git commit -m "Hub: update ratings"
           git push origin HEAD:main
