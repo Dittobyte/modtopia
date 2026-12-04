@@ -216,7 +216,8 @@ def repo_warnings(repo, info):
         young = born(owner["created_at"]) > limit
     except urllib.error.HTTPError:
         young = False
-    if born(info["created_at"]) > limit or young:
+    # The project's own repository is not a stranger's new account: its mods never carry new_repo.
+    if (born(info["created_at"]) > limit or young) and repo.lower() != "dittobyte/modtopia":
         w.append("new_repo")
     return w
 
