@@ -29,7 +29,8 @@ API = "https://api.github.com"
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 ALL_PLATFORMS = ["windows-x64", "linux-x64", "macos-arm64"]
 MAX_PACKAGE = 100 * 1024 * 1024
-CHECKS = 3  # the required boxes of the submit form
+LEGACY_URL = "https://downloads.pokopia-native.workers.dev/mods/"
+CHECKS = 3 # the required boxes of the submit form
 
 
 class Transient(Exception):
@@ -115,6 +116,15 @@ def check_list(data):
             errs.append(where + ": `issue` must be a number")
         if m.get("added") and not re.match(r"^\d{4}-\d\d-\d\d$", m["added"]):
             errs.append(where + ": `added` must be YYYY-MM-DD")
+        if "legacy" in m:
+            lg = m["legacy"]
+            if repo.lower() != "dittobyte/modtopia" or not m.get("tag_prefix"):
+                errs.append(where + ": `legacy` is only for this repository's own mods (with a tag_prefix)")
+            elif not isinstance(lg, dict) or not all(isinstance(lg.get(f), str) for f in ("url", "file", "sha256", "version")) \
+                    or not isinstance(lg.get("size"), int):
+                errs.append(where + ": `legacy` needs url, file, size, sha256 and version")
+            elif not lg["url"].startswith(LEGACY_URL):
+                errs.append(where + ": `legacy.url` must start with " + LEGACY_URL)
         k = (repo.lower(), m.get("tag_prefix", ""))
         if k in seen:
             errs.append("%s: %s with that tag_prefix is listed twice" % (where, repo))
@@ -239,7 +249,40 @@ def placeholder(entry, info, status):
     }
 
 
-def resolve_entry(entry):
+def resolve_legacy(entry, info, prev):
+    """A project mod still served from the old server: a normal ok record from entry["legacy"]."""
+    lg, repo, prefix = entry["legacy"], entry["repo"], entry.get("tag_prefix", "")
+    if prev and prev.get("legacy") and prev.get("status") == "ok" and prev["download"]["sha256"] == lg["sha256"]:
+        return prev
+    try:
+        blob = http(lg["url"], "application/octet-stream")
+        man, inside = read_package(blob)
+    except urllib.error.HTTPError as e:
+        raise Transient("legacy download: HTTP %d" % e.code)
+    except ValueError as e:
+        out = placeholder(entry, info, "bad_package")
+        out["reason"] = str(e)
+        return out
+    folder = re.sub(r"-v$", "", prefix)
+    here = "https://github.com/%s/tree/main/catalog/%s" % (repo, folder)
+    return {
+        "repo": repo, "key": key_of(repo, prefix),
+        "id": man["id"], "name": man["name"], "version": man["version"],
+        "description": man.get("description") or lg.get("description") or lg.get("summary", ""),
+        "authors": man.get("authors", []), "license": man.get("license", ""),
+        "game": man["game"], "needs": man.get("loader", ""),
+        "affects": man.get("affects", "gameplay"),
+        "platforms": man.get("platforms", ALL_PLATFORMS),
+        "network": man.get("network", []),
+        "tag": "", "published": "",
+        "download": {"url": lg["url"], "file": lg["file"], "size": len(blob), "sha256": hashlib.sha256(blob).hexdigest()},
+        "source": here, "page": here,
+        "warnings": package_warnings(man, inside) + repo_warnings(repo, info),
+        "status": "ok", "legacy": True,
+    }
+
+
+def resolve_entry(entry, prev=None):
     """One resolved.json record for one mods.json entry. Raises Transient when GitHub can't be reached."""
     repo, prefix = entry["repo"], entry.get("tag_prefix", "")
     try:
@@ -248,6 +291,8 @@ def resolve_entry(entry):
         raise ValueError("the repository %s cannot be read (HTTP %d); it must be public" % (repo, e.code))
     releases = api("/repos/%s/releases?per_page=100" % repo)
     latest = next((r for r in releases if not r["draft"] and not r["prerelease"] and r["tag_name"].startswith(prefix)), None)
+    if latest is None and entry.get("legacy"):
+        return resolve_legacy(entry, info, prev)
     if latest is None:
         return placeholder(entry, info, "no_release")
     try:
@@ -297,7 +342,7 @@ def resolve_all(mods, old):
     for e in mods["mods"]:
         k = key_of(e["repo"], e.get("tag_prefix", ""))
         try:
-            rec = resolve_entry(e)
+            rec = resolve_entry(e, prev.get(k))
         except Transient as ex:
             print("%s: %s (kept the earlier record)" % (e["repo"], ex), file=sys.stderr)
             rec = prev.get(k)
