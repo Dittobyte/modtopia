@@ -1,29 +1,21 @@
 ---
+layout: default
 title: Mods
 nav_order: 8
 ---
 
 <h1>Community mods</h1>
 
-<p>Mods made by the community. Nobody reviews them: read each card's warnings and install only what you trust. Ratings are read-only here:
+<p>Mods made by the community. Nobody reviews them: read each mod's warnings and install only what you trust. Ratings are read-only here:
 rate a mod in the Recompia launcher.</p>
 
 <p>
-  <a class="btn btn-primary" href="https://github.com/Dittobyte/modtopia/issues/new?template=submit-mod.yml">Submit a mod</a>
-  <a class="btn" href="https://github.com/Dittobyte/modtopia/tree/main/hub#readme">How the list works</a>
+  <a class="btn btn-primary fs-5 mb-4 mb-md-0" href="https://github.com/Dittobyte/modtopia/issues/new?template=submit-mod.yml">Submit a mod</a>
+  <a class="btn fs-5 mb-4 mb-md-0" href="https://github.com/Dittobyte/modtopia/tree/main/hub#readme">How the list works</a>
 </p>
 
-<div id="mods-status">Loading the list...</div>
+<p id="mods-status" class="text-grey-dk-000">Loading the list...</p>
 <div id="mods-list"></div>
-
-<style>
-  .mod-card { border: 1px solid #ccc; border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
-  .mod-card h3 { margin: 0 0 4px 0; }
-  .mod-meta { color: #666; font-size: 0.9em; }
-  .mod-warn { margin: 8px 0 0 0; padding-left: 20px; font-size: 0.9em; }
-  .mod-links a { margin-right: 12px; }
-  .mod-soon { color: #666; font-style: italic; }
-</style>
 
 <script>
 (function () {
@@ -53,31 +45,44 @@ rate a mod in the Recompia launcher.</p>
     return a;
   }
   function card(m, ratings) {
-    var c = el("div", undefined, "mod-card");
-    c.appendChild(el("h3", m.name || m.repo));
+    var c = el("section", undefined, "mb-6");
+    c.appendChild(el("h2", m.name || m.repo));
     if (m.status === "no_release") {
-      c.appendChild(el("p", "Coming soon: nothing to install yet.", "mod-soon"));
+      c.appendChild(el("span", "Coming soon", "label label-yellow"));
+      c.appendChild(el("p", "Nothing to install yet."));
     } else if (m.status !== "ok") {
-      c.appendChild(el("p", "The latest release has no valid package, so it cannot be installed now.", "mod-soon"));
+      c.appendChild(el("span", "No valid package", "label label-red"));
+      c.appendChild(el("p", "The latest release has no valid package, so it cannot be installed now."));
     } else {
       var meta = "Version " + m.version;
       if (m.authors && m.authors.length) meta += " by " + m.authors.join(", ");
       if (m.game && m.game.length) meta += " | game " + m.game.join(", ");
       if (m.affects) meta += " | " + m.affects;
-      c.appendChild(el("div", meta, "mod-meta"));
+      c.appendChild(el("p", meta, "text-grey-dk-000 fs-3"));
       if (m.description) c.appendChild(el("p", m.description));
-      var ul = el("ul", undefined, "mod-warn");
-      (m.warnings || []).forEach(function (w) { if (WARNINGS[w]) ul.appendChild(el("li", WARNINGS[w])); });
+      var warns = (m.warnings || []).filter(function (w) { return WARNINGS[w]; });
+      if (warns.length) {
+        var labels = el("p");
+        warns.forEach(function (w) {
+          labels.appendChild(el("span", w.replace(/_/g, " "), "label label-red"));
+          labels.appendChild(document.createTextNode(" "));
+        });
+        c.appendChild(labels);
+      }
+      var ul = el("ul");
+      warns.forEach(function (w) { ul.appendChild(el("li", WARNINGS[w])); });
       if (m.network && m.network.length) ul.appendChild(el("li", "Hosts it reaches: " + m.network.join(", ")));
       ul.appendChild(el("li", GENERAL));
       c.appendChild(ul);
       var r = ratings && ratings.mods && ratings.mods[m.key];
-      c.appendChild(el("p", "Thumbs up " + (r ? r.up : 0) + " | thumbs down " + (r ? r.down : 0) + " (rate it in the Recompia launcher)", "mod-meta"));
+      c.appendChild(el("p", "Thumbs up " + (r ? r.up : 0) + " | thumbs down " + (r ? r.down : 0) + " (rate it in the Recompia launcher)",
+        "text-grey-dk-000 fs-3"));
     }
-    var links = el("div", undefined, "mod-links");
-    if (m.source) links.appendChild(link("Source", m.source));
+    var links = el("p");
+    if (m.source) { links.appendChild(link("Source", m.source)); links.appendChild(document.createTextNode(" | ")); }
     if (m.page) links.appendChild(link(m.status === "ok" ? "Release" : "Releases", m.page));
     c.appendChild(links);
+    c.appendChild(el("hr"));
     return c;
   }
   function getJson(url) {
