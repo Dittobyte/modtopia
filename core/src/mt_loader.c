@@ -832,7 +832,11 @@ static int config_save(MtLoader *L, Mod *m) {
         if (s->info.type == MT_SET_ACTION) continue;   /* a button has no value */
         mt_buf_str(&b, "\n# ");
         mt_buf_str(&b, s->info.label);
-        if (s->info.type == MT_SET_NUMBER) mt_buf_fmt(&b, " (%g to %g)", s->info.min, s->info.max);
+        if (s->info.type == MT_SET_NUMBER) {
+            char *lo = mt_num_c("%g", s->info.min), *hi = mt_num_c("%g", s->info.max);
+            mt_buf_fmt(&b, " (%s to %s)", lo, hi);
+            free(lo), free(hi);
+        }
         if (s->info.type == MT_SET_CHOICE) {
             mt_buf_str(&b, ":");
             for (int k = 0; k < s->choices.n; k++) mt_buf_fmt(&b, " %s", s->choices.v[k]);
@@ -842,7 +846,9 @@ static int config_save(MtLoader *L, Mod *m) {
         case MT_SET_BOOL: mt_buf_str(&b, m->cfg[i].num ? "true" : "false"); break;
         case MT_SET_NUMBER: {
             double d = m->cfg[i].num;
-            if (d == floor(d) && fabs(d) < 1e15) mt_buf_fmt(&b, "%.1f", d); else mt_buf_fmt(&b, "%.17g", d);
+            char *t = mt_num_c(d == floor(d) && fabs(d) < 1e15 ? "%.1f" : "%.17g", d);
+            mt_buf_str(&b, t);
+            free(t);
             break;
         }
         case MT_SET_CHOICE: mt_toml_quote(&b, s->choices.v[(int)m->cfg[i].num]); break;
@@ -874,7 +880,7 @@ int mt_setting_get_text(MtLoader *L, int mod, int i, char *out, size_t n) {
     MtSetting *s = &m->m.settings[i];
     switch (s->info.type) {
     case MT_SET_BOOL: snprintf(out, n, "%s", m->cfg[i].num ? "On" : "Off"); break;
-    case MT_SET_NUMBER: snprintf(out, n, "%g", m->cfg[i].num); break;
+    case MT_SET_NUMBER: { char *t = mt_num_c("%g", m->cfg[i].num); snprintf(out, n, "%s", t); free(t); break; }
     case MT_SET_CHOICE: snprintf(out, n, "%s", s->choices.v[(int)m->cfg[i].num]); break;
     default: snprintf(out, n, "%s", m->cfg[i].text);
     }
@@ -944,7 +950,7 @@ int mt_config_set(MtLoader *L, Mod *m, const char *key, const char *value) {
         rc = on || off ? set_number(L, mod, i, on, 1) : MT_ERR_UNKNOWN;
     } else if (s->info.type == MT_SET_NUMBER) {
         char *end = NULL;
-        double d = strtod(value, &end);
+        double d = mt_strtod_c(value, &end);
         rc = end != value && !*end && d == d ? set_number(L, mod, i, d, 1) : MT_ERR_UNKNOWN;
     } else if (s->info.type == MT_SET_ACTION) {
         rc = MT_ERR_STATE;
