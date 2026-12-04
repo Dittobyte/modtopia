@@ -10,7 +10,7 @@ nav_order: 2
 | Your game | How |
 |---|---|
 | Pokopia Native (Windows, Linux) | In the builder, **Mods... > Install Modtopia**. Or run `python installer/modtopia_install.py <your build folder>` from [the repository](https://github.com/Dittobyte/modtopia) |
-| Recompia (0.11.1 and later) | Nothing to install: Modtopia is part of it |
+| Recompia (0.11.1 and later) | Nothing to install: Modtopia is part of it. From 0.23.0 its launcher browses the community hub's [mods](mods.html) |
 
 Installing adds two folders to your game: `mods/` for the mods and `config/` for their settings. It changes nothing of the game itself.
 

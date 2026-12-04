@@ -1,6 +1,6 @@
 # The community mod hub
 
-A list of mods made by the community, for players to browse in the Recompia launcher and on [the site](https://dittobyte.github.io/modtopia/mods.html).
+A list of mods made by the community, for players to browse in the Recompia launcher (0.23.0 and later) and on [the site](https://dittobyte.github.io/modtopia/mods.html).
 
 ## How the list works
 
@@ -51,7 +51,7 @@ Only install what you trust.
 
 ## Ratings
 
-Thumbs up or down are given only in the Recompia launcher, and shown read-only on the site. There are no accounts.
+Thumbs up or down are given only in the Recompia launcher (0.23.0 and later), and shown read-only on the site. There are no accounts.
 
 - The launcher opens an issue titled `rating` (label `rating`) whose body is one line:
   `{"v":1,"uuid":"<the launcher's random id>","mod":"<mod key>","vote":1,"launcher":"<version>"}`. A vote is `1`, `-1`, or `0` to take it back.
