@@ -887,6 +887,44 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Title::GetTitleResult" = { at = "main+0xa88214", word = 0xb00156c8 }                # title result getter; polled every frame by the save load sequence 0x245740 state 7 (at 0x245a24) until the result is 0..3; same lookup chain as 0xa88274: UI list *(mai...
 "Title::TitleSetInput" = { at = "main+0xa88274", word = 0xb00156c8 }                 # (on) sets title obj+0xb8; the title takes input only while set (0xf714ac and 0xf71550 test it first)
 
+# Settings (existing research notes)
+"Settings::ReturnsOne" = { at = "main+0xa9204", word = 0x52800020 }                  # returns the constant 1, so 'player == 1' means player 2 in the option storage code
+"Save::SaveOptionsCtor" = { at = "main+0x5ae990", word = 0xd503237f }                # save options constructor; zeroes the option bytes up to +0x13d40bf
+"Settings::IslandNameEntry" = { at = "main+0xe7dc00", word = 0xd503237f }            # calls the blocking keyboard with mode 6, a 0x29 buffer, header = text type 0x25 id 5 (island name), max 10 or 20 by language, +0x1d 1; sibling 0xe7e89c
+"Settings::OptionGetSet" = { at = "main+0xe81b3c", word = 0xd503237f }               # (player, id, mode, item*): value at item+0x358; mode 1 read, 2 apply, 3 store (as 2 except ids 4,0x17,0x18,0x1a,0x1c,0x1e,0x1f); unknown ids do nothing; record check o...
+"Settings::GetOptionRecord" = { at = "main+0xe827c4", word = 0xd503237f }            # looks up an option record by id; records are read only by the Options screen and this function
+"Ui::SetTabBarTitle" = { at = "main+0xeb1b40", word = 0xd503237f }                   # (bar, byte): tab bar title, text type 0x1f, slot 0x19; bytes from 0x283e436 = {0x20,0x21,0x22}
+"Settings::OptionsScreenCtor" = { at = "main+0x100573c", word = 0xd503237f }         # constructor of the Options list screen (UI class 0x5c, size 0x390); vtable 0x333c130: +0x10 setup 0x10059d0, +0x28 frame 0x1005bb4, +0x38 open 0x1006628, +0x50/+0x58 t...
+"Settings::OptionsSetup" = { at = "main+0x10059d0", word = 0xd503237f }              # vt+0x10: finds children and sets up the list with 0xa86a64(list, 0x14, 0): list capacity 20 (likely)
+"Settings::OptionsFrame" = { at = "main+0x1005bb4", word = 0xd503237f }              # vt+0x28: per-frame state machine on screen +0x350; likely runs on the main thread from the UI update; sub-screens differ only by +0x350 state and child classes
+"Settings::OptionsOpen" = { at = "main+0x1006628", word = 0xd503237f }               # vt+0x38 open: 0x1006ae0 (checks), 0x1006d00 (value vector), 0x10070e0 (row list), row init
+"Settings::BuildOptionRows" = { at = "main+0x1006d00", word = 0xd503237f }           # options row builder: ids 0..0x32, skips mask 0xc780024, shows a row when record +0x15 != 0 and +0x13 == the screen's category
+"Settings::OptionsBuildRowList" = { at = "main+0x10070e0", word = 0xd503237f }       # builds the row list: record +0x13 == category && +0x12 == group, special cases id 0x22 and Language, sort by +0x15 (0x10c9740); row state 3 hidden for groups 0xb / 0xc
+"Settings::OptionsRebuildVisibleRows" = { at = "main+0x1007380", word = 0xd503237f } # rebuilds the 7 visible rows and the scroll position (list +0xa0 / +0x78 / +0x90, table 0x283ec94); excludes id 0 with (id-1) < 0x32
+"Settings::OptionsTeardownA" = { at = "main+0x1008044", word = 0xd503237f }          # vtable +0x50 teardown side; role not read in detail (sibling 0x100807c at +0x58)
+"Settings::OptionsScreenTeardownB" = { at = "main+0x100807c", word = 0xd503237f }    # Options screen +0x58 teardown side
+"Settings::OptionsKeyGuideRefresh" = { at = "main+0x1008728", word = 0xd503237f }    # (this, 1): refreshes the options key guide (likely); called by the tab change
+"Settings::OptionsEditCloudIslandName" = { at = "main+0x1008a00", word = 0xd503237f } # Options screen caller of the blocking keyboard 0x1131700 to edit the shared island name
+"Settings::OptionsCommitOrRevert" = { at = "main+0x10092a0", word = 0xd503237f }     # (this, commit): commit sets saved = cur then mode 2 each; revert sets cur = saved then mode 2 each; then 0x1137660 (play report), 0x8531c (key UI), 0x1127100 (key map)...
+"Settings::OptionsResetToDefault" = { at = "main+0x1009c60", word = 0xd503237f }     # resets cur = record +5 for non-greyed rows with n != 0; the reset button 0x101243c confirms
+"Settings::IsSettingsRowLocked" = { at = "main+0x100a228", word = 0xb9435808 }       # (screen) settings 'locked': modes 0 and 9 never locked; else 0x100a240
+"Settings::IsSettingsModeLocked" = { at = "main+0x100a240", word = 0xd503237f }      # (+0x358 mode, +0x361 tab group) group 0xb: locked iff online and mode 1; other groups: online and mode in {1, 2, 0xe} locked; mode in {7, 8} locked if [0x3561780]+0x11...
+"Settings::OptionsRowStateByte" = { at = "main+0x100a3c4", word = 0xd503237f }       # picks the record row-state byte by screen mode: mode 1 +8; 2/0xe +0xa; 3 +0xb; 4 +0xc; 5 +0xd; 6 +0xe; 7 +0xf; 8 +0x10; 9 +0x11; others return 1
+"Settings::OptionsDrawRow" = { at = "main+0x100af00", word = 0x39405428 }            # draws one row: label through slot 4 (guard 1..800), then the row widget 0x100e87c; reads record +0x15; may rerun on tab change or scroll
+"Settings::OptionsStoreValue" = { at = "main+0x100b920", word = 0xd503237f }         # stores a row value in the vector and sets dirty +0x383; special flags only for ids 4, 3, 7, 0x21, 0x12
+"Settings::OptionsButtonRowPressed" = { at = "main+0x100d884", word = 0xd503237f }   # switch on id (1 sample, 2 language, 5 assign, 0x14, 0x16, 0x1b); default sets +0x354 = 0 and returns 0, so an unknown button row does nothing
+"Settings::OptionsPreviousTab" = { at = "main+0x100de9c", word = 0xd503237f }        # previous tab (next = 0x100e084): hard limit 2 (1 for mode 9); sets +0x361 from table 0x283e37c, calls 0x10070e0, 0x1007380(this,1,1,0), 0x1008728(this,1)
+"Settings::OptionsNextTab" = { at = "main+0x100e084", word = 0xd503237f }            # next tab: same as the previous-tab function in the other direction; hard limit 2, table 0x283e37c
+"Settings::OptionsCreateRowWidget" = { at = "main+0x100e87c", word = 0xd503237f }    # creates the row widget from record +4 type and +6 n: choice (class 0x60, child 0x14b, +0xa4 n, +0xa8 value, 2-4 values, wraps), slider, or button row (class 0x10, chil...
+"Settings::OptionsSliderDraw" = { at = "main+0x100f0a0", word = 0xd503237f }         # slider: text 0x3c slot 0x14, min +7, max +6, step 1; preview sound only for ids 0xe / 0xf / 0x10 (0xebd7c / 0xebdfc / 0xebe7c)
+"Settings::OptionsChoiceValueNames" = { at = "main+0x100fce0", word = 0xd503237f }   # (widget, n, id): reads pointer table 0x3340520[id-1] guarded by (u8)(id-1) < 0x24, else NULL then reads from NULL: ids >= 0x25 and id 0x19 crash here; names go to pane...
+"Settings::OptionsParent61Open" = { at = "main+0x1010d60", word = 0xd503237f }       # open of parent class 0x61: +0xa4 == 0xc opens control bindings child 0x155 (class 0x5d), else child 0x156 Options with +0x360 = 3; sets the category-3 description via...
+"Settings::OptionsParent61BuildTabBar" = { at = "main+0x10114a0", word = 0xd503237f } # builds the class 0x61 tab bar; 0x10125f0 is its tab input
+"Settings::OptionsInPlayParentCtor" = { at = "main+0x1012998", word = 0xd503237f }   # class 0x62 ctor (0xb8 bytes, vtable 0x333c400): Options in-play parent
+"Settings::OptionsParent62Frame" = { at = "main+0x1012b1c", word = 0xd503237f }      # class 0x62 parent frame: sets child mode, category 2, group; description through 0xeba100(parent, 8, *rec); save trigger in states 2/3 when +0x387 is set (calls 0x2451...
+"Settings::OptionsParent62BuildTabBar" = { at = "main+0x101315c", word = 0xd503237f } # class 0x62 tab bar build (3 cells): list entries type 0x2f ids 0..2, icons via 0xa7c05c(cell+0x30, 5/6, sprite) pairs 0x88/0x87, 0x8a/0x89, 0x8e/0x8d, title via 0xeb1b...
+"Settings::SortOptionRows" = { at = "main+0x10c9740", word = 0xd503237f }            # sorts option rows by the record order byte +0x15
+
 [globals]
 GameMgr = "main+0x3561710"   # a pointer to the game manager
 EnvMgr = "main+0x35616f8"    # a pointer to the environment manager: the weather manager is at +0x10, the time manager at +0x58
@@ -1009,6 +1047,14 @@ TitleStateTable = "main+0x283c20a"               # title screen state jump table
 TitleScreenVtable = "main+0x3338bd8"             # class 0x65 vtable (title screen, 0xc0 bytes, ctor 0xf6f124); the ctor stores slot 0 = base 0x34a4b18+0x10 per another note
 TitleVtableSlotShowKeyGuide = "main+0x3338c18"   # title vtable slot holding 0xf6fb2c; the next slot 0x3338c20 holds the per-frame 0xf6fc28
 TitleVtablePtr = "main+0x34a4b18"                # pointer through which the title ctor stores its vtable (+0x10)
+
+# Settings (existing research notes)
+OptionsTabToGroupTable = "main+0x283e37c"        # rodata {1,2,3}: Game, Camera, Sound groups for the in-play options tabs
+OptionsTabToGroupTableCat3 = "main+0x283e37f"    # rodata {0xc,0xd}: tab groups for category 3 (cloud / online)
+OptionsScreenVtable = "main+0x333c130"           # vtable of the Options list screen (class 0x5c)
+OptionsInPlayParentVtable = "main+0x333c400"     # class 0x62 vtable
+OptionsChoiceValueNameTable = "main+0x3340520"   # pointer table by id-1, 0x24 entries, to arrays of u16 text ids
+GameLanguage = "main+0x36ca680"                  # pointer-slot holding a u32 game text language: 0 JA, 1 EN, 2 FR, 3 IT, 4 DE, 5 ES, 6 zh-Hant, 7 KO, 8 zh-Hans; null before it is set
 
 [fields]
 "GameMgr.stage" = { offset = 0x18, size = 1 }        # the area the player is in (12: Palette Town; 1-10: the story towns)
@@ -1369,6 +1415,19 @@ TitleVtablePtr = "main+0x34a4b18"                # pointer through which the tit
 "Save.cloud_owner_stage_clear_flag" = { offset = 0xf93138, size = 4 } # m_OwnerStageClearFlag; on stage 0x11 host entry gets the owner's story stage-unique bits (R+0x4a26cc, 31 stages)
 "Save.cloud_location_name" = { offset = 0xf9313c, size = 64 }    # m_LocationName (carried in join snapshot when the Cloud byte is set)
 "Save.cloud_user_player_data" = { offset = 0xfd6edc, size = 5200 } # m_userPlayerDataV47: 100 x 0x34; written by replication kind 0x27
+
+# Settings (existing research notes)
+"OptionRecord.description_text" = { offset = 0x0, size = 2 }     # u16 description text id; +2 u16 label text id [options table romfs entry 1045 (reg+0x10+0x828, 0x105): 51 records of 24 bytes]
+"OptionRecord.label_text" = { offset = 0x2, size = 2 }           # u16 label text id (row code accepts ids 1..800) [options table record]
+"OptionRecord.type" = { offset = 0x4, size = 1 }                 # u8 type: 1 choice, 2 slider; +5 default, +6 value count / max [options table record]
+"OptionRecord.default_value" = { offset = 0x5, size = 1 }        # default value; +6 value count / max [options table record]
+"OptionRecord.group" = { offset = 0x12, size = 1 }               # row group [options table record]
+"OptionRecord.category" = { offset = 0x13, size = 1 }            # category: a row shows on the screen whose category equals this byte [options table record]
+"OptionRecord.order" = { offset = 0x15, size = 1 }               # order; a row is shown only when this is non-zero [options table record]
+"Save.key_table" = { offset = 0x13d3ab0, size = 8 }              # key assignment table (start); rewritten by the run/jump swap option 0xe82840 (size not recorded)
+"Save.language" = { offset = 0x13d40b0, size = 4 }               # m_systemSave.m_Language u32 (m_systemSave at R+0x13d3a60, +0x650)
+"Save.message_speed" = { offset = 0x13d40b4, size = 1 }          # m_systemSave.m_MessageSpeed u8; following bytes: operation type, camera rotation speed, camera spacing, BGM, SE and voice volume (+0x13d40b5.. one byte each), m_Flags u32 at +0x13d40c0 (system +0x660)
+"Save.spectator_mode_row" = { offset = 0x13d40d0, size = 4 }     # bit 1 holds the observation mode settings row; read into host settings by 0xe7d508 (u32 word assumed)
 
 [areas]
 "12" = "Palette Town"
