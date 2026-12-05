@@ -126,5 +126,6 @@ python scripts/mappings_reference.py
 python scripts/mappings_reference.py --check
 ```
 
-Commit the TOML, evidence and generated reference together. Put usage guidance on this page. Keep existing published names and values;
+Commit the TOML, evidence, generated index and files under `docs/mappings/` together. The generator keeps each system's functions,
+globals and fields on one topic page, and checks for obsolete generated pages. Put usage guidance on this page. Keep existing published names and values;
 mark a mistaken meaning as superseded in the notes and explain the replacement. See [contributing a name](mappings.html#adding-a-name).
