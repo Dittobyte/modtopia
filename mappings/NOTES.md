@@ -2758,3 +2758,815 @@ instruction there, for the hook's `word`.
 | main+0x1fa6e4 | 0xd503237f |  | verified | (C, days): m_elapsedDays += days, stores the new local date, fast forward state 1 -> 2, clears R+0x13d40d5 on GM+0x8f bit3 (read in the code) |
 | main+0x1fb4c0 | 0x39400048 |  | verified | kind 0x23 serializer: sends y/m/d/h/m/s derived from m_daytime; returns without writing for an all-zero or 1970-01-01 09:00 clock; reader 0x1fb6ec (called from applier 0x548e60) always reads six u16 and writes C+0x30..0x3b, sets C+0x3c = 1 (disassembly) |
 | main+0x1fbbf4 | 0xd0019b28 |  | verified | (W): applies a pending W+0x4; else every 1800 s of game time (or on area change), when unlocked and not a visitor, rolls with 0x1f8840(W, group, 10.0) (1800 s = tuning +0x20 +0x5b0) |
+
+
+### Functions: UI, menus and key guides
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Ui::PlayCueById` | main+0xb5960 | likely | call from the level applier and its lookup in the UI owner list |
+| `Ui::TipReshowTick` | main+0x10d16c | verified | static code reading |
+| `Ui::GetMissionValue` | main+0x10f180 | verified | read in the code; 0x10eea0 and menu code call it |
+| `Contents::ActTip834` | main+0x12b8a0 | verified | read in the code |
+| `Talk::TalkMenuOptionsHeldItem` | main+0x4b3988 | verified | pseudo-code read by the lead |
+| `Talk::TalkMenuOptionsBagScan` | main+0x4b3b80 | likely | body read by an assistant pass |
+| `Talk::TalkMenuOptionsCreature` | main+0x4b48e4 | likely | body read by an assistant pass |
+| `Talk::TalkMenuOptionsCreatureNear` | main+0x4b4ad4 | likely | body read by an assistant pass |
+| `Save::SetStoredTipId` | main+0x5fa240 | verified | read |
+| `Save::GetStoredTipId` | main+0x5fa258 | verified | read |
+| `Save::ClearStoredTipId` | main+0x5fa260 | verified | read |
+| `Ui::PlayReportMission` | main+0x655564 | likely | read in the code |
+| `Ui::RequestQueueIdlePredicate` | main+0x6f59bc | verified | read; table's consumer not located |
+| `Ui::GetSpriteSheet` | main+0x9125e0 | verified | called before the sprite-record lookup |
+| `Ui::UiSceneFrame` | main+0x9154a8 | verified | static code reading |
+| `Ui::SelectSlotViewBlock` | main+0xa074c0 | verified | 0xa07530..0xa07570 |
+| `Ui::FindChildElement` | main+0xa6f92c | verified | runtime probe |
+| `Ui::GetScreenPlayerIndex` | main+0xa6fd58 | verified | used to find whose bag to act on |
+| `Ui::SetPaneVisible` | main+0xa7b720 | verified | static read |
+| `Ui::SetPaneSprite` | main+0xa7bba0 | verified | callee of the icon-id setter; UV copy read in the code, effect seen in a live run |
+| `Ui::SetPaneIconById` | main+0xa7c05c | verified | icon table at data table +0x10b0, row +8 = {u32 sprite id, u16 sheet id}; seen working in a live run |
+| `KeyGuide::SetKeyIconLarge` | main+0xa7ca28 | likely | named beside 0xa7dbcc |
+| `Ui::SetPanePictureB` | main+0xa7cc40 | verified | static read |
+| `Ui::SetKeyGuideIcon` | main+0xa7dbcc | verified | used by the sort feature the same way; seen working in a live run |
+| `Ui::SetPanePhotoFromLayout` | main+0xa7e4c0 | verified | call graph |
+| `Ui::AddScreenAction` | main+0xa85ab0 | verified | read statically |
+| `Ui::RemoveScreenAction` | main+0xa85ce0 | verified | read statically |
+| `Ui::ListSetupWithCapacity` | main+0xa86a64 | likely | call from OptionsSetup |
+| `Ui::GetGridListModel` | main+0xa86c5c | verified | seen in a live run |
+| `Ui::IsScreenBusy` | main+0xa88ff0 | verified | read |
+| `Ui::CloseTopScreenMessage` | main+0xa89120 | verified | read |
+| `Event::IsEventSlotReady` | main+0xa89480 | verified | static code reading |
+| `Ui::ShowTipMessageBox` | main+0xa8a8b0 | verified | image words and static code reading body; same guard as 0xa8cc30 |
+| `Ui::PointerUiShow` | main+0xa8c828 | verified | static code reading code read |
+| `Ui::PointerUiSetState` | main+0xa8c8b4 | verified | static code reading code read |
+| `Ui::PointerUiIsShown` | main+0xa8c910 | verified | static code reading code read |
+| `Ui::PointerUiSetVisible` | main+0xa8c9b8 | verified | static code reading code read |
+| `Ui::SelectSlotEntryRange` | main+0xa8cb44 | verified | 0xa8cb44..0xa8cc28 |
+| `Ui::ShowTipQueued` | main+0xa8cc30 | verified | first words in the image (tst w0,#0xff; b.eq; ret) and the static code reading body; no caller passes ids 0x1cb..0x1cd as an immediate |
+| `Ui::CloseTipById` | main+0xa8cd70 | verified | listing |
+| `Ui::RefreshItemBar` | main+0xa8e724 | likely | called after whole-bag writes at 0x2268bc and 0x22a2e8 |
+| `Ui::ShowNotice` | main+0xa8fba0 | verified | called with the immediate before it in ~30 gimmick functions |
+| `Ui::BuildCreatureLogList` | main+0xa97ba0 | verified | Craft Anything read |
+| `Ui::StartFade` | main+0xa9fcc4 | verified | disasm |
+| `Ui::IsFadeUp` | main+0xa9ff4c | guess | disasm; meaning guessed |
+| `Ui::UnlockAreaListReader` | main+0xabe560 | likely | hand pass, likely |
+| `KeyGuide::HideKeyGuide` | main+0xe577e4 | verified | read statically |
+| `KeyGuide::ShowKeyGuideSet` | main+0xe60be4 | verified | widget from [0x3483fb8]+0x18 |
+| `Ui::ItemBarUpdate` | main+0xe72100 | likely | call chain from 0xa8e724 |
+| `Ui::RefreshGrid` | main+0xe75028 | verified | seen working in a live run |
+| `KeyGuide::FillCrossKeyGuideA` | main+0xe77900 | verified | static plus live |
+| `KeyGuide::FillCrossKeyGuideB` | main+0xe77dc0 | verified | static plus live |
+| `Ui::AppMissionRowBuilder` | main+0xe8efe0 | verified | read in the code |
+| `Ui::CountUtf8Chars` | main+0xe90b20 | verified | read in the code |
+| `Ui::KeyboardResultPostProcess` | main+0xe90e80 | verified | read in the code |
+| `Ui::SelectorPageRequest` | main+0xe980c0 | verified | the container page selector has callback 0xff19bc at +0x18 and screen at +0x20; with one entry nothing changes and the callback does not run |
+| `Ui::ListSetCursor` | main+0xe993a0 | verified | read in the code |
+| `Ui::ListSetFirstRow` | main+0xe99784 | verified | read in the code |
+| `Ui::UiBaseCtor` | main+0xeade5c | verified | class table |
+| `Ui::UiLayerTest` | main+0xeaf900 | likely | read |
+| `Ui::BigUiClass3Ctor` | main+0xebd9f8 | verified | class table |
+| `Ui::PointerSpriteFrame` | main+0xebf7e0 | verified | static read and an observed offset at 1440p |
+| `KeyGuide::KeyGuideWidgetCtor` | main+0xec4958 | verified | static read |
+| `KeyGuide::KeyGuideClear` | main+0xec4fc0 | verified | disassembly |
+| `KeyGuide::KeyGuideFillTail` | main+0xec5160 | verified | call graph |
+| `KeyGuide::KeyGuideLayout` | main+0xec54a0 | verified | static read |
+| `KeyGuide::FillKeyGuideSet` | main+0xec5de0 | verified | called by the widget; hooking entry confirmed in a live run |
+| `KeyGuide::KeyGuideFillFromEntries` | main+0xec61e0 | verified | called twice from 0xe75b6c |
+| `KeyGuide::KeyGuidePromptCtor` | main+0xec643c | verified | class table |
+| `KeyGuide::KeyGuidePartFinish` | main+0xec6640 | likely | call after the inline site 0xec69b4 |
+| `KeyGuide::KeyGuideFillPart` | main+0xec6800 | verified | static and runtime |
+| `Ui::GridCellCtor` | main+0xed18bc | verified | class table and element table |
+| `Ui::GameShareLayoutVariant` | main+0xed4620 | verified | 0xed4638..0xed4708 |
+| `Ui::PcTopMenuCtor` | main+0xefd128 | verified | static |
+| `Ui::SetPcLockBit` | main+0xefe124 | verified | read |
+| `Ui::PCMenuList` | main+0xefee60 | guess | census, meaning not read |
+| `Ui::PcMenuTileTest` | main+0xeff7a0 | verified | static code reading |
+| `Ui::IsPcTileUnlocked` | main+0xeff9a8 | verified | static code reading and bytes |
+| `Ui::ClearPcLockBit` | main+0xf01770 | verified | asm |
+| `Ui::ShopPane` | main+0xf0f870 | verified | listing |
+| `Ui::MultiplayerMenuBuildRows` | main+0xf25560 | verified | call list |
+| `Ui::MultiplayerMenuEntries14to16Available` | main+0xf25d8c | verified | listing; sites 0xf25db8 / 0xf25dec |
+| `Ui::MultiplayerMenuEntryAvailable` | main+0xf25e60 | verified | listing |
+| `Ui::MpMenuSetState` | main+0xf266d0 | verified | listing |
+| `Ui::MpMenuReadResult` | main+0xf26824 | verified | listing |
+| `Ui::LinkPlayMenuMode` | main+0xf27f54 | verified | 0xf27f64..0xf27f78; 0xf2ade0..0xf2ae00 |
+| `Ui::LinkPlayScreenStateEntry` | main+0xf282a8 | verified | listing |
+| `Ui::LinkPlayScreenCloseHandler` | main+0xf2a0d4 | verified | listing |
+| `Ui::CreatureLogScreenCtor` | main+0xf99270 | likely | callers of 0xa85ab0 |
+| `Ui::RequestsAppBuilder` | main+0xfa9d20 | verified | hand pass of fa9e04, fa9ec0, faa400, fab944 |
+| `Ui::BuildMissionList` | main+0xfaa240 | likely | caller of FlagRequestWaitQuests |
+| `Ui::MemberScreenCtor` | main+0xfb7438 | verified | ctor/vtable pair |
+| `Ui::PauseMenuSetState` | main+0xfb8f58 | verified | listing |
+| `Ui::PauseMenuStateEntry` | main+0xfb9ea0 | verified | listing |
+| `Ui::SaveQuitAvailable` | main+0xfba958 | verified | 0xfba958..; 0xfbacb4..0xfbacc4 |
+| `Ui::PauseMenuDialogResult` | main+0xfbbfe0 | verified | listing |
+| `Ui::FirstTimeMapGate` | main+0xfc7170 | verified | hand read |
+| `Ui::SaveAndQuitAction` | main+0xfc7fac | verified | listing |
+| `Ui::MainMenuUpdate` | main+0xfc97fc | verified | 0xfcb984..0xfcb9ac |
+| `Ui::BagFamilyClass9eCtor` | main+0xfe55a4 | verified | element table counts |
+| `Ui::BagFamilyClass9fCtor` | main+0xfe7838 | verified | element table counts |
+| `Ui::BagFamilyClass9cCtor` | main+0xfea13c | verified | element table counts |
+| `Ui::BagFamilyClass9aCtor` | main+0xfead88 | verified | element table counts |
+| `Ui::BagFamilyClass166Ctor` | main+0xfeb5c4 | verified | element table counts |
+| `Ui::ListRowClass6aCtor` | main+0xfec2e8 | likely | class table counts |
+| `Ui::SetItemWidgetCount` | main+0xfec780 | verified | 0xfec9bc..0xfeca3c |
+| `Ui::GetHudSlotObject` | main+0xff121c | likely | read in the refresh path |
+| `Ui::CreateUiElement` | main+0x1031be0 | verified | jump target = 0x1031c6c + 4*entry; bag class 0x8d -> ctor 0xfed834 size 0x1a8, options class 0x5c -> 0x100573c size 0x390 cross-checked |
+| `Ui::UiSecondBaseCtor` | main+0x1039090 | verified | class table |
+| `Ui::BigScreen84Ctor` | main+0x1039300 | verified | class table |
+| `Ui::ScreenMgrGuestStep` | main+0x103de34 | verified | 0x103dfac..0x103e024 |
+| `Ui::RefreshMap` | main+0x1042fa8 | verified | callers listed |
+| `Ui::TextEntryRequestObject` | main+0x104e4e0 | verified | polled by 0x103a7e0 |
+| `Ui::ShowSystemError` | main+0x112e4e0 | verified | read in code |
+| `Ui::KeyboardStartAsync` | main+0x11314b0 | verified | ran in a recorded run of the craft search work (frames keep presenting; pad input still reaches the game) |
+| `Ui::KeyboardFinish` | main+0x1131680 | verified | read in the code |
+| `Ui::KeyboardIsBusy` | main+0x11316d0 | verified | see 0x11314b0 |
+| `Ui::IsKeyboardDoneOk` | main+0x11316e0 | verified | read in the code |
+| `Ui::ShowKeyboardBlocking` | main+0x1131700 | verified | game frames freeze while it runs (as for the island name); clears buf/size globals on return |
+| `Ui::PumpSystemNotifications` | main+0x1131840 | verified | loop inside 0x1131700 |
+| `Ui::BuildPresetKeyboard` | main+0x1141f00 | verified | header = text type 0x25 via 0x248338; on OK copies UTF-8 result into inout (clamped size-1, NUL) |
+| `Ui::BuildCustomKeyboard` | main+0x1142190 | verified | flag -> cfg +0x3bc / +0x3b8; initial text = inout |
+| `Ui::GetSpriteRecord` | main+0x24ec2c0 | verified | root +0x20 count, root +8 array, id at record +0x48; checked in a live run |
+
+### Globals: UI, menus and key guides
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `PcTileAbilityJumpTable` | main+0x283bbe6 | verified | bytes read |
+| `MpMenuCloseMessageTable` | main+0x283be70 | verified | jump-table decode of the close handler |
+| `MpMenuMessageTextTable` | main+0x283bf5e | verified | jump-table decode of the message shower 0xf2e200 |
+| `MpMenuAnswerStateTable` | main+0x283bfd2 | verified | jump-table decode |
+| `UiFactoryJumpTable` | main+0x283c740 | verified | used by the UI element factory 0x1031be0 |
+| `TabBarStateAnimationTable` | main+0x283d314 | verified | read statically |
+| `PcTileTextIds` | main+0x283d6d8 | verified | image table; bank as the source likely |
+| `CrossKeyGuideButtonToSet` | main+0x283eb30 | verified | B never has a set |
+| `KeyboardModeSwitchTable` | main+0x2849573 | verified | see KeyboardJob |
+| `KeyboardModePerLanguageTable` | main+0x2849878 | verified | used by the custom keyboard builder |
+| `UiBaseClassVtable` | main+0x33329b8 | verified | class table |
+| `BigUiClass3Vtable` | main+0x3333078 | verified | class table |
+| `QuantityPickerVtable` | main+0x33332b8 | verified | class table |
+| `KeyGuideWidgetVtable` | main+0x33336a8 | verified | class table |
+| `KeyGuideWidgetVtable_3333740` | main+0x3333740 | verified | slot 11 = 0xec4fc0 |
+| `KeyGuidePromptVtable` | main+0x33337d0 | verified | class table |
+| `GridCellVtable` | main+0x33342b0 | verified | class table |
+| `LargestUiClassVtable` | main+0x3337430 | verified | class table |
+| `BigUiClass11cVtable` | main+0x3337c18 | verified | class table |
+| `TravelVoteUiVtable` | main+0x3337e98 | verified | caller list of 0x417bcc |
+| `CrossKeyGuideVtable` | main+0x3338368 | verified | +0x8 animation player, +0x68 layout part ([part+8] is the layout source for 0x9132fc), +0xa4 u32 set shown, +0xa8 u8 picks the set's second animation |
+| `BigUiClass72Vtable` | main+0x33386c8 | verified | class table |
+| `BigUiClass9Vtable` | main+0x3338b48 | verified | class table |
+| `UiClassB5Vtable` | main+0x3339a20 | verified | class table |
+| `CreatureLogScreenVtable` | main+0x3339bd0 | verified | class table |
+| `MemberScreenVtable` | main+0x333a560 | verified | ctor and vtable read |
+| `ListRowClass6aVtable` | main+0x333b950 | verified | class table |
+| `BigScreen84Vtable` | main+0x333cd40 | verified | class table |
+| `UiSecondBaseVtable` | main+0x333ce98 | verified | class table |
+| `UiManagerPtrPtr` | main+0x3483fb8 | verified | seen in a live run |
+| `PcTileElementIds` | main+0x34a43c0 | verified | image read |
+| `KeyboardTextCheckHolder` | main+0x34a6000 | verified | read in the custom keyboard builder |
+| `KeyboardMode` | main+0x34c3830 | verified | read in the code |
+| `PendingTipId` | main+0x34efd5c | likely | read |
+| `MapStatePtr` | main+0x3561960 | likely | tail of the ability set command |
+| `MissionManagerPtr` | main+0x3565168 | likely | named in the requests note |
+| `KeyboardBusyFlag` | main+0x36cae0e | verified | read in the code |
+| `KeyboardResult` | main+0x36cae10 | verified | read in the code |
+| `KeyboardBufferPtr` | main+0x36cae58 | verified | read in the code |
+| `KeyboardSize` | main+0x36cae60 | verified | static read |
+| `KeyboardOptionsBlock` | main+0x36cbb30 | verified | request functions copy the caller opts here (null -> {0,0,0, min 1/max 1}) |
+
+### Fields: UI, menus and key guides
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `CrossKeyGuide.set_shown` | +0xa4 (4 bytes) | verified | any set shows the action's text because the fill writes all three text boxes |
+| `KeyGuideWidget.entries` | +0xb0 (24 bytes) | verified | runtime key-guide fills |
+| `KeyGuideWidget.set_byte` | +0xf0 (1 bytes) | verified | live probe; disassembly 0xec50dc..0xec50e4 and 0xec623c |
+| `Pane.kind` | +0x112 (1 bytes) | verified | read in a live run |
+| `Pane.texture_record` | +0x1b0 (8 bytes) | verified | written by the sprite setter |
+| `Save.mission_ui_pre_state` | +0x4a4200 (256 bytes) | likely | save tree names; role from the mission UI |
+| `Save.pre_mission_for_ui` | +0x4a4300 (256 bytes) | likely | save tree names; role from the mission UI |
+| `Save.tutorial_history` | +0x6d7df5 (1004 bytes) | verified | 0xa8cc30 / 0x5d1620 / 0xf75990 |
+| `Save.effect_command_record` | +0x972ba0 (512 bytes) | verified | read |
+| `SpriteRecord.name` | +0x0 (64 bytes) | verified | read from live memory |
+| `SpriteRecord.size_x` | +0x42 (2 bytes) | verified | read from live memory |
+| `SpriteRecord.id` | +0x48 (2 bytes) | verified | read from live memory |
+| `SpriteRecord.quad_ptr` | +0x50 (8 bytes) | verified | read from live memory |
+
+### Hook sites: UI, menus and key guides
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0xe88bd4 | 0x940ab7e4 | `Shop::GrantPurchase` +0x1dc | likely | a site inside 0xe889f8 (earlier notes listed it as a function) (function-start table) |
+| main+0xebf93c | 0x2d548660 | `Ui::PointerSpriteFrame` +0x15c | verified | after the x,y conversion (s8 = y at 0xebf934, s9 = x at 0xebf938); canvas coordinates are 1920x1080 pixels while the ray uses the render size (static read) |
+| main+0xec59dc | 0xd63f0100 |  | likely | calls the layout pass 0xec54a0 (x19 = widget) (caller of the part fill) |
+| main+0xec697c | 0xf94013e9 |  | verified | link in the runtime text chain that draws a key guide label: 0xa81f80 < 0xa80c84 < 0xa80868 < 0xec697c < 0xec59e0 < 0xec61b0 < 0xf6fb84 < 0x102fbb4 (text probe on 0xa81f80 saw this call chain) |
+| main+0xec69b4 | 0xaa1303e0 | `KeyGuide::FillKeyGuideSet` +0xbd4 | likely | inline site where key guide prompt text is built (text 0xa8 via 0xf35f20 with a string argument) (from the search-prompt flow) |
+| main+0xf2ac44 | 0xd503237f |  | verified | entries 1..13 select (jump table 0x283beee); 6: FriendInventory sender 0xe791b4(obj, 1), 0xf266d0(this, 0x48), 0xf252c0(.., 6); 8/9/10/11 -> states 0x2a / 0x2b / 0x40 / 0x41; 12 -> request {0xe, 12, flag 0x531e64 / 0x531eb0} via 0xf280b0 (listing) |
+| main+0xf2dd14 | 0xd503237f |  | verified | maps method selection 0 to state 0xc -> 0xe8170c(0) and selection 1 to state 0xb -> 0xe8170c(1) (0xf2dd14..) |
+| main+0xf2e200 | 0xd503237f |  | verified | multiplayer screen: shows message at +0xb0 and picks the next state from the answer by previous state (tables 0x283bf5e / 0x283bfd2) |
+| main+0xf51fe0 | 0xd503237f |  | likely | entries 14 / 15 / 16 select (from 0xf4d2e8): available -> 0xf4d354(this, 6 / 7 / 8, 2); unavailable -> a message (kind 0x44, ids 0x19 for 14 / 15, 0x11 for 16); state 6 / 7 opens class 0x80 (listing; state-to-class link likely) |
+| main+0xf565e0 | 0xd503237f |  | verified | class 0x12c ctor: the largest UI object (0x14f38 bytes, vtable 0x3337430) (class table) |
+| main+0xf59b20 | 0xd503237f |  | verified | class 0x11c ctor (0x3110 bytes, vtable 0x3337c18) (class table) |
+| main+0xf5ea78 | 0xd503237f |  | verified | vote UI frame: while +0xca reads the poll state *(*(main+0x3483b58)+0x4d25b4); state - 1 >= 5 (poll over) -> 0xa89120 and clears +0xca/+0xcc/+0xc4/+0xc0, +0xb8 = 0xff; in busy mode (+0xcb = 1) waits 0xa89480(0,0) then queues the prompt itself (read) |
+| main+0xf5f408 | 0xd503237f |  | likely | vote callback from ui+120 event 7; votes yes = (selection+152 != 0) via 0x417bcc, or ui+0xc9 if status+0x18 set; runs only while ui+188 == 2; a pick, no timeout path (static code reading code read) |
+| main+0xf626bc | 0xb940a408 |  | verified | starts the animation for the set shown (table 0x283dad8) (static) |
+| main+0xf68920 | 0xd503237f |  | verified | class 0x72 ctor (0x3a30 bytes, vtable 0x33386c8) (class table) |
+| main+0xf6acc0 | 0xd503237f |  | verified | queues a tip into the tip UI queue (listing) |
+| main+0xf6ae20 | 0xd503237f |  | verified | sets the close flag +0x104 when the shown tip id matches and removes queued entries of that id; the tip frame 0xf6b920 closes on +0x104 (listing) |
+| main+0xf6d720 | 0xd503237f |  | verified | class 0x9 ctor (0x3b50 bytes, vtable 0x3338b48) (class table) |
+| main+0xf982f8 | 0xd503237f |  | verified | class 0xb5 ctor (0xb8 bytes, vtable 0x3339a20): child of 66 elements (class table) |
+| main+0xfba744 | 0xaa1303e0 |  | verified | 0xbd45c refused -> 0xfb8f58(menu, 1, 1) (listing) |
+| main+0xfc6d30 | 0x36000180 |  | verified | with T set the pause menu chooses key guide set 19 or 171 (0xfc6d08..0xfc6d54) |
+| main+0xfc7fe4 | 0x360001a0 |  | verified | T host routes Save and Quit to action 0xd (End GameShare, files kind 0xf via 0xfba620) (0xfc7fe4..0xfc8008) |
+| main+0xfc8020 | 0x370005e0 |  | verified | menu action 0xe path entry; rejects the guest at 0xfc80dc (0xfc8020..0xfc80dc) |
+| main+0x1031be4 | 0xd503237f | `Ui::CreateUiElement` +0x4 | verified | the pacibsp inside the UI factory (its entry 0x1031be0 starts with a test of x1); not a function entry (function-start table; callers call 0x1031be0) |
+| main+0x1031c6c | 0x528006a8 | `Ui::CreateUiElement` +0x8c | verified | base of the factory's case addresses: case = 0x1031c6c + 4*entry of the u16 jump table at 0x283c740 (class table) |
+| main+0x1032c64 | 0x528006a8 | `Ui::CreateUiElement` +0x1084 | verified | shared factory case for the classes that are the UI base as-is (class table) |
+| main+0x1036f7c | 0xa941a2a9 | `Ui::CreateUiElement` +0x539c | verified | common exit of the UI factory: x22 = new element, x24 = class, x19 = element desc (runtime log of new classes) |
+| main+0x1131570 | 0xd0011c88 |  | verified | worker job 0x11 of [0x3561730] (started via 0x75294 / 0x7583c): dispatches on mode s8 [0x34c3830] through switch table 0x2849573; writes result bool to 0x36cae10, clears busy 0x36cae0e (modes: 0 -> 0x1141f00(3), 1/2 -> (4), 3 -> (4, numeric), 4 -> (7, numeric), 5 -> (9, code max 16 min 5), 6 -> 0x1142190(buf,size,0), 7 -> 0x1142190(buf,size,1); buf/size from 0x36cae58/0x36cae60) |
+| main+0x1f98aa4 | 0xd503237f |  | verified | quad builder run for every drawn quad each frame: s0/s1 half size, s2/s3 centre (traced live) |
+| main+0x1f98b98 | 0x1e260049 | main+0x1f98aa4 +0xf4 | verified | point in the quad builder where size/centre values can be changed to move or mirror any pane (draw object at sp+0x58 picture / sp+0x60 window) (traced live) |
+
+
+### Functions: Messages and talk
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Message::BuildMessageObject` | main+0xad640 | verified | read in the code; shown with 0xaa1324(layer, msg) |
+| `Message::ShowMemberNameNotice` | main+0xd6960 | likely | call from the MemberDelete handler |
+| `Talk::AddToStoryTalkSet` | main+0x11b0e0 | verified | listing |
+| `Talk::UpdateHasStoryTalkSet` | main+0x11dbc0 | verified | listing |
+| `Talk::StartTalk` | main+0x3180e0 | verified | callers 0x314054 (in 0x31347c, w3 set at 0x31404c) and 0x48fd9c (in 0x48fd50, w3 = 0 at 0x48fd94); only caller of 0x4c3ec8 with w4 = 0 |
+| `Talk::QueueTalkLine` | main+0x339580 | verified | disassembly (kind store 3 at +0x664); 0x23fce0 checks the line first |
+| `Talk::TalkComponentUpdate` | main+0x3ac440 | verified | disassembly |
+| `Talk::GetOfferedSkit` | main+0x3ad37c | verified | listing |
+| `Talk::SetStorySkit` | main+0x3ad540 | verified | listing |
+| `Talk::TalkWalkUpTimerSet` | main+0x3afafc | verified | disassembly |
+| `Talk::ScriptCond29` | main+0x3b09c4 | verified | disassembly |
+| `Talk::RemoveTalkBalloons` | main+0x3b1800 | verified | completion use |
+| `Talk::SetStorySkitByComponent` | main+0x3b2570 | verified | listing |
+| `Talk::GetStoryStarterScene` | main+0x3b2814 | verified | listing |
+| `Event::QueueGiveEvent` | main+0x3bcdc0 | verified | disassembly |
+| `Message::MessageHelper` | main+0x44f820 | verified | read in the code |
+| `Message::InitChoiceList` | main+0x451500 | likely | named as the init next to the filler |
+| `Message::ClearChoiceList` | main+0x4518e0 | likely | named as the clear next to the filler |
+| `Talk::QueuePlayerGivesItemEvent` | main+0x45f580 | verified | disassembly; record +0xe4 item, +0xe8 count, +0xec/+0xf0/+0xf4 item bits, +0xf8 w4, +0xfc w5, +0x100 w6, +0x104 byte, +0x108 from R+0x13e0990/2, +0x10c byte |
+| `Talk::BuildTalkEndDelta` | main+0x480b60 | verified | listing 0x48143c..0x4815f8, 0x480e24..0x480ec8 |
+| `Talk::TalkEventEndStep` | main+0x481e2c | verified | disassembly |
+| `Event::EventCallback11_StartTalk` | main+0x48fd50 | verified | capstone 0x48fd50..0x48fda8; a slot can therefore hold several NPC keys |
+| `Talk::TalkCallbackSlot26GiveSelected` | main+0x4908e0 | verified | call list |
+| `Talk::GiftTakeCallbackSlot27` | main+0x49101c | verified | disassembly |
+| `Talk::GiftReceiveCallbackSlot28` | main+0x491510 | verified | disassembly 0x491a38..0x491efc and 0x4915bc..0x49166c |
+| `Talk::TalkCallbackSlot29Gift` | main+0x491f20 | verified | branches read; 0x492408 is slot 31 with the same shape (0x49267c) |
+| `Talk::TalkCallback75BlockNearby` | main+0x498238 | verified | disassembly |
+| `Talk::GiftReplyCallbackSlot119` | main+0x4a17fc | verified | disassembly 0x4a1a28..0x4a1b40; no daily gate in this slot |
+| `Talk::RunPostTalkAction` | main+0x4b0b50 | likely | read |
+| `Talk::EventSlot44GiveHeldItem` | main+0x4b7540 | verified | disassembly |
+| `Talk::TalkSelectorTables` | main+0x4ba5c0 | verified | read |
+| `Talk::TalkWalkUpProbe` | main+0x4be0a4 | likely | disassembly shape; lines unread |
+| `Talk::StartTalkScript` | main+0x4bf7c0 | verified | disassembly |
+| `Talk::TalkKindSelect` | main+0x4c024c | verified | capstone 0x4c0690..0x4c0710; writes the talk kind at req+2 (0x4c06f8 strh) |
+| `Talk::TalkSelector_4c3ec8` | main+0x4c3ec8 | verified | disassembly |
+| `Talk::TalkSelectorTable1093` | main+0x4c7260 | verified | read |
+| `Talk::TalkCondition16_IsHost` | main+0x4cfb08 | verified | table entry and body |
+| `Talk::TalkCondition19_NotOnline` | main+0x4cfe10 | verified | capstone |
+| `Talk::TalkCondition1A` | main+0x4cfe40 | verified | static code reading |
+| `Talk::TalkCondOnline` | main+0x4d04fc | verified | table bytes |
+| `Talk::TalkCondNoParents` | main+0x4d0594 | verified | read |
+| `Talk::TalkCond36IsVisitor` | main+0x4d0620 | verified | table entry is a branch to 0x376c4 |
+| `Talk::TalkCondNotSpecial` | main+0x4d06b8 | verified | read |
+| `Talk::TalkCondOwnUid` | main+0x4d3068 | verified | read |
+| `Talk::TalkCondFlag10` | main+0x4d3120 | verified | read |
+| `Talk::TalkCondition5F_DataSource` | main+0x4d4510 | verified | static code reading |
+| `Talk::TalkCondition60_OfflineHouseCheck` | main+0x4d4844 | verified | capstone |
+| `Talk::TalkCallback45BlockNearby` | main+0x4deb24 | verified | disassembly |
+| `Talk::DisarmWalkUps` | main+0x4ec6c0 | verified | disassembly |
+| `Message::MessageVtableMethod` | main+0x565e18 | verified | call graph |
+| `Ui::ComfortLevelNotice` | main+0x988fe0 | verified | disassembly; text bank of 0xec not looked up |
+| `Message::GetMainBankText` | main+0xa36e24 | verified | read statically |
+| `Message::SetTextByRequest` | main+0xa801c0 | verified | read statically |
+| `Message::RenderText` | main+0xa80700 | verified | read statically |
+| `Message::WriteUtf8ToPane` | main+0xa81f80 | verified | read statically |
+| `Message::LookupTagPicture` | main+0xa8332c | verified | called from the picture tag handler |
+| `Message::ShowMessage` | main+0xaa1324 | verified | paired with BuildMessageObject |
+| `Message::YesNoDialog` | main+0xaa1600 | guess | static reading only |
+| `Message::ShowMessageWithChoices` | main+0xaa1c64 | verified | read in the code, callers pass a built message and choice list |
+| `Message::IsChoiceAnswered` | main+0xaa1f44 | likely | read in the code |
+| `Message::ReadChoiceIndex` | main+0xaa21cc | verified | calls read |
+| `Message::IsChoiceWindowOpen` | main+0xaa2b04 | likely | read in the code |
+| `Message::HandleTextTag` | main+0xe922dc | verified | read in the code; own tags verified in settings rows |
+| `Message::HandlePictureTag` | main+0xe92780 | verified | read in the code |
+| `Message::DrawTagPicture` | main+0xe93928 | likely | next step after the lookup |
+| `Message::TextTagFormatDispatch` | main+0xe99c80 | likely | switch table plus handler strings |
+| `Message::ExpandNameToken` | main+0xead130 | verified | 0xead1f0..0xead2b4 |
+| `Message::SetTextById` | main+0xeba100 | verified | read statically |
+| `Message::CopyBoundedString` | main+0x1122b50 | verified | called with 0x19 capacity by the name writers |
+| `Message::MessageBaseCtor` | main+0x1af4118 | likely | callers |
+| `Message::MessageAlloc` | main+0x1b7bc70 | likely | callers and callees |
+
+### Globals: Messages and talk
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `TextTagFormatterTable` | main+0x3332040 | likely | switch table |
+| `CommonValueVtable` | main+0x3350188 | verified | class table |
+| `CommonArrayValueVtable` | main+0x3350208 | verified | class table |
+| `CommonMapValueVtable` | main+0x3350318 | verified | class table |
+| `GetDocumentRequestVtable` | main+0x33d6fb8 | verified | class table |
+| `ListDocumentsRequestVtable` | main+0x33d7038 | verified | class table |
+| `ListDocumentsResponseVtable` | main+0x33d70b8 | verified | class table |
+| `WriteDocumentsRequestVtable` | main+0x33d7138 | verified | class table |
+| `WriteDocumentsResponseVtable` | main+0x33d71b8 | verified | class table |
+| `BeginTransactionRequestVtable` | main+0x33d7238 | verified | class table |
+| `BeginTransactionResponseVtable` | main+0x33d72b8 | verified | class table |
+| `CommitTransactionRequestVtable` | main+0x33d7338 | verified | class table |
+| `CommitTransactionResponseVtable` | main+0x33d73b8 | verified | class table |
+| `RollbackTransactionRequestVtable` | main+0x33d7438 | verified | class table |
+| `KeepUserSessionRequestVtable` | main+0x33d74b8 | verified | class table |
+| `KeepUserSessionResponseVtable` | main+0x33d7538 | verified | class table |
+| `UpdateTargetRequestVtable` | main+0x33d75b8 | verified | class table |
+| `DeleteTargetRequestVtable` | main+0x33d7638 | verified | class table |
+| `SessionDocumentVtable` | main+0x33d76b8 | verified | class table |
+| `DefermentVtable` | main+0x33d7738 | verified | class table |
+| `TargetVtable` | main+0x33d77b8 | verified | class table |
+| `WriteOperationVtable` | main+0x33d7838 | verified | class table |
+| `UpdateResultVtable` | main+0x33d78b8 | verified | class table |
+| `DeleteResultVtable` | main+0x33d7938 | verified | class table |
+| `TransformResultVtable` | main+0x33d79b8 | verified | class table |
+| `WriteResultVtable` | main+0x33d7a38 | verified | class table |
+| `UpdateDocumentRequestVtable` | main+0x33d7ab8 | verified | class table |
+| `MergeDocumentRequestVtable` | main+0x33d7b38 | verified | class table |
+| `TransformDocumentRequestVtable` | main+0x33d7bb8 | verified | class table |
+| `DeleteDocumentRequestVtable` | main+0x33d7c38 | verified | class table |
+| `PreconditionVtable` | main+0x33d7cb8 | verified | class table |
+| `FieldTransformVtable` | main+0x33d7d38 | verified | class table |
+| `DefermentOperationVtable` | main+0x33d7db8 | verified | class table |
+| `UpdateDefermentRequestVtable` | main+0x33d7e38 | verified | class table |
+| `DeleteDefermentRequestVtable` | main+0x33d7eb8 | verified | class table |
+| `DocumentsTargetVtable` | main+0x33d7f38 | verified | class table |
+| `CollectionTargetVtable` | main+0x33d7fb8 | verified | class table |
+| `DocumentChangeVtable` | main+0x33d8038 | verified | class table |
+| `TargetChangeVtable` | main+0x33d80b8 | verified | class table |
+| `StoryTalkMarkerObj` | main+0x3484660 | likely | read |
+| `CurrentLanguagePtrSlot` | main+0x3484d58 | likely | name entry reads u32 at *[main+0x3484d58] |
+| `TalkConditionTable` | main+0x34c2958 | verified | indexed call sites |
+| `TalkConditionTable_34c2960` | main+0x34c2960 | verified | read via the entries' branch targets |
+| `BusyNpcObject` | main+0x34efd40 | verified | 0x3180e0 entry check |
+| `BeginTransactionResponseDefaultInstance` | main+0x3d092e8 | verified | class table |
+
+### Fields: Messages and talk
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Save.talk_records` | +0x93ba0 (1 bytes) | verified | setter and getter |
+| `Save.professor_skit_block` | +0x95bbe0 (32 bytes) | verified | setter |
+
+### Hook sites: Messages and talk
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x248338 | 0xb9400008 |  | verified | (req {+0 u32 text type, +8 u8 id, +0x10 tag slots, +0x18 count, +0x20 capacity}) returns the text in the current language; used for the keyboard header (request layout read at 0x43d3f0..0x43d4e8) |
+| main+0x285100 | 0xd503237f |  | likely | true when the creature has a parent link to this player (read) |
+| main+0x2e7038 | 0x911c43ff |  | likely | item hand-over talk call (return 0x2e7038 <- 0x61e294) (log) |
+| main+0x314054 | 0x94001023 | `Action::ActionPickup` +0xbd8 | verified | A-button interaction: calls 0x3180e0 with w3 = 1 (w3 set at 0x31404c); on success calls 0x1355ec (capstone) |
+| main+0x31817c | 0x2a1f03e4 | `Talk::StartTalk` +0x9c | verified | the selector 0x4c3ec8 is called here with w4 = 0 (a real talk), w5 = 0 (capstone) |
+| main+0x3181c8 | 0x94069d7e | `Talk::StartTalk` +0xe8 | verified | calls 0x4bf7c0(result, slot, req, w3 & 1) after the selector (capstone 0x318160..0x3181dc) |
+| main+0x3181cc | 0x2a1f03e0 | `Talk::StartTalk` +0xec | verified | after 0x4bf7c0: w0 = its result (0 = nothing queued on some paths); sp+8 = request (kind +2, target actor id +6), w19 = slot, w22 = selector result (bit 0 = a talk was claimed) (capstone) |
+| main+0x4c03e4 | 0x36000ac0 |  | likely | role row in the talk code: skips the visitor branch of table 960 row 35 (read) |
+| main+0x4c0574 | 0x36000140 | `Talk::TalkKindSelect` +0x328 | verified | tbz w0 after the acquaintance test 0x332c80 (x22 = the creature's component, actor vt+0x410 + 0x2ca0, or stand-in main+0x3567db0); true -> return 0 (later stages), false -> 0x4c059c (disassembly; w0 read by this tbz alone) |
+| main+0x4c0618 | 0xaa1703e0 |  | verified | inside 0x4c024c: 0x285100 (has parents) test, 'orn' at 0x4c0620 builds w23; no-parents creature takes the online IsHost split at 0x4c06d4; host path 0x4c06e0 (kind 3 or species talk table), visitor path 0x4c07e4 (kinds 10 / 11 = lines 0xa / 0xb) (disassembly) |
+| main+0x4c06d4 | 0x97ef8e7a | `Talk::TalkKindSelect` +0x488 | verified | visitor gate in the talk handler: a member gets the stub talk (kind 10/11) here; result continues at 0x4c06d8 (static read of the gate and its two arms) |
+| main+0x4d35f4 | 0x97ef42b2 | main+0x4d3368 +0x28c | verified | talk condition 81 of table 0x34c2960: false for any non-host online member outside shared island (role test in the condition body) |
+| main+0xf2c3a0 | 0xf940042e |  | verified | (choices, {u16 ids, n}, a, b, flag): up to 6 entries of 0x358 bytes; entry +8 = 0x1c, +0x10 text id < 4000; count +0x1430, a/b +0x1438/+0x1434, flag +0x1442 (read in the code; init is 0x451500, clear 0x4518e0; a/b likely default/cancel) |
+| main+0xf35f20 | 0xd503237f |  | likely | text formatter used to put a string argument into text 0xa8 (used with 0xa8 for the key-guide prompt) |
+| main+0x1af7954 | 0xd503237f |  | likely | 0x34-byte tail-called helper run by about 100 static initializers at the start of text (one per message type) (callers; address is not a function entry in the image) |
+
+
+### Functions: Events and the event queue
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Gimmick::IsPlayerInMinigame` | main+0x16918 | likely | tests read; meaning likely |
+| `Event::ClearGlobalEventBusy` | main+0xba774 | verified | 0xba78c..0xba7d8 |
+| `Online::IsBagRewardAllowed` | main+0xca194 | verified | call at 0x492498 re-read |
+| `Event::IsBusPhaseNonZero` | main+0x117624 | verified | read in the static code reading code; state dispatch 0x475fb8 |
+| `Event::SetSceneMarkedPlayed` | main+0x117650 | verified | byte scan; no reader found |
+| `Player::GetOwnPlayerCell` | main+0x117838 | verified | read in the static code reading code; callers include quest cond 5 and box conditions |
+| `Event::SetEventEndedFlag` | main+0x11d920 | verified | only caller is the runner end state; read in the static code reading code |
+| `Event::CondLeaf410` | main+0x125f74 | verified | read in the static code reading code |
+| `Event::CondLeafObjectUsed` | main+0x1263d4 | verified | read in the static code reading code |
+| `Event::CondOwnerArea` | main+0x1280b4 | verified | read in the static code reading code |
+| `Event::CondPlacedObjectNear` | main+0x128aa4 | verified | read in the static code reading code |
+| `Event::CondBuildingBuildState` | main+0x129b40 | verified | read in the static code reading code; walks 16 records at Save+0xa316b0 |
+| `Event::CondPlayerInBox` | main+0x129d14 | verified | read in the static code reading code; cell at sp+0x18, result tested at 0x129d54 |
+| `Event::CondCharacterDistance` | main+0x129e90 | verified | read in the static code reading code |
+| `Event::SkipConditionNode` | main+0x12a7fc | likely | first part read in the static code reading code |
+| `Event::PlaySceneCommand` | main+0x12b544 | verified | read in the static code reading code and the interpreter case after it |
+| `Event::FinishRecordScript` | main+0x1311d4 | verified | read in the static code reading code; called from 0x133cc0 |
+| `Event::PostEndedIdNotice` | main+0x135720 | verified | read in the static code reading code |
+| `Event::PostNotice3` | main+0x1357f0 | verified | read in the static code reading code |
+| `Event::PostBuildingCompletedNotice` | main+0x136308 | verified | read in the static code reading code; only two callers, 0x85ec8c and 0x863d48 |
+| `Talk::AddEventBalloon` | main+0x329440 | verified | read; replicates when w4 bit 0, online, GM+0x11 bit0 clear and IsHost |
+| `Event::ConversationRowReaderA` | main+0x33ea40 | likely | scan |
+| `Talk::AddSceneBalloon` | main+0x3a0180 | verified | read |
+| `Event::ConversationRowReaderB` | main+0x3abbe0 | likely | scan |
+| `Talk::AddReplicationBalloon` | main+0x3acca0 | likely | called by the balloon adders |
+| `Talk::BalloonListAppend` | main+0x3b1380 | verified | read |
+| `Talk::SortBalloonsA` | main+0x3b14e4 | guess | named with the adders |
+| `Talk::SortBalloonsB` | main+0x3b15c0 | guess | named with the adders |
+| `Talk::HasSomethingToSay` | main+0x3b1f78 | verified | read |
+| `Talk::SetTimedStoryTalk` | main+0x3b2a44 | likely | static read |
+| `Event::EventCmdPcLock` | main+0x43f2a4 | verified | scan of all events |
+| `Event::EventCommandSkit` | main+0x44daa4 | verified | listing |
+| `Event::SlotHasQueuedEvent` | main+0x459020 | verified | body read |
+| `Event::QueueEvent` | main+0x45d5a0 | verified | every queue path calls it; range corrected from a later note |
+| `Event::QueueEventWithCallback` | main+0x45dfe0 | likely | scan limits noted |
+| `Event::StartEventByDataId` | main+0x460e60 | verified | read via 0x1ca554 |
+| `Event::QueueItemGotEvent` | main+0x462844 | verified | static code reading; 0x9c1df8 calls it after a bag add when res+0xc == 0 (no recipe learned) |
+| `Event::QueueItemGotEventFromStack` | main+0x4628e0 | verified | static code reading; callers 0x227398 0x227800 0x462844 0x4af234 0x4af6e0 0x5a3d40 0x7f9640 |
+| `Event::QueueFollowupEvent` | main+0x465b60 | verified | static code reading |
+| `Event::QueueSlotEvent` | main+0x4676c0 | verified | read |
+| `Event::QueueTalkLineEvent` | main+0x467980 | verified | read |
+| `Event::QueueEventOffer` | main+0x467ae0 | likely | read |
+| `Event::QueuePartnerEvent` | main+0x4688c0 | verified | read in the code |
+| `Event::WriteSoloPollResult` | main+0x46a788 | verified | callers read in the static code reading code |
+| `Event::WritePollResultBlock` | main+0x46a890 | verified | read in the static code reading code (corrects an earlier +1/+2 order) |
+| `Event::EventPickerA` | main+0x474b00 | verified | static read |
+| `Event::EventRunnerState` | main+0x475fb8 | verified | cited from an earlier note |
+| `Event::LoadEventScript` | main+0x476100 | verified | disassembly 0x476380.. |
+| `Event::StartNextQueuedEvent` | main+0x479380 | verified | t3 listing |
+| `Event::EventReadyTest` | main+0x479c60 | verified | HELD-EVENTS-RE as cited |
+| `Event::IsEventPendingOrRunning` | main+0x47a140 | verified | static code reading |
+| `Event::EventTrackStep` | main+0x47af20 | verified | read in the code |
+| `Event::EventTrackStart` | main+0x47b0c0 | verified | read in the code |
+| `Event::EventRunnerReset` | main+0x47b9c0 | verified | static code reading |
+| `Event::EventChainEnd` | main+0x47bd00 | verified | only caller; equivalent mid point 0x47c9d8 (mov x0,x19, x19 = runner) |
+| `Event::EventRunnerStartState` | main+0x47bf80 | verified | static code reading |
+| `Event::EventRunnerRun` | main+0x47c320 | verified | read in the code |
+| `Event::EventRunnerNextOrEnd` | main+0x47c820 | verified | capstone 0x47c9cc..0x47c9fc |
+| `Event::EventCheckReferences` | main+0x47ddb4 | verified | read in the code |
+| `Event::EventRunnerEndNotifyState` | main+0x47e140 | verified | static code reading; runs before the chain end so talk flags precede lock release |
+| `Event::EventRunnerState5` | main+0x47e3e0 | verified | static code reading |
+| `Event::EventCleanupState7` | main+0x47f360 | likely | named as a bit-1 setter |
+| `Event::EventEndWalk` | main+0x480868 | verified | static code reading read |
+| `Event::RunSceneEndActions` | main+0x481b40 | verified | static read of the table and callees; kinds 2/4/5/7 bodies not read |
+| `Event::EventCondFlag8` | main+0x484814 | verified | scan of m_flags users |
+| `Event::CbPlacedObjectTalkEnd` | main+0x48f628 | likely | callback body read by an assistant pass |
+| `Event::CbCreatureLogRewardRow` | main+0x48fbc4 | likely | callback body read by an assistant pass |
+| `Event::CbPlayerCounter5af9` | main+0x48fd10 | likely | callback body read by an assistant pass |
+| `Event::CbTalkWithHeldItem` | main+0x48fdac | likely | callback body read by an assistant pass |
+| `Event::CbGiveRewardGated` | main+0x492408 | verified | gate re-read by the lead |
+| `Event::CbSwapItems` | main+0x49273c | likely | callback body read by an assistant pass; role tests 0xa40bc at 0x492a40, 0x376c4 at 0x492858/0x492a7c/0x492998 |
+| `Event::CbCloseTalkUi` | main+0x4933c4 | likely | callback body read by an assistant pass |
+| `Event::CbAbilityByVtable` | main+0x494bd4 | likely | callback body read by an assistant pass |
+| `Event::CbRewardRowGrant` | main+0x494dc0 | verified | gate re-read by the lead (0x376c4 at 0x494e00) |
+| `Event::CbStorySceneEnd` | main+0x4953e0 | likely | callback body read by an assistant pass |
+| `Event::CbRelicAppraisalTalk` | main+0x496080 | likely | callback body read by an assistant pass |
+| `Event::CbServiceJobStart` | main+0x4984a0 | likely | callback body read by an assistant pass |
+| `Event::CbSceneMemoryTalk` | main+0x4995cc | likely | callback body read by an assistant pass |
+| `Event::CbIslandTripPollResult` | main+0x49cc40 | likely | checked on cb/slot pairs |
+| `Travel::TripVoteResultCallback` | main+0x49d040 | verified | seen in a run and read |
+| `Event::CbIslandTrip` | main+0x49d468 | likely | callback body read by an assistant pass |
+| `Event::CbIslandTripPollResultC` | main+0x49d7c0 | likely | callback body read by an assistant pass |
+| `Event::CbIslandTripUndo` | main+0x49dbbc | likely | callback body read by an assistant pass |
+| `Event::CbIslandLeaveStep1` | main+0x49dc80 | likely | callback body read by an assistant pass |
+| `Event::CbIslandLeaveStep2` | main+0x49e41c | likely | callback body read by an assistant pass |
+| `Event::CbIslandTripUndoB` | main+0x49e6cc | likely | callback body read by an assistant pass |
+| `Event::CbBalloonRideTalkEnd` | main+0x49e960 | likely | callback body read by an assistant pass |
+| `Event::CbTalkEndActorSearch` | main+0x49f0e0 | likely | callback body read by an assistant pass |
+| `Event::CbLearnTwoRecipes` | main+0x4a1600 | likely | callback body read by an assistant pass |
+| `Event::CbPickSceneByBusy` | main+0x4a2220 | likely | callback body read by an assistant pass |
+| `Event::CbMinigameStepA` | main+0x4a2640 | likely | callback body read by an assistant pass |
+| `Event::CbMinigameStepB` | main+0x4a2a28 | likely | callback body read by an assistant pass |
+| `Event::CbMinigameRecordStep` | main+0x4a2d00 | likely | 54 instructions read, no follower call |
+| `Event::CbMinigameResetSend` | main+0x4a2dd8 | likely | callback body read by an assistant pass |
+| `Event::CbPickSceneByBusyB` | main+0x4a3080 | likely | callback body read by an assistant pass |
+| `Event::OnBuildingBuilt` | main+0x4a3c10 | verified | only writer of the Center-built state; read in the static code reading code |
+| `Event::PollResultCallback` | main+0x4a3f60 | verified | read in the static code reading code |
+| `Event::SendSkitForceComplete2` | main+0x4a45e0 | verified | sender list |
+| `Event::CbEndUseSomething` | main+0x4a75e0 | likely | callback body read by an assistant pass |
+| `Event::CbGiveItem5CxN` | main+0x4a78c0 | likely | callback body read by an assistant pass |
+| `Event::CbPickUpPlacedPart` | main+0x4a7b80 | likely | callback body read by an assistant pass; it gives, not takes |
+| `Event::CbStoreCreatureSpecies` | main+0x4a8020 | likely | callback body read by an assistant pass |
+| `Event::CbItemHandOverVars` | main+0x4a8800 | likely | callback body read by an assistant pass |
+| `Event::CbItemRewardScene` | main+0x4a8ce0 | likely | callback body read by an assistant pass |
+| `Event::CbStoreCompanionId` | main+0x4a95a4 | likely | callback body read by an assistant pass |
+| `Event::CbSaveLookBytes` | main+0x4aa944 | likely | callback body read by an assistant pass |
+| `Travel::VotePromptCallback` | main+0x4ab5fc | verified | read from a static code reading listing; jump table 0x4ab6c4 |
+| `Event::CbWorldObjectEvent` | main+0x4ac040 | likely | callback body read by an assistant pass |
+| `Event::EventTripSlot180` | main+0x4ac680 | likely | slot table row |
+| `Event::EventTripToCloudIsland` | main+0x4aca80 | verified | slot table row and request fills |
+| `Event::EventTripSlot182` | main+0x4acb14 | likely | slot table row |
+| `Event::CbRelicAppraisalHeld` | main+0x4ad9e0 | likely | callback body read by an assistant pass |
+| `Event::CbCampaignHistory` | main+0x4aedd8 | likely | callback body read by an assistant pass |
+| `Event::CbTeachRecipe2f9` | main+0x4af2e0 | likely | callback body read by an assistant pass |
+| `Event::CbTeachRecipeVar` | main+0x4af68c | likely | callback body read by an assistant pass |
+| `Event::CbSetDeltaFlagByRecord` | main+0x4af77c | likely | callback body read by an assistant pass |
+| `Event::CbTalkHeldItemObject` | main+0x4afa24 | likely | callback body read by an assistant pass |
+| `Event::TripEventStep` | main+0x4b1b34 | verified | 0x4b1b50..0x4b1cb4 |
+| `Event::SceneEndQueueEvent` | main+0x4b23a0 | verified | read in static code reading code |
+| `Event::SceneEndQueueMessage` | main+0x4b24f0 | likely | read via pseudocode tool; args partly lost |
+| `Event::SceneEndResetPartnerAi` | main+0x4b2560 | verified | read in the code |
+| `Event::SceneEndQueueNearChara` | main+0x4b29c0 | likely | first 120 pseudo lines read |
+| `Event::SceneEndPartnerScene` | main+0x4b2ca8 | verified | read in the code |
+| `Talk::TalkSelector` | main+0x4c1220 | likely | named in the adders list |
+| `Event::EventPickerB` | main+0x4d3820 | verified | static read |
+| `Event::EventPickerC` | main+0x4d3bc4 | verified | static read |
+| `Event::ClearTalkArmedEventManager` | main+0x4edf60 | verified | data-flow pass |
+| `Travel::StartPoll` | main+0x539408 | verified | read; failure path observed |
+| `Event::HandleSkitPlay` | main+0x55c0b8 | verified | listing |
+| `Event::HandleSkitForceComplete` | main+0x55c398 | verified | handler listing |
+| `Event::ReceivePollState` | main+0x57ecf0 | verified | body read |
+| `Event::AreaPollOpenCheck` | main+0x580a98 | verified | body read, host and member logs |
+| `Event::PollBusyTest` | main+0x5815bc | verified | body read |
+| `Event::HasValidName` | main+0x581da0 | verified | body read |
+| `Event::ResetPoll` | main+0x582264 | verified | body read |
+| `Event::TargetIdToPlayer` | main+0x8e1650 | verified | data-side enum with four players per group |
+| `Event::ConversationRowReaderC` | main+0x955f20 | likely | scan |
+| `Travel::RequestIslandTrip` | main+0x9a50ac | likely | named in the trip notes |
+
+### Globals: Events and the event queue
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `EventQueuePtr` | main+0x3483eb0 | verified | dereferenced at the call of 0x45d5a0 |
+| `TalkStatePtrSlot` | main+0x34842a0 | likely | readers found by the slot address |
+| `EventCallbackTable` | main+0x3484e08 | likely | record +0x660 is set from entry [22] |
+| `EventScriptCallbackTable` | main+0x34c2038 | verified | table read; callbacks called only through the table |
+| `EventCallbackTable_34c20a0` | main+0x34c20a0 | verified | slot reads in 0x45f580 / 0x3bcdc0 / 0x339580 |
+| `SceneEndActionTable` | main+0x34c2728 | verified | table read from the image; 0x481b40 dispatches through it |
+| `TalkMenuAndPostTalkTable` | main+0x34c2770 | likely | base arithmetic |
+| `PostTalkActionTable` | main+0x34c2818 | likely | base arithmetic |
+| `TalkCallbackTable` | main+0x34c3060 | verified | callee join on the predicate |
+| `EventRunnerArray` | main+0x35650f8 | verified | static code reading fields and writers |
+
+### Fields: Events and the event queue
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `ContentRecord.header` | +0x0 (80 bytes) | verified | matcher and 0x130cc4 reads |
+| `ContentScheduler.active_count` | +0x0 (4 bytes) | verified | read in the tick and arm code |
+| `ContentScheduler.entries` | +0x180 (9672 bytes) | verified | entry layout from the arm tail and the tick |
+| `ContentScheduler.script_handles` | +0x6a5a8 (8 bytes) | verified | 0x132758 releases and re-requests it |
+| `ContentScheduler.record_pool` | +0x6cb38 (80 bytes) | likely | filled by 0x131da0 |
+| `ContentScheduler.polled_list_0` | +0x786b8 (16904 bytes) | verified | read in the pollers and 0x134e2c |
+| `ContentScheduler.talked_list` | +0x88ed8 (16904 bytes) | verified | placement by lowest set trigger bit |
+| `ContentScheduler.building_done_list` | +0xdb778 (16904 bytes) | verified | read in the notifier |
+| `ContentScheduler.notice_payload` | +0x11aaa0 (2 bytes) | verified | leaf reads |
+| `ContentScheduler.notice_kind` | +0x11aae0 (4 bytes) | verified | leaf code and 0x136308 write |
+| `EventRunner.state` | +0xc (4 bytes) | verified | setup and state-0 code |
+| `EventRunner.poll_results` | +0x1f68 (5 bytes) | verified | copy function 0x46a890 |
+| `EventRunnerSlot.state_now` | +0x8 (4 bytes) | verified | read in the setup and start functions |
+| `EventRunnerSlot.state_next` | +0xc (4 bytes) | verified | read in the setup and start functions |
+| `EventRunnerSlot.event_id` | +0x10 (2 bytes) | verified | read in the setup and start functions |
+| `EventRunnerSlot.scene` | +0x1468 (2 bytes) | verified | read in the setup and start functions |
+| `EventRunnerSlot.subject_actor` | +0x1a86 (2 bytes) | verified | read in the setup and start functions |
+| `EventRunnerSlot.actor_ids` | +0x1a88 (16 bytes) | verified | read in the setup and start functions |
+| `EventRunnerSlot.actor_count` | +0x1a90 (2 bytes) | verified | read in the setup and start functions |
+| `EventRunnerSlot.hold_count` | +0x1ab0 (4 bytes) | likely | read in the setup and start functions |
+| `EventRunnerSlot.ownership_wait` | +0x1b10 (1 bytes) | verified | read in the setup and start functions |
+| `EventRunnerSlot.slot_byte` | +0x2000 (1 bytes) | verified | read in the setup and start functions |
+| `GameMgr.notice_gate_object` | +0x98 (8 bytes) | likely | loaded in 0xb530c with cbz |
+| `GameMgr.event_bus` | +0xd0 (8 bytes) | verified | all literal writers searched in the static code reading |
+| `GameMgr.event_queue_ptr` | +0x3bb620 (8 bytes) | likely | 0xb0d74, 0x548dd4 |
+| `Save.played_scene_bits` | +0x4a2cec (500 bytes) | verified | byte scan of all functions; written at scene end |
+| `Save.m_flags_word` | +0x6cfdd8 (4 bytes) | verified | scene-end write; read only by condition 0x484814 |
+| `Save.crosstalk_rows_seen` | +0x73b2f8 (301 bytes) | verified | writers and readers listed in the event-end notes |
+| `Save.skit_history_counter` | +0x73ce62 (32 bytes) | verified | written at scene end; no reader found |
+
+### Hook sites: Events and the event queue
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x10c170 | 0x0a280168 | `Story::StepActionAbility` +0xa0 | verified | bit clear (bic) of the event command that sets or clears an ability (instruction) |
+| main+0x11cdec | 0x2a0003e8 | `Quest::QuestConditionDispatch` +0x134 | verified | return of the quest condition 5 box test: result moved from w0 into w8; false takes the refusal path (read in the static code reading code; word 0x2a0003e8) |
+| main+0x129d54 | 0x36000540 | `Event::CondPlayerInBox` +0x40 | verified | return of the 0xbb8 cell test: tbz w0 jumps to the epilogue when false; bounds are in w24,w23,w21 / w25,w22,w20 (read in the static code reading code; word 0x36000540) |
+| main+0x12fa20 | 0xaa1403f3 |  | verified | return address of the interpreter's call of the play-scene command from a record's run (read in the static code reading code) |
+| main+0x1ca554 | 0xd503237f |  | verified | (x0, slot w1, w2, w3): calls 0x460e60(w3, w1) (0x1bed78 lookup -> data id -> table rows -> the event); callers: A press 0x31347c at 0x3142c8, and Link Play message type 0x27 handler 0x55a39c (visitor only) (call graph read) |
+| main+0x1cc5d8 | 0x71004c3f |  | verified | check in the A-press branch 0x314284 (target +0x674); census row 1cc614: host raises game event 0xd for the slot, a member raises none (read) |
+| main+0x2400e0 | 0x12003c29 |  | likely | queues an event (e.g. 0x1296, 4015) without a callback (read in the creature log branch and the dream-trip departure) |
+| main+0x240270 | 0x911c43ff |  | verified | generic event-offer wrapper entry used by the vote prompt and the staying-event offer (seen as 'by=generic') |
+| main+0x2946d0 | 0xb0019688 |  | verified | (slot) -> the slot's runner; its u32 +0x10 is set whatever the runner state (so a grant wait counts as 'plays an event') (read in the static code reading code) |
+| main+0x2a2a3c | 0xd503237f |  | likely | refreshes the local friend balloon of 0x2a2b64 (named in the notes) |
+| main+0x2a2b64 | 0xd503237f |  | likely | adds a local kind-2 balloon (scene 0xf00) from the friend record; refreshed by 0x2a2a3c; conditions read AIState +0x19/+0x38/+0x3b/+0x3c/+0x41 and R+0x6cfddc bit 5 (read) |
+| main+0x2e6ce0 | 0xd503237f |  | verified | (slot 0, scene, &local player id, -1, ..., flag 1): queues a scene through 0x45d5a0 (called by the play-scene command 0x12b544) |
+| main+0x3b1f9c | 0xd503237f | `Talk::HasSomethingToSay` +0x24 | verified | story-skit part of 'has something to say': skit 0x3ad37c in 1..0xbb7 or story gates (read) |
+| main+0x47720c | 0x360004a0 | `Event::LoadEventScript` +0x110c | verified | return of bl IsHost at 0x477208 (tbz w0,#0 -> visitor branch 0x4772a0 which asks and pushes +0x1b10); true goes to the own-index test (word 0x360004a0 read) |
+| main+0x477264 | 0x36001340 | `Event::LoadEventScript` +0x1164 | verified | return of bl IsHost at 0x477260: false -> 0x4774cc takes vt+0x470(actor,&own) with NO owner test (unconditional take); true -> owner compare (word 0x36001340 read) |
+| main+0x4774e8 | 0x3600013c | `Event::LoadEventScript` +0x13e8 | verified | tbz on the all-actors-ready flag w28: true sets +0xc=0 when +0x1b10 is set (wait for grants) else +0xc=1; false aborts at 0x47750c (read in the static code reading code; word 0x3600013c) |
+| main+0x47750c | 0x79750e68 | `Event::LoadEventScript` +0x140c | verified | event start abort path: subject +0x1a86 not ready -> shows the busy text 0xf1, calls runner callback, params +2 \|= 0x4000, +0xc=6 (read in the static code reading code (reached by tbz w28 at 0x4774e8)) |
+| main+0x47bfe4 | 0x0a000318 | `Event::EventRunnerStartState` +0x64 | verified | and w24,w24,w0 in runner state 0: the IsMine join, reached only after the visitor branch of 0x476100 pushed +0x1b10 (read; unreachable on the host branch) |
+| main+0x47c030 | 0x36000098 | `Event::EventRunnerStartState` +0xb0 | verified | tbz on the all-actors-IsMine flag w24: true -> state 1, false -> runner callback and abort to state 6 (read in the static code reading code; word 0x36000098) |
+| main+0x47c9d8 | 0xaa1303e0 | `Event::EventRunnerNextOrEnd` +0x1b8 | verified | mov x0, x19 just before the chain-end call (x19 = runner) (listing) |
+| main+0x47c9dc | 0x97fffcc9 | `Event::EventRunnerNextOrEnd` +0x1bc | verified | the only call site of the chain end 0x47bd00 (callers) |
+| main+0x482218 | 0x37000080 | `Talk::TalkEventEndStep` +0x3ec | verified | tbnz w0,#0 after bl IsHost (0x482214): host / offline arm -> 0x482228 (0x286de4 then 0x3a89fc gain); non-host first needs 0x28538c(comp) (word 0x37000080; w0 read by this tbnz alone; no shared island test before it) |
+| main+0x48fda0 | 0xa9417bfd | `Event::EventCallback11_StartTalk` +0x50 | verified | return address of the chained 0x3180e0 call in 3708's callback 11 (seen as the 'from' of the chained talk) |
+| main+0x49ccfc | 0x794002a8 |  | likely | site where a dream-trip callback reads the talker's go byte (read) |
+| main+0x49d274 | 0x794002a8 | `Travel::TripVoteResultCallback` +0x234 | likely | site where the dream-trip callback reads the talker's go byte (halfword load) (read) |
+| main+0x49d3f0 | 0x17ffff93 | `Travel::TripVoteResultCallback` +0x3b0 | verified | offer of event 4018 (staying) from the dream-trip callback 0x49d040 (callback 0x59) (seen as the 'by' of the 4018 offer) |
+| main+0x49d894 | 0x79400288 |  | likely | site where a dream-trip callback reads the talker's go byte (read) |
+| main+0x4a1adc | 0x2a0802d8 | `Talk::GiftReplyCallbackSlot119` +0x2e0 | likely | instruction in the exchange reply before the decline test (an orr of two registers) (disassembly word) |
+| main+0x4a1b70 | 0x52000008 | `Talk::GiftReplyCallbackSlot119` +0x374 | verified | eor right after the 0xa40bc host test at 0x4a1b6c in the exchange reply: an online non-host is declined here (disassembly; word is an eor immediate) |
+| main+0x4abc50 | 0x140000f5 | `Travel::VotePromptCallback` +0x654 | verified | generic offer site: prompt callback of event 4220 offers event 4015 here (return address seen) (seen as the 'by' of the 4015 offer) |
+| main+0x4acb4c | 0xd503237f | `Event::EventTripSlot182` +0x38 | likely | continuation of the slot 182 stage trip (slot 182 target chain) |
+| main+0x4c01f0 | 0x17fffe59 |  | likely | call of 0x3180e0 chain into generic talk event 3682 (named as the source of event 3682) |
+
+
+### Functions: Event scripts
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Script::SchedulerReset` | main+0xb0bc0 | verified | static code reading |
+| `Script::ContentsTick` | main+0xb50a0 | verified | callers of pollers/run step/loader all resolve to this one function |
+| `Script::OrderMoverA` | main+0x11690c | likely | call graph |
+| `Script::ContentsBusyGate` | main+0x1186ec | likely | callee of 0x131200 and 0x129e90 |
+| `Script::ActionTimeZone` | main+0x1231f0 | likely | call-graph edges from the action dispatcher |
+| `Script::ContentsEvalLeaf` | main+0x12483c | verified | leaf table read, all 101 kinds classified |
+| `Script::CondGimmickUsedMode` | main+0x126344 | verified | static code reading |
+| `Contents::CondContentRecordRan` | main+0x1266a0 | verified | read in the code |
+| `Contents::ContentRecordAccess` | main+0x126868 | likely | read in the code |
+| `Contents::CondContentTimer` | main+0x1268f0 | verified | read in the code |
+| `Contents::CondContentVar` | main+0x126b10 | verified | read in the code |
+| `Contents::CondContentVarVar` | main+0x126c54 | verified | read in the code |
+| `Script::EvalCondB63` | main+0x128e64 | verified | read |
+| `Script::CondCharaNearPoint` | main+0x12a418 | verified | static read: row *(**(main+0x3483b58)+0xc0)+point*0x20, 0x168234 gives the cell, 0x121690 tests the box |
+| `Contents::ActPlaceChara` | main+0x12aca0 | verified | read in the code |
+| `Script::ActionWarpCell` | main+0x12af00 | verified | listing 0x12af00..0x12b104 read |
+| `Script::ActionWarpPoint` | main+0x12b108 | verified | static code reading lines 47-70 read |
+| `Script::ActionOrder4b1` | main+0x12b29c | likely | call graph depth 5 |
+| `Script::ActionSetStoryTalk` | main+0x12b634 | verified | static code reading read; called from 0x130990 inside the interpreter |
+| `Script::ActionTimedStoryTalk` | main+0x12b780 | likely | static read |
+| `Script::ContentActionTip` | main+0x12b904 | verified | listing |
+| `Script::ContentActionHudGuide` | main+0x12b94c | verified | static code reading read |
+| `Script::SetGlobalEventBusy` | main+0x12ba1c | verified | only direct set found; clear is in 0xba774 |
+| `Contents::ActEffectFlags866` | main+0x12bab4 | verified | read in the code |
+| `Script::ScriptFastForwardTime` | main+0x12bc64 | verified | case of the script interpreter 0x12f690; quest effect 0x1223a4 does the same with u16 args +2/+4/+6 |
+| `Script::ActionContentFlag` | main+0x12be94 | likely | action word layout: +4 entry index (times 0x25c8), +8 index n |
+| `Script::ActionContentTimer` | main+0x12bfb8 | likely | named as timer writers |
+| `Script::ActionContentTimerB` | main+0x12c074 | likely | named as timer writer |
+| `Script::ActionContentTimerC` | main+0x12c12c | likely | named as timer writer |
+| `Script::ActionContentVarAdd` | main+0x12c1e4 | likely | words +4 entry index, +8 var index |
+| `Script::ActionContentVarSet` | main+0x12c2a4 | likely | words +4 entry index, +8 var index |
+| `Script::ActionStoryFlagSet` | main+0x12c46c | likely | named as credit site in the leaf table |
+| `Script::ActionHintGroupSet` | main+0x12c600 | verified | writer read |
+| `Script::ActionOrderDb4` | main+0x12c98c | likely | call graph depth 5 |
+| `Script::ActionOrderDb7` | main+0x12caf4 | likely | call graph depth 5 |
+| `Script::ActionWalkToPoint` | main+0x12cb40 | verified | interpreter case read in the static code reading |
+| `Script::ActionOrderDc4` | main+0x12cb70 | likely | call graph depth 5 |
+| `Script::ActionOrderDc6` | main+0x12cba0 | likely | call graph depth 5 |
+| `Script::ActionOrderDca` | main+0x12cd54 | likely | call graph depth 5 |
+| `Script::ActionOrderDcd` | main+0x12cd88 | likely | call graph depth 5 |
+| `Script::ActionOrderDd0` | main+0x12cdc4 | verified | call graph depth 5 |
+| `Script::ActionOrderDd4` | main+0x12ce90 | likely | call graph depth 5 |
+| `Script::ActionFollowAttachDf2` | main+0x12d060 | likely | call graph depth 5 |
+| `Script::ActionOrderDf6` | main+0x12d558 | likely | call graph depth 5 |
+| `Script::ActionOrderE02` | main+0x12d6dc | likely | call graph depth 5 |
+| `Script::ActionPush` | main+0x12dbb8 | verified | static code reading lines read |
+| `Script::ScriptCommandSetHome` | main+0x12dd60 | verified | read the static code reading; interpreter 0x12f690 |
+| `Script::ActionLotReward` | main+0x12ded0 | likely | direct call edges |
+| `Script::ActionSetBlock` | main+0x12e38c | likely | direct call edges; whether each fires is unread |
+| `Script::ContentsActionInterpreter` | main+0x12f690 | verified | no contents action tests the visitor bit; whose write it is = the trigger of the running record |
+| `Contents::SkipActionHelper` | main+0x1309a4 | likely | named in a note |
+| `Script::BuildContentTriggerMask` | main+0x130cc4 | verified | whole function read; other writers of +0x30 not searched |
+| `Script::ContentsRunRecord` | main+0x131200 | verified | byte scan: single bl caller; callees 0x1186ec, 0x12483c, 0x12f690; no nesting of runs |
+| `Script::ContentsEntryLoad` | main+0x131b40 | verified | call graph |
+| `Script::ContentsEntryInsertSorted` | main+0x132940 | verified | static code reading 920..983 |
+| `Script::ContentsResumeRecord` | main+0x132a40 | verified | read in the static code reading; caller chain 0x131da0 <- 0x131b40 <- 0xb50a0 / 0xb3940 |
+| `Script::ContentsRecordListInsert` | main+0x132dc0 | verified | static code reading read |
+| `Script::ContentsRecordUnlink` | main+0x132f00 | verified | static code reading read |
+| `Script::ContentsMatchRecord` | main+0x133020 | verified | callee list read |
+| `Script::ContentsRunQueueFlush` | main+0x134580 | verified | static code reading read |
+| `Script::ContentsEntryFree` | main+0x134740 | verified | static code reading read |
+| `Script::ContentsPollHigh` | main+0x134880 | verified | only caller 0xb50a0 (tick step 3) |
+| `Script::ContentsPollMid` | main+0x134980 | verified | only caller 0xb50a0 |
+| `Script::ContentsPollRest` | main+0x134a80 | verified | only caller 0xb50a0 |
+| `Script::ContentsRunStep` | main+0x134b80 | verified | call graph + byte scan of callers; ring walk read at 0x134bcc..0x134be4 |
+| `Contents::AddRecordToTriggerLists` | main+0x134e2c | verified | read in the code |
+| `Script::ContentsRunQueueInsert` | main+0x1350c0 | verified | whole-image byte scan finds exactly 6 direct callers and no pointer to it; body read in the static code reading; ordering by record +8 (script id) |
+| `Script::ContentsNotify` | main+0x1353a0 | verified | 39 call sites enumerated; no direct path to 0x131200 or 0x134b80; refused insert unlinks the record |
+| `Contents::NotifySceneEnded` | main+0x1356b8 | verified | read in the code; called by runner end state 0x47e140 |
+| `Contents::NotifyUniqueRequestStep` | main+0x135788 | verified | read in the code; callers 0x48f45c, 0x4b0b70, 0x61aa80, 0x61abdc |
+| `Contents::NotifyKind4` | main+0x135874 | verified | read in the code; no event condition found for kind 4 |
+| `Script::PostNoticePlaceBlock` | main+0x1358dc | verified | poster table row |
+| `Contents::NotifyObjectPlaced` | main+0x13596c | verified | read in the code; both callers act on a player actor |
+| `Script::PostNoticeKind6` | main+0x135a18 | verified | poster table row |
+| `Contents::NotifyBlockBroken` | main+0x135a84 | verified | read in the code; callers 0x9c0810, 0x9c1590, 0x42b188 |
+| `Script::PostNoticeObjectBreak` | main+0x135b00 | verified | poster table row |
+| `Contents::NotifyItemGot` | main+0x135b7c | verified | read in the code; the quiet add 0x2e4970 never fires it |
+| `Script::PostNoticeKind11` | main+0x135bec | verified | poster table row |
+| `Script::NotifyGimmickTouch` | main+0x135c5c | verified | static code reading |
+| `Script::NotifyGimmickUsedMode` | main+0x135cf4 | verified | static code reading |
+| `Script::NotifyGimmickUsed` | main+0x135d80 | verified | static code reading |
+| `Script::PostNoticeKind15` | main+0x135e00 | verified | poster table row |
+| `Script::PostNoticeKind18` | main+0x135e6c | verified | poster table row |
+| `Script::PostNoticeMoveHitsCreature` | main+0x135ed8 | verified | poster table row; counter counted down by tick 0xb50a0 |
+| `Script::PostNoticeMoveHitsObject` | main+0x135fe8 | verified | poster table row |
+| `Script::PostNoticeMoveHitsBlock` | main+0x13606c | verified | poster table row |
+| `Script::PostNoticeMoveBreak` | main+0x1360f0 | verified | poster table row |
+| `Contents::NotifyKind8` | main+0x136174 | verified | read in the code |
+| `Script::PostNoticeKind20` | main+0x1361c4 | verified | poster table row |
+| `Script::PostNoticeKind21` | main+0x136230 | verified | poster table row |
+| `Script::PostNoticeKind22` | main+0x13629c | verified | poster table row |
+| `Script::PostNoticeKind25` | main+0x136370 | verified | poster table row |
+| `Script::PostNoticeKind26` | main+0x1363dc | verified | poster table row |
+| `Contents::NotifyInputMode` | main+0x1364a4 | verified | read in the code |
+| `Script::PostNoticeKind30` | main+0x13664c | verified | poster table row; already reaches the host via event 0x1e |
+| `Script::OrderPointMover` | main+0x137320 | likely | call graph |
+| `Script::PostNoticeKind31` | main+0x13a2b8 | verified | poster table row |
+| `Talk::TalkListQueryCond31` | main+0x3b0ba8 | verified | whole function read |
+| `Script::CmdWaitFrames` | main+0x430fc4 | verified | read in static code reading code |
+| `Script::ScriptCmd01_RunGetter` | main+0x43108c | verified | listing read |
+| `Script::CmdTalkLine` | main+0x431940 | verified | callees read in the static code reading code |
+| `Script::CmdTipPopup` | main+0x43253c | verified | caller scan; returns 0x432718 and 0x43276c |
+| `Script::CmdActorMotion` | main+0x433880 | verified | read in the static code reading code |
+| `Script::TalkCmdFade` | main+0x435c04 | verified | seen in a run |
+| `Script::ScriptCmd44_PlayerNameEntry` | main+0x43d3e0 | verified | static code reading and static code reading; reached only through the command table 0x34c1230; x0/x1 never read; dispatcher 0x44f6e8 re-runs it while it returns 1 |
+| `Script::CmdCallBuildingVirtual` | main+0x43e7d8 | verified | listing |
+| `Script::CmdSpawnAndWait` | main+0x444180 | verified | read in the code |
+| `Script::ScriptCmd76_TownNameEntry` | main+0x4447c0 | verified | static code reading read |
+| `Script::CmdMovePlayer` | main+0x444a48 | verified | function table lookup and listing |
+| `Script::StartPoll` | main+0x444dac | verified | body read; polarity likely |
+| `Script::ScriptCommand122` | main+0x444fd8 | verified | script_commands table |
+| `Script::CmdWaitPoll` | main+0x445a0c | verified | read in the code |
+| `Script::ScriptCmd130` | main+0x445fa0 | verified | table slot and call |
+| `Script::ScriptCmd131` | main+0x446fe4 | verified | calls listed |
+| `Script::CmdOpenBuilding` | main+0x447dec | verified | read in the code |
+| `Script::CmdBuildingState` | main+0x44a724 | verified | read in the code |
+| `Script::ScriptCommand165` | main+0x44b8e8 | verified | script_commands table |
+| `Script::CmdBalloonCreatureCall` | main+0x44e1c0 | verified | capstone 0x44e3c0..0x44e4ec |
+| `Script::RunScriptCommand` | main+0x44f6e8 | verified | listing; all 209 entries have a distinct handler |
+| `Script::ScriptCmdDoesNotWait` | main+0x44f7ec | verified | id list read |
+| `Script::ScriptGetter0F_NameReaction` | main+0x4846b4 | verified | listing 0x43108c, table entry 0x34c1930; the script likely picks a text line from group table 2351 ids 23..27 |
+| `Script::CallbackSlot174SetFriendFlag` | main+0x4aae54 | verified | listing 0x4ab0f0..0x4ab248 |
+| `Script::CallbackSlot175SetFriendFlag` | main+0x4ab268 | verified | listing 0x4ab324..0x4ab3c0 |
+| `Script::ScriptCallback195SetTalkArmed` | main+0x4ae68c | verified | pseudocode read whole |
+| `Contents::EffectDataEntrySet` | main+0x5fa434 | verified | read in the code |
+| `Player::PostGimmickUse` | main+0x765b54 | verified | static code reading and static code reading |
+| `Message::MessageWindowPreStepCheck` | main+0xaa2454 | likely | dispatcher listing |
+| `Message::MessageWindowSettle` | main+0xaa2604 | likely | dispatcher listing |
+| `Message::MessageWindowPreStepA` | main+0xaa2bdc | likely | dispatcher listing 0x44f71c..0x44f790 |
+| `Script::MoveWithCharacterController` | main+0x2621740 | verified | binding read in the code |
+| `Script::MoveAndJumpWithCharacterController` | main+0x2621988 | verified | binding read in the code; CC calls (vf20 sweep with 7, vf28 set, vf78 commit) likely |
+
+### Globals: Event scripts
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `ScriptCommandTable` | main+0x34c1230 | verified | named in the script layout decode |
+| `ScriptSubCommandTable` | main+0x34c18b8 | likely | call shape; count likely |
+| `ScriptCallbackPointerTable` | main+0x34c1998 | likely | address search found 0x4851dc only here |
+| `ScriptArgResolverTable` | main+0x34c1c58 | likely | table walked; purpose likely |
+| `InvalidActorHandleU16` | main+0x34d1c68 | likely | address used by 0x12b5dc..0x12b610; meaning from other notes |
+
+### Fields: Event scripts
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `ContentsMgr.gimmick_b` | +0x11aad4 (2 bytes) | verified | notifier bodies read in the static code reading |
+| `ContentsMgr.gimmick_a` | +0x11aad6 (2 bytes) | verified | notifier bodies read in the static code reading |
+| `ContentsMgr.gimmick_mode` | +0x11aad8 (1 bytes) | verified | notifier bodies read in the static code reading |
+| `ContentsMgr.notice_kind` | +0x11aae0 (4 bytes) | verified | notifier bodies read in the static code reading |
+| `Save.content_records_player` | +0x6a54f0 (6720 bytes) | verified | record accessors 0x126868, 0x1268f0, 0x126b10, 0x126c54 |
+| `Save.content_records_stage` | +0x9659a0 (53760 bytes) | verified | record accessors; re-arm loop in 0xb2d20 |
+| `ScriptCommand.args` | +0x8 (8 bytes) | verified | 0x444dac |
+| `ScriptContext.work` | +0x38 (8 bytes) | verified | handler ctx reads |
+| `ScriptContext.command_state` | +0x54 (4 bytes) | verified | dispatcher listing |
+| `ScriptWork.building_key` | +0x15dc (12 bytes) | verified | command 0x4e listing |
+| `ScriptWork.player_id` | +0x1a86 (2 bytes) | verified | command 0x78 listing |
+| `ScriptWork.window_player` | +0x2000 (1 bytes) | likely | dispatcher pre-step reads |
+
+### Hook sites: Event scripts
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x11a544 | 0xd503237f |  | verified | walk-to-point worker (id w0, point w1, arg w2, dir w3, mode w4==1): id 1..0x3ff, point 1..0x7ff; position = cell*100 - 102400 + 0.5; direction wrapped +-180; calls 0x117d44 (static code reading read; address is inside the function) |
+| main+0x124aa4 | 0x52813888 | `Script::ContentsEvalLeaf` +0x268 | verified | condition leaf 0x9c4: {kind, negate, u32 request id, u32 state}; refuses an id byte outside 1..200 and a state outside 1..5 (static code reading) |
+| main+0x1257cc | 0xbd400e80 | `Script::ContentsEvalLeaf` +0xf90 | verified | condition 0xc80: calls 0x1106f0(data id, r) (read) |
+| main+0x1257dc | 0x97ffabc5 | main+0x1257cc +0x10 | verified | bl 0x1106f0 inside contents condition 0xc80 (creature near player); return 0x1257e0 (xref list) |
+| main+0x125b74 | 0xb9000288 | `Script::ContentsEvalLeaf` +0x1338 | likely | condition 0x4b0: true when GM+0xd8+0x11aad0 u32 +0x10 == 0xa and u16 +0 == item arg (local player placing/holding that item state) (read) |
+| main+0x129f54 | 0x97ff99e7 | `Event::CondCharacterDistance` +0xc4 | verified | bl 0x1106f0 inside contents condition 0xc81 (same plus busy gate); return 0x129f58 (xref list) |
+| main+0x12a4fc | 0xa9434ff4 | `Script::CondCharaNearPoint` +0xe4 | verified | return of the 0xd52 evaluator: result in [x19], data id in x20 (static read) |
+| main+0x12ff54 | 0xb8010688 | `Script::ContentsActionInterpreter` +0x8c4 | verified | action 0xbcc stride: the code steps 4 words (str w8,[x20],#0x10) though some data files hold 3-word 0xbcc actions (disassembly vs file words) |
+| main+0x130990 | 0xaa1403f3 | `Script::ContentsActionInterpreter` +0x1300 | verified | call of the 0x7da handler 0x12b634 inside the interpreter (static code reading read) |
+| main+0x130994 | 0xaa1303e0 | `Script::ContentsActionInterpreter` +0x1304 | verified | default case of the contents action switch: returns the same pointer, so unknown ids no-op (the caller then advances the index anyway) (disassembly; caller 0x131200 stores the pointer and increments the index at 0x131298..0x1312a4) |
+| main+0x132b9c | 0x94000949 | `Script::ContentsResumeRecord` +0x15c | verified | bl 0x1350c0 in the resume/list insert (return 0x132ba0) (byte scan) |
+| main+0x134918 | 0x940001ea | `Script::ContentsPollHigh` +0x98 | verified | bl 0x1350c0 in poller 0x134880 (return 0x13491c) (byte scan) |
+| main+0x134a18 | 0x940001aa | `Script::ContentsPollMid` +0x98 | verified | bl 0x1350c0 in poller 0x134980 (return 0x134a1c) (byte scan) |
+| main+0x134b18 | 0x9400016a | `Script::ContentsPollRest` +0x98 | verified | bl 0x1350c0 in poller 0x134a80 (return 0x134b1c) (byte scan) |
+| main+0x134be8 | 0x360002c0 | `Script::ContentsRunStep` +0x68 | verified | instruction right after the only call of 0x131200 (tbz w0,#0); every return of the record run passes it (the only call site of the record run is at 0x134be4; this is its return point) |
+| main+0x13552c | 0x52800038 | `Script::ContentsNotify` +0x18c | verified | first match-loop call of 0x1350c0 inside the notifier (return 0x13552c-area) (byte scan of bl to 0x1350c0) |
+| main+0x13559c | 0x37000240 | `Script::ContentsNotify` +0x1fc | verified | second match-loop call of 0x1350c0 inside the notifier (byte scan) |
+| main+0x168234 | 0xf9400408 |  | verified | (row+8, arg, &x, &y, &z, &flag) -> w0 != 0 and the block cell of a point row (used by the 0xd52 evaluator) |
+| main+0x17d6b4 | 0xd503237f |  | verified | inline kind 9 notice (object, position, object kind 0x1dd); the whole body returns on a visitor; callers 0x17ccbc, 0x1f1600 (read in the code) |
+| main+0x1f21b8 | 0xd503237f |  | verified | second inline poster of kind 9; ret 0x1f25fc (poster table row) |
+| main+0x1f97d0 | 0xd503237f |  | verified | inline kind 35 notice with time period 1..7 (+0x11aaec); callers include clock 0x1f79b8 (read in the code) |
+| main+0x1f9f60 | 0xd503237f |  | verified | clock new-day body with the kind 17 notice; whole body returns on a visitor; called from 0x1f79b8 (read in the code) |
+| main+0x3b0b8c | 0x940f3849 | `Talk::ScriptCond29` +0x1c8 | verified | condition 29 visitor refusal (flag set, visitor and not Cloud -> 0); Cloud visitor gets true when the record's +0x10 flag is set (whole-function read of 3b09c4) |
+| main+0x3b0d70 | 0x940f37d0 | `Talk::TalkListQueryCond31` +0x1c8 | verified | condition 31 visitor refusal (then mask bit 4 0xbb808 and GM+0x18 != 5); same Cloud exception as condition 29 (read in 3b0ba8) |
+| main+0x435d6c | 0xf9401e68 | `Script::TalkCmdFade` +0x168 | verified | fade-out call site inside talk command 0x1b (seen as 'from' of the fade) |
+| main+0x43d4fc | 0x52800020 | `Script::ScriptCmd44_PlayerNameEntry` +0x11c | verified | the cancelled/empty return path (returns 1) (listing) |
+| main+0x43d584 | 0x90018928 | `Script::ScriptCmd44_PlayerNameEntry` +0x1a4 | verified | after the name stores: x20 = language, Save+0x74187c + lang*0x20 holds the new name (stores read @0x43d514..0x43d5f4) |
+| main+0x44f7b8 | 0xd63f0100 | `Script::RunScriptCommand` +0xd0 | verified | the indexed call through the script command table at 0x34c1230 (listing) |
+| main+0x4ae7e8 | 0x940b4132 | `Script::ScriptCallback195SetTalkArmed` +0x15c | verified | bl IsCloudIslandStage inside callback 195 gating the dirty mark after the off-Cloud store (return site 0x4ae7ec); 0x4ae804 gates the delta bit 40 (read in the callback pseudocode) |
+| main+0x4d35cc | 0x940aadb9 | main+0x4d3368 +0x264 | likely | talk condition 81: Cloud does not refuse a non-host online player; Palette-type town and story refuse (town-vs-story site table) |
+| main+0x4d6544 | 0x39406108 |  | likely | talk condition 126: Cloud visitor gets a house comparison that story/town visitors are refused; needs Cloud NPC records R+0xadcdf8 (town-vs-story site table) |
