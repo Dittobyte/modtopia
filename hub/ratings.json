@@ -1,7 +1,11 @@
 {
  "schema": 1,
- "generated": "2026-12-05T00:19:09Z",
+ "generated": "2026-12-05T00:45:47Z",
  "mods": {
+  "Dittobyte__modtopia__bigger-stacks-v": {
+   "up": 1,
+   "down": 0
+  },
   "Dittobyte__modtopia__build-camera-v": {
    "up": 1,
    "down": 0
