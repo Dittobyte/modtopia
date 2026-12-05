@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "generated": "2026-12-05T02:37:06Z",
+ "generated": "2026-12-05T02:43:48Z",
  "mods": {
   "Dittobyte__modtopia__bigger-stacks-v": {
-   "up": 1,
+   "up": 2,
    "down": 0
   },
   "Dittobyte__modtopia__build-camera-v": {
@@ -39,7 +39,7 @@
    "down": 0
   },
   "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range": {
-   "up": 1,
+   "up": 2,
    "down": 0
   }
  }
