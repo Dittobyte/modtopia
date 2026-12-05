@@ -27,11 +27,187 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Drops::Roll" = { at = "main+0x7971b0", word = 0xb40008a1 }              # (x1 four stacks of 16 bytes, x2 how many filled, x3 the drop table's id); at its exit +0x46c: x20 the stacks, [x19] the number
 "Weather::Set" = { at = "main+0x1f8604", word = 0xd503237f }              # (weather manager x0, id w1: 1 clear, 2 cloudy, 3 rain; lock w2; s0 delay, s1 fade seconds or -1)
 
+# Camera (existing research notes)
+"Camera::PlaceFollowCamerasAll" = { at = "main+0x783c0", word = 0xd503237f }         # (P, dt): runs 0x78440 and 0x7a010 for player 0, and for player 1 in split screen
+"Camera::PlaceFollowCamera" = { at = "main+0x78440", word = 0xd503237f }             # (P, slot, dt): follow target, deadzone, eye orbit, auto-recentre, terrain/water collision; keeps dt in s8 throughout
+"Camera::PlaceFollowCameraExtra" = { at = "main+0x7a010", word = 0xf001a728 }        # second per-slot camera step run right after 0x78440 by 0x783c0 (role not studied)
+"Camera::StepVerticalTargetOffset" = { at = "main+0x7ad30", word = 0xd503237f }      # (P, player, ground_flag, dt) -> float: vertical target offset at P+slot*0xb0+0xb0 from tuning +0x84..+0x94, scaled by dt
+"Camera::FollowBlendFactor" = { at = "main+0x7b024", word = 0x1e204002 }             # (blend_t, follow_cam, dt) -> clamp(dt*60*rate, 0, 1); 1.0 if no camera or snap flag +0x148, 0 if dt <= 0
+"Camera::GetPlayerCameraTarget" = { at = "main+0x7b094", word = 0xd503237f }         # (P, player) -> packed vec2: base player world target (player vtable +0x308) plus mount/action Y adjustments (-70.0 Y)
+"Camera::ComputeFollowTarget" = { at = "main+0x7b190", word = 0xd503237f }           # (P, out_target, run_dz, enable_vdz, follow_cam, player, prev_target, desired_target, alpha): lerps to desired, transition overrides, airborne Y catch-up
+"Camera::LookupDeadzone" = { at = "main+0x7b70c", word = 0xb4002c84 }                # (P, out_h_dz, out_v_dz, action_cat, follow_cam, blend_t): picks (horiz, vert) deadzone from tuning +0x1b4..+0x2f8 by action category, distance mode, preset
+"Camera::ApplyTargetDeadzone" = { at = "main+0x7bca0", word = 0x1e202008 }           # (h_dz, v_dz, alpha, out, prev, desired, enable_vdz, slow_h): horizontal elliptical (XZ) and vertical (Y) deadzone on the follow target
+"Camera::UpdateCachedTargetDelta" = { at = "main+0x7be24", word = 0x9001a048 }       # updates the placement manager's per-slot cached target delta
+"Camera::BuildUncollidedEye" = { at = "main+0x7bef0", word = 0xd503237f }            # out_eye = target + R(pitch, yaw) * distance (before wall/terrain collision)
+"Camera::RecomputePitchYawFromEye" = { at = "main+0x7c004", word = 0xbd400040 }      # recomputes pitch and yaw from eye - target
+"Camera::AutoRecenterBehindPlayer" = { at = "main+0x7c0c0", word = 0xd503237f }      # horizontal auto-recentre behind the moving player (dt in s0) while the manual stick flag +0xff is 0
+"Camera::CameraDistanceTarget" = { at = "main+0x7c96c", word = 0xb4000203 }          # distance target and wall/ceiling push-in (dt in s1; ray/sphere flags 0x1180)
+"Camera::CameraWallPushIn" = { at = "main+0x7c9e8", word = 0xd503237f }              # second half of the distance target / wall push-in pair with 0x7c96c
+"Camera::CameraPitchAutoFollow" = { at = "main+0x7cc20", word = 0x3985c008 }         # pitch auto-follow of the follow camera
+"Camera::CameraSlopeAlign" = { at = "main+0x7d720", word = 0xd503237f }              # slope alignment of the follow camera
+"Camera::CameraWaterSurfaceClamp" = { at = "main+0x7dc00", word = 0xd503237f }       # water-surface eye clamp
+"Camera::CameraSphereRayCollision" = { at = "main+0x7e3e0", word = 0xd503237f }      # sphere/ray collision step of the follow camera, using the block overlap test 0x7e820
+"Camera::SphereOverlapsSolid" = { at = "main+0x7e820", word = 0xd503237f }           # (float* sphere {x,y,z at [0..2], radius at [4]}, u32 flags) -> bool: sphere overlaps solid block geometry (cells via 0x9ed1c, shapes 1/6/10 via 0x111c4c4
+"Camera::CameraPostCollisionEaseOut" = { at = "main+0x7f240", word = 0xd503237f }    # post-collision distance ease-out using the 30-step counter at follow_cam+0x138
+"Camera::CommitFollowCameraResult" = { at = "main+0x7fc80", word = 0xd503237f }      # final commit into follow_cam+0x50 (look-at) and +0x60 (eye)
+"Camera::CameraMgrCtor" = { at = "main+0x835b4", word = 0xd503237f }                 # camera manager constructor: sets up the mode table (evidence for the mode field at +0xcc8)
+"Camera::ResetCameraForEntry" = { at = "main+0x8398c", word = 0xd503237f }           # (camera manager, entry mode GM+0x24): camera reset after the arrival placing
+"Camera::InteractionCount" = { at = "main+0x83af0", word = 0xd001a6e8 }              # counts two when T or ending; supplies the count for the interaction tick 0x475e40
+"Camera::CameraViewPass" = { at = "main+0x83b40", word = 0x39732808 }                # camera view update pass; the follow view write 0x88aac runs inside it; also reads the vectors to save angles
+"Camera::FinalViewBlend" = { at = "main+0x83d00", word = 0xd503237f }                # final view update blending/manager helper after the active camera's virtual +0x38
+"Camera::SetCameraMode" = { at = "main+0x85050", word = 0x12001c48 }                 # writes the active camera mode at mgr+0xcc8+player
+"Camera::CameraMode1Update" = { at = "main+0x85810", word = 0xd503237f }             # mode 1 update: reads the right stick plus zoom and roll bytes; nothing ever sets mode 1
+"Camera::InitFollowCamera" = { at = "main+0x86fe4", word = 0xd503237f }              # initialises the follow camera: distance state, pitch limits from the tuning block (+0xec/+0xf0), follow rates (+0xe4/+0xe8 = 1.0)
+"Camera::SyncFollowCameraView" = { at = "main+0x87140", word = 0xd503237f }          # sync helper used by the view-block write 0x88aac
+"Camera::UpdateFollowCameraTurn" = { at = "main+0x87840", word = 0xd503237f }        # follow camera input/turn update: right-stick pitch/yaw rates, turn lock, strafe twin angles, auto-recentre timer
+"Camera::WriteFollowCameraView" = { at = "main+0x88aac", word = 0xd503237f }         # follow camera view write (x0 = follow camera): copies eye/look-at into the render view block, then calls the view matrix update
+"Camera::OrbitAngularVelocity" = { at = "main+0x410bd4", word = 0xd503237f }         # camera orbit angular velocity and damping (tuning +0x858/+0x85c/+0x860 x100)
+"Player::GetActionCategory" = { at = "main+0x71cba0", word = 0x12003c08 }            # (arg) -> action category 0..4 used to pick the camera deadzone pair; argument 0xffff used by the preview timers
+"Camera::UpdateViewMatrix" = { at = "main+0x10f9270", word = 0x39490008 }            # (view block) view matrix update; goes on to 0x11013fc when +0x240 is set
+"Camera::UpdateViewMatrixLeaf" = { at = "main+0x11013fc", word = 0xd503237f }        # leaf of the view matrix update, reached from 0x10f9270 when view +0x240 is set
+
+# Input (existing research notes)
+"Player::IsGuestSlotInput" = { at = "main+0xbf0e0", word = 0x12001c08 }              # (slot) true for slot 1 with T set; used by input action mapping 0x705268 and 0xa074c0
+"Input::AbilityNextPrev" = { at = "main+0x3151d8", word = 0xd503237f }               # ability next/previous (0x2f9030 / 0x2f90dc) gated by 0x2fa174; called from 0x312ad0
+"Input::PointerModeFrame" = { at = "main+0x315e60", word = 0xb4000d41 }              # true entry of the pointer-mode frame (a check precedes the pacibsp at 0x315e64); re-forces ability 4 unless 4/0x16/0x20, runs the cursor ray
+"Input::MapActionForSlot" = { at = "main+0x705268", word = 0xd503237f }              # takes input for the UI's slot and adjusts one action-mask bit for that actor (uses 0xbf0e0)
+"Input::TestAssignedKey" = { at = "main+0xfb4b3c", word = 0xd503237f }               # tests the assigned key values below 4 read from root+0x13d3ab0+command
+"Input::InputUpdate" = { at = "main+0x1126420", word = 0xd503237f }                  # input update; polls guest pad for slot 1 while GameShare is playing (stride 0x118 per slot region)
+"Input::GetActionButton" = { at = "main+0x1126e18", word = 0xf946700b }              # (mgr, action, flag, 1): reads the action -> button table (remap path 0x1126aa0) for the key guide icons (0xa7dbcc)
+"Input::GetPadState" = { at = "main+0x1127400", word = 0xd503237f }                  # (slot, out) slot 1 selects the guest pad import path, slot 0 ordinary Npad reads
+"Input::PollGuestPad" = { at = "main+0x112a540", word = 0x3940a008 }                 # (G,...) checks G+0x28 == 1, polls two guest pad ids, up to 16 states, converts with 0x112a220; full-key style bit 0 beats handheld bit 1
+"Input::GetPadStyle" = { at = "main+0x112ac60", word = 0xb0011cc8 }                  # pad style of the current controller (index global 0x34c3828 into the npad id table 0x2849768): 2 full-key connected, 0 handheld connected
+"Input::InitMouseStateBuf" = { at = "main+0x1134060", word = 0xf900001f }            # mouse-state buffer init
+"Input::ReadMouseState" = { at = "main+0x11340c0", word = 0xd503237f }               # (mgr, buf, side) mouse state read; callers 0x318c8c, 0x318cbc (detector), 0x319434 (ray), 0xebf92c (sprite)
+"Input::ReadMouseStateSecond" = { at = "main+0x1134180", word = 0xd503237f }         # second mouse-state read used only by the cursor ray
+"Input::PadStyleOtherCaller" = { at = "main+0x11358e0", word = 0xd503237f }          # the only other caller of 0x112ac60 (call at 0x1135a50); role not read
+"Input::ReadButtonAssignRecord" = { at = "main+0x1137660", word = 0xd503237f }       # reads a control bindings record (44 bytes); layout partly read from it
+
+# Targeting and aim (existing research notes)
+"Targeting::IsProtectedWorldColumn" = { at = "main+0x145b8", word = 0x53057c28 }     # protected world column check used by the destructibility validator
+"Targeting::IsLargeScaleCell" = { at = "main+0x14c14", word = 0x11003c28 }           # ([[0x3483b58]]+0x98): says a cell is large scale; the query scales its steps by 2 then
+"Targeting::InitEmptyShape" = { at = "main+0x9d820", word = 0x52a7f008 }             # initialises an empty shape: type +0xa6 = 0, identity matrix, scale 1
+"Targeting::ConstructAttackShape" = { at = "main+0x9db4c", word = 0x39407028 }       # (s0 = scale, x0 = Shape*, x1 = Descriptor32*, x2 = world position vec4*, x3 = Matrix4*): writes the shape then tail-calls 0x9db9c
+"Targeting::RebuildShapeBounds" = { at = "main+0x9db9c", word = 0xd503237f }         # rebuilds derived geometry/bounds by shape type; type 1 half size = descXYZ*0.5*100*scale, centre = position + matrix*offset*100
+"Targeting::GetShapeAabb" = { at = "main+0x9e5b4", word = 0xd503237f }               # shape AABB; the multi-cell preview converts the bounds to integer cells (type 8: halves the extent, bounds centre +- axis*halfExtent +- radius via 0x190d508)
+"Targeting::ShapeOverlapsCellAabb" = { at = "main+0x9e9d4", word = 0xd503237f }      # shape vs cell AABB overlap test; type 0 is explicitly false; type byte - 1 unsigned bound reject
+"Target::SpawnEffect" = { at = "main+0xa5998", word = 0xd503237f }                   # effect spawn at x/z (cell*100-102400+50), y = cellY*100
+"Input::UpdateMouseModeState" = { at = "main+0x31618c", word = 0xb4000541 }          # per-player input/mode update (x1 = character): calls the detector, 0x2fa8b0(ch, on) when the result differs from ch+0xaa81
+"Input::DetectMouseJoycon" = { at = "main+0x318c1c", word = 0xb4000601 }             # detector for the Joy-Con 2 mouse: counts consecutive frames with surface attribute bit 1 in ch+0xaa78, side in ch+0xaa7c
+"Targeting::MouseCursorRay" = { at = "main+0x31935c", word = 0x3900009f }            # cursor ray: pointer unprojected by 0x91cd80 with the camera of slot vf+0x218, length 10000; three grid casts 0x319de0 (flags 0, 0x20000, 0x40000)
+"Targeting::GridRayCast" = { at = "main+0x319de0", word = 0xd503237f }               # grid ray cast used three times by the mouse cursor ray with flags 0, 0x20000, 0x40000
+"Player::InitNearbyComponent" = { at = "main+0x3dd21c", word = 0xf0018529 }          # constructor of the player+0x38d0 component (cell coords +0x10/+0x30, world vectors +0x20/+0x40/+0x50, flags +0x76..0x7e)
+"Player::UpdateNearbyComponent" = { at = "main+0x3de1e4", word = 0xd503237f }        # update of the +0x38d0 component: vertical movement and turning while holding low item ids < 0x4b and player modes 0xc / 0x16
+"Target::SelectNearbyCandidate" = { at = "main+0x3df3e0", word = 0xd503237f }        # selects a nearby object/terrain candidate by squared horizontal distance and facing-angle limits (tuning1+0x70..0x88); not the default block picker
+"Target::GameplayQueryConsumer" = { at = "main+0x3e5c44", word = 0xd503237f }        # gameplay query consumer: facing query or +0x5a26 if valid; passes the packed cell to 0x59fb50 (placing flag 0)
+"Target::ActorConeSelect" = { at = "main+0x3fc460", word = 0xb4001bc1 }              # character/actor cone/volume selection on player mode change using the body pool and nearest distance; not block targeting
+"Target::InteractionQueryGate" = { at = "main+0x3fc81c", word = 0xb40004a1 }         # gates the interaction query based on inventory/held items and game mode
+"Targeting::PlacementValidityPath" = { at = "main+0x3fd5b0", word = 0xd503237f }     # placement validity path; in mouse mode, when the given cell is not replaceable (0x203c48), falls back to ch+0xaa36 (join 0x3fd798
+"Target::AdjustCellForFootprint" = { at = "main+0x3fdadc", word = 0xd503237f }       # adjusts the selected cell in XZ by the held object's footprint and placement orientation; special mode 2 caches offsets at player+0xaa90..93, origin +0xaaa0
+"Target::DirectionAngleThreshold" = { at = "main+0x3fdf64", word = 0xd503237f }      # direction-sensitive threshold: modff(worldX/100, worldZ/100) with boundaries 0.25/0.75 and targeting tuning +0x1fc/+0x200/+0x204 degrees
+"Targeting::PartPreviewFacing" = { at = "main+0x3fea20", word = 0xd503237f }         # object/decoration facing preview: volume 0x8c from position + heading, then 0x401ca0 / 0x4038c0 / 0x403d20
+"Target::OfferTarget" = { at = "main+0x3ffa84", word = 0xd503237f }                  # offers a target; case 0xc offers a trace target and is gated by permission mask bit 4
+"Targeting::PickObjectUnderAim1" = { at = "main+0x4010c0", word = 0xd503237f }       # object picker: compares the cell of ch+0xaa40 (needs aa82) with object cells
+"Targeting::PickObjectUnderAim2" = { at = "main+0x4038c0", word = 0xb4002262 }       # object picker: compares the cell of ch+0xaa40 with object cells
+"Targeting::PickObjectUnderAim3" = { at = "main+0x403d20", word = 0xd503237f }       # object picker: compares the cell of ch+0xaa40 with object cells
+"Targeting::ReadsMouseHitPosition" = { at = "main+0x4043a8", word = 0xd503237f }     # uses ch+0xaa60 when ch+0xaa82 is set (role open)
+"Target::RefreshPreviewTargets" = { at = "main+0x4050a4", word = 0xd503237f }        # per-player preview refresh: copies current preview cell to previous, resets current from native constants, then dispatches held-item or ability preview
+"Target::CarriedPartPreview" = { at = "main+0x405240", word = 0xb4006e41 }           # preview of a carried part (kind 2 item, e.g. a haystack ghost); distinct footprint/transform logic
+"Target::PreviewRefreshSubCall" = { at = "main+0x406e14", word = 0xd503237f }        # third call made by the per-player outline update (role not read)
+"Target::HeldItemCommandPreview" = { at = "main+0x407954", word = 0xb4001641 }       # held-item command preview: runs the handler in preview mode, submits the outline, stores current preview XYZ
+"Target::AbilityPreview" = { at = "main+0x407ed8", word = 0xb40002a1 }               # ability preview dispatch: category 3 command preview via 0x40a12c, category 2 multi-shape via 0x409160
+"Target::HeldItemPreviewHandlerCall" = { at = "main+0x4084f0", word = 0x12001c48 }   # calls the selected held-item command handler in preview mode (command index - 0x10 < 3), with player+0x5ab4 set around it
+"Target::SubmitHeldItemOutline" = { at = "main+0x40858c", word = 0xd503237f }        # submits the held-item outline of the selected cell: reads terrain cell + packed upper 5 bits; skips when the block class byte != 0; calls 0x932460
+"Target::PreviewCellBlockLookup" = { at = "main+0x4089ac", word = 0xd503237f }       # (ctx, &cell): reads cell as three s16 (y > 127 or x,z > 2047 return), looks up the block, tail-calls 0x932460 with player virtual +0x218, cell, block id
+"Target::PreviewShapeCaller" = { at = "main+0x408c90", word = 0xd503237f }           # the other caller of the predicted shape builder 0x721e40 (besides 0x409160)
+"Target::SmashMultiCellPreview" = { at = "main+0x409160", word = 0xb4001081 }        # multi-cell preview of the rock-breaking swing: predicted shape from 0x721e40, bounds 0x9e5b4, cell filter 0x40a6e8, overlap 0x9e9d4; 10-byte cell records; stores first...
+"Target::CommandAbilityPreview" = { at = "main+0x40a12c", word = 0xd503237f }        # command ability preview: temporary work -> 0x40b05c -> handler -> 0x40b12c draw -> caches the current XYZ (stores at 0x40a388)
+"Target::IsCellDestructible" = { at = "main+0x40a6e8", word = 0xd503237f }           # destructibility/attack eligibility validator (cell XYZ, part info, bounds, block id, attack class, player, flags): checks protected world columns via 0x145b8
+"Target::CommandPreviewWrapper" = { at = "main+0x40b05c", word = 0xd503237f }        # ability preview command wrapper; allowed command ids 1 and a bitmask subset 0x2f..0x5c; sets player+0x5ab4 around vf+0x10
+"Target::CommandPreviewOutline" = { at = "main+0x40b12c", word = 0xd503237f }        # submits the ability outline of the selected cell via 0x932460; extra material/tool gating (e.g. action 0x38e for a special branch); style from 0x4f5938
+"Target::ValidateMultiCellTarget" = { at = "main+0x40b9a0", word = 0xb40044a0 }      # multi-cell item/tool target validation: calls the shared query, copies to command state +0xc and direction +0x12, validates the footprint (placing flag 1)
+"Target::PreviewHandlerWrapper3" = { at = "main+0x40e54c", word = 0xb4000f03 }       # third preview handler wrapper: sets player+0x5ab4 = 1 around the command handler vf+0x10
+"Targeting::InitAttackVolume" = { at = "main+0x423208", word = 0xd503237f }          # initialises a volume record: constructs the shape (call 0x9db4c at 0x4232d8), copies shape backups, sets owner key, status, damage metadata
+"Targeting::TickAttackVolume" = { at = "main+0x423564", word = 0xd503237f }          # volume lifetime/status tick and collision submission of volume+0x20 via 0x24b860; updates lifetimes and active flags, does not replace the shape
+"Targeting::EvaluateWorldDamage" = { at = "main+0x423920", word = 0x39429028 }       # world damage evaluator: resolves the owner key (+0x6578), processes the collision cell list, queues damage through 0x427438 at return 0x424340
+"Targeting::FindAttackVolume" = { at = "main+0x4251c0", word = 0x12003c29 }          # volume pool lookup by u16 at live attack+0x294; callers pass manager+0x10 (embedded active-list object), which follows its own +8 pointer and +0x12 count
+"Target::VolumeFlagsTick" = { at = "main+0x4254e0", word = 0xd503237f }              # volume flags/lifetime update (with 0x423208 and 0x423564)
+"Targeting::ReleaseAttackVolume" = { at = "main+0x425ba0", word = 0x12003c28 }       # releases an attack volume record (used by the cleanups 0x6e68b8 / 0x6e875c)
+"Targeting::AllocAttackVolume" = { at = "main+0x426ec0", word = 0xd503237f }         # allocates a volume pool record (returns 0xffff if none) and calls 0x423208; incoming owner-key pointer at entry SP+0
+"Targeting::QueueBlockDamage" = { at = "main+0x427438", word = 0xd503237f }          # queues a world block/part damage request into 44-byte ring records at object+0x659650/+0x659658/+0x659660 (player key, int32 XYZ, packed damage/action flags
+"Targeting::ProcessDamageRequests" = { at = "main+0x4294b0", word = 0xd503237f }     # world damage processor vf+0x18: processing chain 0x4294b0 -> 0x429510 -> 0x4296b4 -> 0x42b188
+"Targeting::ProcessDamageStep" = { at = "main+0x429510", word = 0xd503237f }         # middle of the world damage request processing chain
+"Targeting::DamageProcessorVf20" = { at = "main+0x429688", word = 0xd503237f }       # world damage processor vf+0x20
+"Targeting::ApplyBlockDamage" = { at = "main+0x4296b4", word = 0xd503237f }          # checks eligibility via 0x40a6e8 then mutates the world through 0x42b188
+"Targeting::DamageProcessorVf28BatchPlace" = { at = "main+0x42a900", word = 0xd503237f } # world damage processor vf+0x28; also a batch placement helper that omits the player's own integer cell when a player is supplied (one validity rule
+"Targeting::MutateBlock" = { at = "main+0x42b188", word = 0xd503237f }               # block damage mutation at the end of the damage chain
+"Target::GetOutlineStyle" = { at = "main+0x4f5938", word = 0xd503237f }              # outline style lookup used by the ability outline submission
+"Targeting::BreakTargetCollector" = { at = "main+0x588694", word = 0xd503237f }      # break-target collector: after 0x591a00 picked the facing cell, a mouse branch (0x588760..0x588774) replaces the cell with ch+0xaa30; join at 0x588778
+"Target::BreakTargetCollector" = { at = "main+0x58889c", word = 0xd503237f }         # break-target collector: command kind 5 with special unlock/mode uses player+0x5a20 when +0x5a7c, else shared query with flags 0; writes cell XYZ to dest +0xc/+0xe/+0x1...
+"Target::PlacementCollector" = { at = "main+0x58aac0", word = 0xd503237f }           # (x5 player, w6 item, x1 short XYZ out, x2 orientation*, x3 secondary*) ordinary terrain placement collector; feeds 0x589580 then validator 0x58b100
+"Target::PlacementExecute" = { at = "main+0x58d220", word = 0xd503237f }             # placement execution helper: consumes the item, takes the selected short XYZ and shape/orientation, ultimately calls 0x208960 (call at 0x58d638)
+"Target::ScreenModeCellDamage" = { at = "main+0x591478", word = 0xd503237f }         # screen-mode cell-damage execution (command kind 5): reads +0x5a7c and +0x5a20 XYZ, queues 0x427438 (type 2, XYZ, damage 100); uses 0x2f43ec(0,0); does not call 0x58889c
+"Target::CommonTargetCollector" = { at = "main+0x5915d8", word = 0xb4000341 }        # common vf+0x10 target collector for four command variants: local calls 0x58889c; remote copies actor +0x3850 XYZ and derives heading; executors 0x591768/0x591770/0x591...
+"Target::RayBasedSelector" = { at = "main+0x591a00", word = 0xd503237f }             # special camera/character-relative selector: ray 0x20080 with flags 0x24, lengths 100 or 200, retries past flagged block types, falls back to the shared query
+"Target::InteractionCellCommand" = { at = "main+0x598b14", word = 0xd503237f }       # another cell-action command validation: facing query (placing flag 0) or placement cell +0x5a26/+0x5a7d; passes the cell to 0x598de4 and copies it to work+0xc
+"Target::InteractionCellHandler" = { at = "main+0x598de4", word = 0xd503237f }       # handler that takes the chosen cell from 0x598b14
+"Target::AbilityOneValidate" = { at = "main+0x59bd4c", word = 0xd503237f }           # command kind 0x52 validation (ability 1): query with flags (0,1,0,1,0..) or mouse adjacent +0x5a26
+"Target::SpawnCellMarkerEffect" = { at = "main+0x59cdd8", word = 0xd503237f }        # obtains player vf+0x3e8()+0x3950, uses +0x10 effect handle; compares/stores the target against +0x3950+0x14/+0x18
+"Target::AbilityOneMutate" = { at = "main+0x59dd78", word = 0xd503237f }             # kind 0x52 world mutation helper: invokes 0x20b960 or 0x17c520 depending on target object/material; user-visible tool name unresolved
+"Target::RototillerValidate" = { at = "main+0x59fb18", word = 0xd503237f }           # Rototiller (ability 2, action 879, command 83 / 0x53) validation
+"Target::CellConsumer3E5C44" = { at = "main+0x59fb50", word = 0xd503237f }           # cell consumer called by 0x3e5c44
+"Target::RototillerExecute" = { at = "main+0x5a0644", word = 0x52800020 }            # Rototiller execution (command 83)
+"Target::WaterGunValidateEntry" = { at = "main+0x5a064c", word = 0xaa0403e3 }        # water ability command (84 / 0x54) validation entry -> 0x5a0658
+"Target::GroundSurfaceTargetCommand" = { at = "main+0x5a0658", word = 0xd503237f }   # water ability command 84 validation (via 0x5a064c): ground/top-surface target from the query or mouse +0x5a26; adjusts height from terrain, writes work+0xc
+"Target::WaterGunExecute" = { at = "main+0x5a1100", word = 0xd503237f }              # water ability command (84) execution
+"Player::GetEffectBlock" = { at = "main+0x6671ec", word = 0xd65f03c0 }               # player vf+0x3e8: returns the effect cache block at player+0x3950..
+"Target::NoopValidate" = { at = "main+0x6678a0", word = 0x2a1f03e0 }                 # command kind 5 vf+0x10: returns 0 (no-op validation)
+"Targeting::BuildSwingLiveShape" = { at = "main+0x6d9b40", word = 0xd503237f }       # live attack hit shape construction: needs ch+0xaa84 in mouse mode, position from the stored swing position ch+0x35c0 (valid w = 1)
+"Targeting::LiveHitGroundSnap" = { at = "main+0x6dd2e0", word = 0xd503237f }         # ground snap of the live hit position (y), runs before the join 0x6da610
+"Target::SmashAnimationStart" = { at = "main+0x6e6504", word = 0xd503237f }          # live animation start of the rock-breaking swing: 0x6e6504 -> 0x426ec0 -> 0x423208 -> 0x9db4c
+"Target::AttackStateCleanupA" = { at = "main+0x6e68b8", word = 0xd503237f }          # attack state cleanup: looks up the volume and releases it via 0x425ba0
+"Targeting::LiveAttackCollisionUpdate" = { at = "main+0x6e7df8", word = 0xf9402c08 } # live attack collision update: gets the volume via 0x4251c0, terrain/part collisions via 0x24b860, validates 0x40a6e8
+"Target::AttackStateCleanupB" = { at = "main+0x6e875c", word = 0xd503237f }          # second attack state cleanup path, releases volume via 0x425ba0
+"Targeting::BuildDamageRecord" = { at = "main+0x6ed67c", word = 0xb40018c1 }         # builds the 24-byte damage record copied to volume+0xd0..0xe7
+"Targeting::BuildShapeDescriptor" = { at = "main+0x6ed9c4", word = 0xb4001120 }      # builds a Descriptor32 from attack metadata: metadata shape enum 3 maps to descriptor type 1 box
+"Target::PickRowHelper" = { at = "main+0x6f77b0", word = 0xb40010c0 }                # (x0 char, x1 vec4 out y+=offset*100, x2 mode byte out, w3 extremes allowed): vertical row offset from camera pitch bands; shared by every target pick
+"Targeting::ScaleAttackShapeMatrix" = { at = "main+0x711840", word = 0xd503237f }    # transforms/scales an attack shape matrix; preview uses heading and scale before the volume checks
+"Targeting::BuildAttackTransform" = { at = "main+0x719ec0", word = 0xd503237f }      # builds the attack transform from metadata and actor/component; used by the predicted (0x721e40) and live (0x6d9b40) attack paths
+"Targeting::BuildSwingPreviewShape" = { at = "main+0x721e40", word = 0xd503237f }    # (slot, abilityId, outShape, outKind, outAttackClass, outFlags, outValue): builds the predicted attack shape from the action/animation hitbox and actor
+"Targeting::SecondLiveAttackShapePath" = { at = "main+0x7316dc", word = 0xd503237f } # second live attack shape construction path using 0x719ec0 (caller return 0x7317bc)
+"Targeting::UnprojectPointer" = { at = "main+0x91cd80", word = 0x6dbf23e9 }          # screen -> world ray: x_ndc = (x-W/2)/W, y_ndc = -(y-H/2)/H with W,H = ints at [[[0x35aebf0]+0xf0]+0x18]+0x4340/+0x4344
+"Target::SubmitOutlineCell" = { at = "main+0x932460", word = 0x510004a8 }            # (x0 drawctx, x1 slot, x2..x4 cell XYZ, x5 id, x6 cell upper flags, x7 style) submits one outline cell; root=[main+0x3561900]+0x20
+"Target::HighlightEnd" = { at = "main+0x932d28", word = 0xd65f03c0 }                 # empty return called after highlight submissions/clear; does no work
+"Targeting::ReachSphereTest" = { at = "main+0x111b4d8", word = 0x2d400420 }          # sphere reach test of the mouse hit against the character position, radius (tuning0+0x9f8 cells, x2 when world+0x8bba738) * 100 + 50
+"Targeting::ShapeBoundsHelper" = { at = "main+0x190d508", word = 0xfd401000 }        # bounds helper for the type 8 shape: centre +- axis*halfExtent +- radius
+
 [globals]
 GameMgr = "main+0x3561710"   # a pointer to the game manager
 EnvMgr = "main+0x35616f8"    # a pointer to the environment manager: the weather manager is at +0x10, the time manager at +0x58
 SaveRoot = "main+0x3561930"  # a pointer to the loaded save's data
 Tuning = "main+0x36ca678"    # a pointer to nine pointers to the game's tuning tables (int32 entries, mostly percent)
+
+# Camera (existing research notes)
+FollowCameraVtable = "main+0x322cd58"            # vtable of the follow camera object; its update function is 0x87840
+CameraMgrGot = "main+0x3483df8"                  # GOT slot that resolves to the camera manager pointer (main+0x3561948)
+RenderViewRootGot = "main+0x3483e18"             # GOT slot of the render view root: view block of slot p at root + p*0x260 + 0x49b0 (eye +0x10, look-at +0x20, up +0x30 of the block)
+FollowPlacementMgr = "main+0x3561750"            # pointer to the follow-camera placement/collision manager (per-slot state stride 0xb0, active slot s8 at +0x170); GOT slot 0x3483e08
+CameraMgr = "main+0x3561948"                     # camera manager pointer: +0x10+slot*0x1b0 embedded follow camera, active pointer at +0xc58+slot*0x38+signedbyte(+0xcc8+slot)*8, +0xcca enabled
+
+# Input (existing research notes)
+StickInputObj = "main+0x3483d40"                 # stick input object: left stick at +slot*0x120 +0x270/+0x274 (idle test +-1.2e-5 in the mouse turn logic)
+InputMgr = "main+0x3561718"                      # input manager pointer; +0xcd8 action -> button vector (u32 per action)
+
+# Targeting and aim (existing research notes)
+CardinalOffsets16 = "main+0x2803560"             # s16 XZ direction offsets {{0,1},{1,0},{0,-1},{-1,0}} = +Z, +X, -Z, -X
+OrientationMap = "main+0x2808b85"                # u8 mapping {2,3,0,1} from the player's cardinal direction to the placement descriptor rotation (used by 0x3fdadc / 0x3fde94)
+CardinalOffsets8 = "main+0x280c901"              # s8 XZ offsets, same four directions, used when scanning ahead for tool modes 3..7
+WorldDamageProcessorVtable = "main+0x32522b8"    # world damage processor vtable: +0x18 = 0x4294b0, +0x20 = 0x429688, +0x28 = 0x42a900; GOT 0x3485768 stores base 0x32522a8
+Command5Vtable = "main+0x325a390"                # vtable of command kind 5: vf+0x10 = 0x6678a0 (returns 0, no-op validation), vf+0x18 = 0x591478
+Command52Vtable = "main+0x325ab78"               # vtable of command kind 0x52 bound by ctor 0x588d20 (GOT 0x3486470 -> base 0x325ab68 +0x10, kind +8 = 0x52)
+LargeScaleObjGot = "main+0x3483b58"              # GOT of an object whose +0x12 must be non-zero for the mouse gate, and whose +0x98 (via 0x14c14) says a cell is large scale
+OutlineRootGot = "main+0x3483bc8"                # GOT slot whose int +0x327d44 gates mouse mode and the play-area rebuild (excluded when in 3..14); also GOT of the global at 0x3561900
+OutlineRoot = "main+0x3561900"                   # outline root (GOT 0x3483bc8 points to it); highlight submission root is [this]+0x20; per-slot count +0xf6b0 reset, buffer index +0xf6b8 switched by 0x9328e0
 
 [fields]
 "GameMgr.stage" = { offset = 0x18, size = 1 }        # the area the player is in (12: Palette Town; 1-10: the story towns)
@@ -47,6 +223,123 @@ Tuning = "main+0x36ca678"    # a pointer to nine pointers to the game's tuning t
 "Camera.far" = { offset = 0x144, size = 4 }
 "Camera.fov" = { offset = 0x148, size = 4 }          # vertical, radians
 "Camera.aspect" = { offset = 0x14c, size = 4 }       # 16:9 = 1.7778
+
+# Camera (existing research notes)
+"CameraFollow.look_at" = { offset = 0x50, size = 16 }            # look-at target vec4 [CameraMgr+0x10+slot*0x1b0]
+"CameraFollow.eye" = { offset = 0x60, size = 16 }                # eye vec4 (xyz floats); look-at target at +0x50; direction = normalize(target-eye) [CameraMgr+0x10+slot*0x1b0]
+"CameraFollow.pitch" = { offset = 0xa0, size = 4 }               # pitch radians [CameraMgr+0x10+slot*0x1b0]
+"CameraFollow.yaw" = { offset = 0xa4, size = 4 }                 # yaw radians (pitch float at +0xa0); the real eye already includes corrections [CameraMgr+0x10+slot*0x1b0]
+"CameraFollow.follow_rate_a" = { offset = 0xe4, size = 4 }       # follow rate (1.0 in the glide form); +0xe8 the second rate; 0x7b024 blends these [CameraMgr+0x10+slot*0x1b0]
+"CameraMgr.active_camera_slots" = { offset = 0xc58, size = 8 }   # active camera pointer for slot i at +0xc58 + i*0x38 + s8(+0xcc8+i)*8; enabled byte at +0xcca+i [*(main+0x3561948)]
+"CameraMgr.mode_per_player" = { offset = 0xcc8, size = 1 }       # active camera mode 0..6 per player (byte at mgr+0xcc8+player); NOTE offset is in the camera manager (*0x3561948), not the camera object [CameraMgrPtr (main+0x3561948) + 0xcc8 + player]
+"CameraMgr.enabled" = { offset = 0xcca, size = 1 }               # enabled byte per slot (+0xcca+i); must be set before using the active camera pointer [*(main+0x3561948)]
+"CameraMgr.screen_mode_index" = { offset = 0xccc, size = 2 }     # byte per player read by 0x2f43ec (screen picker mode) with save+0x1718b5c / +0x1718b64 and input bytes +0x23e/+0x23f; camera manager enabled byte at +0xcca [*(main+0x3561948)]
+"FollowCamera.local_slot" = { offset = 0x8, size = 1 }           # local player slot (0 or 1) [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.transition_a" = { offset = 0xc, size = 8 }         # target transition timer A: f32 total duration, f32 remaining (s) at +0x10; active while total > 0 [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.transition_b" = { offset = 0x1c, size = 8 }        # target transition timer B: f32 total, f32 remaining (+0x20); active while total > 0; clears the deadzone pass
+"FollowCamera.transition_c" = { offset = 0x2c, size = 8 }        # target transition timer C: f32 total, f32 remaining (+0x30); active while total > 0; clears the deadzone pass
+"FollowCamera.deadzone_blend_timer" = { offset = 0x34, size = 8 } # deadzone blend timer: f32 total, f32 remaining (+0x38); (total-rem)/total goes to 0x7b70c as blend_t
+"FollowCamera.look_at" = { offset = 0x50, size = 16 }            # look-at target (x, y, z, w = 1) floats [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.eye" = { offset = 0x60, size = 16 }                # eye position (x, y, z, w = 1) floats [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.pitch" = { offset = 0xa0, size = 4 }               # pitch in radians (range between +0xd8 and +0xd4); yaw is the f32 at +0xa4, 0..2pi [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.yaw" = { offset = 0xa4, size = 4 }                 # yaw in radians (0..2pi) [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.distance_state" = { offset = 0xb0, size = 16 }     # camera spacing state: current, target, base, min/max floats (+0xb0..+0xc0) [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.stick_rates" = { offset = 0xcc, size = 8 }         # right-stick pitch rate (f32 at +0xcc) and yaw rate (f32 at +0xd0), rad/s [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.pitch_limits" = { offset = 0xd4, size = 8 }        # max pitch (f32 +0xd4) and min pitch (f32 +0xd8), radians, from tuning +0xec/+0xf0 (80 and -70 degrees) [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.follow_rates" = { offset = 0xe4, size = 8 }        # target follow rates f32 +0xe4 and +0xe8 (tuning +0x118/+0x11c divided by 100 = 1.0 in the shipped data) [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.cached_target_y" = { offset = 0xf0, size = 4 }     # cached target Y written during transition A (-1.0 reset on entry to 0x7b190) [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.turn_lock" = { offset = 0xfe, size = 1 }           # turn lock flag; the byte at +0xff is the manual right-stick-active flag (auto-recentre only when 0) [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.manual_stick_active" = { offset = 0xff, size = 1 } # manual right-stick active flag; auto-recentre runs only while 0 [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.deadzone_preset" = { offset = 0x11a, size = 2 }    # previous (s8 +0x11a) and current (s8 +0x11b) deadzone preset index, 0..3 [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.distance_preset" = { offset = 0x120, size = 4 }    # camera spacing preset 0..4 (4 = wide/far) [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.strafe_twin_angles" = { offset = 0x124, size = 8 } # twin pitch (f32 +0x124) and yaw (f32 +0x128) used when the strafe camera style is on [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.wall_zoom_recovery" = { offset = 0x134, size = 8 } # wall-collision zoom recovery distance (f32 +0x134) and frame counter (u32 +0x138), up to tuning +0x138 = 30 [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.recenter_idle_timer" = { offset = 0x13c, size = 4 } # auto-recentre idle timer [CameraMgr+0x10+slot*0x1b0]
+"FollowCamera.snap_flag" = { offset = 0x148, size = 1 }          # snap/cut flag: when nonzero the follow blend factor returns 1.0 at once [CameraMgr+0x10+slot*0x1b0]
+"FollowPlacementSlot.target_source_mode" = { offset = 0x90, size = 1 } # target source mode (1 = carried/mount offset via player+0x27fe in 0x7b094, minus 70.0 Y) [FollowPlacementMgr + slot*0xb0]
+"FollowPlacementSlot.cleared_byte" = { offset = 0x91, size = 1 } # byte cleared at 0x78760 (role unknown) [FollowPlacementMgr + slot*0xb0]
+"FollowPlacementSlot.deadzone_radii" = { offset = 0xa0, size = 8 } # active horizontal (f32 +0xa0) and vertical (f32 +0xa4) deadzone radii in cm, written before 0x7bca0 [FollowPlacementMgr + slot*0xb0]
+"FollowPlacementSlot.vertical_target_offset" = { offset = 0xb0, size = 4 } # smoothed vertical target offset (cm), stepped by 0x7ad30 (dt scaled) [FollowPlacementMgr + slot*0xb0]
+"FollowPlacementSlot.cached_deadzone_preset" = { offset = 0xbc, size = 1 } # cached deadzone preset index [FollowPlacementMgr + slot*0xb0]
+"FollowPlacementSlot.placement_flags" = { offset = 0xbd, size = 2 } # unaligned u16 flags: bit0 clear vdz enable, bit5 freeze out=prev, bit6 eye-adjust mode, bit8 (0x100) airborne Y catch-up active, bit9 (0x200) armed [FollowPlacementMgr + slot*0xb0]
+"RenderView.eye" = { offset = 0x49c0, size = 16 }                # render eye vec4 at root+slot*0x260+0x49c0 (view block +0x10) [RenderViewRoot (*(main+0x3561758))]
+"RenderView.look_at" = { offset = 0x49d0, size = 16 }            # render look-at vec4 at root+slot*0x260+0x49d0 (view block +0x20) [RenderViewRoot (*(main+0x3561758))]
+"ViewBlock.eye" = { offset = 0x10, size = 16 }                   # render eye vec4 (root +0x49c0 of slot 0) [*(GOT 0x3483e18) + player*0x260 + 0x49b0]
+"ViewBlock.look_at" = { offset = 0x20, size = 16 }               # render look-at vec4 (root +0x49d0 of slot 0); the up vec4 follows at +0x30 [*(GOT 0x3483e18) + player*0x260 + 0x49b0]
+
+# Input (existing research notes)
+"ButtonAssignRecord.command_id" = { offset = 0x0, size = 2 }     # u16 command id; +0x1e text id; +0x28 byte 1 or 2 = listed [control bindings table romfs entry 1003 (reg+0x10+0x6d8, 0xdb): 51 records of 44 bytes]
+"ButtonAssignRecord.text_id" = { offset = 0x1e, size = 2 }       # text id of the row label [control bindings table record]
+"ButtonAssignRecord.listed" = { offset = 0x28, size = 1 }        # 1 or 2 = listed in the assignment screen [control bindings table record]
+"InputMgr.action_button_table" = { offset = 0xcd8, size = 16 }   # vector begin/end of u32 per action; low byte = button code [input manager *(main+0x3561718)]
+"Player.input_lock_bytes" = { offset = 0xa9ea, size = 4 }        # input lock bytes ch+0xa9ea..0xa9ed; lock id 0x15 is bit 5 of byte +0xa9ec: setting it freezes stick and buttons of that player [the local player object]
+
+# Targeting and aim (existing research notes)
+"ActionComponent.command_work_x" = { offset = 0x54, size = 2 }   # command work target X (Y at +0x56, Z at +0x58, orientation at +0x5a); work block is action+0x48 passed to handler vf+0x10 [Player+0x18b8]
+"ActionComponent.target_orientation" = { offset = 0x5a, size = 1 } # command target cardinal orientation byte 0..3 (work+0x12), not a six-face enum [*(player+0x18b8)]
+"ActionComponent.owner" = { offset = 0x978, size = 8 }           # owner player pointer, read repeatedly by 0x27da60 and 0x59d4c0 [*(player+0x18b8)]
+"ActionComponent.action_id" = { offset = 0x984, size = 2 }       # current action id: 881 smash ability, 883 Cut, 880 water ability, 879 Rototiller, 878 ability 1 [*(player+0x18b8)]
+"AttackRecord.flags" = { offset = 0x58, size = 4 }               # flags word; bit 25 marks a collision found in live attack processing [live attack record (attack pool)]
+"AttackRecord.selected_cell" = { offset = 0x278, size = 12 }     # selected collision cell int32 XYZ (+0x278/+0x27c/+0x280) in live attack processing; flags at +0x58 bit 25 = collision found; volume key u16 at +0x294 [live attack record (attack pool)]
+"AttackVolume.damage_record" = { offset = 0xd0, size = 24 }      # 24-byte damage record built by 0x6ed67c, copied here after the constructor (byte +0x10 -> volume+0xe0, u16 +0x16 -> volume+0xe6) [outer+0x30+i*0x6590]
+"AttackVolume.shape_backup" = { offset = 0x6520, size = 80 }     # backup copy of the shape state written by 0x423208 after constructing volume+0x20 (+0x6520..+0x656f) [outer+0x30+i*0x6590]
+"AttackVolume.damage_meta_ptrs" = { offset = 0x6570, size = 8 }  # damage/attack metadata stored at +0x6570/+0x6574 by 0x423208 (not set at constructor time) [outer+0x30+i*0x6590]
+"AttackVolume.owner_key" = { offset = 0x6578, size = 2 }         # owner u16 key; copied in by 0x423208 after 0x9db4c returns, so stale during the constructor [outer+0x30+i*0x6590]
+"AttackVolume.active_flags" = { offset = 0x6588, size = 1 }      # active flags byte, bit 0 = active; written by 0x423208, 0x423564, 0x4254e0 [outer+0x30+i*0x6590]
+"Player.action_comp" = { offset = 0x18b8, size = 8 }             # pointer to the action component (action = *(player+0x18b8)) [PlayerMgr+0x30 -> player]
+"Player.owner_key" = { offset = 0x27fe, size = 2 }               # u16 owner key of the player; a live attack volume belongs to the local player when its owner key equals this [PlayerMgr+0x30 -> player]
+"Player.preview_context" = { offset = 0x2ac0, size = 8 }         # embedded preview/outline context (passed to 0x2de8d4) [player object]
+"Player.preview_category" = { offset = 0x35b4, size = 4 }        # preview category: 3 = command ability preview, 2 = multi-shape (smash ability) preview [PlayerMgr+0x30 -> player]
+"Player.preview_refresh_timer" = { offset = 0x35b8, size = 4 }   # float refresh timer; the refresh runs when negative, else it only subtracts dt (a cleared outline can linger until the next refresh) [PlayerMgr+0x30 -> player]
+"Player.stored_swing_position" = { offset = 0x35c0, size = 16 }  # character's stored swing position (w = 1 when valid); the live swing takes it, it is set from the preview at the press [PlayerMgr+0x30 -> player]
+"Player.preview_cell_xyz" = { offset = 0x36a2, size = 6 }        # persistent s16 preview cell X,Y,Z of the highlighted target (first cell only for a multi-cell preview); example (1015,38,1119) [PlayerMgr+0x30 -> player]
+"Player.preview_prev_cell_xyz" = { offset = 0x36a8, size = 6 }   # previous preview cell s16 XYZ; reset 0x4050a4 copies the current one here first [PlayerMgr+0x30 -> player]
+"Player.preview_list_nonempty" = { offset = 0x36b2, size = 1 }   # multi-cell list nonempty flag set by 0x409160 (count != 0); not a validity flag for every preview mode [PlayerMgr+0x30 -> player]
+"Player.vertical_mode" = { offset = 0x3770, size = 4 }           # character vertical mode: 1 up, 2 down; the query keeps a copy at [sp+0xa4] (not a query mode) [PlayerMgr+0x30 -> player]
+"Player.nearby_component" = { offset = 0x38d0, size = 8 }        # component built by 0x3dd21c (cell coords +0x10/+0x30, world vectors +0x20/+0x40/+0x50, flags +0x76..0x7e) [PlayerMgr+0x30 -> player]
+"Player.effect_cell_cache" = { offset = 0x3960, size = 16 }      # additional effect 0x32a cell cache: handle +0x3960, XYZ +0x3964/66/68; player vf+0x3e8 (0x6671ec) returns this block (+0x3950 input/ability block) [PlayerMgr+0x30 -> player]
+"Player.effect_cell_cache_x" = { offset = 0x3964, size = 2 }     # effect 0x32a cell cache signed16 XYZ (+0x3964/66/68), handle at +0x3960; not the sole dashed highlight [player object]
+"Player.ability_raw" = { offset = 0x396a, size = 1 }             # raw selected ability byte: 1 ability 1 (action 878), 2 Rototiller, 3 water ability, 4 smash ability, 5 Cut; +0x396c is not the selector [PlayerMgr+0x30 -> player]
+"Player.placement_rotation_mode" = { offset = 0x53a8, size = 4 } # 0x40e984 applies special parts rotation/footprint shift only when this equals 2; the mouse gate requires it != 1 [PlayerMgr+0x30 -> player]
+"Player.screen_hit_cell" = { offset = 0x5a20, size = 6 }         # optional screen-ray solid hit cell s16 XYZ written by 0x2db474 (flags 0x20 ray); genuine but not universal ordinary state [PlayerMgr+0x30 -> player]
+"Player.screen_adjacent_cell" = { offset = 0x5a26, size = 6 }    # adjacent (placement) cell s16 XYZ = hit cell + integer normal; copied only when latch +0x5a7e is clear [PlayerMgr+0x30 -> player]
+"Player.screen_normal_x" = { offset = 0x5a2c, size = 2 }         # optional signed16 normal XYZ (+0x5a2c/2e/30), converted from the float normal; distinct from cardinal orientation [player object]
+"Player.local_index" = { offset = 0x5a39, size = 1 }             # local player index byte (0 = first local player); mouse mode is for the first one only [PlayerMgr+0x30 -> player]
+"Player.screen_valid_flags" = { offset = 0x5a7c, size = 3 }      # +0x5a7c hit in reach, +0x5a7d adjacent in reach (per-axis range tests, cleared each 0x2db474 call), +0x5a7e adjacent/normal latch (copy only when clear [PlayerMgr+0x30 -> player]
+"Player.screen_adjacent_valid" = { offset = 0x5a7d, size = 1 }   # usable adjacent/placement cell by the analogous bounds test (cleared by each 0x2db474) [PlayerMgr+0x30 -> player]
+"Player.adjacent_latch" = { offset = 0x5a7e, size = 1 }          # adjacent target capture latch: hit+normal copied only when clear, then set; not an ordinary has-target flag [player object]
+"Player.adjacent_restepped_flag" = { offset = 0x5a7f, size = 1 } # set when the adjacent cell is stepped again along the stored normal (0x2f3be0) [player object]
+"Player.screen_ranges" = { offset = 0x5a9c, size = 8 }           # float screen hit range (+0x5a9c) and adjacent range (+0x5aa0), 4.0 each in the tested save, copied from tuning0+0x218/+0x21c [PlayerMgr+0x30 -> player]
+"Player.preview_mode_flag" = { offset = 0x5ab4, size = 1 }       # preview/probe flag set to 1 around command-handler validation (by 0x4084f0, 0x40b05c, 0x40e54c), cleared after; the handler suppresses execution while set [PlayerMgr+0x30 -> player]
+"Player.current_action_id" = { offset = 0x5ac2, size = 2 }       # current action id seen in snapshots (881 while smash ability runs, then 0) [PlayerMgr+0x30 -> player]
+"Player.screen_ray_world_hit" = { offset = 0x5ad0, size = 16 }   # world position of the solid cast result (two qwords stored by 0x2db474) [PlayerMgr+0x30 -> player]
+"Player.screen_marker_cell_x" = { offset = 0x5ae0, size = 2 }    # second packed ray cell from the 0x50 cast (X at +0x5ae0, Y +0x5ae2, Z +0x5ae4), has-hit flag at +0x5ae6; likely fluid marker [player object]
+"Player.interaction_valid" = { offset = 0xa9f4, size = 4 }       # nearby interaction valid flag; world centre stored at +0xaa00 [character object]
+"Player.mouse_hit_cell" = { offset = 0xaa30, size = 6 }          # mouse-mode hit cell (s16 xyz, flags 0 cast); valid flag u8 +0xaa82 [PlayerMgr+0x30 -> player]
+"Player.mouse_adjacent_cell" = { offset = 0xaa36, size = 6 }     # mouse-mode adjacent cell (hit + face normal, flags 0x40000 cast; or the cell above the floor); valid flag u8 +0xaa83 [PlayerMgr+0x30 -> player]
+"Player.mouse_hit_point" = { offset = 0xaa40, size = 16 }        # mouse hit world point (vec) read by the object pickers 0x4010c0/0x4038c0/0x403d20 (with aa82) [PlayerMgr+0x30 -> player]
+"Player.mouse_swing_position" = { offset = 0xaa50, size = 16 }   # mouse swing hit position (cell centre x*100-102400+50, y*100+50, z*100-102400+50; flags 0x20000 cast); valid flag u8 +0xaa84 [PlayerMgr+0x30 -> player]
+"Player.mouse_hit_world" = { offset = 0xaa60, size = 16 }        # hit world position (last valid), reset each frame by 0x31935c; read by 0x4043a8 [PlayerMgr+0x30 -> player]
+"Player.mouse_timer" = { offset = 0xaa70, size = 8 }             # timer (aa70/aa74) started at mouse mode turn-on: tuning0+0x9fc ms in frames; cleared at turn-off [PlayerMgr+0x30 -> player]
+"Player.mouse_detect_count" = { offset = 0xaa78, size = 4 }      # u32 count of consecutive frames with the mouse surface attribute; mode on when it reaches tuning0+0xa00 (30) [PlayerMgr+0x30 -> player]
+"Player.mouse_detect_side" = { offset = 0xaa7c, size = 4 }       # side of the Joy-Con used as a mouse: 1 right, 2 left, 0 none [PlayerMgr+0x30 -> player]
+"Player.mouse_saved_ability" = { offset = 0xaa80, size = 1 }     # ability to restore when mouse mode ends (nonzero) [PlayerMgr+0x30 -> player]
+"Player.mouse_mode_on" = { offset = 0xaa81, size = 1 }           # mouse mode on flag; valid flags +0xaa82 hit, +0xaa83 adjacent, +0xaa84 swing hit follow [PlayerMgr+0x30 -> player]
+"Player.footprint_cache" = { offset = 0xaa90, size = 4 }         # cached part footprint offsets (special mode 2) at +0xaa90..0xaa93 with an origin at +0xaaa0, written by 0x3fdadc [PlayerMgr+0x30 -> player]
+"Save.option_bits" = { offset = 0x6d8310, size = 1 }             # option byte; bit 0 likely the game's own mouse controls option (the mouse gate returns it; 0x2fa8ec tests it at turn-on)
+"Save.feature_unlock_flags" = { offset = 0x13d40c0, size = 1 }   # flags byte; bit 7 = mouse feature unlock (likely); 0xdc in a test save
+"Shape.type8_radius" = { offset = 0x8c, size = 4 }               # type 8 radius (31 world units in a smash capture) and +0x90 full axial extent (27.000002); 0x9e5b4 halves the extent; bounds centre +- axis*halfExtent +- radius [shape of an attack volume]
+"Shape.type" = { offset = 0xa6, size = 1 }                       # shape type byte copied from descriptor+0x1c: 0 empty (overlap false), 1 axis-aligned box, 8 smash ability capsule-like [shape]
+"TuningTable0.direction_angles" = { offset = 0x1fc, size = 12 }  # angle thresholds in degrees (+0x1fc/+0x200/+0x204) used by 0x3fdf64 with .25/.75 fractional boundaries [*(*(main+0x36ca678)+0)]
+"TuningTable0.query_scan_counts" = { offset = 0x20c, size = 12 } # forward scan counts 5 / 2 / 1 at +0x20c/+0x210/+0x214 for query modes 3,4,6 / 7 / 5 [*(*(main+0x36ca678)+0)]
+"TuningTable0.object_scan_counts_b" = { offset = 0x210, size = 8 } # forward scan count 2 (+0x210, mode 7) and 1 (+0x214, mode 5) [*(*(main+0x36ca678)+0)]
+"TuningTable0.screen_range" = { offset = 0x218, size = 8 }       # screen hit / adjacent range 4 / 4 cells (+0x218/+0x21c), copied to player+0x5a9c/+0x5aa0 by 0x2d6ee0 [*(*(main+0x36ca678)+0)]
+"TuningTable0.preview_refresh_ms" = { offset = 0x250, size = 12 } # preview refresh timer values (+0x250/+0x254/+0x258 by held tool) used by 0x4050a4 [*(*(main+0x36ca678)+0)]
+"TuningTable0.mouse_reach_cells" = { offset = 0x9f8, size = 4 }  # mouse mode reach radius in cells: 5 (x2 in large scale) *100+50 units; 0x9fc = timer ms; 0xa00 = detection threshold (30 frames) [*(*(main+0x36ca678)+0)]
+"TuningTable0.mouse_timer_ms" = { offset = 0x9fc, size = 4 }     # milliseconds for the timer at mouse mode turn-on [*(*(main+0x36ca678)+0)]
+"TuningTable0.mouse_detect_threshold" = { offset = 0xa00, size = 4 } # int threshold of consecutive frames before mouse mode turns on (30); read once into a static [*(*(main+0x36ca678)+0)]
+"TuningTable1.nearby_limits" = { offset = 0x70, size = 24 }      # facing angle and distance limits (+0x70..+0x88) used by 0x3df3e0 for nearby object/terrain candidates [*(*(main+0x36ca678)+8)]
+"TuningTable1.pitch_band_edges" = { offset = 0x414, size = 20 }  # five float band edges (radians) read by 0x6f77b0; -1.31, -0.87, 0.09, 0.44, 1.13 (-75, -50, 5, 25, 65 deg) [*(*(main+0x36ca678)+8)]
 
 [areas]
 "12" = "Palette Town"
