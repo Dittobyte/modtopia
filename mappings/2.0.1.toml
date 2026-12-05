@@ -181,6 +181,46 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Targeting::ReachSphereTest" = { at = "main+0x111b4d8", word = 0x2d400420 }          # sphere reach test of the mouse hit against the character position, radius (tuning0+0x9f8 cells, x2 when world+0x8bba738) * 100 + 50
 "Targeting::ShapeBoundsHelper" = { at = "main+0x190d508", word = 0xfd401000 }        # bounds helper for the type 8 shape: centre +- axis*halfExtent +- radius
 
+# The player and the player manager (existing research notes)
+"Player::LocalSlotCount" = { at = "main+0x1149c", word = 0xd001a388 }                # returns 1 + (T != 0) where T is the two-local-players byte; 98 callers
+"Player::IsGuestSlot" = { at = "main+0x168e4", word = 0x12001c08 }                   # (slot) true for slot 1 while T is set; 142 indexed callers across bag, talk, player and menu code
+"Player::GetActorCell" = { at = "main+0x84f64", word = 0xf0019fe9 }                  # (actor x0, &out x1) writes the actor's cell: u32 (x | y << 16) and u16 z
+"Player::IsTwoSlotOrEnding" = { at = "main+0xbf14c", word = 0xd001a508 }             # true when T is set or the GameShare session is ending
+"Player::IsGuestSlotOrEnding" = { at = "main+0xbf1bc", word = 0x12001c08 }           # (slot) the 0xbf14c test applied only to slot 1
+"Ability::CheckAbility" = { at = "main+0x113f10", word = 0xd503237f }                # (w0 id, w1 member) ability check; id-1 > 0xf8 -> 0; row from data table *(main+0x35618f0)+0x10 (slot +0x528 when count > 0xa5) vf+0x38(0) then vf+0x30(id); row flags =...
+"Ability::IsSpecialtyKindUnlocked" = { at = "main+0x1143a8", word = 0x12001c08 }     # (k) false outside 1..0x3f; kind 0x16 needs ability 123, 0x17 needs ability 124; others true; UI callers
+"Ability::CheckAbility79Or132" = { at = "main+0x1143f0", word = 0xd503237f }         # true when row 79 or 132 has bit 0, or own R+0x4a26b1 bit 7 (79) / R+0x4a26b8 bit 4 (132); no member select
+"Ability::CheckAbility149Or150" = { at = "main+0x1620e0", word = 0xd503237f }        # reads ids 149/150 from own R+0x4a26ba with its own visitor branches; reached from placement helper 0x7a2aa0
+"Player::SmallPlayerHelperB" = { at = "main+0x330614", word = 0x13001c28 }           # 0x154-byte function with 58 callers
+"Player::BuildLookCandidates" = { at = "main+0x3c6c20", word = 0xd503237f }          # builds candidate look parts from game tables and unlocks (selected via 0x1140490, mode via 0x1140760/0x3c6738)
+"Player::CompareRecordUserIdB" = { at = "main+0x4ea500", word = 0xd503237f }         # contains a 16-byte compare with the own UUID (at 0x4ea630), reached from the member-delete handler; purpose not read
+"Player::PlaceBuildTool" = { at = "main+0x593120", word = 0xd503237f }               # player's tool action build placement (caller 0x584ae0): 0x594da0 places then the placed notice 0x13596c (ret 0x593d5c); on a visitor 0x594da0 only sends the request (0...
+"Action::FieldAbility1Execute" = { at = "main+0x59d4c0", word = 0xd503237f }         # slot 3 (vt+0x18) of vtable 0x325ab78: execute callback of field-ability-1 command 82 (constructor 0x588d20 binds kind 0x52; validation 0x59bd4c); writes the grid (0x59...
+"Player::GetWantedForm" = { at = "main+0x6671b0", word = 0x528b48c8 }                # player virtual: (player) -> w0 = the character form asked for (player+0x5a46)
+"Player::SetWantedForm" = { at = "main+0x6671bc", word = 0x528b48c8 }                # player virtual: (player, w1 = form) sets the form asked for
+"Player::GetNetSlot" = { at = "main+0x66725c", word = 0x528b4708 }                   # local-player vt+0x4a8: returns byte ch+0x5a38 (net slot); not a position writer
+"Player::IdleCheck" = { at = "main+0x6d5374", word = 0xd503237f }                    # (context): check called by the idle motion at 0x6f232c; actor index = u16 at *(context+8)+0x1c (0 = local player)
+"Player::IsLocalHandle" = { at = "main+0x6f7aa0", word = 0xd503237f }                # compares a handle with the two local handles from 0x24e488 plus actor-state checks
+"Player::RequestLocalPlayerCount" = { at = "main+0x8c9cfc", word = 0x52000028 }      # (obj = *(main+0x3561880)+0x70, bool two) sets pending request +0x1c1 = two ^ 1; applied next frame by 0x8c9d08
+"Player::ApplyLocalPlayerCount" = { at = "main+0x8c9d08", word = 0x39470408 }        # per-frame apply: writes T (+0x232 at 0x8c9d38), toggles render view slot 1, writes *(main+0x3561738)+0x731; called by 0xbfc020
+
+# Movement and bodies (existing research notes)
+"Body::ControllerSpeedStepOuter" = { at = "main+0x6cad44", word = 0xd503237f }       # caller of 0x6dfdcc; itself called from 0x713d4c
+"Action::JumpAirMotion" = { at = "main+0x6daf30", word = 0xd503237f }                # jump/air motion of the action: builds the move vector at sp+32 and calls controller vf+0x40 at 0x6db9d0, 0x6dbb78, 0x6dbbb8
+"Action::BuildActionMoveVector" = { at = "main+0x6dcc20", word = 0x12003c08 }        # (x0 = action id, x1 = vec at sp+32): builds the jump move vector, then the caller turns it by the facing
+"Action::JumpKeepYResult" = { at = "main+0x6dcdf0", word = 0x12003c08 }              # optional keep-y result used to retain the vertical component of the move vector
+"Body::ControllerSpeedStep" = { at = "main+0x6dfdcc", word = 0xd503237f }            # intermediate caller between 0x6cad44 and the controller speed zeroing 0x6e0bc0
+"Body::ZeroControllerSpeed" = { at = "main+0x6e0bc0", word = 0xf9403c08 }            # sets controller+0x8 to 0 every frame (called from 0x6dfdcc <- 0x6cad44 <- 0x713d4c)
+"Body::ControllerAddMove" = { at = "main+0x70bc44", word = 0x39439008 }              # controller vf+0x40 (x0 = controller at component+0xbc0, x1 = vec3 move): controller+0xf0 += move; y clamped -100..15000. Only the jump uses it
+"Movement::ControllerSync" = { at = "main+0x713d4c", word = 0xd503237f }             # per-frame controller sync (x19 = movement component): ground branch sets controller+0x20; air branch 0x714094; 0x713ee4 sets +0xf0 via 0x9df7c8
+"Movement::PlayerMovementUpdate" = { at = "main+0x714628", word = 0xd503237f }       # per-frame player movement update; calls SetMovementStep at 0x714aac; early-out zeroes the step; then 0x273d10 moves the character
+"Body::MovementTickCaller" = { at = "main+0x718680", word = 0xd503237f }             # caller of 0x713d4c (the controller sync), upstream of 0x6d8274
+"Player::RequestMotionPack" = { at = "main+0x8d20a0", word = 0xd503237f }            # requests a character's motion pack (pack id per character number at +0x4e08 of *(0x3561738)+0x8c830); 0x8d2420 release, 0x8d1130 ready
+"Body::CopyPositionToController" = { at = "main+0x9df7c8", word = 0xf9400428 }       # writes the 16-byte position into controller+0xf0; runs every frame (from 0x713ee4)
+"Body::WriteControllerAirPositionC" = { at = "main+0x9df7dc", word = 0xbd00f400 }    # rare writer of controller+0xf0 (return site 0x6e1590)
+"Body::WriteControllerAirPositionB" = { at = "main+0x9df820", word = 0xbd40f401 }    # rare writer of controller+0xf0 (return site 0x6e1490)
+"Body::GetControllerAirPosition" = { at = "main+0x9df830", word = 0x9103c000 }       # controller vf+0x50: returns the airborne position stored at controller+0xf0
+
 [globals]
 GameMgr = "main+0x3561710"   # a pointer to the game manager
 EnvMgr = "main+0x35616f8"    # a pointer to the environment manager: the weather manager is at +0x10, the time manager at +0x58
@@ -208,6 +248,20 @@ Command52Vtable = "main+0x325ab78"               # vtable of command kind 0x52 b
 LargeScaleObjGot = "main+0x3483b58"              # GOT of an object whose +0x12 must be non-zero for the mouse gate, and whose +0x98 (via 0x14c14) says a cell is large scale
 OutlineRootGot = "main+0x3483bc8"                # GOT slot whose int +0x327d44 gates mouse mode and the play-area rebuild (excluded when in 3..14); also GOT of the global at 0x3561900
 OutlineRoot = "main+0x3561900"                   # outline root (GOT 0x3483bc8 points to it); highlight submission root is [this]+0x20; per-slot count +0xf6b0 reset, buffer index +0xf6b8 switched by 0x9328e0
+
+# The player and the player manager (existing research notes)
+AbilityUpgradeCallbackTable = "main+0x322d6d8"   # pointer table; slot 0 = 0x10c33c (ability upgrade chain)
+PlayerVtable = "main+0x322fda8"                  # vtable of the local player actor class (+0x1e0 returns 1, +0x200 local mode test, +0x218 slot, +0x1f8 slot test)
+PlayerListPtr = "main+0x3483b90"                 # pointer walked by 0x267c4 (0x2815c4 players, +0x27fe handles)
+ActorMgrPtr = "main+0x3483bd0"                   # pointer to the actor manager (also reached as *(main+0x3561928)); census pool at +0x50
+TwoPlayerSwitchPtr = "main+0x3561880"            # pointer to the 0x340-byte two-local-players switch object; +0x232 = local players minus one, +0x70 sub-object takes requests
+PlayerMgr = "main+0x3561928"                     # pointer to the player manager: +0x30 local player, +0x38 second local player; +0x38/+0x40/+0x48 free slots for net-created players
+
+# Movement and bodies (existing research notes)
+BodyVtable = "main+0x322ef78"                    # body vtable (final; base 0x325b918); only tiny methods, so the body is passive data
+MovementComponentVtable = "main+0x3287178"       # vtable of the player movement component (x19 in 0x714628)
+BodyPool = "main+0x3561770"                      # body (mover/collider) pool manager: vtable 0x322f288, 75 bodies of 0xd0 bytes from +0x20, list at +0x92d38 (u16 count +0x92d42, cap +0x92d40)
+MovementComponents = "main+0x356a778"            # pointer to movement components by actor index at +0x58 (8 bytes each, index 0 = the local player)
 
 [fields]
 "GameMgr.stage" = { offset = 0x18, size = 1 }        # the area the player is in (12: Palette Town; 1-10: the story towns)
@@ -340,6 +394,55 @@ OutlineRoot = "main+0x3561900"                   # outline root (GOT 0x3483bc8 p
 "TuningTable0.mouse_detect_threshold" = { offset = 0xa00, size = 4 } # int threshold of consecutive frames before mouse mode turns on (30); read once into a static [*(*(main+0x36ca678)+0)]
 "TuningTable1.nearby_limits" = { offset = 0x70, size = 24 }      # facing angle and distance limits (+0x70..+0x88) used by 0x3df3e0 for nearby object/terrain candidates [*(*(main+0x36ca678)+8)]
 "TuningTable1.pitch_band_edges" = { offset = 0x414, size = 20 }  # five float band edges (radians) read by 0x6f77b0; -1.31, -0.87, 0.09, 0.44, 1.13 (-75, -50, 5, 25, 65 deg) [*(*(main+0x36ca678)+8)]
+
+# The player and the player manager (existing research notes)
+"ActionComponent.start_cleared" = { offset = 0x980, size = 4 }   # u32 cleared on successful start [Player+0x18b8]
+"ActionComponent.start_params" = { offset = 0x988, size = 60 }   # copy of start params: 3 entries of 0x14 bytes {4 floats, count}; count at +0x9c4 [Player+0x18b8]
+"ActionComponent.item_info_copy" = { offset = 0x9c8, size = 16 } # copy of the item info (0x5876ec) [Player+0x18b8]
+"ActionComponent.flags" = { offset = 0x9df, size = 2 }           # u16 flags: bit 2 user initiated; bit 5 busy; bit 9 last command result; remaining meanings unknown. [Player+0x18b8]
+"ActionComponent.command_done" = { offset = 0x9e1, size = 3 }    # per-command done bytes (+0x9e1..+0x9e3) [Player+0x18b8]
+"Player.other_player_item_records" = { offset = 0x1a8, size = 24 } # per-other-player item records, 6 bytes per slot (4 slots); used by 0x491034, 0x491510, 0x4a9cd4 [a player object]
+"Player.slot_mask" = { offset = 0x204, size = 1 }                # u8 slot mask in the player object; fallback object 0x3568f50 [a player object]
+"Player.action_lock_timer" = { offset = 0x1914, size = 4 }       # float timer: while > 0 StartAction fails (0.5 s after actions 0x3b6/0x3b7) [player object]
+"Player.action_1c_cooldown" = { offset = 0x1934, size = 4 }      # float timer: cooldown of action 0x1c (from tuning +0x824 ms) [player object]
+"Player.mode_state" = { offset = 0x1eb0, size = 16 }             # mode state machine block: +0x1ec0 previous byte, +0x1ec1 current, +0x1ec2 requested/next, +0x1ee4 float delay, +0x1f04 flag [player object]
+"Player.transform_block" = { offset = 0x20b0, size = 208 }       # Character transform storage; model-change restoration copies 12 qword pairs starting at +0x20c0. [player object]
+"Player.position" = { offset = 0x20c0, size = 16 }               # position (x, y, z floats) returned by GetPosition (vtable slot 2); Link Play snapshots write transform words into +0x20c0..+0x2178 [PlayerMgr+0x30 -> player]
+"Player.heading" = { offset = 0x2404, size = 4 }                 # character yaw in radians, same convention as atan2(dx, dz) of the movement direction [PlayerMgr+0x30 -> player]
+"Player.form_request" = { offset = 0x3778, size = 24 }           # form request block: +0x10 u16 form, +0x12 u16 motion played for the change (0x3b2 for the standard change), +0x14 u8 go [PlayerMgr+0x30 -> player]
+"Player.pending_action_id" = { offset = 0x3860, size = 2 }       # u16 pending action id (params at +0x3864, +0x38a8, +0x38b0); started by 0x298b20 when allowed [player object]
+"Player.local_mode_byte" = { offset = 0x5a34, size = 1 }         # local mode tested by the +0x200 virtual together with +0x5a39 [a player actor]
+"Player.form" = { offset = 0x5a44, size = 2 }                    # u16: the character number of the form the player is in (1 = human form) [PlayerMgr+0x30 -> player]
+"Player.form_wanted" = { offset = 0x5a46, size = 2 }             # u16: the form asked for; read and written by virtuals 0x6671b0/0x6671bc [PlayerMgr+0x30 -> player]
+"Player.last_item_action_ids" = { offset = 0x5a6a, size = 8 }    # last used item / action ids, +0x5a6a..+0x5a70 (written by 0x2ed280) [player object]
+"PlayerMgr.player_pool" = { offset = 0x10, size = 8 }            # pointer to the player pool, 4 x 0xab10 bytes (0x2ac40) [*(0x3561928)]
+"PlayerMgr.kind3_pool" = { offset = 0x20, size = 8 }             # pointer to the kind-3 actor pool, 2 x 0x2920 (0x5240); used by 0x28daac [*(0x3561928)]
+"PlayerMgr.kind4_pool" = { offset = 0x28, size = 8 }             # pointer to the kind-4 actor pool, 5 x 0x2bb0 (0xda70); used by 0x28dbe4 [*(0x3561928)]
+"PlayerMgr.player_actors" = { offset = 0x30, size = 32 }         # 4 player actor pointers; index 0 local, 1 local player 2 or a remote, remotes take first free of 1..3 [*(main+0x3561928)]
+"PlayerMgr.second_player" = { offset = 0x38, size = 8 }          # second player pointer (own player at +0x30): split-screen player 2 (id 0x1002), a remote player in Link Play, the other character in a session of two [*(0x3561928)]
+"PlayerMgr.handle_array_a" = { offset = 0x2d0, size = 2 }        # element 0 of a u16 handle array, capacity 75 (descriptor at +0x288); kind not named [*(0x3561928)]
+"PlayerMgr.player_handle_array" = { offset = 0x366, size = 2 }   # element 0 of the u16 player handle array, capacity 4 (descriptor +0x2a0) [*(0x3561928)]
+"Save.guest_look_slot1" = { offset = 0x250c08, size = 8 }        # slot-1 m_CharacterCreate record, the second one in the host CMNDAT (sex/style/colour from +0x8); look slot records at R+0x250bf0 + slot*0x18
+"TwoPlayerSwitch.local_players_minus_one" = { offset = 0x232, size = 1 } # 0 = one local player, 1 = two; written only by the apply step 0x8c9d08 [*(main+0x3561880)]
+
+# Movement and bodies (existing research notes)
+"Body.impulse" = { offset = 0x10, size = 16 }                    # push/impulse vec4; written only through AddImpulse (player vtable +0x310) [*(player+0x18a8)]
+"Body.movement_step" = { offset = 0x30, size = 16 }              # vec4 per-frame movement step (displacement this frame, Y up), written only by 0x2778cc and the push solver [Player+0x18a8]
+"Body.velocity" = { offset = 0x40, size = 16 }                   # vec4 velocity; zeroed by reset 0x2f0d4c; moving tests use x*x+z*z >= 0.01; mostly 0 for the player; only 0x668c54 writes y [Player+0x18a8]
+"Body.position" = { offset = 0x70, size = 16 }                   # current position; +0x80 previous position; SetPosition (player vtable +0x130) writes both [*(player+0x18a8)]
+"Body.prev_position" = { offset = 0x80, size = 16 }              # previous position [*(player+0x18a8)]
+"Body.flags" = { offset = 0xb8, size = 2 }                       # u16 flags: 0x2 grounded, 0xb take-off frame, 0xf airborne, 0x6 landing frame; bit3 airborne, bit2 not-grounded incl. landing; bit0 net remote moving; bit2 cleared on teleport [Player+0x18a8]
+"Body.owner_actor" = { offset = 0xc0, size = 8 }                 # owner actor pointer (pool index byte at +0xc8) [Player+0x18a8]
+"Body.pool_index" = { offset = 0xc8, size = 1 }                  # byte pool index [Player+0x18a8]
+"MoveController.ground_speed" = { offset = 0x8, size = 4 }       # float speed over the ground per 60th of a second; +0xc float rise speed (negative sinks); +0x18 float (6.283 at rest) [movement component (*(main+0x356a778)+0x58 + actor*8) + 0xbc0]
+"MoveController.rise_speed" = { offset = 0xc, size = 4 }         # rise speed, negative sinks [movement component + 0xbc0]
+"MoveController.target_position" = { offset = 0x20, size = 16 }  # position target (+0x24 = height); the step is this minus the character position; +0x30 holds a second copy [movement component + 0xbc0]
+"MoveController.air_position" = { offset = 0xf0, size = 16 }     # airborne position: = character position each frame, the jump adds its moves here via vf+0x40; air motion then copies it to +0x20 [movement component + 0xbc0]
+"MovementController.position" = { offset = 0x20, size = 16 }     # authoritative position vec4 while moving; +0x24 y clamped to [-100,15000]; +0x60/+0x64/+0x68 Euler angles [movement component + 0xbc0 (getter 0xa06e48)]
+"MovementController.air_move_accum" = { offset = 0xf0, size = 16 } # air move accumulator: AddAirMove adds here (y clamped -100..15000; if +0xe4 bit0 only y) [movement component + 0xbc0]
+"Player.body" = { offset = 0x18a8, size = 8 }                    # pointer to the player's body (pool entry of 0x3561770) [player object]
+"Player.impulse_lock_timer" = { offset = 0x190c, size = 4 }      # float timer: while > 0 impulses are ignored [player object]
+"Player.physics_push_active" = { offset = 0x2431, size = 1 }     # byte: physics/push active (gates impulses) [player object]
 
 [areas]
 "12" = "Palette Town"
