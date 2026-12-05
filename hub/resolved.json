@@ -1,14 +1,14 @@
 {
   "schema": 2,
-  "generated": "2026-12-05T02:55:37Z",
+  "generated": "2026-12-05T20:30:52Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
       "key": "cycalo__Pokopia-Editor__recompia_play_as_pokemon",
       "id": "play_as_pokemon",
       "name": "Play as Pokemon",
-      "version": "1.7.17",
-      "description": "Play as any Pokémon: fly, swim, emote, use its ability. ZL + L3: transform. ZL + R3 or F3: Pokémon list. D-pad Down: emotes.",
+      "version": "1.7.18",
+      "description": "Play as any Pokémon: fly, swim, emote, use its ability. ZL + L3 or F4: transform and back. ZL + R3 or F3: Pokémon list. D-pad Down: emotes.",
       "authors": [
         "cycalo"
       ],
@@ -20,20 +20,19 @@
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
-        "linux-x64",
-        "macos-arm64"
+        "linux-x64"
       ],
       "network": [],
-      "tag": "v1.10.0",
-      "published": "2026-12-04T18:43:33Z",
+      "tag": "v1.10.1",
+      "published": "2026-12-05T20:15:55Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.10.0/recompia_play_as_pokemon-1.7.17.pkmod",
-        "file": "recompia_play_as_pokemon-1.7.17.pkmod",
-        "size": 218911,
-        "sha256": "7123920a9df67e783a8045496a01721d8c956a60670e0ec7ac3283a7d927959c"
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.10.1/recompia_play_as_pokemon-1.7.18.pkmod",
+        "file": "recompia_play_as_pokemon-1.7.18.pkmod",
+        "size": 221000,
+        "sha256": "2d9197a98b835d5b96c8a73d3c5f36d9ef5e6ac5cd8b5ab2389e1f2d7e3acb33"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.10.0",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.10.1",
       "warnings": [
         "native_code",
         "replaces_functions",
@@ -59,20 +58,19 @@
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
-        "linux-x64",
-        "macos-arm64"
+        "linux-x64"
       ],
       "network": [],
-      "tag": "v1.10.0",
-      "published": "2026-12-04T18:43:33Z",
+      "tag": "v1.10.1",
+      "published": "2026-12-05T20:15:55Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.10.0/recompia_unlimited_crafting_storage_range-1.1.0.pkmod",
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.10.1/recompia_unlimited_crafting_storage_range-1.1.0.pkmod",
         "file": "recompia_unlimited_crafting_storage_range-1.1.0.pkmod",
-        "size": 122224,
-        "sha256": "2744e1aa35624fbc4f17af65b5271d35e362c23dc8c12722819f4c1728ad70eb"
+        "size": 118875,
+        "sha256": "ddc6e2e552d2de6c2266b94d20feae08d54d375cce7b2cbf80762ecdb18f7d0d"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.10.0",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.10.1",
       "warnings": [
         "native_code",
         "replaces_functions",
