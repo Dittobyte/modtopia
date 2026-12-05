@@ -1977,3 +1977,86 @@ instruction there, for the hook's `word`.
 | main+0xf714ac | 0x3942e008 |  | verified | action 7 (A) callback (0xf6f3b4 -> 0xf714ac, bound via 0xa85ab0 as 0x34a4b28): needs title+0xb8 and state +0xa4 == 1; sets state 5 (name entry) when 0xf71250() is true (current language's name empty), else state 2; state 2 ends with +0xa4 = 0xc, +0xa8 = 1 (continue) (listing) |
 | main+0xf71550 | 0x3942e008 |  | verified | callback 0x34a4b20 = 0xf6f3b0 -> 0xf71550 (via 0xa85920, actions 0xe6/0xe7/0xe8/7): acts only when title+0xb8 and state 1 and the backup date Save+0x13d3a9a is set and not 1970-01-01 09:00: enters title state 9 (backup found text table 2324 0x9c), then 0xa (text 0x9f), 0xb (0x5a8a34(saveMgr,1,0) restore); not the continue path (listing; returns 1 when it acts) |
 | main+0xfb94b8 | 0x940607ea |  | verified | title trip: submits mode 4 after storing type 2 / kind -1 (0xfb9490..0xfb94a0); kind -1 skips the departure save step (0xfb9438..0xfb94c4; 0x240674..0x240680) |
+
+
+### Functions: Settings
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Settings::ReturnsOne` | main+0xa9204 | verified | read statically |
+| `Save::SaveOptionsCtor` | main+0x5ae990 | verified | read statically |
+| `Settings::IslandNameEntry` | main+0xe7dc00 | likely | call site inspection |
+| `Settings::OptionGetSet` | main+0xe81b3c | verified | read statically |
+| `Settings::GetOptionRecord` | main+0xe827c4 | verified | read statically |
+| `Ui::SetTabBarTitle` | main+0xeb1b40 | verified | read statically |
+| `Settings::OptionsScreenCtor` | main+0x100573c | verified | vtable layout read statically |
+| `Settings::OptionsSetup` | main+0x10059d0 | verified | read statically |
+| `Settings::OptionsFrame` | main+0x1005bb4 | verified | read statically |
+| `Settings::OptionsOpen` | main+0x1006628 | verified | read statically |
+| `Settings::BuildOptionRows` | main+0x1006d00 | verified | read in the code |
+| `Settings::OptionsBuildRowList` | main+0x10070e0 | verified | read statically |
+| `Settings::OptionsRebuildVisibleRows` | main+0x1007380 | verified | read statically |
+| `Settings::OptionsTeardownA` | main+0x1008044 | likely | vtable |
+| `Settings::OptionsScreenTeardownB` | main+0x100807c | likely | class slot notes |
+| `Settings::OptionsKeyGuideRefresh` | main+0x1008728 | likely | caller 0x100de9c |
+| `Settings::OptionsEditCloudIslandName` | main+0x1008a00 | likely | call site inspection |
+| `Settings::OptionsCommitOrRevert` | main+0x10092a0 | verified | read statically |
+| `Settings::OptionsResetToDefault` | main+0x1009c60 | verified | read statically |
+| `Settings::IsSettingsRowLocked` | main+0x100a228 | verified | listing |
+| `Settings::IsSettingsModeLocked` | main+0x100a240 | verified | listing; callers via 0x100a228: 0x1007380, 0x1008728, 0x100b7f4, 0x101243c, 0x1013d50 |
+| `Settings::OptionsRowStateByte` | main+0x100a3c4 | verified | values: 1 normal, 2 greyed, 3 hidden for groups 0xb / 0xc; +9 unused here |
+| `Settings::OptionsDrawRow` | main+0x100af00 | verified | read statically |
+| `Settings::OptionsStoreValue` | main+0x100b920 | verified | read statically |
+| `Settings::OptionsButtonRowPressed` | main+0x100d884 | verified | read statically |
+| `Settings::OptionsPreviousTab` | main+0x100de9c | verified | read statically |
+| `Settings::OptionsNextTab` | main+0x100e084 | verified | read statically |
+| `Settings::OptionsCreateRowWidget` | main+0x100e87c | verified | read statically |
+| `Settings::OptionsSliderDraw` | main+0x100f0a0 | verified | read statically |
+| `Settings::OptionsChoiceValueNames` | main+0x100fce0 | verified | read statically |
+| `Settings::OptionsParent61Open` | main+0x1010d60 | verified | read statically |
+| `Settings::OptionsParent61BuildTabBar` | main+0x10114a0 | verified | read statically |
+| `Settings::OptionsInPlayParentCtor` | main+0x1012998 | verified | class table |
+| `Settings::OptionsParent62Frame` | main+0x1012b1c | verified | read statically; the save-trigger identification is likely |
+| `Settings::OptionsParent62BuildTabBar` | main+0x101315c | verified | read statically |
+| `Settings::SortOptionRows` | main+0x10c9740 | verified | called by the row list builder |
+
+### Globals: Settings
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `OptionsTabToGroupTable` | main+0x283e37c | verified | read statically |
+| `OptionsTabToGroupTableCat3` | main+0x283e37f | verified | read statically |
+| `OptionsScreenVtable` | main+0x333c130 | verified | slots listed in the ctor note |
+| `OptionsInPlayParentVtable` | main+0x333c400 | verified | class table |
+| `OptionsChoiceValueNameTable` | main+0x3340520 | verified | entries: 0x2807df8 on/off, 0x2807e40 yes/no, 0x283e42c fast/normal/slow, 0x283e426 close/normal/far, 0x283e414 off/plus/dot, 0x283e41a hidden/square/round, 0x2807ef8 hold/toggle, 0x283e420 two/three/four |
+| `GameLanguage` | main+0x36ca680 | verified | order agreed by three independent tables; name keyboard max is 12 chars for languages 1..5 |
+
+### Fields: Settings
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `OptionRecord.description_text` | +0x0 (2 bytes) | verified | layout read from the row builder; file matched by shape and labels |
+| `OptionRecord.label_text` | +0x2 (2 bytes) | verified | layout read from the row builder |
+| `OptionRecord.type` | +0x4 (1 bytes) | verified | layout read from the row builder |
+| `OptionRecord.default_value` | +0x5 (1 bytes) | verified | layout read |
+| `OptionRecord.group` | +0x12 (1 bytes) | verified | layout read |
+| `OptionRecord.category` | +0x13 (1 bytes) | verified | row builder |
+| `OptionRecord.order` | +0x15 (1 bytes) | verified | row builder |
+| `Save.key_table` | +0x13d3ab0 (8 bytes) | verified | read in the options code |
+| `Save.language` | +0x13d40b0 (4 bytes) | verified | save field table via serializer 0x5d6360 |
+| `Save.message_speed` | +0x13d40b4 (1 bytes) | verified | save field table |
+| `Save.spectator_mode_row` | +0x13d40d0 (4 bytes) | verified | settings reader |
+
+### Hook sites: Settings
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x2451e0 | 0xb001a428 |  | likely | called by the options parent frame in states 2/3 when +0x387 is set, followed by 0x24542c([0x35619c8]): the save trigger (likely) (caller 0x1012b1c) |
+| main+0x24542c | 0xf9400c08 |  | likely | takes [0x35619c8]; part of the options-close save trigger (likely) (call after 0x2451e0) |
+| main+0xe81e94 | 0x7100091f | `Settings::OptionGetSet` +0x358 | verified | compare of the loaded participant count with 2 (cursor read: value - 2 if < 3) (cmp w8,#2 after the subtraction at 0xe81e90) |
+| main+0xe824ac | 0x7100091f | `Settings::OptionGetSet` +0x970 | verified | compare of the cursor with 2 before writing cursor+2 back (upper bound of 3 choices) (cmp w8,#2; add w8,w8,#2 at 0xe824c0) |
+| main+0xe82664 | 0x382a6928 | `Settings::OptionGetSet` +0xb28 | verified | byte store of the chosen participant count into R+0x13d40d4 (strb after the offset is built at 0xe824b8/0xe8265c) |
+| main+0xe82840 | 0xd503237f |  | verified | Run/Jump swap (option 4): rewrites the key entries of rows 2 and 0xc of the button assignment table (read in the code) |
+| main+0x1006470 | 0xd503237f |  | verified | confirm dialog state 0xc; 0x100b3c0 builds the dialog text (likely) (read statically) |
+| main+0x100b294 | 0x3950a668 | `Settings::OptionsDrawRow` +0x394 | verified | instruction after the row widget call in OptionsDrawRow: x19 = row, id at row +0x420; label text is set with 0xf35f20(row, 4, 0xa8, s) (read statically) |
+| main+0x1013e4c | 0xd503237f |  | verified | tab input of the in-play options parent (class 0x62) (read statically) |
