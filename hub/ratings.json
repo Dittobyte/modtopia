@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "generated": "2026-12-05T04:41:20Z",
+ "generated": "2026-12-05T06:34:10Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 1,
    "down": 0
   },
   "Dittobyte__modtopia__bigger-stacks-v": {
-   "up": 4,
+   "up": 5,
    "down": 0
   },
   "Dittobyte__modtopia__build-camera-v": {
@@ -15,7 +15,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__community-achievements-v": {
-   "up": 8,
+   "up": 9,
    "down": 0
   },
   "Dittobyte__modtopia__discord-status-v": {
@@ -43,7 +43,7 @@
    "down": 0
   },
   "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range": {
-   "up": 3,
+   "up": 4,
    "down": 0
   },
   "omarbenjdida97__bigger_portal_pod": {
