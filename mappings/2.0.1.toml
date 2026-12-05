@@ -221,6 +221,157 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Body::WriteControllerAirPositionB" = { at = "main+0x9df820", word = 0xbd40f401 }    # rare writer of controller+0xf0 (return site 0x6e1490)
 "Body::GetControllerAirPosition" = { at = "main+0x9df830", word = 0x9103c000 }       # controller vf+0x50: returns the airborne position stored at controller+0xf0
 
+# Items and drops (existing research notes)
+"Item::IsItemEdible" = { at = "main+0x3a620", word = 0xd503237f }                    # (item) item record byte +0x3f in 1..6; no role test
+"Contents::ActGiveItemBEA" = { at = "main+0x12c734", word = 0x79400808 }             # contents action 0xbea {item id, count}: gives to the player *(PlayerMgr+0x30) via the quiet add 0x2e4970; on failure drops the stack at the player (0x74f7a0)
+"Items::GiveRewardListItem" = { at = "main+0x3bcbc0", word = 0xaa0203e8 }            # character reward-list item give; calls 0x3bcdc0 (ret 0x3bcc0c)
+"Target::PlacementDescriptorTest" = { at = "main+0x3fde94", word = 0xd503237f }      # constructs a placement descriptor and calls 0x2057b8; true only when the result is 0
+"Item::PlacementHeightModeGate" = { at = "main+0x40e754", word = 0xb4001141 }        # height/input mode placement gate
+"Item::AdjustPartsRotationFootprint" = { at = "main+0x40e984", word = 0xd503237f }   # special parts rotation / footprint XZ adjustment; applies only when player+0x53a8 == 2 and 0x58cce0(item) is a valid parts id (ordinary kind 1 items skip it)
+"Item::NormalizeSelectedCell" = { at = "main+0x40eb60", word = 0xd503237f }          # selected item/part/world cell normalization; called by 0x589580 when the secondary flag is 0
+"Script::CmdGiveItem" = { at = "main+0x43aadc", word = 0xf9400428 }                  # event command 0x34: gives one item to the local player (0x2e6ba0 + 0x2e5fc0 + 0x2e6420 + 0xa8e724); drop when full 0x74f7a0 -> RequestDropItem on a visitor
+"Event::SceneEndRewardItems" = { at = "main+0x4b27e0", word = 0x12003c48 }           # scene end kind 5: +2 reward set id 1..0x157a expanded by 0x7971b0; each stack added through 0x2e49c0 (notice), bag-full message, popup 0x460c40 (event 0xe9d)
+"Action::HeldItemActionStep" = { at = "main+0x584ae0", word = 0xd503237f }           # action step: calls the held-item command's vf+0x18 (cmd, action component x19, &params = action +0x988 + i*0x14), then player vt+0xa8 / +0xb0 (success / fail report);...
+"Action::HeldItemCommandCtor" = { at = "main+0x588d20", word = 0x52800028 }          # command object constructor: kind 9 binds GOT 0x3486398 (base 0x325a5e8) + 0x10 = vtable 0x325a5f8 at command +0x730, kind byte +0x738 = 9
+"Target::PlacementCommandUpdate" = { at = "main+0x589580", word = 0xd503237f }       # placement command vf+0x10: 0x58aac0 -> validator 0x58b100 -> writes work+0xc/+0x10/+0x12; unless preview passes the cell to 0x58d220
+"Target::ValidatePlacement" = { at = "main+0x58b100", word = 0xd503237f }            # placement validator: (x6 = player, w7 = item; candidate short XYZ* at entrySP+0, status* = x4, error* at entrySP+0x20, aux byte* at entrySP+0x28)
+"Item::ItemToPartsId" = { at = "main+0x58cce0", word = 0xd503237f }                  # (item) -> valid parts id or 0; used by 0x40e984
+"Target::PartsFootprintQueryCaller" = { at = "main+0x58fb38", word = 0xb4001206 }    # a query caller used by the parts footprint adjust 0x3fdadc
+"Action::HeldItemFeedExecute" = { at = "main+0x597820", word = 0xd503237f }          # execute (vf+0x18) of held-item command kind 9 (class vtable 0x325a5f8 slot 3); only runs for a local player; eats when item record byte +0x3a == 7 (food) via 0x333be0,...
+"Item::IsItemCategory" = { at = "main+0x616630", word = 0xd503237f }                 # (item, category) pure item data test: item row +0x29 == (category & 0xff)
+"Item::GetItemText" = { at = "main+0x6691d0", word = 0xd503237f }                    # (u16* item, int* form): item id to localized text (text type 0xb); form 0 name via record +0x22 (0 if outside 1..3000) -> 0xa34e1c; form 1 description via 0xa34f94 (re...
+"Drops::RequestDropItem" = { at = "main+0x74f7a0", word = 0xd503237f }               # spawns a world drop through the GM+0xb8 manager; on a visitor it sends the drop request to the authority (likely)
+"Terrain::PlacementValidatorHelper" = { at = "main+0x7a2aa0", word = 0xd503237f }    # unnamed helper called by 0x58b100
+"Drops::ExpandRewardSet" = { at = "main+0x7ab320", word = 0xd503237f }               # (manager, request at a position) expands a reward set id (table slot 0xa18, 1..0x157a) via 0x7971b0 into up to 4 item stacks
+"Drops::ObtainRoutine" = { at = "main+0x9c1df8", word = 0xd503237f }                 # (GM+0xb8 manager, &req, w2 local slot): with req+0x43 set adds to the bag via 0x2e4ea4 then, when res+0xc == 0, shows the item-got event 0x462844; leftovers dropped (0...
+"Item::GetPartsPlacementClass" = { at = "main+0x9c2980", word = 0xd503237f }         # parts placement kind/class accessor; returns 0 immediately for parts id 0
+"Item::BuildItemStack" = { at = "main+0x9ca7b0", word = 0xb900081f }                 # (&stack16, &src) builds a bag stack from src {vtable, u32 item id, u8 count}
+"Item::GetItemNameText" = { at = "main+0xa34e1c", word = 0xd503237f }                # (name_id, form 0..5) -> UTF-8: entry = 8 u32 self-relative offsets; form 0 singular lower case, 2 plural, 3/5 counted forms
+"Item::GetItemNameGrammar" = { at = "main+0xa34edc", word = 0xd503237f }             # (name_id, form): grammar byte at entry +0x18+form
+"Item::GetItemTerrainId" = { at = "main+0xa3daa8", word = 0xb4000140 }               # (item record) -> record+0xc only when the item kind (byte +0x3a) is 1 (terrain block), else 0
+"Item::GetItemPartsId" = { at = "main+0xa3dadc", word = 0xb4000140 }                 # (item record) -> record+0xc only when the item kind is 2 (placed part), else 0
+"Item::GetItemCategory" = { at = "main+0xabbd90", word = 0xd503237f }                # returns an item's category (used by the shop's visitor check 0xe89134; item from 0x63e3b8)
+"Ui::UiItemVectorMerge99" = { at = "main+0xefa740", word = 0xd503237f }              # UI item vector merge/append; caps the max at min(max, 99); sibling 0xefb520 (capacity)
+"Ui::UiItemVectorCapacity99" = { at = "main+0xefb520", word = 0xd503237f }           # UI item vector capacity; caps max at min(max, 99)
+
+# The bag (inventory) (existing research notes)
+"Bag::BagSlotSerialize" = { at = "main+0x43ec", word = 0xd503237f }                  # bag slot vtable +0x18: streams 4 bytes of the item union data then 1 byte of the count param; read mode turns a valid zero count into 1
+"Stage::StageLoadBagStep" = { at = "main+0xb1c78", word = 0xd503237f }               # stage loader step between the loader manager 0x241f00 and the bag recovery 0x5aff8c
+"Bag::GetBagRestoredFlag" = { at = "main+0x4851dc", word = 0xd0017fe8 }              # returns u8 R+0x1718430 (set when a stored bag was applied); no direct callers; address sits in a pointer table at main+0x34c1998 (likely a script condition table)
+"Session::JoinSyncBagPiece" = { at = "main+0x5727c0", word = 0xd503237f }            # (S, idx, stream) join-sync piece (called from 0x570bfc at 0x570ce4 in the host snapshot 0x5708a0, read by the joiner 0x541cbc): host side clears mirror[idx] and flags...
+"Bag::PreSaveCopyMemberBags" = { at = "main+0x5af6a0", word = 0xd503237f }           # pre-save (authority, in 0x80e790() or stage 0x11): for each of 4 members with a user id, own -> local selected bag, others -> mirror[idx] only if Save+0x1718428+idx is...
+"Bag::PreSavePackContainers" = { at = "main+0x5afd20", word = 0xd503237f }           # host only: packs each member's 60 container slots (13-bit id, 8, 5, 5 bits) from Save+0x1717530.. by member index into Save+0x6ceed0 (stage 0x11: Save+0xfe87f8); runs...
+"Bag::ClearOnlineBagOnStageLoad" = { at = "main+0x5afee0", word = 0xd503237f }       # (R) clears the ONLINE bag (130 slots: item word bits 0..30 and count) on every stage load when stage 0x11, or online and not GM+0x11 bit 0 and visitor
+"Bag::RecoverFlaggedBagEntry" = { at = "main+0x5aff8c", word = 0xd503237f }          # loader chain 0x241f00 @0x24216c -> 0xb1c78 -> 0x5aff8c -> 0x5affe0
+"Bag::StageLoadBagRecovery" = { at = "main+0x5affe0", word = 0xd503237f }            # (holder) every stage load: runs 0x5b0a60; with one local player and commonFlags bit 1 set moves the selected bag to the PC, clears online bag and bit 1
+"Bag::BagHolderCtor" = { at = "main+0x5b05e0", word = 0xd00176a9 }                   # holder constructor: sets the slot vtable (main+0x322c1d8) on all 260 slots; also a bag copy loop
+"Bag::BagHolderReset" = { at = "main+0x5b08a0", word = 0xd503237f }                  # holder reset: both bags and storage; first run only: commonFlags bit 0 clear, both slot u16 := 0xffff, bit 0 set
+"Bag::RestoreOwnStoredBag" = { at = "main+0x5b0a60", word = 0xd503237f }             # (stored-bag table) returns at once unless stage 0x11 and host; copies own stored entry into the selected bag (cap by abilities), overflow to the PC
+"Bag::GameShareGuestBagEnd" = { at = "main+0x5b0d60", word = 0xd503237f }            # (holder) if commonFlags bit 1 set: selected bag items added to PC storage list 0x16 (0x17 on stage 0x11), clear ONLINE bag, clear bit 1
+"Bag::GuestBagStart" = { at = "main+0x5b0e00", word = 0x52980e88 }                   # (H) if H+0xc074 bit 1 is clear: clears bits 0-30 and the count of all 130 online slots, sets bit 1; else returns; selection indices untouched
+"Bag::GuestBagSource" = { at = "main+0x5b0e5c", word = 0xd503237f }                  # selects the guest bag source: online bag when GM present (constant-1 test 0xa9204), offline only when GM is null
+"Bag::StoreStackInBag" = { at = "main+0x5b4520", word = 0xb4002bc2 }                 # (stack, res, bag, ...) stores into the chosen bag after the capacity is derived from bag-upgrade abilities
+"Bag::BagToStorageTransfer" = { at = "main+0x5bbe20", word = 0xb4002fc1 }            # (H, source bag, 130) gathers valid stacks, splits by an item-table byte, writes two storage slices via 0x2354e4
+"Bag::HostAddItemToMemberCopy" = { at = "main+0x5bc67c", word = 0xd503237f }         # (&stack16, member idx, &res, w3, w4): on the host with idx != own index works on Save+0x17154a8+idx*0x820, else the local bag; pickup handler 0x222a20 calls it with w4...
+"Bag::GetMemberBagMirror" = { at = "main+0x5bc840", word = 0xd503237f }              # (idx) returns Save+0x17154a8+idx*0x820 when IsHost, idx < 4 and idx != NM+0xb3380 (own index), else 0 (callers use the local bag); helpers 0x5bc67c, 0x5bc960, 0x5bcaac...
+"Bag::MirrorOpC960" = { at = "main+0x5bc960", word = 0xd503237f }                    # mirror per-request op (7 callers)
+"Bag::MirrorTake" = { at = "main+0x5bcaac", word = 0xd503237f }                      # mirror take (about 20 callers)
+"Bag::MirrorTakeFromSlot" = { at = "main+0x5bcbe4", word = 0xb9400808 }              # mirror take from a given slot
+"Bag::MirrorOpCE04" = { at = "main+0x5bce04", word = 0xd503237f }                    # mirror per-request op
+"Bag::FillMemberBagMirrorFromTable" = { at = "main+0x5bcf40", word = 0xd503237f }    # (S, idx) host only: sets Save+0x1718428+idx on the first call; if S holds idx's user id and idx is not the host, copies that entry into mirror[idx] (overflow via 0x5bb...
+"Bag::FindUserHistoryEntry" = { at = "main+0x5c23ec", word = 0x90017d28 }            # (S table, user id) -> entry for that user in the per-user bag table S (own SYDAT R+0x13d3a89 / member record R+0x14c2a48+idx*0xb8+0x11 supply the id)
+"Bag::ReplacePerUserBag" = { at = "main+0x5c2fc0", word = 0xb4001fa2 }               # replaces a per-user bag table entry
+"Bag::LoadMemberContainers" = { at = "main+0x5c3400", word = 0xd503237f }            # reads Save+0x6ceed0 + idx*0x3c0 back (not visitor; offline or GM+0x28 == 2)
+"Bag::StoreLeavingMemberBag" = { at = "main+0x6027c0", word = 0xd503237f }           # (S, idx) authority: on member leave (0x535c80 <- KTGL delegate 0x66aa9c) and teardown (0x602cec <- 0xbcbb0): if Save+0x1718428+idx is set and +0x171842c+idx clear, sto...
+"Bag::CountBagItemsByPredicate" = { at = "main+0x6161e0", word = 0xd503237f }        # (player, callback, arg) sums the count byte of every bag slot whose item id (low 13 bits) satisfies the callback; bag chosen by [player+0x5a39]
+"Bag::IsTransferAllAvailable" = { at = "main+0xa8e284", word = 0x52800d60 }          # predicate: bag browse registers action 0x97 (Y, move the complete stack) in 0xfef76c when true
+"Bag::GetInventoryArray" = { at = "main+0xe6dc2c", word = 0xd503237f }               # (player, kind, type, id, use_temp): kind 0 = bag via 0x2ecc04, kind 4 = bag+0x780, kind 9 = special (0x2ef3c0), other = whole store (0x5bc618); returns temp copies whe...
+"Bag::CommitTempBagToLive" = { at = "main+0xe707c0", word = 0xd503237f }             # (p, 0, temp, type, id): copies all 130 temp slots into the live offline bag (Save+0x13d5150)
+"Bag::TransferSpecialBagSlots" = { at = "main+0xe8db80", word = 0xd503237f }         # moving into bag slots 121..129 picks matching stacks only while their count < 99 (fixed compare 0x63), whatever the max is
+"Bag::GetScreenPanel" = { at = "main+0xfed634", word = 0x13001c28 }                  # (screen, kind) -> panel (UI class 0x9a, 60 cells of class 0x6a); panel vf+0xa0 = refresh(list, offset), vf+0x80 = index -> cell; cell +0xb0 packed item, +0xb4 count, +...
+"Bag::BagScreenCtor" = { at = "main+0xfed834", word = 0xd503237f }                   # bag/container screen ctor: UI class 0x8d, size 0x1a8, vtable 0x333ba60 (+0x10 setup 0xfed944, +0x48 per frame 0xfeee78, +0x50 0xff02e8, +0x58 0xff0504)
+"Bag::BagScreenSetState" = { at = "main+0xfeec2c", word = 0xb9416008 }               # (screen, state): sets screen state (+0x160: 1 browsing, 3 holding) and re-registers the screen's actions through 0xfef76c
+"Bag::BagScreenFrame" = { at = "main+0xfeee78", word = 0xd503237f }                  # per-frame state machine of the bag/container screen (vtable +0x48), x0 = screen; the cursor's kind is at +0x169
+"Bag::BagScreenRegisterActions" = { at = "main+0xfef76c", word = 0xb941a008 }        # registers the screen's actions with 0xa85ab0: browsing bag 0x42, 0x88, 0x96, ...; holding move half the stack/all/one; only called from 0xfeec2c; also registers 0x97 (...
+"Bag::RefreshBagScreenPanels" = { at = "main+0xff12e8", word = 0xd503237f }          # (screen) re-reads both panels (container vf+0xa0, bag vf+0xa0 at +0x180, sub-panel +0x188) then 0xff0d9c (detail pane); the game calls it after its own commit
+"Bag::CommitBagScreenEdits" = { at = "main+0xff3be8", word = 0xd503237f }            # (screen, 1): copies temp arrays back: 0xe707c0 for the bag (all 130 slots) and 0xe709c0 for the container; needs screen +0x1a0 bit 5 and clears the temp flag
+"Bag::CanMergeStacks" = { at = "main+0xff41cc", word = 0xd503237f }                  # two stacks merge when (cell.packed ^ held.packed) & 0x7fffffff == 0 and the count stays <= max (31-bit rule)
+
+# Shop and money (existing research notes)
+"Shop::ApplyShopRecord" = { at = "main+0x57dda0", word = 0xd503237f }                # (CM, e, reader, mask) visitor side of the kind-8 record: writes listed bit +0x5492, item info, price/lineup, stock only when lower, slot word, u16 +0x5490 condition by...
+"Shop::GetShopLineupBit" = { at = "main+0x5bdb4c", word = 0xd503237f }               # own shop record R+0x6ae708+entry*8 +0 bit 2 (lineup bit)
+"Shop::IsShopBoughtBit" = { at = "main+0x5bdbc8", word = 0xd503237f }                # (entry): reads the bought bit of the purchase record
+"Shop::WriteShopEntry" = { at = "main+0x5bdc5c", word = 0xd503237f }                 # called with the shop entry on a buy; skipped when the buyer is a visitor (at 0xe889a8); what it writes is open (guess: stock or purchase record)
+"Shop::RefillShopRecord" = { at = "main+0x5bdcd4", word = 0xd503237f }               # (entry): zeroes and refills the shop purchase record from the row (Cloud record or own); only caller is the restock 0x632380
+"Save::RebaseCloudShopStock" = { at = "main+0x608060", word = 0xd503237f }           # (R+0xf9357c, 0) re-bases Cloud ShopInfoVer2 stock counts on the shop table (0x800 entries), no wipe
+"Shop::GuestHistoryGet" = { at = "main+0x608654", word = 0x2a1f03e8 }                # (R+0x6ae700, user id, 0, entry) reads one byte of the visitor purchase history slot; unknown id -> 0
+"Shop::GuestHistorySet" = { at = "main+0x608920", word = 0x37000fe2 }                # (R+0x6ae700, &user id, 0, entry, n) writes the guest purchase history
+"Shop::RefreshAreaRecords" = { at = "main+0x62f62c", word = 0xd503237f }             # memset(CM+0x17dd6, 0, 0x140), then 0x62f7e0, then (not visitor) 0x62ffa0 and 0x630240 which build the per-area challenge id lists
+"Shop::LoadOpenAreaBytes" = { at = "main+0x62f7e0", word = 0xd503237f }              # area load: three loops over g = 0..31 that store the open byte at CM+0x17dde+g*10; returns at once on a visitor
+"Shop::ShopHostSweep" = { at = "main+0x630460", word = 0xd503237f }                  # (CM) host sweep of shop entries, 0x1d per call from CM+0x1860e; returns on a visitor; per entry updates listed and condition bytes (only for listed rows) and marks the...
+"Shop::ShopMirrorListedBit" = { at = "main+0x630a34", word = 0x12003c28 }            # visitor mirror test: bit 0 of CM+entry*0x20+0x5492
+"Shop::IsShopEntryListed" = { at = "main+0x630a60", word = 0x51000428 }              # (CM, e) visitor: +0x5492 bit 0; host: group byte CM+g*10+0x17dde, shared island and row +0x23 bit 0 -> 0, bit 3 needs g == the current area, bit 1 needs record +0 bit...
+"Shop::ShopConditionMet" = { at = "main+0x630c24", word = 0xd503237f }               # (CM, area, kind, a, b, e, which) visitor: daily row with +0x5492 set -> 1, else CM+e*0x20+0x5490+which != 0; host: record +0 bit 2 -> 1, else the kind function
+"Shop::IsAreaOpen" = { at = "main+0x630fb0", word = 0xd503237f }                     # (CM, area) visitor: true for area 1..31; host: byte CM+area*10+0x17dde != 0 (area-1 >= 31 -> 0); 8 call sites in 6 UI functions (shop row lists, challenge lists)
+"Shop::ShopRestock" = { at = "main+0x632380", word = 0xd503237f }                    # restock; needs ability 0x7f; clears the guest history 0x6096ec; non-visitor only zeroes R+0x6b77bc (0xb4 bytes) and increments u8 R+0x6b7870 (visitors read CM+0x18618)...
+"Shop::BuildShopRecord" = { at = "main+0x637988", word = 0xd503237f }                # (CM, entry e, writer, mask) builds the kind-8 shop replication record: listed byte, 16 B item info, lineup u16, stock u16, slot word, two condition bytes, two hint byt...
+"Shop::FillItemInfo" = { at = "main+0x637fb4", word = 0xd503237f }                   # builds the 16-byte item info of a shop record; not walked
+"Shop::EvalShopCondition" = { at = "main+0x6382e0", word = 0xd503237f }              # (e, which, flag) evaluates row condition `which` live from table 70 via the kind function table; kind 0 or > 0x17 -> 1
+"Shop::SetShopStockMirror" = { at = "main+0x638414", word = 0xd503237f }             # (CM, e, n) visitor: writes mirror +0x548e = n; host: kind-8 raise when online then own record +2 = n
+"Shop::GetShopRowItem" = { at = "main+0x63e3b8", word = 0xd503237f }                 # (CM, entry) the row item: host = row u16 +8 through 0x9c02e0 (deterministic variant); visitor = mirror word
+"Money::SetCoins" = { at = "main+0x645ebc", word = 0xd00171e8 }                      # stores min(w1, 999999) at R+0x7416ac; callers 0x226280, 0xe88868 (shop buy), 0xf505fc (reward record), 0xfce300 (stamp rally)
+"Money::SpendLifeCoins" = { at = "main+0x645ee8", word = 0xd00171e8 }                # spends from the single coin word R+0x7416ac; no slot argument
+"Shop::GetShopStock" = { at = "main+0x646864", word = 0xd503237f }                   # (M, entry) not visitor: own record +2; visitor off shared island: guest purchase history 0x608654 (owner id from member table or own id); visitor on shared island: mir...
+"Shop::SetShopStock" = { at = "main+0x646ae8", word = 0xd503237f }                   # (M, entry, n) not visitor or shared island: 0x638414 (own record +2); visitor off shared island: 0x608920 on the guest history
+"Shop::IsWorldPlacedItem" = { at = "main+0x787b80", word = 0xd503237f }              # (item) item category (table 983 +0x3a) == 2 and its object id maps via 0xa58540 to a building whose slot-0x33 row byte +0x40 == 3 (building kits)
+"Item::BuildPlacementTarget" = { at = "main+0x788b50", word = 0xf0016b28 }           # (actor +4 & 0xfff, cell, facing = actor+4>>30, &out): computes the cell a placement would use
+"Item::PlaceKitNextToPlayer" = { at = "main+0x78b740", word = 0xd503237f }           # places a kit building at ONE cell next to the local player (player cell + facing offset); tests it once, no second cell; returns true when placed
+"Shop::StandBuyTransaction" = { at = "main+0x7d27e0", word = 0xd503237f }            # (obj, &entry) host gate, handle check obj+0x58, walks lineup (obj+0x5c, 6-byte rows, count s8 obj+0x96), then 0x7d2704 marks the row bought
+"Item::ResolveItemVariant" = { at = "main+0x9c02e0", word = 0xd503237f }             # item variant from tables (item flag +0x41 bit 3, variant via 0x580268); deterministic, no random
+"Item::ResolveStandEntryItem" = { at = "main+0xa9577c", word = 0x79400008 }          # (&{u16 entry, u8 flag}, out) resolves the stand entry to an item: out +8 = id with old bit 31, +0xc = count
+"Ui::AnyChallengeListed" = { at = "main+0xe52e8c", word = 0x51000408 }               # challenge list worker: any challenge listed (PC tile 0); area = challenge record +0x32
+"Ui::ChallengePaneWorker" = { at = "main+0xe53500", word = 0xd503237f }              # challenge list/pane worker; callers 0xe52e8c, 0xf057c0
+"Ui::ChallengePaneBuilder" = { at = "main+0xe560e0", word = 0xd503237f }             # large challenge pane builder (783 static code reading lines); callers 0xeffac4 0xf02920 0xf03ae8 0xf046a0 0xf05024 0xf0dc60
+"Shop::ShopRowDisplay" = { at = "main+0xe85960", word = 0xd503237f }                 # shop row display; caches sold-out = 0xe88320()==0 at open; calls 0x63e3b8, 0xe86144, 0xe87ec0, 0xe88320
+"Shop::GetShopRowState" = { at = "main+0xe85d70", word = 0x51000408 }                # (entry) shop row state 0 hidden, 1/2 shown; 15 callers; row bit 1 clear: shared island -> 2, host -> 2, visitor -> 0; bit 1 set: visitor -> 0x630a34 mirror bit, host -...
+"Shop::IsShopRowListed" = { at = "main+0xe86494", word = 0xd503237f }                # (entry, want) shop row listed test: state 0xe85d70, 0x64a3f8, visitor mirror test, area gate (0x630fb0 at ret 0xe865b8), shared island, row bit 3, offline-only 0xe8726...
+"Shop::ShopStockLeftCheck" = { at = "main+0xe86770", word = 0xd503237f }             # same stock read as 0xe88320 without the early-out; 0 left -> listed at once
+"Shop::IsOfflineOnlyRow" = { at = "main+0xe87260", word = 0xd503237f }               # (entry) shop row 70 +0x23 bit 2 (not while online); callers 0xe86494 (ret 0xe86674/0xe86678) and 0xe87424 (ret 0xe87628); 49 rows carry it incl. the 21 upgrade rows
+"Shop::ListLockedShopRow" = { at = "main+0xe87424", word = 0xd503237f }              # (entry, want) locked/hint row lister; calls 0xe8683c unlock test, hint ids < 300 -> 0xe87740 (locked row with hint); also called directly by 0xf0fb50
+"Shop::GetShopSoldOutCount" = { at = "main+0xe88320", word = 0xd503237f }            # (e) early-out for item kinds 0x0e/0x0f/0x15 owned bits, then row stock u16 +0x1c (shared island +2) == 0 -> 99, else tail 0x646864
+"Shop::ShopAllowedForRole" = { at = "main+0xe88524", word = 0xd503237f }             # returns 1 only when mask bit 22 and (stage 0x11 or offline or IsHost), else 0: a member gets 0 whatever the mask; callers 0x63d6a0 (building code range) and 0xeff874 (...
+"Shop::CheckBuyCount" = { at = "main+0xe88568", word = 0xd503237f }                  # (slot, entry, flag) buy-count check: pack rows (u16 +10 != 0) read item via 0x63e3b8 and stock via 0xe88320; price 0xe88424(entry,1) vs coins 0x645ee8
+"Shop::BuyShopEntry" = { at = "main+0xe88868", word = 0xd503237f }                   # (w0, entry, count, flag) buy: money check 0xe88568, money -= price, stock = get - count (floor 0) when row stock != 0, bought bit 0x5bdc5c unless visitor, tail 0xe889f...
+"Shop::GrantPurchase" = { at = "main+0xe889f8", word = 0xd503237f }                  # (slot w0, entry w1, count w2, flag w3) gives a purchase by item category (table 983 row +0x3a): 0x0e/0x11/0x12 nothing; 0x0f recipe via 0x2e7240; 0x15 recipe bundle vi...
+"Shop::PlaceKitForEntry" = { at = "main+0xe88ec8", word = 0xd503237f }               # (entry) online and not host -> 1 at once (silent no-op); else 0x787b80 + object id then 0x78b740(object id) and returns its result; callers 0xe889f8 and 0x21f38c only
+"Shop::IsShopEntryExempt" = { at = "main+0xe89134", word = 0xd503237f }              # (entry) true for entries exempt from the visitor lock; 0xe8d428 returns !0xe89134(entry) in range (exempt -> 0, others 1; entry 0 / > 0x7ff still 1)
+"Shop::VisitorShopAccess" = { at = "main+0xe8d428", word = 0xd503237f }              # (0) the visitor way in: mask bit 23, online, not shared island, visitor
+"Shop::StandItemTradeStep" = { at = "main+0xef83c0", word = 0xd503237f }             # item-on-placed-object trade step: calls local apply 0xefb1e0 then, on a member, builds the request via 0xefb380
+"Shop::StandApplyLocal" = { at = "main+0xefb1e0", word = 0xd503237f }                # resolves the item from obj+0x11e (u16 entry + u8 flag) via 0xa957d8 / 0xa95918 and adds it to the bag locally (0x2e4970); the payment was taken while the bag screen wa...
+"Shop::BuildStandTradeRequest" = { at = "main+0xefb380", word = 0xd503237f }         # builds a kind 0x1e request: +0x3bc=0xf0, +0x28c=obj+0x122 (stand creature actor id), +0x28e=obj+0x11e, +0x290=obj+0x120, payment list to rec+0x278 (words) / rec+0x291...
+"Shop::ListScreen110Ctor" = { at = "main+0xf01ec4", word = 0xd503237f }              # class 0x110 ctor (0x110 bytes, vtable 0x3335ae0): list screen, action registration at +0x10
+"Shop::ListScreen111Ctor" = { at = "main+0xf0c628", word = 0xd503237f }              # class 0x111 ctor (0xf0 bytes, vtable 0x3335f60): list screen; +0x38 adds the visitor notice in the shop's other pane
+"Shop::ShopOtherPaneFill" = { at = "main+0xf0c940", word = 0xd503237f }              # shop's other pane: at 0xf0cbe8..0xf0cc04 the same four conditions as the lock add element id 0xb2 (reading: the visitor notice)
+"Shop::ShopScreenCtor" = { at = "main+0xf12c30", word = 0xd503237f }                 # constructor of the shop screen (UI class 0x10f), vtable 0x33361a0; +0x38 open 0xf13040, +0x48 per frame 0xf1498c; takes a shop id
+"Shop::ShopScreenSetup" = { at = "main+0xf12cf0", word = 0xd503237f }                # shop screen +0x10 setup
+"Shop::ShopScreenOpen" = { at = "main+0xf13040", word = 0xd503237f }                 # shop screen virtual +0x38: opens the screen
+"Shop::IsShopEntryLocked" = { at = "main+0xf132c0", word = 0xd503237f }              # (entry) shop lock: bit 22 and (stage 0x11 or offline or IsHost) -> unlocked; else bit 23 and online and not stage 0x11 and IsVisitor -> locked unless 0xe89134(entry) (...
+"Shop::ShopScreenFrame" = { at = "main+0xf1498c", word = 0xd503237f }                # shop screen vtable +0x48: per-frame step
+"Shop::ShopBuyHandler" = { at = "main+0xf154a0", word = 0xd503237f }                 # reads the lock flags at 0xf15dd8 (refuses on a flag 1), then IsVisitor at 0xf15e08 / 0xf15e1c and stage 0x11 at 0xf15e38, before buying
+"Shop::ReportPurchase" = { at = "main+0x1136b64", word = 0x90012ca8 }                # (shop_id, buy_num) purchase report called by the grant
+
+# Photos (existing research notes)
+"Camera::PhotoCameraInvertFlags" = { at = "main+0x85724", word = 0xd503237f }        # photo camera vtable +0x60: handles the invert flags at +9 and +10
+"Player::DisableCharacterInput" = { at = "main+0x8b010", word = 0xd503237f }         # called by EnterPhotoMode to disable character input during photo mode
+"Photo::PhotoCameraUpdate" = { at = "main+0x8e660", word = 0xb940e008 }              # photo camera per-frame update (vtable +0x30); 0x8eaf0 calls the turn 0x8ee4c when state +0xe0 = 0
+"Photo::PhotoCameraTurn" = { at = "main+0x8ee4c", word = 0xd503237f }                # stick -> yaw/pitch: dead zone 0.25; yaw (+0x84) -= x * follow+0xd0 * dt; pitch (+0x80) += y * follow+0xcc * dt (negated in sub-modes 1/2, flag +0x94)
+"Photo::PhotoCameraView" = { at = "main+0x8fd38", word = 0xd503237f }                # photo camera view function (vtable +0x38)
+"Session::HandleRequestUpdatePhotoSlotInfo" = { at = "main+0x552260", word = 0xd503237f } # host: photo slot data (calls 0x9b6620)
+"Session::HandleRequestUpdatePhotoSlotImage" = { at = "main+0x5524a8", word = 0xd503237f } # host: photo slot image (calls 0x9b6e40)
+"Photo::PlacePhoto" = { at = "main+0x9b6e40", word = 0xd503237f }                    # placed-photo entry: checks image key and writes into the stage's m_photoSlotSaveData (R+0x1232b40) via 0x610d70
+"Photo::EnterPhotoMode" = { at = "main+0xfcc54c", word = 0xd503237f }                # (actor +0x53c0) enters photo mode for a PM actor; called from the pause menu 0xfc9588
+"Photo::SdkAlbumEntry" = { at = "main+0x112fe94", word = 0xd503237f }                # SDK album save entry; takes buffer and length, no player/account argument
+
 [globals]
 GameMgr = "main+0x3561710"   # a pointer to the game manager
 EnvMgr = "main+0x35616f8"    # a pointer to the environment manager: the weather manager is at +0x10, the time manager at +0x58
@@ -262,6 +413,30 @@ BodyVtable = "main+0x322ef78"                    # body vtable (final; base 0x32
 MovementComponentVtable = "main+0x3287178"       # vtable of the player movement component (x19 in 0x714628)
 BodyPool = "main+0x3561770"                      # body (mover/collider) pool manager: vtable 0x322f288, 75 bodies of 0xd0 bytes from +0x20, list at +0x92d38 (u16 count +0x92d42, cap +0x92d40)
 MovementComponents = "main+0x356a778"            # pointer to movement components by actor index at +0x58 (8 bytes each, index 0 = the local player)
+
+# Items and drops (existing research notes)
+ItemCategoryTable = "main+0x283b44c"             # item category switch table used by the shop grant (categories 0x0e..0x15)
+HeldItemFeedVtable = "main+0x325a5f8"            # 9 slots: 0/1 0x6678a8 / 0x6678cc stubs, 2 0x597810 validate (returns 0), 3 0x597820 execute, 4..8 0x667850..
+ImportantItemTableFill = "main+0x3484c30"        # data array filled from item row byte +0x40 by 0xa5e9a0
+
+# The bag (inventory) (existing research notes)
+BagCapacityTable = "main+0x280bbe8"              # u8 table [20, 30, 60, 90, 120]: live bag slots by the bag-upgrade abilities 0x3f/0x40/0x41/0x42 (0x42 tested first)
+BagSlotVtable = "main+0x322c1d8"                 # vtable pointer stored at +0 of every bag slot (set by the holder ctor for all 260 slots); never copy it between bags
+BagScreenVtable = "main+0x333ba60"               # vtable of UI class 0x8d (bag and container screen; ctor 0xfed834, size 0x1a8); +0x10 0xfed944 setup, +0x28 0xfedcb8, +0x38 0xfedcbc, +0x48 0xfeee78 per frame, +0x50 0x...
+HeldItemRecord = "main+0x3684310"                # per player, stride 0x18: +8 packed word, +0xc count at pick-up, +0x10 u16 / +0x16 u8 slot/panel kind a cancel returns to, +0x12/+0x17 last source cell, +0x14 u16 count...
+BagTempCopy = "main+0x3684340"                   # per player (stride 0x838) bag temp copy {ptr, count, inline slots}, used while an item is held
+InventoryTempCopyFlag = "main+0x36bbfd8"         # u8 per player: set while an item is held in the bag/container screen (screen works on temp copies); cleared by the commit
+
+# Shop and money (existing research notes)
+ShopItemEventTable = "main+0x283e9d4"            # event ids queued for upgrade shop items (0xea8 x4, 0x107e x5, 0xea7 x4)
+ListScreen110Vtable = "main+0x3335ae0"           # class 0x110 vtable
+ListScreen111Vtable = "main+0x3335f60"           # class 0x111 vtable
+ShopOtherPaneVtable = "main+0x3335f70"           # vtable of a second UI class next to the shop (code 0xf0c718..0xf0f64c) holding the shop's other pane
+ShopScreenVtable = "main+0x33361a0"              # vtable of UI class 0x10f (shop screen): +0x38 0xf13040 opens, +0x48 0xf1498c per frame
+ShopConditionFnTable = "main+0x3484e48"          # pointer to the condition function table (= 0x34c3338), kinds 1..0x17, fn(area, a, b, flag); slot == image base means none
+
+# Photos (existing research notes)
+PhotoCameraVtable = "main+0x322ce40"             # photo camera (mode 3) vtable: +0x30 update 0x8e660, +0x38 view 0x8fd38, +0x60 0x85724 (invert flags +9/+10); object in the camera manager at +0x730, size 0xf0
 
 [fields]
 "GameMgr.stage" = { offset = 0x18, size = 1 }        # the area the player is in (12: Palette Town; 1-10: the story towns)
@@ -443,6 +618,81 @@ MovementComponents = "main+0x356a778"            # pointer to movement component
 "Player.body" = { offset = 0x18a8, size = 8 }                    # pointer to the player's body (pool entry of 0x3561770) [player object]
 "Player.impulse_lock_timer" = { offset = 0x190c, size = 4 }      # float timer: while > 0 impulses are ignored [player object]
 "Player.physics_push_active" = { offset = 0x2431, size = 1 }     # byte: physics/push active (gates impulses) [player object]
+
+# Items and drops (existing research notes)
+"DropEntry.serial" = { offset = 0xa0, size = 4 }                 # serial number of a drop manager entry (entry 0xd0 B) [*(GM+0xb8) lists]
+"DropEntry.index" = { offset = 0xc4, size = 2 }                  # index of the entry [*(GM+0xb8) lists]
+"DropEntry.list" = { offset = 0xc6, size = 1 }                   # which list holds the entry (1 normal, 2 important, 3 fly visual) [*(GM+0xb8) lists]
+"DropEntry.claim" = { offset = 0xc7, size = 1 }                  # claim byte; the walk-over skips online when claim != -1 [*(GM+0xb8) lists]
+"GameMgr.drop_manager" = { offset = 0xb8, size = 8 }             # pointer to the drop manager (lists 1, 2, 3 of 0xd0-B entries)
+"Item.category_like" = { offset = 0x14, size = 2 }               # category-like field [item table row]
+"Item.use_action_id" = { offset = 0x1e, size = 2 }               # u16 action id to play when used [item table row]
+"Item.name_id" = { offset = 0x22, size = 2 }                     # u16 name id (1..3000); corrects the earlier per-category ordinal guess [item table row]
+"Item.kind" = { offset = 0x3a, size = 1 }                        # item kind byte (1 terrain block, 2 parts/decoration, 7 ...) [item table row (table X=0x638, index item & 0x1fff)]
+"ItemRecord.stack_like" = { offset = 0x8, size = 2 }             # u16 with values 10/50/100/2000; looks stack-related [item table record]
+"ItemRecord.category_like" = { offset = 0x14, size = 2 }         # u16 with 205 distinct values; looks like a category [item table record]
+"ItemRecord.name_id" = { offset = 0x22, size = 2 }               # name id 1..3000 into the item name bank [item table record]
+"ItemRecord.kind" = { offset = 0x3a, size = 1 }                  # item kind byte (2, 15, 7, 1, 6, 13, 14, 8, 21, 18, 16 by frequency) [item table (romfs table 983) record]
+"ItemSlot.packed_item" = { offset = 0x8, size = 4 }              # packed item word: bits 0..12 item id (0 = empty), 13..20, 21..25, 26..30 sub-fields, bit 31 flag [any bag/store slot (16-byte records, vtable 0x322c1d8)]
+"ItemSlot.count" = { offset = 0xc, size = 1 }                    # u8 stack count, clamped on copy to the max stack (99) [any bag/store slot]
+"Save.cloud_honey_item_history" = { offset = 0xfd8564, size = 10 } # m_CloudHoneyItemHistory (own R+0x73b1ca, visitor R+0x17184b2)
+"WorldItem.item_id" = { offset = 0x90, size = 2 }                # u16 item id (1..0x11f7 valid, else taken from the object's table row via 0x940480) [WI pool entity]
+
+# The bag (inventory) (existing research notes)
+"BagScreen.player_helper" = { offset = 0x30, size = 8 }          # player helper (0xa6fd58) [bag/container screen object (class 0x8d)]
+"BagScreen.input_manager" = { offset = 0x78, size = 8 }          # input / key-guide manager of the screen; leads to the action list (+8 entries, +0x10 count, +0x18 cap) [bag/container screen]
+"BagScreen.list" = { offset = 0x80, size = 8 }                   # panel list [bag/container screen object]
+"BagScreen.mode" = { offset = 0x146, size = 1 }                  # screen mode byte; +0x147 panel row index [bag/container screen (UI class 0x8d)]
+"BagScreen.container_type" = { offset = 0x148, size = 1 }        # u8 type of the open container (placed storage box = 1); with +0x154 selects the store slice [bag/container screen]
+"BagScreen.container_id" = { offset = 0x154, size = 2 }          # u16 id of the open container [bag/container screen]
+"BagScreen.state" = { offset = 0x160, size = 1 }                 # 1 browsing, 3 holding an item; set by 0xfeec2c [bag/container screen]
+"BagScreen.container_kind" = { offset = 0x168, size = 1 }        # container kind of the screen; 0 = bag only [bag/container screen]
+"BagScreen.cursor_panel_kind" = { offset = 0x169, size = 1 }     # kind of the panel the cursor is on (bag, or the container kind) [bag/container screen]
+"BagScreen.last_action" = { offset = 0x176, size = 2 }           # last action handled by the screen [bag/container screen]
+"BagScreen.scroll_offsets" = { offset = 0x180, size = 16 }       # scroll offsets +0x180..+0x18c; refresh passes +0x180 to the bag panel and +0x188 to a sub-panel [bag/container screen]
+"BagScreen.flags" = { offset = 0x1a0, size = 4 }                 # flags: bit 1 rebuild the key guide, bit 5 commit pending (needed by the commit 0xff3be8) [bag/container screen]
+"InventorySlot.item_word" = { offset = 0x8, size = 4 }           # u32: bits 0..12 item id (0 = empty), 13..20, 21..25, 26..30 packed, bit 31 [slot arrays of the bag/containers]
+"InventorySlot.count" = { offset = 0xc, size = 1 }               # u8 stack count (slot record is 16 bytes, vtable 0x322c1d8 at +0) [slot arrays of the bag/containers]
+"Save.user_bag_table" = { offset = 0x6bee48, size = 20800 }      # S: per-user bag table: 10 entries x 0x830 (+8 128-bit user id, +0x18 130 slots); stage 0x11 uses Save+0xfd85a0; 0x5bcf40 also reads a count at S+0xa3c8 and entries from S+0xa3d0 (size/layout of tha...
+"Save.item_seen_bitset" = { offset = 0xfe85a6, size = 1 }        # item-seen bitset base used on stage 0x11 (bit id/8); a seen-set, not a count
+"Save.bag_holder" = { offset = 0x13d4920, size = 8 }             # bag holder object: ONLINE bag at holder+0x10 (R+0x13d4930), OFFLINE bag at holder+0x830 (R+0x13d5150), 130 slots x 16 B each (0x820)
+"Save.bag_online" = { offset = 0x13d4930, size = 2080 }          # the ONLINE bag: 130 slots x 16 B (u32 item word at +8 of each slot, u8 count at +0xc); used while online / visitor / stage 0x11 or by the second local player
+"Save.bag_offline" = { offset = 0x13d5150, size = 2080 }         # offline (own) bag: 130 slots x 0x10 B
+"Save.bag_use_slot_p1" = { offset = 0x13e0990, size = 2 }        # u16 current-use bag slot for player 1 (holder+0xc070): 0..0x77 bag slot, 0x78..0x81 kind-4 slot, 0xffff none
+"Save.bag_use_slot_p2" = { offset = 0x13e0992, size = 2 }        # u16 current-use bag slot for the local second player (holder+0xc072)
+"Save.bag_common_flags" = { offset = 0x13e0994, size = 1 }       # holder+0xc074 commonFlags (saved in CMNDAT): bit 0 = first-run done, bit 1 = second-player (share) guest bag active
+"Save.bag_mirror" = { offset = 0x17154a8, size = 8320 }          # host's mirror of each member's bag: 4 x 0x820 bytes, mirror[idx] = +0x17154a8 + idx*0x820 (130 slots x 16 B)
+"Save.member_bag_mirror_valid" = { offset = 0x1718428, size = 4 } # u8 per member idx (4 bytes): mirror[idx] valid; set by 0x5bcf40, cleared by 0x5727c0 host side; +0x171842c+idx is a second flag read by 0x6027c0
+"Save.bag_mirror_stored" = { offset = 0x171842c, size = 4 }      # one byte per member idx: 'already stored' flag; cleared at 0x572868 and 0x602acc; read at 0x60280c and 0x602c1c
+"Save.bag_applied_flag" = { offset = 0x1718430, size = 1 }       # set to 1 when a stored bag was applied to the selected bag (join reader 0x572ad0, own restore 0x5b0a60); read by 0x4851dc
+
+# Shop and money (existing research notes)
+"ChallengeShopMgr.entry_item_info" = { offset = 0x5478, size = 16 } # per-entry visitor mirror at CM + e*0x20 + 0x5478: 16 bytes item info; +0x5480 u32 item word bits 0..30, +0x5484 u8 [*(0x3565170) + e*0x20 + 0x5478]
+"ChallengeShopMgr.entry_lineup_slot_word" = { offset = 0x5488, size = 4 } # per-entry visitor mirror at CM + e*0x20 + 0x5488: u32 lineup slot word [*(0x3565170) + e*0x20 + 0x5488]
+"ChallengeShopMgr.entry_lineup_price" = { offset = 0x548c, size = 2 } # per-entry visitor mirror at CM + e*0x20 + 0x548c: u16 lineup price / entry [*(0x3565170) + e*0x20 + 0x548c]
+"ChallengeShopMgr.entry_stock_mirror" = { offset = 0x548e, size = 2 } # per-entry visitor mirror at CM + e*0x20 + 0x548e: u16 stock mirror [*(0x3565170) + e*0x20 + 0x548e]
+"ChallengeShopMgr.entry_condition0_met" = { offset = 0x5490, size = 1 } # per-entry visitor mirror at CM + e*0x20 + 0x5490: u8 condition 0 met [*(0x3565170) + e*0x20 + 0x5490]
+"ChallengeShopMgr.entry_condition1_met" = { offset = 0x5491, size = 1 } # per-entry visitor mirror at CM + e*0x20 + 0x5491: u8 condition 1 met [*(0x3565170) + e*0x20 + 0x5491]
+"ChallengeShopMgr.entry_listed" = { offset = 0x5492, size = 1 }  # per-entry visitor mirror at CM + e*0x20 + 0x5492: bit 0 listed [*(0x3565170) + e*0x20 + 0x5492]
+"ChallengeShopMgr.hint_bitset" = { offset = 0x15478, size = 8 }  # hint bitset by hint id [*(0x3565170) + 0x15478]
+"ChallengeShopMgr.area_open" = { offset = 0x17dd6, size = 320 }  # 32 entries x 10 bytes: +0 s16 first/+2 s16 count and +4 s16 first/+6 s16 count of per-area challenge id lists, +8 u8 open, +9 pad (inferred); open byte of area g at +0x17dde+g*10 [*(0x3565170) + 0x...
+"ChallengeShopMgr.sweep_cursor" = { offset = 0x1860e, size = 2 } # u16 cursor of the host sweep 0x630460 [*(0x3565170) + 0x1860e]
+"ChallengeShopMgr.lineup_day" = { offset = 0x18618, size = 4 }   # u32 lineup day (visitor copy) [*(0x3565170) + 0x18618]
+"Save.guest_purchase_history" = { offset = 0x6ae700, size = 8 }  # guest purchase history: 10 slots of 0x812 B keyed by 16 B user id, one byte per entry at slot*0x812+0x4019+entry
+"Save.shop_purchase_records" = { offset = 0x6ae708, size = 16376 } # per-entry purchase records, 8 bytes each (entry 1..0x7ff) at R+0x6ae708+entry*8: +0 bit0 starts with no stock, bit2 lineup bit; +1 bit1 bought; +2 u8 stock left; +4/+6 u16 period fields
+"Save.shop_lineup_slots" = { offset = 0x6b77c0, size = 180 }     # daily lineup slot words, 12 B each (slots 0..14); lineup prices at R+0x6b77be + slot*12; shared island lineup at R+0xfd84b2
+"Save.shop_lineup_day" = { offset = 0x6b7870, size = 1 }         # u8 lineup day counter incremented by the restock
+"Save.life_coins" = { offset = 0x7416ac, size = 4 }              # u32 Life Coins (CMNDAT data 0x46d080); no per-slot selection
+"Save.cloud_challenge_shop_info" = { offset = 0xf9317c, size = 1024 } # m_CloudChallengeShopInfo; bit 0 per id set by 0x5bd8fc
+"Save.cloud_shop_info_v2" = { offset = 0xf9357c, size = 16384 }  # m_CloudChallengeShopInfoVer2 (purchase record R+0xf9357d inside); own twin R+0x6ae708 + e*8
+"Save.cloud_guest_purchases_daily" = { offset = 0xfd84b0, size = 180 } # m_CloudChallengeShopDailyLocal (+0x586e08 in the Cloud block); not the Cloud twin of the shop buy record
+"ShopScreen.lock_flags" = { offset = 0xb0, size = 8 }            # pointer to one flag per shop entry (0 allowed, 1 locked); count at +0xb8; the entry under check is [screen+0xa8] [shop screen (UI class 0x10f, vtable 0x33361a0)]
+
+# Photos (existing research notes)
+"Player.photo_mode_handle" = { offset = 0x53c0, size = 8 }       # actor field passed to the photo mode entry [a player actor]
+"Save.photo_done_history" = { offset = 0x6fab09, size = 1 }      # m_photoDoneHistory bit 0 at +id for positive ids
+"Save.photo_frame_history" = { offset = 0x6fab89, size = 1 }     # photo frame history bit 0 per id (1..63) (effect 1f)
+"Save.photo_slot_save_data" = { offset = 0x1232b40, size = 8 }   # stage's shared m_photoSlotSaveData (placed photos); size of the table not given
 
 [areas]
 "12" = "Palette Town"

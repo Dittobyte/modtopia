@@ -718,3 +718,373 @@ instruction there, for the hook's `word`.
 | main+0x714024 | 0xd63f0100 | `Movement::ControllerSync` +0x2d8 | verified | ground branch of the controller sync only; not reached in the air (scaling here had no effect on jump distance) |
 | main+0x714094 | 0xf9400268 | `Movement::ControllerSync` +0x348 | verified | air branch: also sets controller+0x20 = GetPosition, no local move vector (read in the code of the air branch) |
 | main+0x714aac | 0x14000003 | `Movement::PlayerMovementUpdate` +0x484 | verified | call of SetMovementStep (new position minus current position becomes the step) (return address of the step writes in a capture) |
+
+
+### Functions: Items and drops
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Item::IsItemEdible` | main+0x3a620 | verified | disassembly |
+| `Contents::ActGiveItemBEA` | main+0x12c734 | verified | instruction read at 0x12c760..0x12c76c and 0x12c7c0/0x12c868 |
+| `Items::GiveRewardListItem` | main+0x3bcbc0 | verified | caller table |
+| `Target::PlacementDescriptorTest` | main+0x3fde94 | verified | read in the code |
+| `Item::PlacementHeightModeGate` | main+0x40e754 | verified | mapped statically |
+| `Item::AdjustPartsRotationFootprint` | main+0x40e984 | verified | read in the code |
+| `Item::NormalizeSelectedCell` | main+0x40eb60 | verified | read in the code |
+| `Script::CmdGiveItem` | main+0x43aadc | verified | cited from an earlier note |
+| `Event::SceneEndRewardItems` | main+0x4b27e0 | verified | read via pseudocode tool; bag-add names likely |
+| `Action::HeldItemActionStep` | main+0x584ae0 | verified | disassembly 0x5853a0..0x585428 |
+| `Action::HeldItemCommandCtor` | main+0x588d20 | verified | disassembly 0x588e44..0x588e58 |
+| `Target::PlacementCommandUpdate` | main+0x589580 | verified | consumer read; registration wrappers 0x59304c / 0x5a5254 |
+| `Target::ValidatePlacement` | main+0x58b100 | verified | static code reading prologue reads arg 9 at FP+96 = entrySP; status 3 is terminal |
+| `Item::ItemToPartsId` | main+0x58cce0 | verified | read in the code |
+| `Target::PartsFootprintQueryCaller` | main+0x58fb38 | verified | call from 0x3fdadc |
+| `Action::HeldItemFeedExecute` | main+0x597820 | verified | disassembly 0x597840..0x597a6c |
+| `Item::IsItemCategory` | main+0x616630 | verified | read in full |
+| `Item::GetItemText` | main+0x6691d0 | verified | item table = +0x10+0x638 of [0x35618f0]; item ids 1..0x11f7 |
+| `Drops::RequestDropItem` | main+0x74f7a0 | likely | used by 0x12c734 for overflow |
+| `Terrain::PlacementValidatorHelper` | main+0x7a2aa0 | likely | call relation |
+| `Drops::ExpandRewardSet` | main+0x7ab320 | verified | static code reading |
+| `Drops::ObtainRoutine` | main+0x9c1df8 | verified | static code reading; many callers incl. 0x12e560 0x136714 0x17f818 0x1b8540 0x1f09bc 0x21d79c 0x21eb58 0x42cd5c 0x42f0fc 0x549d8c 0x54a97c 0x5868c0 0x796228 0x796854 0x7ab320 0x97fe10 |
+| `Item::GetPartsPlacementClass` | main+0x9c2980 | verified | proven in static code reading code |
+| `Item::BuildItemStack` | main+0x9ca7b0 | verified | static code reading |
+| `Item::GetItemNameText` | main+0xa34e1c | verified | name bank at registry +0x10+0x1de0 while table count >= 0x3bd; counted forms embed an icon tag |
+| `Item::GetItemNameGrammar` | main+0xa34edc | verified | read in the code |
+| `Item::GetItemTerrainId` | main+0xa3daa8 | verified | static code reading helpers |
+| `Item::GetItemPartsId` | main+0xa3dadc | verified | static code reading helpers |
+| `Item::GetItemCategory` | main+0xabbd90 | verified | read statically |
+| `Ui::UiItemVectorMerge99` | main+0xefa740 | verified | stacks over 99 count as full and capacity can go negative; the screen using this vector is unknown |
+| `Ui::UiItemVectorCapacity99` | main+0xefb520 | verified | sibling of 0xefa740 |
+
+### Globals: Items and drops
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `ItemCategoryTable` | main+0x283b44c | likely | read |
+| `HeldItemFeedVtable` | main+0x325a5f8 | verified | slot table |
+| `ImportantItemTableFill` | main+0x3484c30 | verified | static read |
+
+### Fields: Items and drops
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `DropEntry.serial` | +0xa0 (4 bytes) | likely | drop manager census |
+| `DropEntry.index` | +0xc4 (2 bytes) | likely | drop manager census |
+| `DropEntry.list` | +0xc6 (1 bytes) | likely | drop manager census |
+| `DropEntry.claim` | +0xc7 (1 bytes) | likely | 0x3fb9e0 path |
+| `GameMgr.drop_manager` | +0xb8 (8 bytes) | verified | used by the pickup and spawn code |
+| `Item.category_like` | +0x14 (2 bytes) | likely | static read |
+| `Item.use_action_id` | +0x1e (2 bytes) | likely | 0x2ed280 |
+| `Item.name_id` | +0x22 (2 bytes) | verified | read by 0x6691d0 |
+| `Item.kind` | +0x3a (1 bytes) | verified | direct verification in 0xa3daa8/0xa3dadc |
+| `ItemRecord.stack_like` | +0x8 (2 bytes) | guess | value histogram only |
+| `ItemRecord.category_like` | +0x14 (2 bytes) | guess | value histogram only |
+| `ItemRecord.name_id` | +0x22 (2 bytes) | verified | corrected by the crafting notes |
+| `ItemRecord.kind` | +0x3a (1 bytes) | verified | distribution counted over all items |
+| `ItemSlot.packed_item` | +0x8 (4 bytes) | verified | copy code reads the fields one by one |
+| `ItemSlot.count` | +0xc (1 bytes) | verified | read in the copy code |
+| `Save.cloud_honey_item_history` | +0xfd8564 (10 bytes) | verified | families study |
+| `WorldItem.item_id` | +0x90 (2 bytes) | verified | 0x93f7c0 / 0x94016c |
+
+### Hook sites: Items and drops
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x8fba0 | 0xaa1503e0 | main+0x8f960 +0x240 | likely | a site inside 0x8f960 (earlier notes listed it as a function; pickup code) (function-start table) |
+| main+0x1aadfc | 0xd503237f |  | verified | pick-up / placement check; messages in text bank 5123: 0x106 (something in the way), 0x107 (an event is happening), 0x12d (another participant's); block at 0x1ab154 runs for a non-visitor (disassembly and text ids) |
+| main+0x2047b4 | 0x7101fcbf |  | verified | (world, index, itemid, itemDescriptor, x, y, z, option, option) -> error code: height > 127 = 1, invalid item/tables = 12, same id+variant can = 9 (read in the validators) |
+| main+0x204a60 | 0xd503237f |  | verified | shared placement validator, 0 = accepted: loops footprint cells requiring 0x203c48 passable or special overlap (read in the validators) |
+| main+0x208960 | 0xd503237f |  | likely | terrain placement world mutation; final shared placement checks (with 0x209c00) (call from 0x58d220; bodies not investigated) |
+| main+0x209c00 | 0xb4001001 |  | guess | final shared placement check / error conversion (second), delegated from 0x204a60 (role guessed from the call site) |
+| main+0x227398 | 0xd503237f |  | verified | case of the reply switch 0x226280 (call at 0x22636c): 0x2e4970(*(PM+0x30), &stack, &res, 1, 1) then, when stored, 0x4628e0(0, &stack, -1, 0, -1, 0, -1) (static code reading; the game's own pattern for giving an item with the message) |
+| main+0x227800 | 0xd00199c8 |  | likely | case of 0x226280 (call at 0x226394): plays player animation vt+0x338(0x34d), adds with 0x2e4ea4 or 0x2e4970 by request flag bit 4, calls 0x4628e0(0, &stack, 0x9a, 0, -1, 1, -1) only when part did not fit (likely the sent-elsewhere variant) (static code reading) |
+| main+0x24e020 | 0xd503237f |  | verified | actor overlap check used by the placement validator (named in the validator) |
+| main+0x2a7c88 | 0xd503237f |  | verified | one of nine functions that read the max-stack row inline instead of calling 0x2a7f0c (entity inventory merge, bag capacity checks, native swap, store insertion) |
+| main+0x2e4970 | 0xd503237f |  | verified | wrapper of 0x2e49c0: w5 = 0, w6 = -1, w7 = 0 (no message, no notice); ret 0x2e499c; ~40 call sites (call-site scan) |
+| main+0x2e49c0 | 0xd503237f |  | verified | (player, stack, &res, w3..w7) the real funnel for an item entering a bag: item = u16[stack+8] & 0x1fff; w7 bit0 = post kind-10 notice 0x135b7c (11 direct callers + wrappers 0x2e4970 / 0x2e4ea4 / 0x2e4ed8) |
+| main+0x2e4ea4 | 0xd503237f |  | verified | (player, stack*, res*, w3, w4) = 0x2e49c0(.., w5 = 1, -1, w7 = 1, 0); the pickup path; returns 1 unless (w4 and res+8 != 0) (static code reading; first-get hints are likely) |
+| main+0x2e4ed8 | 0xd503237f |  | verified | wrapper of 0x2e49c0 with w7 = 1; ret 0x2e4ef4 (call-site scan) |
+| main+0x2e5538 | 0xd503237f |  | guess | (item, 1) run by the host apply 0x21b3e0 on stage 0x11 for the entry's items (+0x60, +0x64, +0x68 ...) (site read; meaning of the function not known) |
+| main+0x2e5fc0 | 0xd503237f |  | likely | item history after a store; may also learn a recipe (id 0x8d) (static code reading) |
+| main+0x2e6ba0 | 0xd503237f |  | verified | stores a stack into the bag chosen by 0x2e70e0 (player index byte player+0x5a39) (callers of 0x2e70e0) |
+| main+0x2e8754 | 0xd503237f |  | likely | bag take (stack): -> 0x2e885c (selects the online or offline bag from *(player+0x5a39)) -> 0x5b5114 which subtracts the count; 20 callers, none in the contents, quest, event-command or talk ranges (read the subtraction in 0x5b5114; caller list) |
+| main+0x2ed280 | 0xd503237f |  | verified | use the held item; refuses while the body is moving (body velocity x*x + z*z >= 0.01) (loads body+0x40/+0x48 and branches to the refuse path) |
+| main+0x58c0b4 | 0xb9000119 | `Target::ValidatePlacement` +0xfb4 | verified | the native nonzero validation error is stored to the error output here, before the compare at 0x58c0f0 (asm 0x58c0b0..0x58c124) |
+| main+0x58c0f0 | 0x71002f3f | `Target::ValidatePlacement` +0xff0 | verified | nonzero-error branch: native compares 11, 3, 1 and goes to 0x58c108 (aux = 0, w0 = 3, epilogue 0x58b700); setting w25 = 1 here makes the failure terminal (success (w25 == 0) branches to 0x58c0d8 before this site) |
+| main+0x58c16c | 0x97f5560d | `Target::ValidatePlacement` +0x106c | verified | the validator's internal facing re-query after a failed validation (can validate a different cell and succeed) (read in the code) |
+| main+0xa34f94 | 0xd503237f |  | verified | (desc_id): description bank (registry +0x1dd8), LINKDATA table 4636..table 4644 (read in the code) |
+
+
+### Functions: The bag (inventory)
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Bag::BagSlotSerialize` | main+0x43ec | verified | 0x43ec..0x44e4 |
+| `Stage::StageLoadBagStep` | main+0xb1c78 | verified | chain |
+| `Bag::GetBagRestoredFlag` | main+0x4851dc | likely | body read and table search |
+| `Session::JoinSyncBagPiece` | main+0x5727c0 | verified | static code reading; capstone 0x570bfc..0x570cec; corrects an earlier note that join sync fills no bag |
+| `Bag::PreSaveCopyMemberBags` | main+0x5af6a0 | verified | static code reading; corrects the 'local player only' reading |
+| `Bag::PreSavePackContainers` | main+0x5afd20 | verified | capstone |
+| `Bag::ClearOnlineBagOnStageLoad` | main+0x5afee0 | verified | only caller is the end of the loader state 4 body 0xb12a0 |
+| `Bag::RecoverFlaggedBagEntry` | main+0x5aff8c | verified | stage loader chain |
+| `Bag::StageLoadBagRecovery` | main+0x5affe0 | verified | called via 0x5aff8c from 0xb1c78 from the loader; branches read |
+| `Bag::BagHolderCtor` | main+0x5b05e0 | verified | read ctor writes at +0, +8, +0xc only |
+| `Bag::BagHolderReset` | main+0x5b08a0 | verified | callers 0x5aee3c and 0x5af508 |
+| `Bag::RestoreOwnStoredBag` | main+0x5b0a60 | verified | only caller is the stage-load recovery 0x5affe0 |
+| `Bag::GameShareGuestBagEnd` | main+0x5b0d60 | verified | single caller in the share machine at 0x1133b64 (state 8) |
+| `Bag::GuestBagStart` | main+0x5b0e00 | verified | 0x5b0e00..0x5b0e58, called at 0x11332a4 |
+| `Bag::GuestBagSource` | main+0x5b0e5c | verified | called at 0x5b0d9c |
+| `Bag::StoreStackInBag` | main+0x5b4520 | verified | called by 0x2e70e0 |
+| `Bag::BagToStorageTransfer` | main+0x5bbe20 | verified | 0x5bbe6c..0x5bc394; caller clears the bag afterwards |
+| `Bag::HostAddItemToMemberCopy` | main+0x5bc67c | verified | calls at 0x222bcc / 0x222c14 |
+| `Bag::GetMemberBagMirror` | main+0x5bc840 | verified | static code reading and static code reading |
+| `Bag::MirrorOpC960` | main+0x5bc960 | likely | callers counted |
+| `Bag::MirrorTake` | main+0x5bcaac | likely | callers counted |
+| `Bag::MirrorTakeFromSlot` | main+0x5bcbe4 | likely | call shape only |
+| `Bag::MirrorOpCE04` | main+0x5bce04 | likely | call shape only |
+| `Bag::FillMemberBagMirrorFromTable` | main+0x5bcf40 | verified | capstone 0x5bcf40..0x5bd140; S count at S+0xa3c8, entries 0x830 B from S+0xa3d0 |
+| `Bag::FindUserHistoryEntry` | main+0x5c23ec | verified | called by the join bag piece |
+| `Bag::ReplacePerUserBag` | main+0x5c2fc0 | likely | named as the table replacer in the notes |
+| `Bag::LoadMemberContainers` | main+0x5c3400 | likely | capstone |
+| `Bag::StoreLeavingMemberBag` | main+0x6027c0 | verified | capstone 0x535e00..0x535e54 |
+| `Bag::CountBagItemsByPredicate` | main+0x6161e0 | verified | read |
+| `Bag::IsTransferAllAvailable` | main+0xa8e284 | verified | read statically |
+| `Bag::GetInventoryArray` | main+0xe6dc2c | verified | read statically |
+| `Bag::CommitTempBagToLive` | main+0xe707c0 | verified | write traps caught it on placement and screen close |
+| `Bag::TransferSpecialBagSlots` | main+0xe8db80 | verified | read in the code |
+| `Bag::GetScreenPanel` | main+0xfed634 | verified | read statically |
+| `Bag::BagScreenCtor` | main+0xfed834 | verified | static read |
+| `Bag::BagScreenSetState` | main+0xfeec2c | verified | read statically |
+| `Bag::BagScreenFrame` | main+0xfeee78 | verified | read statically; also runs for container screens |
+| `Bag::BagScreenRegisterActions` | main+0xfef76c | verified | read statically |
+| `Bag::RefreshBagScreenPanels` | main+0xff12e8 | verified | calling it from a per-frame hook showed a new order the same frame |
+| `Bag::CommitBagScreenEdits` | main+0xff3be8 | verified | stack seen: 0xff3cc0 <- 0xff37d8 <- 0xff4968 <- 0xff9014 |
+| `Bag::CanMergeStacks` | main+0xff41cc | verified | read statically |
+
+### Globals: The bag (inventory)
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `BagCapacityTable` | main+0x280bbe8 | verified | bytes 14 1e 3c 5a 78 read; tests in 0x5bc8c8 and the join writer |
+| `BagSlotVtable` | main+0x322c1d8 | verified | read in the holder ctor |
+| `BagScreenVtable` | main+0x333ba60 | verified | the object holds vtable+0x10 = 0x333ba70 to recognise it; same object for the container screen |
+| `HeldItemRecord` | main+0x3684310 | verified | box slots index the whole slice (20*page+cell); kinds: bag 0, nested bag 4, box 1 |
+| `BagTempCopy` | main+0x3684340 | verified | seen in a live run |
+| `InventoryTempCopyFlag` | main+0x36bbfd8 | verified | seen in a live run; sorting is only safe when it is 0 |
+
+### Fields: The bag (inventory)
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `BagScreen.player_helper` | +0x30 (8 bytes) | verified | static read |
+| `BagScreen.input_manager` | +0x78 (8 bytes) | verified | read statically |
+| `BagScreen.list` | +0x80 (8 bytes) | verified | static read |
+| `BagScreen.mode` | +0x146 (1 bytes) | verified | read statically |
+| `BagScreen.container_type` | +0x148 (1 bytes) | verified | used by 0x2ee4bc / 0x5b1c84 |
+| `BagScreen.container_id` | +0x154 (2 bytes) | verified | read statically |
+| `BagScreen.state` | +0x160 (1 bytes) | verified | read statically |
+| `BagScreen.container_kind` | +0x168 (1 bytes) | verified | read statically |
+| `BagScreen.cursor_panel_kind` | +0x169 (1 bytes) | verified | read statically |
+| `BagScreen.last_action` | +0x176 (2 bytes) | verified | read statically |
+| `BagScreen.scroll_offsets` | +0x180 (16 bytes) | verified | read in the refresh 0xff12e8 |
+| `BagScreen.flags` | +0x1a0 (4 bytes) | verified | read statically |
+| `InventorySlot.item_word` | +0x8 (4 bytes) | verified | probe diffs |
+| `InventorySlot.count` | +0xc (1 bytes) | verified | probe diffs |
+| `Save.user_bag_table` | +0x6bee48 (20800 bytes) | verified | 0x5bcf40 and 0x5af6a0 bodies |
+| `Save.item_seen_bitset` | +0xfe85a6 (1 bytes) | likely | set by the mirror add on stage 0x11 |
+| `Save.bag_holder` | +0x13d4920 (8 bytes) | verified | serializer and selector reads |
+| `Save.bag_online` | +0x13d4930 (2080 bytes) | verified | selector reads |
+| `Save.bag_offline` | +0x13d5150 (2080 bytes) | verified | selected when not a Link Play visitor / not player 2 / not stage 0x11 |
+| `Save.bag_use_slot_p1` | +0x13e0990 (2 bytes) | verified | writer scan |
+| `Save.bag_use_slot_p2` | +0x13e0992 (2 bytes) | verified | read |
+| `Save.bag_common_flags` | +0x13e0994 (1 bytes) | verified | three bit-1 writers plus the serializer |
+| `Save.bag_mirror` | +0x17154a8 (8320 bytes) | verified | loops in the join writer and the mirror ops |
+| `Save.member_bag_mirror_valid` | +0x1718428 (4 bytes) | verified | setter 0x5bcf40, readers 0x5af6a0 and 0x6027c0 |
+| `Save.bag_mirror_stored` | +0x171842c (4 bytes) | verified | read |
+| `Save.bag_applied_flag` | +0x1718430 (1 bytes) | verified | writers read |
+
+### Hook sites: The bag (inventory)
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0xb6ed4 | 0x9413e6df |  | verified | forced full transition resets the live holder here (0xb6ed4) |
+| main+0x21dc00 | 0xd503237f |  | likely | host request handler (record coords at +0x258, placed object found with 0x538f60, recipe check 0x2ee4bc kind 0x16/0x17): reads 130 (u32 item, u8 count) from the request into sp+0x25a0 (0x21dd8c..0x21ddf4), consumes the recipe items, copies the 130 slots into the mirror (0x21e5e8..0x21e618) and replies with all slots (+0x3bc = 0xf2, 0x21e52c..0x21e584) sent with 0x1ad7854 to rec+0x3b0 (capstone 0x21dc00..0x21e618;... |
+| main+0x21eb58 | 0xd503237f |  | likely | host request handler taking items out of the member mirror; refuses on a short slot; also calls 0x9c1df8 (read) |
+| main+0x22a118 | 0xb4000660 | main+0x22a0e0 +0x38 | verified | cbz x0 (word 0xb4000660) after bl 0x2ecc04 in the kind 0x19 (container release) refusal: rewrites the bag from the record's counted object +0x3b0; on ok it returns at once; null path 0x22a1e4 (read from the image) |
+| main+0x2e70e0 | 0xd503237f |  | verified | second bag selector with the same rule as 0x2ecc04 (static read; same online/offline decision) |
+| main+0x2e8dc4 | 0xd503237f |  | verified | live count path; capacity from 0x113f10(id,0xff) even for player 2 (0x2e8dc4..0x2e8e68) |
+| main+0x2ec198 | 0xd503237f |  | verified | (player, w1 0..9) sets the current-use slot to 0x78+w1, else 0xffff (writer scan) |
+| main+0x2ec218 | 0x39402828 |  | verified | (player, rec +4 index, +0xb kind-4 flag) sets the current-use slot (writer scan) |
+| main+0x2ec2ec | 0xd503237f |  | verified | (H, slot) selected-item index: H+0xc072 for the guest (0x168e4), H+0xc070 otherwise; 0xffff = unset (0x2ec310..0x2ec424) |
+| main+0x2ecc04 | 0xd503237f |  | verified | bag selector used by every refusal path that rewrites the whole bag: cbz x0 (null = quiet return) then copies a 130-slot item list into the bag; exactly seven bl sites in the reply code (scan of every bl 0x2ecc04 in the static code reading) |
+| main+0x2eccc0 | 0x941b32cc | main+0x2ecc04 +0xbc | verified | bl 0x9b97f0; bl 0x376c4; tbnz: the town-type answer is overwritten by IsVisitor before use (dead test); 66 bag selectors share the shape (verified at this site, other selectors by listing shape) |
+| main+0x4851e0 | 0x52908609 |  | likely | getter of Save+0x1718430 (joiner's bag was taken from S) (scan) |
+| main+0x5b0084 | 0x36080308 | `Bag::StageLoadBagRecovery` +0xa4 | verified | narrow branch that selects the flagged-bag recovery path (exit at 0x5b00e4) (tbz on the holder bit) |
+| main+0x5b00a0 | 0x9400036f | `Bag::StageLoadBagRecovery` +0xc0 | verified | with T=0 and bit 1 set: runs the guest-bag-to-storage transfer on the online bag, then clears the bag and the bit in memory (0x5b0070..0x5b00e0) |
+| main+0x11332a4 | 0x97d1f6d7 | `Session::GameShareState4` +0x30 | verified | GameShare state 4 calls GuestBagStart 0x5b0e00(H) before runtime data seeding (0x5bb4e0) and creating player 2 (0x113329c..0x11332d0) |
+| main+0x1133b64 | 0x97d1f47f | `Session::GameShareState8` +0x154 | verified | GameShare state 8 calls the in-memory bag transfer/reset 0x5b0d60(H) (0x1133b64 -> 0x5b0d60) |
+
+
+### Functions: Shop and money
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Shop::ApplyShopRecord` | main+0x57dda0 | verified | static code reading |
+| `Shop::GetShopLineupBit` | main+0x5bdb4c | verified | read at 0x5bdb4c |
+| `Shop::IsShopBoughtBit` | main+0x5bdbc8 | verified | reader named in the purchase record layout |
+| `Shop::WriteShopEntry` | main+0x5bdc5c | verified | read statically |
+| `Shop::RefillShopRecord` | main+0x5bdcd4 | verified | read in the static code reading code |
+| `Save::RebaseCloudShopStock` | main+0x608060 | verified | pseudocode read |
+| `Shop::GuestHistoryGet` | main+0x608654 | verified | static code reading |
+| `Shop::GuestHistorySet` | main+0x608920 | verified | static code reading |
+| `Shop::RefreshAreaRecords` | main+0x62f62c | verified | static code reading |
+| `Shop::LoadOpenAreaBytes` | main+0x62f7e0 | verified | static code reading: only writer of that array |
+| `Shop::ShopHostSweep` | main+0x630460 | verified | static code reading; called from 0x631020 on every CM update |
+| `Shop::ShopMirrorListedBit` | main+0x630a34 | verified | called by the row-state function for bit-1 rows on a visitor |
+| `Shop::IsShopEntryListed` | main+0x630a60 | verified | static code reading |
+| `Shop::ShopConditionMet` | main+0x630c24 | verified | static code reading |
+| `Shop::IsAreaOpen` | main+0x630fb0 | verified | static code reading code and listing; byte writer only 0x62f7e0 |
+| `Shop::ShopRestock` | main+0x632380 | verified | read (rest not walked) |
+| `Shop::BuildShopRecord` | main+0x637988 | verified | static code reading of the builder; rows with area outside 1..31 stop after item info |
+| `Shop::FillItemInfo` | main+0x637fb4 | guess | call only |
+| `Shop::EvalShopCondition` | main+0x6382e0 | verified | static code reading |
+| `Shop::SetShopStockMirror` | main+0x638414 | verified | static code reading |
+| `Shop::GetShopRowItem` | main+0x63e3b8 | verified | listing |
+| `Money::SetCoins` | main+0x645ebc | verified | read in the code; callers |
+| `Money::SpendLifeCoins` | main+0x645ee8 | verified | 0x645ebc..0x645f00 |
+| `Shop::GetShopStock` | main+0x646864 | verified | asm |
+| `Shop::SetShopStock` | main+0x646ae8 | verified | asm |
+| `Shop::IsWorldPlacedItem` | main+0x787b80 | verified | callers 0xe889f8, 0xe88ec8, 0xe8907c, 0xe89134 |
+| `Item::BuildPlacementTarget` | main+0x788b50 | likely | called by 0x78b740 with those arguments |
+| `Item::PlaceKitNextToPlayer` | main+0x78b740 | verified | static read: cell from 0x84f64, 0x788b50 builds the target, 0x2041bc tests it once, only a 0 result reaches the placement 0x12f334 |
+| `Shop::StandBuyTransaction` | main+0x7d27e0 | verified | static code reading code read |
+| `Item::ResolveItemVariant` | main+0x9c02e0 | verified | static code reading |
+| `Item::ResolveStandEntryItem` | main+0xa9577c | verified | static code reading code read |
+| `Ui::AnyChallengeListed` | main+0xe52e8c | verified | call sites of 0x630fb0 |
+| `Ui::ChallengePaneWorker` | main+0xe53500 | verified | call sites |
+| `Ui::ChallengePaneBuilder` | main+0xe560e0 | verified | call sites |
+| `Shop::ShopRowDisplay` | main+0xe85960 | verified | listing |
+| `Shop::GetShopRowState` | main+0xe85d70 | verified | listing |
+| `Shop::IsShopRowListed` | main+0xe86494 | verified | static code reading function read in order |
+| `Shop::ShopStockLeftCheck` | main+0xe86770 | verified | listing |
+| `Shop::IsOfflineOnlyRow` | main+0xe87260 | verified | data + listing |
+| `Shop::ListLockedShopRow` | main+0xe87424 | verified | listing |
+| `Shop::GetShopSoldOutCount` | main+0xe88320 | verified | listing |
+| `Shop::ShopAllowedForRole` | main+0xe88524 | verified | capstone 0xe88528..0xe8855c |
+| `Shop::CheckBuyCount` | main+0xe88568 | verified | static code reading |
+| `Shop::BuyShopEntry` | main+0xe88868 | verified | static code reading |
+| `Shop::GrantPurchase` | main+0xe889f8 | verified | static code reading |
+| `Shop::PlaceKitForEntry` | main+0xe88ec8 | verified | listing |
+| `Shop::IsShopEntryExempt` | main+0xe89134 | verified | capstone, later census read |
+| `Shop::VisitorShopAccess` | main+0xe8d428 | verified | static code reading |
+| `Shop::StandItemTradeStep` | main+0xef83c0 | verified | static code reading code read |
+| `Shop::StandApplyLocal` | main+0xefb1e0 | verified | static code reading code read |
+| `Shop::BuildStandTradeRequest` | main+0xefb380 | verified | static code reading code read |
+| `Shop::ListScreen110Ctor` | main+0xf01ec4 | verified | class table |
+| `Shop::ListScreen111Ctor` | main+0xf0c628 | verified | class table |
+| `Shop::ShopOtherPaneFill` | main+0xf0c940 | likely | read statically |
+| `Shop::ShopScreenCtor` | main+0xf12c30 | verified | read statically |
+| `Shop::ShopScreenSetup` | main+0xf12cf0 | verified | class slot notes |
+| `Shop::ShopScreenOpen` | main+0xf13040 | verified | vtable |
+| `Shop::IsShopEntryLocked` | main+0xf132c0 | verified | capstone 0xf132f0..0xf13368 (0xf1330c..0xf13364) |
+| `Shop::ShopScreenFrame` | main+0xf1498c | verified | vtable read |
+| `Shop::ShopBuyHandler` | main+0xf154a0 | verified | read statically |
+| `Shop::ReportPurchase` | main+0x1136b64 | likely | read |
+
+### Globals: Shop and money
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `ShopItemEventTable` | main+0x283e9d4 | likely | read |
+| `ListScreen110Vtable` | main+0x3335ae0 | verified | class table |
+| `ListScreen111Vtable` | main+0x3335f60 | verified | class table |
+| `ShopOtherPaneVtable` | main+0x3335f70 | verified | read statically |
+| `ShopScreenVtable` | main+0x33361a0 | verified | read statically |
+| `ShopConditionFnTable` | main+0x3484e48 | verified | read in 0x6382e0 / 0x630c24 |
+
+### Fields: Shop and money
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `ChallengeShopMgr.entry_item_info` | +0x5478 (16 bytes) | verified | 0x57dda0 writes, 0x637988 reads |
+| `ChallengeShopMgr.entry_lineup_slot_word` | +0x5488 (4 bytes) | verified | 0x57dda0 writes, 0x637988 reads |
+| `ChallengeShopMgr.entry_lineup_price` | +0x548c (2 bytes) | verified | 0x57dda0 writes, 0x637988 reads |
+| `ChallengeShopMgr.entry_stock_mirror` | +0x548e (2 bytes) | verified | 0x57dda0 writes, 0x637988 reads |
+| `ChallengeShopMgr.entry_condition0_met` | +0x5490 (1 bytes) | verified | 0x57dda0 writes, 0x637988 reads |
+| `ChallengeShopMgr.entry_condition1_met` | +0x5491 (1 bytes) | verified | 0x57dda0 writes, 0x637988 reads |
+| `ChallengeShopMgr.entry_listed` | +0x5492 (1 bytes) | verified | 0x57dda0 writes, 0x637988 reads |
+| `ChallengeShopMgr.hint_bitset` | +0x15478 (8 bytes) | verified | 0x57dda0 |
+| `ChallengeShopMgr.area_open` | +0x17dd6 (320 bytes) | verified | offsets 0x7dd6..0x7dde stride 10 in the static code reading |
+| `ChallengeShopMgr.sweep_cursor` | +0x1860e (2 bytes) | verified | 0x630460 |
+| `ChallengeShopMgr.lineup_day` | +0x18618 (4 bytes) | verified | 0x57dda0 |
+| `Save.guest_purchase_history` | +0x6ae700 (8 bytes) | verified | 0x608654 / 0x608920 |
+| `Save.shop_purchase_records` | +0x6ae708 (16376 bytes) | verified | readers 0x5bdb4c, 0x5bdc5c, 0x5bdcd4 |
+| `Save.shop_lineup_slots` | +0x6b77c0 (180 bytes) | verified | record builder / restock |
+| `Save.shop_lineup_day` | +0x6b7870 (1 bytes) | verified | 0x632380 |
+| `Save.life_coins` | +0x7416ac (4 bytes) | verified | 0x645ebc/0x645ee8 and inline in 0x637480 |
+| `Save.cloud_challenge_shop_info` | +0xf9317c (1024 bytes) | verified | 0x570bfc, 0x5bd8fc |
+| `Save.cloud_shop_info_v2` | +0xf9357c (16384 bytes) | verified | kind 8 reader |
+| `Save.cloud_guest_purchases_daily` | +0xfd84b0 (180 bytes) | verified | families study correction |
+| `ShopScreen.lock_flags` | +0xb0 (8 bytes) | verified | written by 0xf132c0, read by the buy handler |
+
+### Hook sites: Shop and money
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x21f38c | 0xd503237f |  | likely | host-side handler (vtable slot) of a visitor buy request, only on stage 0x11: checks entry 1..0x7fe, count, stock, allowed item 0xe89134, takes price (0x5bc67c), calls 0xe88ec8, then price (0x6438c0), stock (0x646ae8), bought bit; returns 1 (listing) |
+| main+0x223760 | 0xd503237f |  | verified | host handler of kind 0x1e: balance request bag + payment == mirror + bought item (multiset by full u32 word), entry/handle/lineup checks, then 0x7d27e0 clears the stock; fail replies bag + 0xf2 (static code reading code read) |
+| main+0x630fc8 | 0x97e819bf | `Shop::IsAreaOpen` +0x18 | verified | bl to the visitor getter; at 0x630fcc `sub w9, w20, #1` follows, then the visitor answer is ANDed (instruction words checked) |
+| main+0x630fcc | 0x51000689 | `Shop::IsAreaOpen` +0x1c | verified | area-1 compare; the visitor/host answer is selected right after this (instruction word 0x51000689) |
+| main+0x63e450 | 0x360001c0 | `Shop::GetShopRowItem` +0x98 | verified | visitor test in the row item getter: visitor reads mirror item CM+entry*0x20+0x5480 & 0x1fff (tbz at that address) |
+| main+0x648a9c | 0xd503237f |  | verified | row unlock test: starts with row +0x1e entitlement via 0x1154a0, then 0x64aa20 -> 0x630c24 (listing) |
+| main+0x78b8e0 | 0x14000002 | `Item::PlaceKitNextToPlayer` +0x1a0 | verified | instruction after the call to 0x12f334; w0 = whether the block was written (discarded by the function) (instruction after bl) |
+| main+0xe85e0c | 0x36000240 | `Shop::GetShopRowState` +0x9c | verified | visitor test branch (bit-1-clear rows): host takes 2, visitor falls to hidden (tbz at that address) |
+| main+0xe85e2c | 0x360001c0 | `Shop::GetShopRowState` +0xbc | verified | visitor test branch (bit-1-set rows): visitor reads mirror bit via 0x630a34, host reads own record (tbz at that address) |
+| main+0xe86520 | 0x360000a0 | `Shop::IsShopRowListed` +0x8c | verified | visitor test: a visitor also needs mirror bit 0x630a34; host skips it (tbz at that address) |
+| main+0xe889ac | 0x37000060 | `Shop::BuyShopEntry` +0x144 | verified | tbnz on IsVisitor (bl 0x376c4 at 0xe889a8, word 37000060): a visitor skips the purchase record 0x5bdc5c at 0xe889b4 (record bit 1 of byte +5 at Save+0x6ae709+id*8, CMNDAT), so a member's buy records nothing (capstone 0xe88990..0xe889b8, 0xf15df0..0xf15e40; 0xf15e08 / 0xf15e1c differ only on stage 0x11) |
+| main+0xf1330c | 0x97c6a1ac | `Shop::IsShopEntryLocked` +0x4c | verified | mask bit 22 set and (stage 0x11, or offline, or host) -> the entry's flag is 0 at once (read statically) |
+| main+0xf13330 | 0x97c6a1ac | `Shop::IsShopEntryLocked` +0x70 | verified | bit 23 visitor lock: mask bit 23 and IsOnline (0x207b0) and not stage 0x11 and IsVisitor (0x376c4) -> flag 0 only if CanVisitorBuyEntry says yes, else flag 1 (read statically to 0xf13364) |
+| main+0xf15e08 | 0x97c4862f |  | verified | shop buy handler: visitor on shared island sends the buy to the host, otherwise 0xe88868 runs locally (listing) |
+
+
+### Functions: Photos
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Camera::PhotoCameraInvertFlags` | main+0x85724 | verified | vtable dump of 0x322ce40 |
+| `Player::DisableCharacterInput` | main+0x8b010 | likely | called from 0x259bc0 |
+| `Photo::PhotoCameraUpdate` | main+0x8e660 | verified | vtable dump |
+| `Photo::PhotoCameraTurn` | main+0x8ee4c | verified | stick x is loaded at 0x8eeec into s10, stick y at 0x8f1e0 into s0 |
+| `Photo::PhotoCameraView` | main+0x8fd38 | verified | vtable dump |
+| `Session::HandleRequestUpdatePhotoSlotInfo` | main+0x552260 | verified | read the static code reading |
+| `Session::HandleRequestUpdatePhotoSlotImage` | main+0x5524a8 | verified | read the static code reading |
+| `Photo::PlacePhoto` | main+0x9b6e40 | verified | 0x9b6f40..0x9b6f78 |
+| `Photo::EnterPhotoMode` | main+0xfcc54c | verified | 0xfcc5bc..0xfcc5ec |
+| `Photo::SdkAlbumEntry` | main+0x112fe94 | verified | 0x112fea4..0x112febc |
+
+### Globals: Photos
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `PhotoCameraVtable` | main+0x322ce40 | verified | vtable dump |
+
+### Fields: Photos
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Player.photo_mode_handle` | +0x53c0 (8 bytes) | likely | 0xfcc54c argument |
+| `Save.photo_done_history` | +0x6fab09 (1 bytes) | verified | 0x258400 |
+| `Save.photo_frame_history` | +0x6fab89 (1 bytes) | verified | effect 1f inline |
+| `Save.photo_slot_save_data` | +0x1232b40 (8 bytes) | likely | written via 0x610d70 |
+
+### Hook sites: Photos
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x8eaf0 | 0x940000d7 |  | verified | calls the photo turn 0x8ee4c when the photo camera state +0xe0 = 0 (called from the update path) |
+| main+0x8eeec | 0xbd42794a | `Photo::PhotoCameraTurn` +0xa0 | verified | stick x lands in s10 here (photo turn) (load of the stick x in the photo turn) |
+| main+0x8f1e0 | 0xbd427d20 | `Photo::PhotoCameraTurn` +0x394 | verified | stick y lands in s0 here (photo turn) (load of the stick y in the photo turn) |
+| main+0x2582a4 | 0xd503237f |  | likely | second call site of EnterPhotoMode (0x259bc0) (caller of 0x259bc0) |
+| main+0x258400 | 0xd503237f |  | verified | writes m_photoDoneHistory bit 0 at R+0x6fab09+id for positive ids with no owner selection (0x258458..0x258504) |
+| main+0x259bc0 | 0xd503237f |  | likely | sets player flow state 7 and camera mode 3; 0x8b010 disables character input; callers 0xfcc54c (main menu choice) and 0x2582a4 (flow read statically, callers listed) |
+| main+0x25a4a0 | 0xd503237f |  | likely | returns the camera to mode 0, or mode 4 when the indoor flag is set (read in the code) |
