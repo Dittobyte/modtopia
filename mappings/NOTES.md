@@ -3570,3 +3570,703 @@ instruction there, for the hook's `word`.
 | main+0x4ae7e8 | 0x940b4132 | `Script::ScriptCallback195SetTalkArmed` +0x15c | verified | bl IsCloudIslandStage inside callback 195 gating the dirty mark after the off-Cloud store (return site 0x4ae7ec); 0x4ae804 gates the delta bit 40 (read in the callback pseudocode) |
 | main+0x4d35cc | 0x940aadb9 | main+0x4d3368 +0x264 | likely | talk condition 81: Cloud does not refuse a non-host online player; Palette-type town and story refuse (town-vs-story site table) |
 | main+0x4d6544 | 0x39406108 |  | likely | talk condition 126: Cloud visitor gets a house comparison that story/town visitors are refused; needs Cloud NPC records R+0xadcdf8 (town-vs-story site table) |
+
+
+### Functions: Quests, requests and story
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Quest::StageStartRerunEffects` | main+0xb4b60 | verified | questfx rows 523 B1/B2 and 234 B0 match the charas it tests (0xa9 = 169, 0x79 = 121); unlocks QL+0x210 before the calls |
+| `Stage::HasMaskBit18` | main+0xbb92c | verified | gate of the habitat-count step |
+| `Story::StartStoryLine` | main+0x10aaa8 | verified | read in the static code reading code |
+| `Story::ListStoryNodesAtStep` | main+0x10ade0 | verified | REA static code reading read |
+| `Story::StoryResetStepBits` | main+0x10b1a0 | verified | body read |
+| `Quest::EventBusTriggerMatch` | main+0x10b960 | verified | static code reading |
+| `Story::StoryBusGate` | main+0x10bc94 | verified | body read |
+| `Story::StepActionAbility` | main+0x10c0d0 | verified | read in the code |
+| `Story::StepActionAbilityByTier` | main+0x10c33c | verified | read in the static code reading code and the tier id bytes in the image (66 67 68 69) |
+| `Story::StoryBusSceneEnded` | main+0x10d260 | verified | body read |
+| `Story::QuestClosedTrigger` | main+0x10d3a0 | verified | calls 0x1135c0, 0x113740, 0x10b960, 0x10db38, 0x10dca0 |
+| `Story::StoryQueuePrerequisites` | main+0x10d7c0 | likely | call graph |
+| `Story::IsStorySafeMoment` | main+0x10f0c8 | verified | listing |
+| `Player::PlayerAreaBoxCheck` | main+0x1133f4 | likely | listing |
+| `Story::GetStoryLevel` | main+0x1135c0 | verified | read in the code |
+| `Resident::CanBindUniqueRequest` | main+0x11435c | verified | listing and static code reading agree |
+| `Ability::IsAbility92AndNoFlag2` | main+0x1145ac | verified | read |
+| `Story::GetStageStateBit` | main+0x114c1c | verified | callers include the PC object methods; writers are 0x12e1d0 and 0x44a724 |
+| `Quest::CheckQuestPrereqRowB` | main+0x114cbc | verified | read in the code |
+| `Quest::GetQuestPrerequisite` | main+0x114e40 | verified | read in the code |
+| `Quest::CheckQuestPrereqRow` | main+0x115168 | verified | read in the code; feature it serves not identified |
+| `Quest::FlagRequestWaitQuests` | main+0x11598c | verified | read in the code; called by the mission list builder 0xfaa240 |
+| `Quest::PlaceNpcActor` | main+0x1182d8 | verified | effect handlers read |
+| `Story::MarkStoryMissionUiForScene` | main+0x1188c0 | verified | body read; strb scan: only 0x118be0 and this write the state |
+| `Quest::MissionRowReached` | main+0x118b04 | verified | read in the static code reading code |
+| `Quest::SetStoryQuestUiStateOnClose` | main+0x118be0 | verified | static code reading |
+| `Quest::InitQuestList` | main+0x118d44 | verified | only writer of the global; cleared by 0x119010 |
+| `Quest::TeardownQuestList` | main+0x119010 | verified | writer of the global |
+| `Quest::ClearQuestLists` | main+0x11933c | verified | static code reading |
+| `Quest::RebuildQuestListsForStage` | main+0x119640 | verified | call list read; gate: GM != 0, GM+0x8c bit0, 0x538750() == 0, not (GM+0x98 != 0 and PM+0x30 vt+0x148); does NOT itself call 0x119920/0x119f60 (the stage start 0xb2920 does) |
+| `Quest::CheckQuestConditions` | main+0x119920 | verified | read the static code reading; called from 0xba71c and 0xb2b68; DLC ids also gated by 0x3561790 and 0x11d338 |
+| `Quest::QuestListCStep` | main+0x119f60 | verified | static code reading |
+| `Quest::GrantAbilitiesAtStageStart` | main+0x11a100 | verified | listed among the seven writers |
+| `Quest::RepostCompletedQuestRequests` | main+0x11a2c0 | verified | capstone 0x11a2c0..0x11a540 |
+| `Quest::GrantAbilitiesOfClosedQuest` | main+0x11a800 | verified | map built from table 949 +0 by 0xa45c70; read by 0xa58c00 |
+| `Quest::QuestRequestOfId` | main+0x11a920 | verified | listing |
+| `Quest::GetQuestRow` | main+0x11ac38 | verified | read in the code; stage byte read from the row |
+| `Quest::ArePrerequisitesDone` | main+0x11af60 | verified | read in the code |
+| `Quest::QuestEffectSwitch` | main+0x11b214 | verified | table bytes vs branch targets |
+| `Quest::QuestPump` | main+0x11b600 | verified | static code reading; never reads the state for A |
+| `Quest::RemoveFromUShortList` | main+0x11b800 | likely | call shape |
+| `Quest::QuestRowStartKind` | main+0x11b938 | verified | read by the C step |
+| `Quest::StartQuest` | main+0x11bc60 | verified | static code reading |
+| `Quest::CompleteQuest` | main+0x11bd3c | verified | read the static code reading |
+| `Quest::RemoveFromListA` | main+0x11be60 | likely | call shape |
+| `Quest::SetQuestStateAndClose` | main+0x11bf9c | verified | callers: the pump B step and effect 0x15; read in the static code reading code |
+| `Quest::RunQuestEffectSet` | main+0x11c0a4 | verified | read in the static code reading code |
+| `Quest::UnlockFollowUpQuests` | main+0x11c220 | verified | static code reading (earlier note said list A: wrong) |
+| `Quest::CancelQuestContent` | main+0x11c3a0 | verified | read in the static code reading code; safe with no armed entry |
+| `Contents::ArmContent` | main+0x11c4a0 | verified | static code reading; callers 0x11bd3c, 0x11a2c0, 0xb2d20 |
+| `Contents::CancelContent` | main+0x11ca60 | verified | static code reading |
+| `Quest::RemoveFromListD` | main+0x11cb80 | likely | call shape |
+| `Quest::QuestConditionDispatch` | main+0x11ccb8 | verified | jump table bytes and disassembly |
+| `Quest::QuestGoalFromEvent` | main+0x11d4a0 | verified | callers 0x11d920, 0x11da64, 0x11dae0, 0x11db5c |
+| `Quest::MatchEventArgs` | main+0x11d748 | verified | read in the code |
+| `Quest::RaiseEventType0xd` | main+0x11da64 | verified | read in the code; caller body not read |
+| `Quest::RaiseEventType0x12` | main+0x11dae0 | verified | read in the code; caller body not read |
+| `Quest::RaiseEventType0x1c` | main+0x11db5c | verified | read in the code; caller body not read |
+| `Quest::ReadQuestCondition` | main+0x11e1bc | verified | read in the code |
+| `Quest::ReadEffectCommand` | main+0x11e520 | verified | readers' bodies and the id ranges read |
+| `Quest::DlcQuestSlot` | main+0x11e884 | verified | read in the code |
+| `Quest::ReadQuestCondition_11e89c` | main+0x11e89c | verified | reader and table 1206 rows compared |
+| `Quest::GetQuestEffectSet` | main+0x11f064 | verified | read in the code |
+| `Quest::QuestEffectSetAbilities` | main+0x121bb8 | verified | effect switch table maps types 1 and 0x3a here |
+| `Quest::Effect05_OpenCreatureGroup` | main+0x1221a0 | verified | handler read; read by the wild spawn picker 0x1c2c60 |
+| `Quest::Effect08_Weather` | main+0x12230c | verified | handler read |
+| `Quest::QuestEffectFastForwardClock` | main+0x1223a4 | verified | disassembly |
+| `Quest::Effect0B_NpcMove` | main+0x122450 | verified | handler read |
+| `Quest::Effect0C_NpcWanderBox` | main+0x122470 | verified | handler read; record Save+0x779028+chara*0x40 |
+| `Quest::EffectCreateNpcStub` | main+0x122544 | verified | bytes and capstone |
+| `Quest::EffectRemoveActor` | main+0x12255c | verified | read in an earlier pass |
+| `Quest::Effect10_NpcActionTownBit` | main+0x1225bc | verified | handler read |
+| `Quest::QuestEffectCloseOther` | main+0x1226c0 | verified | read; depth-1 reach of 0x11bf9c |
+| `Quest::Effect18_TerrainSphere` | main+0x1227b4 | verified | handler read |
+| `Quest::Effect19_SetOneAbility` | main+0x1227fc | verified | handler read |
+| `Quest::Effect1B_SpecialtyWorkFlag` | main+0x1228f8 | verified | handler read |
+| `Quest::Effect1D_WeatherType` | main+0x122a14 | verified | handler read |
+| `Quest::Effect20_RebuildGlowList` | main+0x122a48 | verified | handler read |
+| `Quest::Effect22_StageTwoAdvance` | main+0x122a8c | verified | handler read |
+| `Quest::Effect23_GiveRewardSet` | main+0x122af0 | verified | no quest row uses type 0x23 |
+| `Quest::QuestEffectTownRegister` | main+0x122c08 | verified | read the static code reading; only caller is the dispatcher |
+| `Quest::Effect28_NpcMoveExtra` | main+0x122d30 | verified | handler read |
+| `Quest::Effect2B_NpcCommandC` | main+0x122d58 | verified | handler read |
+| `Quest::QuestEffectType2E` | main+0x122e90 | verified | switch table entry for 0x2e |
+| `Quest::QuestEffectTownRecordBit5` | main+0x122edc | verified | switch table entry for 0x2f |
+| `Quest::Effect32_AiSkipReactionTrans` | main+0x122fd0 | verified | handler read |
+| `Quest::Effect33_EventPopWild` | main+0x123008 | verified | handler read |
+| `Quest::Effect34_NpcMoveVariant` | main+0x123028 | verified | handler read |
+| `Quest::Effect35_PlaceNpcAtBlock` | main+0x123054 | verified | handler read |
+| `Quest::EffectResetChara` | main+0x123384 | verified | read in an earlier pass; 1a is mov w0,#0x2c then this |
+| `Quest::Effect25_SendNpcHome` | main+0x123d80 | verified | handler read |
+| `Quest::QuestEffectSetHome` | main+0x1245c0 | verified | call chain read in the static code reading |
+| `Quest::CondFriendPointCompare` | main+0x127580 | verified | disassembly; jump bytes at 0x2806293 |
+| `Ability::ScriptAbilitySetClear` | main+0x12c35c | verified | read in the static code reading code; leaf entry (first word is a load of [x0+4], no frame setup); ids 0x95/0x96 additionally refresh the map |
+| `Contents::ActQuestOpenBC0` | main+0x12c4cc | verified | read in the code |
+| `Quest::ActionSetUniqueRequestFlag` | main+0x12c528 | verified | static code reading code read |
+| `Contents::ResetContentSlot` | main+0x1319c0 | verified | called by 0x11ca60 for active entries with status < 3 |
+| `Contents::SetupContent` | main+0x131da0 | verified | static code reading; node kinds not read |
+| `Contents::AdvanceContentTimers` | main+0x132420 | verified | static code reading |
+| `Contents::RequestContentResource` | main+0x132758 | verified | static code reading |
+| `Quest::ContentsTalkedToCharacter` | main+0x1355ec | verified | capstone 0x314054..0x314070 |
+| `Event::PostFeedNotice` | main+0x136548 | verified | disassembly; first word pacibsp |
+| `Quest::ReportFeedProgress` | main+0x33503c | verified | disassembly 0x3353c0..0x335414 |
+| `Quest::RequestOfCreatureIndex` | main+0x3b2190 | likely | call shape in 0x119640 |
+| `Resident::GetGeneralEntry` | main+0x3b74d0 | likely | read in the code |
+| `Quest::Effect11_CharaRecordByte` | main+0x3b8574 | verified | handler read; same record GameReplication kind 0xb carries |
+| `Quest::QuestEffectSkill` | main+0x3bcca8 | verified | call-graph path |
+| `Quest::ShowSkillLearnedNotice` | main+0x45eae0 | likely | call from the type-0x02 case |
+| `Story::StoryOffTest` | main+0x538750 | guess | named in 0x10bc94 |
+| `Resident::AddChallengeProgress` | main+0x54fd60 | verified | read in the code |
+| `Challenge::RecordChallengeClaim` | main+0x550080 | verified | whole function read |
+| `Story::ApplyAreaLevel` | main+0x57f1ac | verified | read in the static code reading code; level copy chosen by role (Cloud byte, visitor mirror, or own) |
+| `Challenge::SetParticipant` | main+0x5be220 | verified | whole function read |
+| `Challenge::SetParticipantEntry` | main+0x5be520 | likely | first 40 lines read |
+| `Challenge::FindParticipantIndex` | main+0x5be910 | verified | whole function read |
+| `Quest::Effect1E_MemoryPiece` | main+0x5d1264 | verified | handler write read |
+| `Quest::GetQuestState` | main+0x5d85c0 | verified | read in the code; 19 callers |
+| `Quest::SetStoryQuestState` | main+0x5d865c | verified | all bl sites to it listed: 0x11bcbc, 0x11bda4, 0x11c008 |
+| `Quest::GetQuestFlag` | main+0x5d86e4 | verified | read in the code; readers 0x119920, 0x119f60, pump |
+| `Quest::SetQuestFlag` | main+0x5d8774 | verified | both entries share the same first instruction (id - 1 index) |
+| `Quest::UniqueRequestTick` | main+0x6125c0 | verified | listing of 0x62dddc |
+| `Resident::UniqueRequestStateLists` | main+0x612ae0 | verified | read in the code |
+| `Resident::UniqueRequestOffer` | main+0x612f50 | likely | named in the request notes |
+| `Resident::UniqueRequestOfferStep` | main+0x6132b8 | verified | read in the code |
+| `Quest::UniqueRequestState3Checker` | main+0x613c9c | verified | static code reading code read |
+| `Resident::UniqueRequestFulfilStep` | main+0x6145e4 | verified | read in the code |
+| `Resident::UniqueRequestTakeOn` | main+0x614860 | verified | read in the code |
+| `Resident::QueueRequestSlot` | main+0x6154c0 | verified | read in the code |
+| `Resident::UniqueRequestTownMatch` | main+0x615b90 | verified | read in the code |
+| `Quest::GetHabitatGroupCount` | main+0x6166d8 | verified | static code reading code read |
+| `Quest::UniqueRequestComplete` | main+0x618304 | verified | listing |
+| `Resident::CountHandInRequestsGoal` | main+0x618b00 | verified | read in the code |
+| `Quest::CompletionReward` | main+0x618dd0 | verified | w21 = w2 passed at 0x618598 |
+| `Resident::OfferNextUnique` | main+0x619508 | verified | read in the code |
+| `Resident::UniqueProgressCount` | main+0x619c00 | verified | stores read |
+| `Resident::UniqueRequestTalkStep` | main+0x61aa80 | verified | read in the code |
+| `Resident::BindUniqueRequests` | main+0x61ccc0 | verified | read in the code |
+| `Quest::UniqueRequestWaitingLine` | main+0x61dad8 | verified | static code reading code (code listing) read |
+| `Quest::GeneralRequestTick` | main+0x61f220 | verified | listing; called from 0x62dddc at 0x62de5c |
+| `Resident::GeneralCheck34` | main+0x61f800 | verified | read in the code |
+| `Resident::GeneralMirrorReader` | main+0x62096c | verified | read in the code |
+| `Resident::GeneralRequestOffer` | main+0x620bd4 | verified | read in the code |
+| `Quest::GeneralRequestComplete` | main+0x6218e0 | verified | listing |
+| `Quest::IsGeneralRequestUpkeepCandidate` | main+0x6234c0 | verified | listing |
+| `Quest::ClearType9RequestEntry` | main+0x6253c4 | verified | listings |
+| `Quest::SetRequestDayLimit` | main+0x628344 | verified | listings 0x6212d8..0x621318, 0x628344, 0x6282c0 |
+| `Resident::SetGeneralRequestState` | main+0x628ec0 | verified | read in the code |
+| `Quest::AddGeneralProgress` | main+0x6292b8 | verified | listing |
+| `Quest::RaiseGeneralRequestKind6` | main+0x6294c0 | verified | listing |
+| `Quest::RequestAcceptHandIn` | main+0x62a1a0 | verified | listing |
+| `Quest::GeneralProgressHabitat` | main+0x62b3e0 | verified | listing; visitor test at entry |
+| `Quest::GeneralProgressType9` | main+0x62b72c | verified | visitor return read |
+| `Quest::GeneralProgressType2E` | main+0x62bbc0 | verified | tbnz after the visitor getter at 0x62bbf4 |
+| `Quest::GeneralProgressCreatureGiven` | main+0x62be5c | verified | listing |
+| `Quest::InitGeneralRequestsForActor` | main+0x62c0a0 | verified | called right after 0x61ccc0 from 0x295600 |
+| `Quest::RequestManagerFrame` | main+0x62dddc | verified | listing |
+| `Quest::ReportHabitatRequestProgress` | main+0x62de60 | verified | call list |
+| `Resident::HostApplyGeneralStep` | main+0x62e0a4 | verified | read in the code |
+| `Resident::WipeGeneralMirror` | main+0x62e160 | verified | read in the code |
+| `Challenge::ClearChallengeTables` | main+0x62f460 | verified | asm head |
+| `Resident::ChallengeFrame` | main+0x631020 | verified | read in the code |
+| `Resident::ChallengeDrain` | main+0x6319e0 | verified | read in the code |
+| `Resident::ChallengeApply` | main+0x6333e0 | likely | main path read; tail not read |
+| `Challenge::WriteGoalUpdate` | main+0x633f60 | verified | asm 0x633f84..0x634a28 |
+| `Quest::GetChallengeBaselineIndex` | main+0x634ec4 | verified | used in the baseline pick |
+| `Challenge::ReadGoalUpdate` | main+0x6355c0 | verified | slot loop and state branches read in full |
+| `Challenge::ReadProgressBaseline` | main+0x636c34 | verified | whole function |
+| `Challenge::IsChallengeParticipant` | main+0x636ddc | likely | first arm read |
+| `Quest::OpenChallenge` | main+0x637040 | likely | role-census verify notes |
+| `Challenge::ChallengeReopenTest` | main+0x6371b0 | guess | first 70 lines |
+| `Quest::WriteChallengeState` | main+0x63732c | likely | role-census verify notes |
+| `Money::PayChallengeReward` | main+0x637480 | verified | 0x637500..0x637534 |
+| `Challenge::ClaimChallenge` | main+0x639440 | verified | asm 0x639440..0x639504 |
+| `Challenge::SendChallengeClaim` | main+0x63a940 | likely | claim path |
+| `Quest::RunHabitatChallengeStep` | main+0x63ec80 | verified | procedure callers lookup |
+| `Quest::StepHabitatCountChallenges` | main+0x63efa0 | verified | whole function read; holds the baseline pick at 0x63f428 |
+| `Quest::BuyItemsChallengeHandler` | main+0x6438c0 | verified | hand read of the skip; request case from the role census |
+| `Resident::ClaimChallengeGoal` | main+0x645c90 | verified | read in the code |
+| `Challenge::BuildClaimableList` | main+0x645f20 | verified | asm |
+| `Challenge::BuildClaimedByOthersList` | main+0x646520 | verified | asm |
+| `Quest::Effect29_UniqueRequestFlag` | main+0x65486c | verified | handler read |
+| `Creature::RegisterPlacedHabitat` | main+0x957630 | verified | listing |
+| `Creature::HabitatDetectionRecord` | main+0x95820c | verified | listing 0x95820c..0x9585e8 |
+| `Creature::ApplyReplicatedHabitat` | main+0x959d00 | verified | listing and call list |
+| `Quest::QuestCloseGlowMarker` | main+0x9832e0 | likely | static code reading |
+| `Creature::HabitatScanTick` | main+0x9aa160 | verified | listings |
+| `Creature::PlacedHabitatRecordStep` | main+0x9b1ebc | verified | listing |
+| `Challenge::ClaimWhatOthersClaimed` | main+0xe55d40 | likely | asm and call list |
+| `Quest::PlayReportKind` | main+0x1136580 | likely | called with those kinds by effects 0x1e, 0x03, 0x02 |
+| `Quest::PlayReportFunctionFlag` | main+0x1137158 | verified | static code reading; 0x1227fc passes the command id, 0x121bb8 each id it sets (an earlier note said no argument: wrong) |
+
+### Globals: Quests, requests and story
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `QuestEffectSwitchTable` | main+0x2805c68 | verified | table bytes compared with the switch targets |
+| `QuestConditionJumpTable` | main+0x2805ca8 | verified | table bytes read from the image |
+| `StoryStepActionTable` | main+0x322d658 | verified | table read in the image and the static code reading code |
+| `QuestListPtr` | main+0x34efd60 | likely | refs list: readers 0x115580 0x115994 0x1226e4 0x1fba54 0x2f9898 0x3ad75c 0x3ad818 0x3b26a0 0x3b27ec 0x47e1e0 0x7d5068 0x86a700 |
+| `RequestMgr` | main+0x3565160 | verified | handlers take M6 = MU+0x32d8; walk in 0x62b3e0 |
+| `ChallengeMgr` | main+0x3565170 | verified | habitat-count step and shop reads |
+
+### Fields: Quests, requests and story
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `GameMgr.contents_scheduler` | +0xd8 (8 bytes) | verified | loads at 0x31406c and 0x47e1bc |
+| `GameMgr.quest_lists` | +0x3b9328 (560 bytes) | verified | rebuild 0x11933c/0x119640 and pump read in the static code reading code |
+| `Save.ability_bits` | +0x4a26a8 (32 bytes) | verified | written by the ability set command and step actions 2 and 8; copied into the member record by 0x535240 |
+| `Save.story_ctrl_flag` | +0x4a26c8 (4 bytes) | verified | serializer reads one byte each at x20+40..43 |
+| `Save.story_stage_flags` | +0x4a26cc (8 bytes) | verified | readers 0xb12a0, 0xb1aec, 0x49f40; writers 0x10bdc8 (bit 0), 0x10c4d8 (bit 1), quest effects |
+| `Save.story_stage_state` | +0x4a2bcc (256 bytes) | verified | serializer through the same 8-byte helper as the stage flags; writers 0x12e1d0 and 0x44a724 |
+| `Save.quest_state_words` | +0x4a3700 (2000 bytes) | verified | flag on quest 2 in state 3 turned 0x4a3704 from 3 to 0x103 to 4 in a live run |
+| `Save.quest_dlc_history` | +0x4a3f00 (512 bytes) | verified | getter 0x5d85c0 maps DLC ids; 0x11e884 returns id-0x20 |
+| `Save.quest_ui_state` | +0x4a4100 (256 bytes) | verified | both writers build this base and write 5/3 at row-1 <= 199 |
+| `Save.trainer_level` | +0x4a4400 (1 bytes) | verified | step action 5 builds this offset; condition 0x1283dc reads it |
+| `Save.story_line_entry` | +0x4a4410 (16 bytes) | verified | serializer names m_StoryId/m_StoryCounter/m_StoryConditionFlags at +8/+0xa/+0xc |
+| `Save.quest_open_history` | +0x6faa09 (1 bytes) | verified | effect 04 inline write |
+| `Save.unique_request_records` | +0x6fabd9 (800 bytes) | verified | condition types 1 and 0x13 read it; request notes |
+| `Save.challenge_state` | +0x6fb0ae (216 bytes) | verified | claim path 0x645c90 |
+| `Save.memory_piece_history` | +0x73a552 (1 bytes) | verified | 0x5d1264 |
+| `Save.area_max_level` | +0x7414b4 (32 bytes) | likely | named in the 3b notes |
+| `Save.effect_command_flags` | +0x972ba8 (8 bytes) | verified | read by 0x1145ac |
+| `Save.cloud_challenge_progress` | +0xf9757c (259416 bytes) | verified | 0x5af540 and 0x5bdfe0 twins |
+| `Save.cloud_challenge_progress_v67` | +0xfd6ad4 (1032 bytes) | verified | baseline pick 0x63f428 |
+
+### Hook sites: Quests, requests and story
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0xb2b84 | 0xf9406a60 | `Stage::StageStart` +0x264 | verified | return of the 0x11a2c0 content arm call in the stage start (only caller of 0x11a2c0) |
+| main+0xba728 | 0x370001e0 | `Story::Update` +0xc8 | verified | tbnz on the busy test result (0x1186ec(0) at 0xba724): a set bit skips the pump and the +0x688 step for the frame (read in the static code reading code and the instruction word 0x370001e0) |
+| main+0x110488 | 0x9400009a | main+0x110448 +0x40 | verified | bl 0x1106f0 in the story tip step 0x110448: checks the local player's own bag counts; return 0x11048c (step read in full 0x110448..0x110548) |
+| main+0x11354c | 0xd001a268 | `Player::PlayerAreaBoxCheck` +0x158 | likely | box check queue call for scene 270 (listing) |
+| main+0x11b5a0 | 0xd65f03c0 |  | verified | the dispatcher's return label for out-of-range types and for type 0x12 (no case) (b.hi target and the empty 0x12 slot both land here) |
+| main+0x11b79c | 0x94000242 | `Quest::QuestPump` +0x19c | verified | quest pump: runs the closing quest's set A (0x11c0a4 which = 1), just before the state close at 0x11b7a8 (call edges) |
+| main+0x11b7a8 | 0x940001fd | `Quest::QuestPump` +0x1a8 | verified | quest pump: calls the close step 0x11bf9c(1, id, 4) (call edge 0x11bf9c <- 0x11b7a8) |
+| main+0x11b7b4 | 0x9400029b | `Quest::QuestPump` +0x1b4 | verified | pump B step: the only call of UnlockFollowUps (0x11c220) with the quest list in x19 (read in the code) |
+| main+0x11bcbc | 0x9412f268 | `Quest::StartQuest` +0x5c | verified | state setter call 0x5d865c(S, id, 2) (callers of the setter) |
+| main+0x11bda4 | 0x9412f22e | `Quest::CompleteQuest` +0x68 | verified | state setter call 0x5d865c(S, id, 3) (callers of the setter) |
+| main+0x11c008 | 0x9412f195 | `Quest::SetQuestStateAndClose` +0x6c | verified | state setter call 0x5d865c(S, id, 4) inside the close step (callers of the setter) |
+| main+0x11c00c | 0xf94002e8 | `Quest::SetQuestStateAndClose` +0x70 | verified | return point of the state setter 0x5d865c(id, 4) inside the quest close step (p0re notes) |
+| main+0x122130 | 0x79400401 | `Quest::QuestEffectSwitch` +0x6f1c | verified | type 0x03 PERSONAL case: learn recipe id +2 (1..0x5da) through 0x2e7240, quiet when +4 == 0, +6 != 0 flag (handler read; sets recipe history bit1 and counts) |
+| main+0x122668 | 0x79400401 |  | verified | type 0x13 WORLD case: m_sKairikiFlag (Save+0x972cf4): id +2 (<0xfff), bools +6, +8; +4 == 0 clears (handler read) |
+| main+0x122740 | 0xd503237f | `Quest::QuestEffectCloseOther` +0x80 | verified | after the state-1 check, calls the quest state setter 0x11bf9c(1, id, 4) (return at 0x122730) (call edge 0x11bf9c <- 0x122730) |
+| main+0x122784 | 0xb0019b08 |  | verified | type 0x17 WORLD case: m_sTimezoneLight (+0x158) = hour +2 (<0x18) when +4 != 0 else 0xffff (handler read) |
+| main+0x122898 | 0x0a280168 | `Quest::Effect19_SetOneAbility` +0x9c | verified | bit clear (bic) of the ability set/clear effect (instruction) |
+| main+0x122938 | 0xd503237f |  | verified | type 0x1c WORLD case: m_sSpecialtyWorkFlagVer2 (+0x164, 5 slots x 8 B): +2 != 0 sets the slot for chara +6 (bool +4, u8 +8, u8 +0xa, bool +0xc) else clears (handler read) |
+| main+0x122bd0 | 0xd503237f |  | verified | type 0x24 WORLD case: chara +2 near pos +4..+8: 0x123b20 finds the nearest object and sets the wandering box around it (handler read) |
+| main+0x122cd4 | 0x39400809 |  | verified | type 0x27 case: story flag bit Save+0x4a2ccc+(id>>3) bit id&7 (id u8 1..0xf9) set when +4 != 0 else cleared (handler read; 84 commands) |
+| main+0x122e58 | 0xaa0003e8 |  | verified | type 0x2c WORLD case: NPC talk/mood id via 0x3b2360(chara +2, id +4 < 2999, float +6): per-chara talk record Save+0x93ba0+chara*0x38 (offline) (handler read) |
+| main+0x122f98 | 0x79400401 |  | verified | effect 31 handler: m_sAISkipApproachPlayer (STGDAT); effect 32 at 0x122fd0 does m_sAISkipReactionTrans (jump-table target) |
+| main+0x123094 | 0xd503237f |  | verified | type 0x36 WORLD case: NPC move to a block position (0x1370cc, 0x117d44) (handler read) |
+| main+0x123160 | 0xd001a1e8 |  | verified | type 0x38 WORLD+save case: Save+0x4a26cc+stage*8 bit3 = (+2 != 0) for the current stage; spawns chara 0x2c (0x1c9dfc) if not spawned (handler read) |
+| main+0x12344c | 0xd503237f |  | verified | type 0x0e WORLD case: place an NPC at a stage point (chara +2, point +4, sub +6, angle +8, n +0xa < 2000) via 0x1182d8 (handler read) |
+| main+0x1364f4 | 0xd503237f |  | verified | kind-28 notice (SC, u8); callers only the Shop pane 0xf0f870 (lock bit 3 set) and the challenges pane (bit 2 set, notify(0) at 0xf056fc); opening the locked pane ends the lesson (caller scan) |
+| main+0x1fb880 | 0xd503237f |  | verified | new-day hook: returns at once when GM+0x90 bit2 (visitor); else flags start-kind-11 quests in state 2 with prerequisites done, plus day-change world work (read in the code; clock callers 0x1f9a7c, 0x1f9f60) |
+| main+0x274194 | 0xd503237f |  | verified | false when visitor and vt+0x1e0 set and vt+0x1f8(vt+0x218()) == 0; otherwise player record byte +0x104 != 0 (read in the code) |
+| main+0x29205c | 0xd503237f |  | verified | (chara ctx, &cmd byte, params, priority) writes AIState Save+0x7b26e8+chara*0x1e0 (+0x40 command, +0x78 priority, refuses lower priority) then 0x336214; no host/visitor guard (static code reading read; the quest NPC effects 0x0b 0x0d 0x0e 0x1a 0x25 0x28 0x2b 0x34 0x36 all end here) |
+| main+0x2d5b44 | 0x12003c28 |  | verified | (species id) true when the creature has a home record (UUID at +8/+0x10 not empty); selects the visitor mirror when a visitor (read in the code; condition type 3 reader) |
+| main+0x31406c | 0xf9406d00 | `Action::ActionPickup` +0xbf0 | verified | loads the contents scheduler pointer (*(GM+0xd8)) just before calling 0x1355ec (later note: the scheduler is a pointer stored at GM+0xd8) |
+| main+0x3b2360 | 0xd503237f |  | verified | quest effect 0x2c: only when the current scene is not valid: 0x3ad540(id, scene, 0) then timer = s0, on = s0 >= 0; a world effect skipped on members (listing) |
+| main+0x4c0648 | 0x97efd727 | `Talk::TalkKindSelect` +0x3fc | verified | a visitor in the special session state (GM+0x90 bit 3) gets no talk (returns 0 here) |
+| main+0x4c06d8 | 0x2a000328 | `Talk::TalkKindSelect` +0x48c | verified | talk handler: or of w25 and w0 - a visitor gets talk kind 10 or 11 (stranger lines) instead of the quest talk (disassembly of the talk handler; the or instruction decides the kind) |
+| main+0x4cfe20 | 0x52800028 |  | likely | talk condition 0x19 site (move-immediate); setting x0 = 0 there makes the condition read 'not online' (capstone around the talk conditions; word is a mov of 1) |
+| main+0x4d4860 | 0x37001da0 |  | likely | talk condition 0x60 site (test-bit branch); x0 = 0 makes it read 'not online' (capstone around the talk conditions) |
+| main+0x613450 | 0x3829690a |  | verified | store of unique request state 2 (offered) (byte store of the state) |
+| main+0x614420 | 0xaa1303e0 |  | verified | checker of request type 0x3b: count 0x6166d8(0x6114ec(slot)) >= target AND the holder creature's cell (0x121690(0x27d848(slot), box)) inside the row's box -> 0x613f5c state 4 (static code reading code read) |
+| main+0x614720 | 0x382a6909 |  | verified | store of unique request state 4 (fulfilled) (byte store of the state) |
+| main+0x6149f8 | 0x3829690a |  | verified | store of unique request state 3 (taken on) (byte store of the state) |
+| main+0x618554 | 0x382a6909 | `Quest::UniqueRequestComplete` +0x250 | verified | the store of unique request state 5 (done) in the completion step; the call 0x618b00 (town goal) sits at 0x61858c (disassembly of the completion step) |
+| main+0x61858c | 0xb4000040 | `Quest::UniqueRequestComplete` +0x288 | verified | cbz before the town goal call 0x618b00 in the unique completion step; x0 = 0 here skips the goal count (word b4000040 is a compare-and-branch on x0) |
+| main+0x618884 | 0x34000628 | `Quest::UniqueRequestComplete` +0x580 | likely | in 0x618304: cbz w8 on the GM+0x12 byte; zero skips the UI trigger piece table 14 (static code reading 0x618874..0x618880 branches to 0x618948) |
+| main+0x619590 | 0x7100053f | `Quest::UniqueRequestComplete` +0x128c | likely | in follow-up offer piece table 15: cmp w9,#1; b.hi - w9 = 2 returns at once without the talk (assembly read) |
+| main+0x61f260 | 0x97e86119 | `Quest::GeneralRequestTick` +0x40 | verified | visitor test inside the general request tick; a visitor skips the per-area loop (type 9 upkeep); not the unique-request tick (later whole-function read corrected the census row) |
+| main+0x620ba8 | 0x9400034e | `Resident::GeneralMirrorReader` +0x23c | verified | call of 0x6218e0(0, 1) in the kind-6 slot-1 reader (replay on the mirror; w3 = 1) (disassembly) |
+| main+0x621be8 | 0xb4000040 | `Quest::GeneralRequestComplete` +0x308 | verified | cbz x0 before the town goal call; x0 = 0 skips the goal count (word b4000040) |
+| main+0x621bec | 0x97ffdbc5 | `Quest::GeneralRequestComplete` +0x30c | verified | call of the town goal 0x618b00 in the general completion; the cbz before it is 0x621be8 (w21 = replay flag = w3 from 0x62192c) (disassembly; no flag test before the call) |
+| main+0x621e54 | 0x97ffdd6f | `Quest::GeneralRequestComplete` +0x574 | verified | friendship call 0x619410 in general completion; skipped on a visitor by the tbnz at 0x621e44 (disassembly) |
+| main+0x62a314 | 0x360002e0 | `Quest::RequestAcceptHandIn` +0x174 | verified | online talk flag block 0x62a314..0x62a36c / 0x62a390..0x62a3e8: ors +0x248 \|= 1 (accept) or \|= 2 (complete) on the talked creature's object when its byte +0x264 != 0 (disassembly) |
+| main+0x62a404 | 0x97ffdd37 |  | verified | talk call of the general completion with w3 = 0; 0x62ab90 is the other talk call (disassembly) |
+| main+0x62e0fc | 0x97ffcdf9 | `Resident::HostApplyGeneralStep` +0x58 | verified | host replay call of 0x6218e0 with w3 = 1 (disassembly) |
+| main+0x63f428 | 0x97e7e0a7 | `Quest::StepHabitatCountChallenges` +0x488 | verified | baseline select: Cloud R+0xfd6ad4+k*6, own R+0x73c878+k*6, visitor CM+k*6+0x1549e (k=0x634ec4(CM,id)); a select, not a skip (body read; positive delta goes to 0x54fd60) |
+| main+0x643934 | 0x97e7cf64 | `Quest::BuyItemsChallengeHandler` +0x74 | verified | visitor-and-not-Cloud skip (tbnz on the IsVisitor answer): return without counting a buy (Shape A skip read at this site) |
+
+
+### Functions: Residents (town creatures)
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Resident::PairCrossTalk` | main+0x30fa0 | verified | static read; the only reader that checks GM+0x90 |
+| `Resident::PairTalkLookup` | main+0x31e00 | likely | called by 0x30fa0 |
+| `Resident::CreatureFreeCheck` | main+0x34b20 | verified | disassembly |
+| `Resident::IsCharacterInTown` | main+0x49f40 | verified | read in the static code reading code; also 0x4a180 and 0x1b0100 |
+| `Resident::IsCreatureTownBit3` | main+0x4a380 | verified | disassembly and call list |
+| `Resident::PopulationDriver` | main+0xba8c0 | verified | read the static code reading |
+| `Ability::CanDoSpecialtyWorkChara` | main+0x114108 | verified | read in the listing; one caller 0x7e4a60 (a vtable slot) |
+| `Resident::IsPlainResidentChara` | main+0x1141b4 | verified | body read |
+| `Ability::MaySpecialtyWork` | main+0x11421c | verified | branches and jump table 0x2805c4d read |
+| `Home::TownRecordOnSpawn` | main+0x115ee4 | verified | read the static code reading |
+| `Resident::IsRequest73CreatureInStoryScene` | main+0x13aaf4 | verified | disassembly |
+| `Resident::IsCreatureAcquaintanceOf` | main+0x332c80 | verified | disassembly |
+| `Resident::AddFriendshipGain` | main+0x3a89fc | verified | listing 0x3a89fc..0x3a8d40; comp: u16 +8 actor handle, u32 +0xc chara |
+| `Resident::TickStorySkitTimer` | main+0x3ab5dc | verified | body read |
+| `Resident::GetTalkRecord` | main+0x3acb4c | verified | body read |
+| `Resident::HasUnfinishedUniqueRequest` | main+0x3b5624 | verified | body read |
+| `Resident::GetActorQuestComponent` | main+0x3b7630 | verified | disassembly |
+| `Resident::GetSelectedFriendRecord` | main+0x3b7708 | verified | listings |
+| `Resident::IsFriendLevelForNameTag` | main+0x3b7bd8 | verified | listing 0x3b7bd8..0x3b7e44 |
+| `Resident::GetThankMeter` | main+0x3b7ee8 | verified | listing |
+| `Resident::AddAcquaintanceRing` | main+0x3b8128 | verified | disassembly |
+| `Resident::AddMultiFollowRing` | main+0x3b8278 | verified | disassembly |
+| `Resident::IsFriendRegistered173` | main+0x3b87f4 | verified | disassembly |
+| `Resident::BefriendCreature` | main+0x3b9674 | verified | disassembly |
+| `Resident::SettleNewCreature` | main+0x3b9b40 | verified | disassembly; 0x1be640 purpose guess |
+| `Resident::AddFriendPoints` | main+0x3bb660 | verified | disassembly; only direct strh to +0x2c after the record getter |
+| `Resident::AddThankPoints` | main+0x3bc034 | verified | disassembly |
+| `Resident::RecalculateComfort` | main+0x3d6734 | verified | online, marks the actor for replication via 0x282dc4(&id, 0x17) |
+| `Resident::GiveItemToCreature` | main+0x46e308 | verified | disassembly; online non-host needs +0x178 else returns (0x46e50c..0x46e5a0) |
+| `Home::UpdateHomeAndTalkFlags` | main+0x4bc8c0 | verified | REA pseudocode read whole |
+| `Resident::HostHandleRequestSetNpcParents` | main+0x54c5bc | verified | disassembly |
+| `Resident::HostHandleRequestAcquaintance` | main+0x5524dc | verified | disassembly |
+| `Home::ReadHomeComponent` | main+0x5a2600 | verified | used to confirm the +8/+0xa/+0xc fields |
+| `Resident::UniqueMoveIn` | main+0x6191e8 | verified | read in the code |
+| `Resident::AddFriendship` | main+0x619410 | likely | callee of 0x118b04 |
+| `Resident::GetUniqueCharaOfActor` | main+0x61d068 | verified | callers 0x61ccc0 / 0x61d1ac / 0x3b5624 |
+| `Resident::UniqueUnbind` | main+0x61d1ac | verified | body read |
+| `Resident::CreatureGetMemberIndex` | main+0x666d64 | verified | vtable slot table |
+| `Resident::RosterKindCaller` | main+0x9a3840 | verified | call graph |
+| `Home::ArriveAtHomeFromActor` | main+0x9bde50 | verified | read the static code reading |
+| `Home::HomeGuardedAccess` | main+0x9bdf50 | verified | corrected read |
+
+### Globals: Residents (town creatures)
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `SpecialtyKindJumpTable` | main+0x2805c4d | verified | read |
+| `ResidentActorVtable` | main+0x322f7f8 | verified | pool described in the actor pool note |
+| `CharacterMgrPtr` | main+0x3561708 | verified | created in world setup 0xae380 at 0xaedfc |
+
+### Fields: Residents (town creatures)
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `AIState.kind` | +0x8 (1 bytes) | verified | static read |
+| `AIState.is_valid_data` | +0xb (1 bytes) | verified | serializer 0x5eba00 field table |
+| `CharacterStatus.position` | +0x10 (16 bytes) | verified | serializer fields |
+| `Feeling.desire_values` | +0x8 (4 bytes) | verified | 0x3e6040 tests each value against 0x15 (21) for desires 0x36fc0(n) allows |
+| `ResidentActor.replication_writer` | +0x3d0a (1 bytes) | verified | replication receive 0x28a560 |
+| `ResidentActor.owner` | +0x3d0c (1 bytes) | verified | setter 0x2af34c and take check 0x476100 |
+| `Save.home_records_own` | +0x8b860 (32 bytes) | verified | corrected read of 0x2c6bc0 |
+| `Save.town_record` | +0x4a27cc (1024 bytes) | verified | serializer x20+300; readers 0x49f40 and others; writers effects 0x06, 0x10, 0x26, 0x2f, 0x37, 0x38 |
+| `Save.town_target_stage` | +0x4a32e0 (1024 bytes) | verified | serializer x20+3136 |
+| `Save.home_records_mirror` | +0x154e468 (32 bytes) | verified | corrected read of 0x2c6bc0 |
+
+### Hook sites: Residents (town creatures)
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x1b2f40 | 0xd503237f |  | verified | population candidates: start from the roster flag, then home stage == current or 0x2872a0 == stage, home type (read the static code reading) |
+| main+0x1c8fe0 | 0xf00195c8 |  | verified | resident spawner for chara 0..0x415: needs AI record, species flag, resident owner, home == current stage, then 0x1c9dfc(0,c,1,0) (callers 0xb3b60 and 0xba8c0) |
+| main+0x1c9ae0 | 0xd503237f |  | verified | random wanderer spawner; same candidate rule as the batch (read the static code reading) |
+| main+0x1c9dfc | 0xd503237f |  | verified | (0, data id, ...): creates the character unless it exists; creates in any stage when home stage is 32..257, else only when home == current stage (read in the static code reading code (0x282f18, 0x2834e4, 0x28cc60, 0x284b10)) |
+| main+0x27d848 | 0xd503237f |  | verified | (&u16 actor id) returns the actor's u16 +0x39f0 (data id, resident path vt+0x410) or +0x2ba4 (vt+0x420 path), 0 if none; not the idx (static code reading; 0x1355ec uses it as a 1..0x3fe key) |
+| main+0x282f18 | 0x11001000 |  | verified | returns x + 4: town record idx -> per-character array index (read in the code) |
+| main+0x2834e4 | 0x7110641f |  | verified | getter of CharacterStatus m_id (rows of data slot 0x4e are character data ids) (read in code) |
+| main+0x283584 | 0xd503237f |  | likely | (actor): reads the character row (slot 0x4e), home (actor+0x3538), RS (actor+0x3080); calls 0x3d6734 and 0x2b057c, builds the environment play report (callers 0x283180 (island tally), 0x2a0998 (actor slot +0x4d0), 0x2a2a3c) |
+| main+0x28407c | 0xd503237f |  | verified | (idx) -> points from table 1105[comfort score], doubled-by-tuning when the table 469 row flag bit 1 is set (levels 0..5 give 0,0,1,2,5,10 points) |
+| main+0x2844c0 | 0x71100008 |  | verified | (w0 idx, x1 u8 *out) <0x400 -> 0; 0x400..0x40e -> 1 with *out = (idx-0x400)/3; 0x40f -> 2; 0x410..0x415 -> 3; else 0 (body read) |
+| main+0x284a68 | 0xd503237f |  | verified | (chara): reads m_Home +0xc (3-way base select) (read the static code reading) |
+| main+0x284b10 | 0xd503237f |  | verified | (chara <0x41b) -> u8 home stage at +0x16 of the character row (own R+0x8b860+chara*0x20, visitor R+0x154e468, Cloud R+0xadcdf8) (read in the static code reading code) |
+| main+0x284ef4 | 0xd503237f |  | verified | (comp) off shared island: the selected record (own, or a visitor's copy R+0x14c2d28) has parents == own user id; on shared island: parents == own id and +0x178 == 0 (disassembly) |
+| main+0x285434 | 0xd503237f |  | verified | (&u16 actor id) finds the actor, reads data id (+0x39f0, or +0x2ba4 on the vt+0x420 path), looks up table slot 0x4e (table 469) and returns row u16 +0x12 = the creature species id; not a per-NPC key (static code reading; table 469 has 412 rows but 411 distinct species ids (rows 352/353 share 375, row 165 gives 0)) |
+| main+0x286de4 | 0xb0018fe8 |  | verified | (&u16 handle) true when PM has the actor, vt+0x1d8 true, resident component vt+0x410 non-null and u16 +0x39f2 (idx) < 0x400 or > 0x415; 70 callers, 54 inline it with the visitor bit and 0x77ecb0 (test read) |
+| main+0x2872a0 | 0xd503237f |  | verified | (chara): stage the character is in: offline, record bit0 and target valid -> target if equal to stage-now else home stage; else m_Home +0x16/+0x17/+0xc (read the static code reading) |
+| main+0x287588 | 0x51001000 |  | verified | (chara): town-record index = chara - 4 (0x282f18(x) returns x + 4 for the reverse) (read the static code reading) |
+| main+0x28a560 | 0xd503237f |  | verified | slot 21 receive 0x548988 calls it with *(GOT 0x3483bd0) on a visitor only; unknown kind-2 actors are created by 0x28aae0; known ones updated by 0x28af30 when the owner byte +0x3d0a matches and sequence +0x3d08 is newer, or when this member does not own the actor (static code reading) |
+| main+0x28af30 | 0xd503237f |  | verified | visitor only: by dirty bits writes owner +0x27fa, AI kind (0x2a6580 / 0x2a66fc), components, Wandering record Save+0x779028+chara*0x40 +0x34, AIState +0x18a/+0x18c/+0x190; never AIState +0x40/+0x78 (static code reading) |
+| main+0x28ccc8 | 0xb40005e1 |  | likely | (CM, actor, w2, w3): despawn; argument meaning likely (24 callers: quest effect 0x0f, population 0x1b8f60 / 0x1be500 / 0x1cad60, Link Play 0x54c228) |
+| main+0x28d440 | 0xd503237f |  | verified | (PM, slot, w2 = data id 1..0x3ff, w3 = idx ...) checks the data id (row of table slot 0x4e) and calls the actor init vt+0x4a8 (0x295600) with data id and idx; actor id = 0x2000 + pool slot (0x28d6f8) (capstone 0x28d4b0..0x28d76c) |
+| main+0x294f20 | 0xd503237f |  | verified | constructs a kind-2 actor in its pool slot: base ctor 0x261900, then about 40 component objects at +0x2800..+0x3830, each {vtable, u16 actor id +8, u32 chara +0xc} (comfort record +0x3080, Home +0x3538, AIState +0x2830, CharacterStatus +0x3820) |
+| main+0x295600 | 0xd503237f |  | likely | resident init that binds the chara's unique requests (0x61ccc0) (named as caller) |
+| main+0x296770 | 0xd503237f |  | verified | (comp, &uid) sets friend record +0x8..+0x17 = uid (0x296afc) for host / offline / GM+0x11, then IsHost tail 0x4b1d54(GM+0x3bb620, 0xb, chara, 0); a member writes nothing and sends RequestSetNPCParents only for idx 0x400..0x40e on shared island; returns for null uid or a record that has parents; callers 0x295600, 0x29722c, 0x3b9674, 0x54c5bc (disassembly 0x296824, 0x2968d8, 0x296b4c) |
+| main+0x296bc8 | 0xd503237f |  | verified | (comp, &uid) online, not GM+0x11 bit 0, uid == own, data id 1..0x3ff, idx +0x39f2 in 0x400..0x40e: a visitor sends RequestAcquaintance carrying its own record's ring (own R+0x120 + (data id + 4)*0x180 + 0x31..) (disassembly) |
+| main+0x29722c | 0xd503237f |  | verified | resident class vtable 0x322f7f8 slot 150 (+0x4b0); called by the A press 0x31347c (0x3140dc, 0x31420c); calls 0x296bc8 (vtable table and call list) |
+| main+0x298758 | 0xd503237f |  | verified | (chara, kind): stores AIState +0x8 = kind and sets +0xb (roster flag m_isValidData) = kind in 1..0xdf; host raises game event kind 0xb when it changes; callers 0x9a3840 (from 0xbcde0), 0x28af30, 0x322f18 (static read) |
+| main+0x2a0b40 | 0xd503237f |  | verified | resident class vtable 0x322f7f8 slot 155 (+0x4d8); skips 0x2a203c / 0x2a25c0 when w4 bit 0 set (0x2a10b8) or actor +0x26a bit 6; one attributed caller 0x2aec60 (IsHost only, w4 = 1) (disassembly; other callers unread) |
+| main+0x2a25c0 | 0xd503237f |  | verified | (comp, &uid) picks the record (Cloud / own / visitor copy), 0x3b8128; if added and IsHost: 0x282dc4(&actor id, 3); a host on shared island for idx 0x400..0x40e also adds to the own record; callers 0x4eab20, 0x2a0b40 (at 0x2a10e0), 0x5524dc, 0x296bc8 (disassembly and call list) |
+| main+0x2a6580 | 0xd503237f |  | verified | (actor, kind): same store as 0x298758 for an actor (static read) |
+| main+0x2a66fc | 0xd503237f |  | verified | (actor, w1) AIState +0xa = w1 (actor +0x283c chara); host then posts a 0x5345a0 job; 0x29872c / 0x298758 are siblings (0x298758 writes +0x8 / roster flag +0xb, host raises kind 0xb w3 = 2) (call table scan; state meanings unread) |
+| main+0x2ad1e0 | 0xd503237f |  | likely | second writer of friend +0x2c (strh at 0x2ad644 / 0x2ad6a0), called by 0x28af30: a replication reader with flag bits, not a gain (disassembly) |
+| main+0x2af768 | 0xd503237f |  | verified | (home, type, house, stage) -> 0x2c6bc0(chara, type, house, stage) writes m_Home +8 type and +0xc stage (static code reading code read) |
+| main+0x2b057c | 0xd503237f |  | verified | same three-way home-record select (own island / host / visitor) as 0x3d6734 for the comfort record (read of the select) |
+| main+0x2b32a0 | 0xd503237f |  | verified | function whose select at 0x2b3560 picks the ResidentSatisfaction record (stride 0x610: Cloud R+0xaf36e8 / copy R+0x1564d58 / own R+0xa2150), not talk (listing 0x2b3560..0x2b35b8) |
+| main+0x2c0998 | 0xf0018e09 |  | verified | (_, i): byte root+0x7b26e8 + (i+4)*0x1e0 + 0xb: the character exists in this world; population needs it before spawning (read the static code reading) |
+| main+0x2c09c8 | 0xd503237f |  | verified | (chara): u8 m_nHomeType (+8); chara > 0x419 reads record 0 (read the static code reading) |
+| main+0x2c0a70 | 0xd503237f |  | verified | (chara): u16 m_uHomeUniqueID (+0xa, the house id) (read the static code reading) |
+| main+0x2c17c0 | 0xd503237f |  | verified | (CM) per frame from CM frame 0x2ca740: every 30 frames a pass over idx 0..0x415, 40 per frame (cursor CM+0x800a4) (valid residents recalculated via 0x283180; totals to CM+0x80094+bank*4, levels CM+0x8009c+bank*4; ends with 0x63d32c(GM+0x18) and 0x63d660) |
+| main+0x2c2480 | 0xd503237f |  | verified | called by 0x1182d8 (quest effects 0x0e/0x35 when the chara is not spawned); on a visitor with GM+0x28 != 0 it builds RequestCreateNPC (vt *(GOT 0x3482ec0)+0x10), sends it to the host with 0x53f300 and returns null; otherwise creates the actor (0x2cb62c) (call graph and send branch read) |
+| main+0x2c2e80 | 0xd503237f |  | verified | (CM, idx, w2, w3, w4 = 0x387, x5, x6): visitor sends a create request to the host (0x53f300) and returns 0; else checks AIState and that no actor with this idx exists, then 0x28c6c0 -> 0x28d440 (0x28d440 takes a pool slot, ctor 0x294f20, init 0x295600) |
+| main+0x2c6bc0 | 0xd503237f |  | verified | home record base select: root+0x8b860+chara*0x20 when not a visitor (0x376c4()==0, also the host of a session); root+0x154e468+chara*0x20 when a visitor (corrected read of the select) |
+| main+0x2c9884 | 0xd0018dc9 |  | verified | (chara): three u16 at root+0x741a38 + chara*0x48 +8/+0xa/+0xc: the home block position in the stage character data (read the static code reading) |
+| main+0x2d0200 | 0x36005462 |  | verified | population reader that uses the roster flag constant 0x7b26f3 (only 0x57fc10, 0x57e3d4 and this use it) (constant scan) |
+| main+0x3b7ccc | 0x940f1bf9 | `Resident::IsFriendLevelForNameTag` +0xf4 | verified | progress display Cloud test: Cloud shows the real tier from the own friend record, elsewhere 0 (town-vs-story site table) |
+| main+0x4ab354 | 0x940b4e57 | `Script::CallbackSlot175SetFriendFlag` +0xec | verified | callback 174 (friend flag) Cloud test: on 0x11 the Cloud record R+0xa516b8 is used, else the host copy (town-vs-story site table) |
+
+
+### Functions: Creatures and forms
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Creature::IsCreatureCanEat` | main+0x3a6e0 | verified | disassembly |
+| `Player::ActorHandleFromCharaId` | main+0x4cd90 | verified | read inside 0x86e704 |
+| `Creature::IsHabitatListOn` | main+0xbba2c | verified | read |
+| `Creature::IsCreatureNearPlayer` | main+0x1106f0 | verified | whole-image xrefs: three sites, no data reference |
+| `Creature::ShowFirstHabitatTip` | main+0x1108e8 | verified | read |
+| `Creature::DexSetterGate` | main+0x11672c | likely | named in the setters table |
+| `Creature::WildPopReaderA` | main+0x117320 | guess | named as a caller of 0x5f9d4c/0x5f9d6c |
+| `Resident::SetPopFlags` | main+0x11752c | likely | read in the code |
+| `Script::IssueWalkOrder` | main+0x117d44 | verified | static code reading read |
+| `Creature::IsResidentInBox` | main+0x121690 | verified | static code reading code read; further gates 0x29d8a0 / 0x2a3d6c / 0x2a6ba0 / 0x2a6b20 not read |
+| `Creature::EditEventWildPop` | main+0x1240dc | verified | callers 0x123008 and the script interpreter case 0xc1e; removal clears via 0x9597c0 |
+| `Creature::CreatureAiStateTick` | main+0x31bc10 | verified | gates read at the function head; being the reader that carries a walk out is likely |
+| `Creature::ReadAiStateOrder` | main+0x31d05c | verified | read by the AI state tick; 17 other +0x40 readers (0x323068, 0x323384, 0x3289e4, 0x33d094 ...) not read |
+| `Creature::GetFriendshipPoints` | main+0x31fb00 | likely | listed among the own-creature test sites |
+| `Creature::IsCreaturePresentInArea` | main+0x3327d4 | verified | hand pass |
+| `Creature::CreatureEats` | main+0x333be0 | verified | disassembly 0x333cd4..0x333eec |
+| `Creature::GetCreatureComponent` | main+0x333f10 | verified | listing 0x333f10..0x333f9c |
+| `Creature::CreatureEatReaction` | main+0x333fa0 | verified | stores read; action id meaning unread |
+| `Creature::CopyOrderToAiState` | main+0x336214 | verified | called by 0x29205c |
+| `Talk::WriteTalkParam0xC` | main+0x339d60 | likely | data-flow pass over the function |
+| `Creature::SetWorkPart` | main+0x33a368 | verified | read; callers 0x339d60, 0x33aa9c, 0x350710, 0x350c50 |
+| `Creature::ClearWorkRow` | main+0x33aa9c | likely | named as a caller of 0x33a368 |
+| `Creature::WorkAiNodeA` | main+0x34f100 | likely | named as a caller of 0x859b78 |
+| `Creature::WorkAiNodeB` | main+0x350710 | likely | named as a caller of 0x859b78 and 0x33a368 |
+| `Creature::WorkAiNodeC` | main+0x350c50 | likely | named as a caller of 0x33a368 |
+| `Creature::CreatureActionReport9` | main+0x36f2bc | verified | table contents read; disassembly |
+| `Talk::ReadTalkArmed` | main+0x3acbf0 | verified | data-flow pass |
+| `Creature::ApplyTalkArmedFlag` | main+0x3ad29c | verified | pseudocode read |
+| `Talk::ReadTalkParam0xF` | main+0x3add24 | verified | data-flow pass |
+| `Talk::HostOnlyTalkStep` | main+0x3ae37c | verified | whole function read |
+| `Talk::SelectStorySkitRecord` | main+0x3b2278 | verified | listing read whole |
+| `Talk::ReadTalkArmed2` | main+0x3b3034 | verified | data-flow pass |
+| `Talk::WriteTalkParam0xE` | main+0x3b30e4 | verified | data-flow pass |
+| `Talk::WriteTalkParam0x11` | main+0x3b3244 | verified | data-flow pass |
+| `Creature::TalkEndRegisterCreature` | main+0x3b88b4 | verified | Craft Anything read |
+| `Creature::GetDexByteBit1` | main+0x3b8fac | verified | read |
+| `Creature::GetDexByteBit0` | main+0x3b9024 | verified | read |
+| `Creature::QueueDexScene` | main+0x3b9060 | verified | record fields read (+0 0xe7e, +0x660 callback, +0x668 actor, +0x128 creature) |
+| `Creature::SetReplicatedField` | main+0x3c294c | likely | read via 0x33a368 |
+| `Creature::QueueNewHabitatOffer` | main+0x45f2a0 | verified | offer record layout read in the static code reading code; placed index > 1023 returns at once |
+| `Talk::SetTalkParam0x11Multi` | main+0x4a5040 | verified | data-flow pass |
+| `Creature::RegisterAtTalkEnd_Alt` | main+0x4a9920 | likely | listed as caller |
+| `Talk::SetTalkParams0xE0xF` | main+0x4ab3d4 | verified | REA pseudocode whole |
+| `Creature::CreatureToDexNumber` | main+0x4acc20 | likely | named with the table mapping |
+| `Talk::ResetTalkParams0xE0xF` | main+0x4bbde0 | verified | listing |
+| `Talk::ClearTalkArmed` | main+0x4bd420 | verified | data-flow pass |
+| `LinkPlay::ReceiveRequestCreateNpc` | main+0x54bacc | verified | body read |
+| `Creature::GetDexByteBit2` | main+0x5bd458 | verified | read |
+| `Creature::GetDexByteBit3` | main+0x5bd494 | verified | read |
+| `Creature::SetDexByteBit0` | main+0x5bd4d0 | verified | read |
+| `Creature::SetDexByteBit1` | main+0x5bd558 | verified | read |
+| `Creature::SetDexByteBit2` | main+0x5bd5e0 | verified | read |
+| `Creature::SetDexByteBit3` | main+0x5bd668 | verified | read |
+| `Creature::IsHabitatShown` | main+0x5c03d8 | verified | listing |
+| `Creature::GetHabitatBit` | main+0x5c0418 | likely | named with the habitat byte readers |
+| `Creature::SetHabitatFoundBit` | main+0x5d11e4 | verified | read |
+| `Save::SerializeTalkComponentRecord` | main+0x5eb6c0 | verified | read whole; field names are its string arguments |
+| `Creature::WildPopEntryAccessA` | main+0x5f9d4c | guess | named as the table readers |
+| `Creature::WildPopEntryAccessB` | main+0x5f9d6c | guess | named as the table readers |
+| `Creature::ReplicatedDexBit2` | main+0x620f84 | verified | calls read |
+| `Creature::RescanHabitatTally` | main+0x651400 | verified | static code reading code read |
+| `Creature::ResetHabitatTally` | main+0x651f80 | verified | static code reading code read |
+| `Creature::HabitatTallyAdd` | main+0x652dc0 | verified | static code reading code read; no role gate seen |
+| `Creature::ReplicatedDexBit2_Alt` | main+0x654080 | verified | calls read |
+| `Creature::IsMotionPackLoaded` | main+0x8d1130 | verified | used in runs |
+| `Creature::AddMotionSetUser` | main+0x8d11c0 | verified | list walk and runs |
+| `Creature::RemoveMotionSetUser` | main+0x8d1380 | verified | paired with 0x8d11c0 |
+| `Creature::ReleaseMotionPack` | main+0x8d2420 | verified | paired with the request |
+| `Creature::HabitatTipCondition` | main+0x9533c0 | guess | named in 0x1108e8 |
+| `Creature::HabitatExistsForPop` | main+0x955aa0 | guess | named with the spawn conditions |
+| `Creature::HabitatFindNonZeroSlot` | main+0x956be0 | likely | named in 0x957588 |
+| `Creature::HabitatBuildFind` | main+0x957588 | verified | listing read; caller 0x95820c |
+| `Creature::ClearPlacedObjectPopFlag` | main+0x9597c0 | likely | called by 0x1240dc on removal |
+| `Creature::ShowHabitatFromRecordList` | main+0x9598c0 | verified | read in the static code reading code; never reads the save table |
+| `Creature::ValidateHabitatRecord` | main+0x989e90 | verified | read in the static code reading code |
+| `Creature::GetCreatureName` | main+0xa34cc8 | verified | names seen right in the notice and a settings row |
+| `Creature::SetHabitatHintFound` | main+0xa96e28 | verified | callers |
+| `Creature::MarkHabitatFound` | main+0xa96f5c | verified | calls read |
+| `Creature::HasHabitatHint` | main+0xa96fe8 | verified | listing |
+| `Creature::SetCreatureHint` | main+0xa970a0 | verified | callers |
+| `Creature::IsHabitatFound` | main+0xa9731c | verified | listing |
+| `Creature::SetHabitatHintsAll` | main+0xa97360 | verified | callers |
+| `Creature::GetDexBitsByCreatureA` | main+0xa9767c | likely | listed as a by-creature reader |
+| `Creature::GetDexBitsByCreatureB` | main+0xa97730 | likely | listed as a by-creature reader |
+| `Creature::SetHabitatSceneShown` | main+0xa9802c | verified | read |
+| `Creature::HabitatSceneGate` | main+0xa98098 | guess | named in the detection flow |
+| `Creature::GetDexBitsByCreatureC` | main+0xa98148 | likely | listed as a by-creature reader |
+| `Creature::GetDexBitsByCreatureD` | main+0xa981fc | likely | listed as a by-creature reader |
+| `Creature::SetDexBit0` | main+0xa982b0 | verified | calls read; callers 0x3b88b4, 0x480868 |
+| `Creature::SetDexBit1` | main+0xa983d4 | verified | calls read; callers 0x3b88b4, 0x480868 |
+| `Creature::SetDexBit2` | main+0xa984e4 | verified | callers 0x480868, 0x4a9920, 0x620f84, 0x654080 |
+| `Creature::SetDexBit3` | main+0xa985c8 | verified | callers 0x1c1e60 (trace investigate), 0x480868, 0x9c1df8 (obtain) |
+| `Creature::SendCreatureLogReport` | main+0x1136720 | verified | read |
+
+### Globals: Creatures and forms
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `OrderVtablePtr` | main+0x3484250 | likely | read in 0x117d44 |
+| `MotionPackMgr` | main+0x3561738 | verified | requesting the pack made a creature form appear |
+| `MotionSetList` | main+0x35619e8 | verified | list walk as in 0x8d11c0 |
+| `DefaultParentBytes` | main+0x3561b40 | likely | compare at 0xbd2e0..0xbd2f0 |
+| `AiCommandSlotStandIn` | main+0x3568a50 | likely | static code reading read |
+
+### Fields: Creatures and forms
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Actor.name_id` | +0x39f0 (2 bytes) | verified | names right for several creatures in a copy run |
+| `CreateComponent.target_vec` | +0xd0 (16 bytes) | verified | setter and tick read |
+| `GameMgr.habitat_list_flags` | +0x8f (1 bytes) | verified | read in 0xbba2c |
+| `PlayerMgr.creature_pool` | +0x18 (8 bytes) | verified | allocation size 0xf4800 |
+| `PlayerMgr.creature_actor_table` | +0x50 (8 bytes) | verified | lookup body |
+| `PlayerMgr.creature_handle_array` | +0x36e (2 bytes) | verified | init descriptors |
+| `ResidentActor.data_id` | +0x39f0 (2 bytes) | verified | used by 0x61d068 and the name lookup |
+| `Save.habitat_tip_flags` | +0x6d8029 (1 bytes) | verified | read in 0x1108e8 |
+| `Save.skill_history` | +0x6d82f0 (8 bytes) | verified | effect 02 |
+| `Save.habitat_hints` | +0x6d85a4 (1 bytes) | verified | reader 0xa96fe8 |
+| `Save.creature_history` | +0x6d8624 (129 bytes) | verified | effects 05 and 14 |
+| `Save.habitat_history` | +0x6f89a4 (6000 bytes) | verified | read in 0x5d11e4, 0x5c03d8/0x5c0418, 0xa96f5c |
+| `Save.creature_history_6fa1a4` | +0x6fa1a4 (1 bytes) | verified | 0xa982b0..0xa985c8 via 0x5bd4d0..0x5bd668 |
+| `Save.placed_habitat_row` | +0xa44a98 (40 bytes) | verified | read in 0x959d00 and used by 0x9598c0/0x95820c |
+| `TalkRecord.walk_timer` | +0x8 (4 bytes) | verified | serializer and replication |
+| `TalkRecord.value_c` | +0xc (2 bytes) | likely | data-flow pass |
+| `TalkRecord.value_e` | +0xe (1 bytes) | verified | data-flow pass |
+| `TalkRecord.value_f` | +0xf (1 bytes) | verified | data-flow pass |
+| `TalkRecord.event_talk_armed` | +0x10 (1 bytes) | verified | data-flow pass and replication |
+| `TalkRecord.unnamed_argument` | +0x11 (1 bytes) | verified | data-flow pass |
+| `TalkRecord.story_skit_timer` | +0x14 (4 bytes) | verified | serializer 0x5eb6c0 |
+| `TalkRecord.have_story_skit_timer` | +0x18 (1 bytes) | verified | serializer |
+| `TalkRecord.story_skit` | +0x1a (2 bytes) | verified | serializer |
+| `TalkRecord.story_skit_contents` | +0x1c (2 bytes) | verified | serializer |
+| `TalkRecord.story_skit_talk_menu` | +0x1e (10 bytes) | verified | serializer |
+| `TalkRecord.story_skit_talk_menu_text` | +0x28 (10 bytes) | verified | serializer |
+
+### Hook sites: Creatures and forms
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x1b44e0 | 0xd503237f |  | guess | reads the event wild-pop table (named as a caller of 0x5f9d4c/0x5f9d6c) |
+| main+0x1b4ae8 | 0x71004c5f |  | verified | habitat spawn: after creating writes the home record with 0x2af768(home, 1, 0, 0) so it is type 1, stage 0 (fresh, undiscovered); a visitor only sends RequestCreateNPC via 0x2c2480 and returns 0 (static code reading code read) |
+| main+0x1b5948 | 0x51000429 |  | verified | spawns a creature for a wild-pop entry (host row 1b6024) (called by 0x1ba440) |
+| main+0x1ba440 | 0xf0019d28 |  | verified | polled pass over the 10 wild-pop entries: timer += dt, spawn via 0x1b5948 when the delay passes and the habitat exists; authority only (GM+0x90 bit 2) (read; census row 1ba488) |
+| main+0x1bed78 | 0x52800c08 |  | likely | lookup of a population slot by key; used by 0x460e60 (read via 0x460e60) |
+| main+0x1c0740 | 0xd503237f |  | verified | area-load anchored trace spawns (non-visitor only, from 0xb3b60) (trace manager study) |
+| main+0x1c0f08 | 0xd503237f |  | verified | spawns a trace mark (random or beside a placed object) (trace manager study) |
+| main+0x1c1e60 | 0xd503237f |  | verified | (TM, idx, slot) investigate a trace: own creature/habitat history bits, hint message, removes matching traces (0x1c0520); only caller 0x31347c at 0x313a4c (call chain and target case read) |
+| main+0x1c2c60 | 0xd503237f |  | verified | trace pair picker from the player's own history (trace manager study) |
+| main+0x1caa60 | 0x7100043f |  | verified | population batch; skipped when mask bit 31 is set (Spectator pattern) (tbnz on bit 31 at entry) |
+| main+0x1cad60 | 0xd503237f |  | verified | habitat/home recompute (writes the home record via 0x2c6bc0); skipped when mask bit 31 is set (tbnz on bit 31) |
+| main+0x2159c0 | 0x90019a68 |  | likely | sender of a talk-end entry to the host; passes only on a visitor with a local player (journal watcher analysis) |
+| main+0x2197a0 | 0xd503237f |  | verified | host apply of a visitor's talk-end entry; entry flag bit 31 (0x21ca9c) -> 0x2c4894 (component) -> 0x3ad29c(comp,1); also re-runs friendship stores and item arms on 0x11 (listing) |
+| main+0x21c46c | 0x12000003 | main+0x2197a0 +0x2ccc | likely | mid-function point of the host's talk-end apply where the host re-runs a gift (second gift path) (named as the gift re-run midpoint) |
+| main+0x23f2c4 | 0x9401170c | main+0x23f000 +0x2c4 | verified | bl 0x284ef4 (own-creature test) in the per-frame actor scan; queues events via 0x45d5a0 with no role test; return 0x23f2c8 (47-site classification) |
+| main+0x266b30 | 0xd503237f |  | verified | (dt, comp) per-frame tick of comp actor+0x20b0: counts +0xf8 down; at 0 and IsMine re-marks property 0x13 and clears actor+0x2427 bit 7 (body read) |
+| main+0x276540 | 0xf95d2808 |  | verified | (resident) -> creature object: +0x3a50 else GM+0xa0 list (+0x38.., count +0x458 - 4) entry whose +8 == resident; 0 if none (disassembly) |
+| main+0x27cad0 | 0xd503237f |  | verified | character setup; at 0x27cbd0 stores the character number whose motions it plays (x19 = character, w8 = number, from table row u16 at +0xd8) (observed through an inline hook in a run) |
+| main+0x27cbd0 | 0x791d2b28 | main+0x27cad0 +0x100 | verified | store of the character number whose motions the character plays (x19 = character, w8 = number) (inline hook point in runs) |
+| main+0x282284 | 0xd503237f |  | verified | (handle) -> actor vt+0x410 part (work part +0x2cc8, default 0x3567b30) (read inside 0x86e704) |
+| main+0x284d20 | 0xd503237f |  | verified | (&id) never returns null: the creature record's +8 16 bytes (its parents' user id) from the table R+0xa516b8+idx*0x180 or the visiting copy (disassembly) |
+| main+0x28538c | 0xd503237f |  | verified | (comp) byte +0x178 of the character's record, picked by Cloud (R+0xa516b8), visitor (R+0x14c2d28) or own (R+0x120) copy (static code reading) |
+| main+0x286c48 | 0xb0018fe8 |  | verified | (&id) bit 0 = the creature's index (+0x39f2 of vt+0x410 object) is in 0x400..0x40e; a resident reads 0 (disassembly) |
+| main+0x28a278 | 0xd503237f |  | verified | (actor, stream, flags) property apply (only when not IsMine): actor+0x2814, 0x2aa4a0(actor+0x2ce8), 0x2aa774(actor+0x3478), cell, CharacterStatus +0x28/+0x29 (body read; field meanings unknown) |
+| main+0x28cc60 | 0x12003c28 |  | likely | actor lookup by creature data id; null when the creature is not loaded (used by condition handlers and release actions) |
+| main+0x28d940 | 0xd503237f |  | verified | (comp = actor+0x20b0, vec*) sets comp+0xd0 vec, clears +0x105, timer +0xf8; when IsMine marks property 0x13 for all members and sets actor+0x2427 bit 7 (body read) |
+| main+0x291fcc | 0xd503237f |  | verified | (&u16 actor id) -> actor part +0x2830 (the AI command slot), or the stand-in main+0x3568a50 when the actor / part is missing (static code reading read: 0x281360 actor, vt+0x1d8 test, vt+0x408 part) |
+| main+0x29dcc4 | 0x97f818fe | main+0x29d910 +0x3b4 | verified | calls IsHost; 0x29dcc8 tbz w0 is the only reader: host arm tests campaign bit 0 then state 4, else runs 0x168e4(w20) and 0x23fb4c(x19+0x27fe) (disassembly read) |
+| main+0x2af34c | 0x39400028 |  | verified | resident vt+0x470 (actor, &idx u8): returns when idx+1 > 4 (0xff passes); writes u8 actor+0x3d0c = idx; broadcasts SyncCharacterOwnership 0x5345a0 only when the byte changed and IsHost (0x2af390, 0x2af3a0) (static code reading read ) |
+| main+0x2c2160 | 0xd503237f |  | verified | (mgr) host drain of queued create requests (count mgr+0x83480, pointers +0x83488; request +0x10 pos, +0x24 data id); calls 0x2c2480 (body read) |
+| main+0x2c7d44 | 0xd503237f |  | verified | (mgr, cat, on, cell, idx) visitor -> nothing; cat 0x13 -> 0x2c7dfc(mgr, on, cell, idx); cat 2: on -> 0x2c7f5c(mgr, cell, idx, &out), off -> 0x2c83a0(mgr, cell, idx); other cats nothing (listing) |
+| main+0x2c7dfc | 0xd503237f |  | verified | (mgr, on, cell, idx) gimmick at the cell ([GOT 0x3483b98], 0x753200), kind 1..0x1ff with kind row +0x11 == 0x13; on -> 0x2c7f5c, off -> 0x2c83a0 (id = empty id [GOT 0x3482ef8]); then 0x7599d8(obj, &id, idx) (listing) |
+| main+0x2c7f5c | 0xd503237f |  | likely | (mgr, cell, idx, &out u16) finds the player character among PM+0x30..+0x48 with vt+0x4a8 == idx, reads u16 +0x27fe, 0x2c8600 picks a character id, binds struct +0x36f8 (+0x10 = idx, spot +0x18/+0x1a/+0x1c from the position /100, event 0x1d via 0x282dc4) unless +0x10 < 4 already; writes the id to *out; fills a request at x20 (kind 0x52, 0x330614) (listing 0x2c7f5c..0x2c8388) |
+| main+0x2c83a0 | 0xd503237f |  | likely | (?, ?, idx) for each u16 id in PM+0x2b8 (count s32 +0x2c4; fallback +0x2cc) valid ids: 0x281360(PM, &id) -> character; vt+0x1d8 true -> vt+0x408 part, struct +0x36f8 (fallback 0x3567e28): byte +0x10 == idx -> +0x10 = 0xff, +0x12..+0x25 cleared, 0x282dc4(&char+8 id, 0x1d) (listing 0x2c83a0..0x2c8510) |
+| main+0x2cc660 | 0xd503237f |  | verified | per-chara reset of all 13 families (callers 0x2cc600, 0x2cd67c); talk record cleared whole: +8 u64, +0x10 u16, +0x14 = -1.0, +0x18, +0x1a..+0x31 (REA pseudocode read whole) |
+| main+0x2ccb30 | 0x9412c860 | main+0x2cc660 +0x4d0 | verified | bl IsCloudIslandStage of the talk-record select in the per-chara reset (chara index w19; index >= 0x41a uses record 0; Cloud arm base R+0xae5138, stride 0x38) (capstone on the image) |
+| main+0x2cfe40 | 0xd503237f |  | guess | touches own, mirror and Cloud Friend / RS offsets with no stage test; bases x0+0x7f000 and R+0x741000, calls 0x669d44 / 0x13aa20 / 0x332f7c / 0x281360 (hand look only, attribution guessed) |
+| main+0x313a4c | 0x97fab905 | `Action::ActionPickup` +0x5d0 | verified | call to InvestigateTrace (0x1c1e60), the only caller (cross-reference) |
+| main+0x3af844 | 0x97fff4c2 |  | verified | only caller of 0x3acb4c; reads talk +0x10; 0x3af850 right after computes 1 on Cloud, else 1 offline/GameShare, else host and the component +0x10 (host-only extra) (listing) |
+| main+0x3b8ee4 | 0x97fb3004 | `Creature::TalkEndRegisterCreature` +0x630 | verified | bl 0x284ef4 in the talk-end step (second site): float 180.0 at +0x7f79c, 0x27d848 / 0x2400e0 / 0x3b9060; return 0x3b8ee8 (classification) |
+| main+0x3b9170 | 0x79400028 | `Creature::QueueDexScene` +0x110 | verified | the scene's actor argument is read as a u16 (ldrh [x1]) (disassembly) |
+| main+0x3b91a8 | 0x911c43ff |  | likely | chain child that plays the creature-log / move-in event 3710 (from 0x3b8e90) (named in the confirm talk chain) |
+| main+0x3b94fc | 0x97fb2e7e | main+0x3b91c0 +0x33c | verified | bl 0x284ef4 in the talk-end step, same chain; return 0x3b9500 (classification) |
+| main+0x3bb740 | 0x97fb25ed | `Resident::AddFriendPoints` +0xe0 | verified | bl 0x284ef4 inside the friendship store: own continues to 0x3bb7a4 bl 0x281360 then loads with no null check (unloaded actor crashes); return 0x3bb744 (classification) |
+| main+0x3bb83c | 0x360001e0 | `Resident::AddFriendPoints` +0x1dc | verified | visitor test inside the friendship store (0x376c4 true, 0x77ecb0 false -> return, no store) (read in the static code reading) |
+| main+0x3bc114 | 0x97fb2378 | `Resident::AddThankPoints` +0xe0 | verified | bl 0x284ef4 inside the meter store (same gate; returns at 0x3bc170 on a visitor); return 0x3bc118 (classification) |
+| main+0x3d6ff0 | 0x3d417121 | `Resident::RecalculateComfort` +0x8bc | verified | reads the desire weights of the species row (+0x59..+0x5c: display, eat, play, sleep, sum 100) (read in code) |
+| main+0x45f544 | 0x911c43ff | `Creature::QueueNewHabitatOffer` +0x2a4 | verified | return address after the offer record is queued by 0x45d5a0 (read in the static code reading code) |
+| main+0x4dbaf8 | 0x97f6a4ff | main+0x4db9f4 +0x104 | verified | bl 0x284ef4 in the talk option 'move in here' (slot 9); return 0x4dbafc (classification) |
+| main+0x958418 | 0xaa1903e0 | `Creature::HabitatDetectionRecord` +0x20c | verified | member-side habitat detection reached in a member's own run (seen in a member's run) |
+| main+0x959968 | 0x340005b3 | `Creature::ShowHabitatFromRecordList` +0xa8 | verified | return address after the 0x45f2a0 call in the record-list habitat path (call site read in the static code reading code) |
+
+
+### Functions: Followers
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Follow::CanCreatureJoinPlayer` | main+0x16570 | likely | static code reading code read |
+| `Player::AnyPlayerBusyTest` | main+0x267c4 | likely | read only to its calls |
+| `Follow::ResidentLivesHere` | main+0x115fe4 | verified | read |
+| `Follow::IsTownResident` | main+0x116114 | verified | read |
+| `Follow::FollowOrReleaseCreature` | main+0x117b18 | verified | instructions 0x117b58..0x117bec |
+| `Contents::ActFollowDAC` | main+0x12c940 | verified | instructions 0x12c960..0x12c974 |
+| `Contents::ActJoinFollowerDB1` | main+0x12ca8c | verified | read in the code |
+| `Contents::ActReleaseFollowerDED` | main+0x12cfb0 | verified | read in the code |
+| `Contents::ActCharaJoinLeaveDF4` | main+0x12d09c | verified | instructions 0x12d170..0x12d268 |
+| `Follow::FollowerOwnTest` | main+0x3af938 | verified | read |
+| `Follow::OfferFollow` | main+0x3ba100 | likely | tail of 0x4d2f98 |
+| `Follow::SetFollowFlag` | main+0x3f0ef0 | verified | static code reading code read |
+| `Follow::JoinFollowerSlot` | main+0x404e34 | verified | instructions 0x404e3c..0x404e84 |
+| `Follow::GateCallback4E` | main+0x49a380 | verified | Craft Anything read |
+| `Follow::GateCallback50` | main+0x49b060 | verified | disassembly |
+| `Follow::FollowerRefusalCallback54` | main+0x49bb60 | verified | static read |
+| `Event::CbWalkWithMeAnswer` | main+0x4a4ec0 | likely | callback body read by an assistant pass |
+| `Follow::MapTripCallback84` | main+0x4a59e0 | verified | Craft Anything read |
+| `Follow::CanFollowerComeAlong` | main+0x4b1558 | verified | read branch by branch in the static code reading code |
+| `Talk::TalkCond4e` | main+0x4d2f98 | likely | terms read in the static code reading; tail and the party-list-9 gate suggest the offer, text id not tied |
+| `Follow::AnyFollowerIn170` | main+0x4da0e0 | verified | body read |
+| `Follow::IsStoryFollowMarked` | main+0x4dc0f4 | likely | read |
+| `Follow::CountSlotList` | main+0x4e4500 | verified | static code reading code read |
+| `Follow::CountPartyFollowers` | main+0x4e7a40 | likely | call at 0x7b0cf8 |
+| `Follow::HostHandleRequestPartyNpc` | main+0x5519bc | verified | disassembly |
+| `Talk::StopFollowingTalk` | main+0x551b40 | verified | read |
+| `Quest::CompletionEscortEnd` | main+0x617d98 | verified | static code reading lines read; used by request types 7 |
+| `Follow::OnlinePartyTick` | main+0x656200 | verified | static code reading code read |
+| `Follow::OfflineCarryArrival` | main+0x6571a0 | likely | disassembly |
+| `Follow::InviteFollower` | main+0x657a20 | verified | static code reading code read (code listing) |
+| `Follow::SpawnFollower` | main+0x658028 | verified | disassembly |
+| `Follow::RemoveFromPartyList` | main+0x658560 | verified | static code reading code read |
+| `Follow::AttachToPartyList` | main+0x6587e0 | verified | static code reading code read |
+| `Follow::PartyAttachFollower` | main+0x659280 | verified | read in the code |
+| `Follow::LeaveParty` | main+0x659588 | verified | read |
+| `Follow::CanAttachLocalFollower` | main+0x6599c0 | verified | read in the code |
+| `Follow::PartyReleaseLocal` | main+0x659bf8 | verified | instructions 0x659d08..0x659f2c |
+| `Follow::RemoveFromStoryLists` | main+0x659d80 | verified | static code reading code read |
+| `Follow::IsInAnySlotList` | main+0x659f40 | verified | static code reading code read |
+
+### Globals: Followers
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `TalkGlobalFlags` | main+0x3565138 | guess | read in the 0x4e terms |
+
+### Fields: Followers
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `FollowPart.leader_id` | +0x10 (2 bytes) | verified | party tick read |
+| `FollowPart.invited_flag` | +0x1d (1 bytes) | verified | 0x657e34 |
+| `FollowPart.follow_flag` | +0x1e (1 bytes) | verified | party tick read |
+| `PartyManager.offline_invites` | +0x148 (40 bytes) | verified | attach functions |
+| `PartyManager.story_followers` | +0x170 (40 bytes) | verified | attach/detach functions and getters |
+| `PartyManager.all_followers` | +0x198 (40 bytes) | verified | getters 0x373f58 |
+| `Save.follower_carry_table` | +0x7400f4 (100 bytes) | likely | 0xbcde4 and 0x6571a0 |
+
+### Hook sites: Followers
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x2821f4 | 0xd503237f |  | guess | step after the per-creature terms of 0x4e, before the tail 0x3ba100 (named in the term table) |
+| main+0x286d68 | 0xb0018fe8 |  | guess | per-creature term of talk condition 0x4e: needs 0 (listed in the term table, body not read) |
+| main+0x286f18 | 0xd503237f |  | guess | per-creature term of talk condition 0x4e: needs 1 (listed in the term table, body not read) |
+| main+0x28ebb0 | 0xd503237f |  | verified | local player's invite list: entry[own slot] online or via 0xb62e4, +0x148 offline; never +0x170/+0x198 (body read) |
+| main+0x296474 | 0xd503237f |  | verified | spawn restore: re-attaches a creature as story follower when its follow row byte +0xa is set (read) |
+| main+0x2a1dc0 | 0xd503237f |  | verified | invite leave helper: passes w4 = x2 & 1, w5 = x3 & 1 to 0x659588 (call at 0x2a1ea4); callers with x2 = x3 = 0 are trip filers 0xbd5a0, 0xbda20, 0xcfd00, AI/state classes 0x31bc10, 0x32b8ac, 0x349500, 0x37940c, 0x39af58 and the gate walk 0x7b0420 (static code reading) |
+| main+0x2a1ea8 | 0xa9444ff4 |  | verified | return address of 0x659588 inside 0x2a1dc0; w4 = 0/1 tells scripted release (w4 = 1) from AI/trip leaves (w4 = 0, w5 = 0) and co-op style leaves (w5 = 1) (static code reading) |
+| main+0x2a1ed4 | 0xf0018f09 |  | verified | returns the local player's actor id (*(PlayerMgr+0x30) + 0x27fe) as the follow leader for a mode-3 follow (instructions 0x2a1ee8..0x2a1f1c) |
+| main+0x2a1f44 | 0xd503237f |  | verified | scripted follower release (content actions 0x1169c8..0x12d648, creature tick 0x2a0b40 at 0x2a0f54): calls 0x659bf8 only if the actor has a valid leader (vt+0x410 -> +0x35e0 +0x10, bit 11 clear, (id>>12)-1 <= 3) (static code reading code read) |
+| main+0x2b5f68 | 0xf9400389 |  | likely | AI leave call (stays refused for an owned escort) (read) |
+| main+0x2c6998 | 0xb0018de8 |  | verified | writes a creature's Wandering record R+0x779028+chara*0x40: min cell +0xa..+0xe, max cell +0x10..+0x14, flag +8 = 1 (a wander area box, not a walk-to) (asm) |
+| main+0x2d90c0 | 0xd503237f |  | verified | the player is down: every follower of that player leaves (via 0x2d9258); no-op on list 9 (read) |
+| main+0x2d9258 | 0xf94002e0 |  | verified | down-leave call in 0x2d90c0 (read) |
+| main+0x2df220 | 0xd503237f |  | verified | Part Ways (hold of the follow key; player slot +0x220, action 0x2f): releases each follower in radius via 0x659588(.., w4=1, w5=0) (code and text verified; the state row carrying 0x2f unknown) |
+| main+0x2df514 | 0x17ffff93 |  | verified | return address of the Part Ways call to 0x659588 (read) |
+| main+0x49abd0 | 0x36000480 |  | guess | departure row (follower handling at a departure) (never reached in the five logs) |
+| main+0x49b584 | 0x360003e0 |  | guess | departure row (follower handling at a departure) (never reached in the five logs) |
+| main+0x547ab8 | 0x2a0003f6 |  | likely | the only call site of the RequestPartyNPC host handler 0x5519bc (entry hook note) |
+| main+0x551b3c | 0x17ffffb0 | `Follow::HostHandleRequestPartyNpc` +0x180 | likely | return address after 0x659588 in the host's leave arm of RequestPartyNPC (host path) (party watcher traces) |
+| main+0x551e60 | 0x17ffffd0 |  | verified | talk stop-following leave call (read) |
+| main+0x617e94 | 0xf9400313 | `Quest::CompletionEscortEnd` +0xfc | verified | return address of the escort-end call to 0x659588 in completion piece #8 (static code reading lines 56-64 of 0x617d98) |
+| main+0x65936c | 0x97f8035d |  | verified | return address of 0x659588 inside 0x659280 (story attach) seen as the solo party NPC source at about 24 s of each session (log) |
+| main+0x7b0690 | 0xf00169e8 |  | verified | gate walk 0x7b09a0..0x7b0b2c after 0x7b0c50 == 0: first invite follower with data id != 0x2c, resident (online) or can-come (offline) test; one + visitor releases residents silently, one + host queues event 0xe5f (body read) |
+| main+0x7b09d4 | 0x36000280 | main+0x7b0690 +0x344 | verified | party row: writes the can-come answer; in a session it writes 1 over 0x4b1558's answer so event 0xe5f never plays and the follower is dropped silently (static read; first-change log line seen with 0x1 vs the game's 0x0) |
+| main+0x7b0a14 | 0x3607fd80 | main+0x7b0690 +0x384 | likely | second party-row site of the gate walk (changes logged once) (first-change line seen) |

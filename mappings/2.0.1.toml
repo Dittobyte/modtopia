@@ -1695,6 +1695,377 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Script::MoveWithCharacterController" = { at = "main+0x2621740", word = 0xd503237f } # script node kids::placeable::level::MoveWithCharacterController, signature iidddd_
 "Script::MoveAndJumpWithCharacterController" = { at = "main+0x2621988", word = 0xd503237f } # script node kids::placeable::level::MoveAndJumpWithCharacterController, signature iidddddd_d; engine CC via obj vf 0x3e8
 
+# Quests, requests and story (existing research notes)
+"Quest::StageStartRerunEffects" = { at = "main+0xb4b60", word = 0xd503237f }         # called by stage play start 0xb4240 (from 0x241f00): re-runs single effect commands directly through 0x11b214 for quest 0x20b (slots 2 and 1, set 1, when a house box ma...
+"Stage::HasMaskBit18" = { at = "main+0xbb92c", word = 0xd001a528 }                   # () -> permission mask bit 18 (building) is set
+"Story::StartStoryLine" = { at = "main+0x10aaa8", word = 0xd503237f }                # starts a story line: writes line id and step 0, then runs the step's actions (0x10afc0), 0x10b1a0, 0x10b580; called from 0xb2f00 in the stage start
+"Story::ListStoryNodesAtStep" = { at = "main+0x10ade0", word = 0xd503237f }          # (GM+0xc8 table, line b, step, out) lists the condition nodes of line b whose s16 +2 == step (max 0x32)
+"Story::StoryResetStepBits" = { at = "main+0x10b1a0", word = 0xd503237f }            # sets all 16 condition bits then clears those of nodes not already met
+"Quest::EventBusTriggerMatch" = { at = "main+0x10b960", word = 0xd503237f }          # (entry, kind, a, b) matches triggers (kinds at +0x17/+0x18/+0x19); kind 1: a <= b, others a == b; sets bits in Save+0x4a4410+idx*0x10+0xc then calls 0x10b580
+"Story::StoryBusGate" = { at = "main+0x10bc94", word = 0x12001c08 }                  # (line b) bus gate: story on (GM+0x8c bit 0, not 0x538750, not the stage vt+0x148) or the line row (slot 0x1a1) bit 0
+"Story::StepActionAbility" = { at = "main+0x10c0d0", word = 0xd503237f }             # story step action kind 2: ability a (1..0xf9) set if b != 0, cleared if b == 0 in R+0x4a26a8; ids 0x95/0x96 refresh 0x1042fa8; set 0x81 shows a tip, set 0x6b sets a tu...
+"Story::StepActionAbilityByTier" = { at = "main+0x10c33c", word = 0xd503237f }       # story-line step action 8: picks tier 0..3 from three checks, sets ability id 102..105 for that tier, then raises a player gauge by the tier delta
+"Story::StoryBusSceneEnded" = { at = "main+0x10d260", word = 0xd503237f }            # (GM+0xd0, s): for each bus entry (3 B at +1+k*3: line, busy) with a valid line calls 0x10b960(entry, 2, s, -1)
+"Story::QuestClosedTrigger" = { at = "main+0x10d3a0", word = 0xd503237f }            # (event bus object, quest id): 'quest closed' trigger on every story line; may step lines (0x10b580 -> 0x10afc0) and run step actions
+"Story::StoryQueuePrerequisites" = { at = "main+0x10d7c0", word = 0xd503237f }       # story bus queue prerequisites (queue at bus+0x300; 0x10da00 pops)
+"Story::IsStorySafeMoment" = { at = "main+0x10f0c8", word = 0xd503237f }             # story safe moment gate (see the talk selector note)
+"Player::PlayerAreaBoxCheck" = { at = "main+0x1133f4", word = 0xd503237f }           # player-area box check: queues scene 270 (event 241, a turn-back / stay-close scene) when the local player stands in a forbidden box; re-queued every frame while there...
+"Story::GetStoryLevel" = { at = "main+0x1135c0", word = 0xd503237f }                 # max level of table 1200 rows of this stage whose quest is done; used for the warp point
+"Resident::CanBindUniqueRequest" = { at = "main+0x11435c", word = 0xd503237f }       # (&u16 handle) the bind gate: resident, and not visitor, and not shared island; only caller 0x61d068
+"Ability::IsAbility92AndNoFlag2" = { at = "main+0x1145ac", word = 0xd503237f }       # ability 92 held and effect-command flags (R+0x972ba8) bit 2 clear (flag set by quest effect 0x2a)
+"Story::GetStageStateBit" = { at = "main+0x114c1c", word = 0xb001a268 }              # (stage) -> bit 0 of the per-stage state word at Save+0x4a2bcc+stage*8 (building/PC state flag); read live, not cached
+"Quest::CheckQuestPrereqRowB" = { at = "main+0x114cbc", word = 0xd503237f }          # twin of 0x115168; also returns 0 while online
+"Quest::GetQuestPrerequisite" = { at = "main+0x114e40", word = 0xd503237f }          # (id, index 0..4) the u16 prerequisite quest id at row +0x4e + 2*index
+"Quest::CheckQuestPrereqRow" = { at = "main+0x115168", word = 0xd503237f }           # #0x9d row check: prerequisites done and own quest not done; returns 0 whenever GM+0x90 bit0 (online)
+"Quest::FlagRequestWaitQuests" = { at = "main+0x11598c", word = 0xd0019ec8 }         # flags every wait-list A quest whose table 1208 row has +4 or +5 in 1..200 without testing the request record; body at 0x1159a0
+"Quest::PlaceNpcActor" = { at = "main+0x1182d8", word = 0xd503237f }                 # moves an existing NPC actor (vcall +0x3b8) or creates it (0x1184f8 / 0x2c2480); used by quest effects 0x0e and 0x35
+"Story::MarkStoryMissionUiForScene" = { at = "main+0x1188c0", word = 0xd503237f }    # (s): rows 1..200 of table slot 0x1a9 linked to s: u16 +0 == s -> UI state[b] = 5 (+ first time 0x118b04 report and friendship 0x619410), u16 +6 == s -> state 3 unless...
+"Quest::MissionRowReached" = { at = "main+0x118b04", word = 0xd503237f }             # (b): play report, then (unless row +0x18 bit 0) the character actor found by 0x28cc60 gets a friendship bump via 0x619410; silently skipped when the actor is not loaded
+"Quest::SetStoryQuestUiStateOnClose" = { at = "main+0x118be0", word = 0xd503237f }   # (id) for rows 1..200 of slot 0x1a9 linked to the quest: row u16 +2 == id sets Save+0x4a4100+b = 5 (m_storyQuestUIState, 0x118b04 on change); row u16 +0x10 == id calls...
+"Quest::InitQuestList" = { at = "main+0x118d44", word = 0xd503237f }                 # quest-list object init: zeroes the lists, stores itself into *(main+0x34efd60), then 0x118dd4
+"Quest::TeardownQuestList" = { at = "main+0x119010", word = 0xd503237f }             # clears *(main+0x34efd60) (the quest-list object pointer), store at 0x119038
+"Quest::ClearQuestLists" = { at = "main+0x11933c", word = 0xd503237f }               # (QL) count 0 and empty ids for lists C, A, B, D, each under its own mutex; frees nothing; must precede 0x119640 (which appends without duplicate checks)
+"Quest::RebuildQuestListsForStage" = { at = "main+0x119640", word = 0xd503237f }     # (QL, stage) appends ids 1..1000 of this stage whose prerequisites hold by state (1 -> C, 2 -> A {id,0}, 3 -> B), no duplicate check; then list D via 0x11b0e0 when [0x3...
+"Quest::CheckQuestConditions" = { at = "main+0x119920", word = 0xd503237f }          # (lists, dlc): for every quest in lists C, A, B with flag clear reads its condition (0x11e1bc, type 1..0x1e) and sets the flag when the row bit or 0x11ccb8 passes
+"Quest::QuestListCStep" = { at = "main+0x119f60", word = 0xb9400008 }                # (QL, dlc) per C entry: state 4 -> remove; flag set -> if 0x11b938(id) (row +0xaf, +0xb1 DLC) in 1..100 start 0x11bc60 else complete 0x11bd3c (1 -> 3); then remove from...
+"Quest::GrantAbilitiesAtStageStart" = { at = "main+0x11a100", word = 0xd503237f }    # stage-start ability grant (same table row rule); also a writer of quest state
+"Quest::RepostCompletedQuestRequests" = { at = "main+0x11a2c0", word = 0xd503237f }  # (QL) for list-B quests whose request r = 0x11a920(id) is in 1..0x4b0 and is not in the saved request slots (Save+0x6a54f8.., Save+0x9659a8..) or the scheduler GM+0xd8,...
+"Quest::GrantAbilitiesOfClosedQuest" = { at = "main+0x11a800", word = 0xd503237f }   # (_, quest id) at quest close: sets abilities whose table row names that quest (only 155 <- quest 183)
+"Quest::QuestRequestOfId" = { at = "main+0x11a920", word = 0x51000408 }              # (id) returns the quest row u16 +0x58 (title index / content id, ldrh at 0x11a9b0); used as the content id by 0x11c4a0 / 0x11c3a0
+"Quest::GetQuestRow" = { at = "main+0x11ac38", word = 0x51000408 }                   # (id) quest id -> table row pointer (zone tables 1206/table 1204/table 1205/table 1210/table 1207/table 1203); rejects id outside 1..1000
+"Quest::ArePrerequisitesDone" = { at = "main+0x11af60", word = 0xd503237f }          # true when every prerequisite of a quest is state 4
+"Quest::QuestEffectSwitch" = { at = "main+0x11b214", word = 0x39400008 }             # quest effect type switch (table 0x2805c68): 1/0x3a -> 0x121bb8, 0x2e -> 0x122e90, 0x2f -> 0x122edc, 0x3b -> 0x1225bc
+"Quest::QuestPump" = { at = "main+0x11b600", word = 0xd503237f }                     # per-frame quest pump (story update 0xba660 <- 0xb8400): first calls the C step 0x119f60; A entries move on their flag (0x5d86e4) via 0x11bd3c and are removed by 0x11be...
+"Quest::RemoveFromUShortList" = { at = "main+0x11b800", word = 0xd503237f }          # (list, index) removes an entry from the u16 quest lists (C at QL, B at QL+0x1b8); body not read
+"Quest::QuestRowStartKind" = { at = "main+0x11b938", word = 0x51000408 }             # (id) row byte +0xaf (+0xb1 for DLC): 1..100 means the quest goes through a start step, otherwise it completes at once
+"Quest::StartQuest" = { at = "main+0x11bc60", word = 0xd503237f }                    # (QL, id) state 2 via 0x5d865c, flag 0 via 0x5d8774, appends {id, 0} to list A; no effects, no contents, no save request
+"Quest::CompleteQuest" = { at = "main+0x11bd3c", word = 0xd503237f }                 # (lists, id): runs set-B effects 0x11c0a4(id,0), state 3, clears flag, posts the request (row u16 +0x58) to the scheduler, appends to list B; no other save write
+"Quest::RemoveFromListA" = { at = "main+0x11be60", word = 0xd503237f }               # (QL+0x60, index) removes an entry from list A; body not read
+"Quest::SetQuestStateAndClose" = { at = "main+0x11bf9c", word = 0xd503237f }         # (_, id, state): id 1..1000, state 1..4: writes state and clears flag; only for state 4 also runs 0x10d3a0, 0x118be0, 0x9832e0, 0x11a800, 0x4577e4
+"Quest::RunQuestEffectSet" = { at = "main+0x11c0a4", word = 0x51000428 }             # (QL unused, quest id, which): which=1 runs set A (on close, state 4), 0 runs set B (on complete, state 3); builds commands via 0x11e520 slots 0..3 then 0x11b214
+"Quest::UnlockFollowUpQuests" = { at = "main+0x11c220", word = 0xd503237f }          # (QL, id) adds ready follow-ups to list C (QL+0 count, mutex QL+0x58) with a duplicate check; filters: id 1..1000, stage == GM+0x18, prerequisites state 4, own state al...
+"Quest::CancelQuestContent" = { at = "main+0x11c3a0", word = 0xd503237f }            # (QL, quest id): maps id to content, cancels the entry (0x11ca60), removes the quest from the QL+0x218 list and clears its talk records via 0x3ad540
+"Contents::ArmContent" = { at = "main+0x11c4a0", word = 0xd503237f }                 # (sched, content id 1..0x4b0, force) force 0 takes the first slot 5..44 whose status >= 3; force 1 reuses the slot whose saved u16 +8 == id; writes id, status 0, flag;...
+"Contents::CancelContent" = { at = "main+0x11ca60", word = 0xb001a228 }              # (sched, id) for active entries with status < 3 and that id calls 0x1319c0; removes status-3 entries (0x134740) and releases matching nodes of the 600-entry table (0x13...
+"Quest::RemoveFromListD" = { at = "main+0x11cb80", word = 0xd503237f }               # (QL+0x218, index) removes a list-D entry; body not read
+"Quest::QuestConditionDispatch" = { at = "main+0x11ccb8", word = 0xd503237f }        # quest condition type dispatcher; jump table 0x2805ca8 for types 1..0x1b; types 2, 0xd, 0x12, 0x16..0x19 and > 0x1b go to 0x11d294 with w0 = 0
+"Quest::QuestGoalFromEvent" = { at = "main+0x11d4a0", word = 0xd503237f }            # (events, rec) event-driven goal setter; needs mask bit 0 and not 0x538750; sets the goal flag via 0x5d8774 for matching active quests
+"Quest::MatchEventArgs" = { at = "main+0x11d748", word = 0xd503237f }                # matches an event record's args to a condition: type 2 event id u16 +4, 0xd byte +6, 0x12 byte +7 (1..0x3b), 0x1c any; else falls back to 0x11ccb8
+"Quest::RaiseEventType0xd" = { at = "main+0x11da64", word = 0xd503237f }             # (QL, b) raises event type 0xd (byte > 0); only caller 0x869c80
+"Quest::RaiseEventType0x12" = { at = "main+0x11dae0", word = 0xd503237f }            # (QL, b 1..0x3b) raises event type 0x12; only caller 0x2f9680
+"Quest::RaiseEventType0x1c" = { at = "main+0x11db5c", word = 0xd503237f }            # (QL) raises event type 0x1c (no arg); only caller 0x7d4d80
+"Quest::ReadQuestCondition" = { at = "main+0x11e1bc", word = 0xd503237f }            # (id, slot, set, out) quest id -> row reader (zone table by id range), then 0x11e89c; set 0 close / 1 start
+"Quest::ReadEffectCommand" = { at = "main+0x11e520", word = 0xd503237f }             # (quest id, slot 0..3, set, out cmd): picks a per-range row reader (1..160 0x11f064, 161..320 0x11f698, 321..480 0x11fccc, 481..640 0x120300, 641..800 0x120934, 801..10...
+"Quest::DlcQuestSlot" = { at = "main+0x11e884", word = 0x51000408 }                  # (id) returns id - 0x20; the caller keeps the low byte, giving DLC history slot id-800
+"Quest::ReadQuestCondition_11e89c" = { at = "main+0x11e89c", word = 0xb4000a40 }     # condition 0: type byte row+0xa8, u16 args row+0x0..+0xc; condition 1: type byte row+0xb0, args row+0x5a..+0x66; prerequisites are 5 u16 at row+0x4e
+"Quest::GetQuestEffectSet" = { at = "main+0x11f064", word = 0xb4003180 }             # (id, which) which 0 = effect set A (run at close), 1 = effect set B (run at completion)
+"Quest::QuestEffectSetAbilities" = { at = "main+0x121bb8", word = 0xd503237f }       # quest effect type 1 / 0x3a: ORs up to 8 ability ids (u16 args +2..+0x10, each 1..0xf9) into R+0x4a26a8, then reports; 69 commands use it
+"Quest::Effect05_OpenCreatureGroup" = { at = "main+0x1221a0", word = 0xd503237f }    # type 0x05 WORLD+save: for each creature row whose group byte matches arg +2 sets history bit0; also sets Save+0x7416bc bit group
+"Quest::Effect08_Weather" = { at = "main+0x12230c", word = 0xf001a1e8 }              # type 0x08 WORLD: id +2 != 0 forces weather via 0x1f8604 (weather effect Save+0x13d3a56, lock Save+0x13d3630 bit1); id 0 clears the lock and re-rolls
+"Quest::QuestEffectFastForwardClock" = { at = "main+0x1223a4", word = 0xf001a1e8 }   # quest effect 0x0a / contents action 0x902 (0x12bc64): writes u16 0 at R+0x4a4402, target = h*3600 + m*60 (args +2 h, +4 m), state 1 or 2 by direction, rate = max(delta...
+"Quest::Effect0B_NpcMove" = { at = "main+0x122450", word = 0x79401408 }              # type 0x0b WORLD: NPC move (chara +2, stage point +4, sub +6, angle +8, flag +0xa) via 0x11a544/0x117d44 -> AI command 2
+"Quest::Effect0C_NpcWanderBox" = { at = "main+0x122470", word = 0x79400401 }         # type 0x0c WORLD: chara +2, two s16 triples +4..+0xe; +0x10 != 0 sets the wandering box (0x2c6998) else clears it (0x3ea5dc)
+"Quest::EffectCreateNpcStub" = { at = "main+0x122544", word = 0x79c00c02 }           # effect 0e stub: loads the args and jumps to 0x12344c (place / create an NPC at a stage point via 0x1182d8; RequestCreateNPC on a visitor)
+"Quest::EffectRemoveActor" = { at = "main+0x12255c", word = 0x79400401 }             # effect 0f: removes an actor via 0x28ccc8 (skips the local removal on a visitor)
+"Quest::Effect10_NpcActionTownBit" = { at = "main+0x1225bc", word = 0xd503237f }     # type 0x10 WORLD+save: NPC action 0x3b9674 on chara +2 and town record bit2
+"Quest::QuestEffectCloseOther" = { at = "main+0x1226c0", word = 0xd503237f }         # quest effect 0x15: closes quest id (u16 +2, 1..1000) when its state is 1 via 0x11bf9c(QL,id,4); no pump effects, no follow-up unlock, no content cancel
+"Quest::Effect18_TerrainSphere" = { at = "main+0x1227b4", word = 0xd503237f }        # type 0x18 WORLD: terrain change in a sphere (centre +2..+6, radius +8, level +0xa, flag +0xc) via 0x1237e0 -> 0x136714
+"Quest::Effect19_SetOneAbility" = { at = "main+0x1227fc", word = 0xd503237f }        # type 0x19 PERSONAL: id +2 (1..0xf9); +4 != 0 sets, == 0 clears the bit at Save+0x4a26a8; 0x95/0x96 also call 0x1042fa8; play report 0x1137158 on set, clear and out-of-...
+"Quest::Effect1B_SpecialtyWorkFlag" = { at = "main+0x1228f8", word = 0xd503237f }    # type 0x1b WORLD: m_sSpecialtyWorkFlag (+0x162) = +0xe; flag set resets chara 0x2c then sets its wandering box (box +2..+0xc) or clears
+"Quest::Effect1D_WeatherType" = { at = "main+0x122a14", word = 0x79400401 }          # type 0x1d WORLD: m_sWeatherType (+0x18c) = u8 +2 when +4 != 0 else 0
+"Quest::Effect20_RebuildGlowList" = { at = "main+0x122a48", word = 0xd503237f }      # type 0x20 WORLD: rebuilds the glow list (0x97df38 + 0x97dfc0) on the kind-5 owner +0x2f30e0
+"Quest::Effect22_StageTwoAdvance" = { at = "main+0x122a8c", word = 0xf001a1e8 }      # type 0x22 WORLD+save, stage 2 only: 0x136d20 on the kind 0x23 owner +0x110 and Save+0x4a2bdc bit1
+"Quest::Effect23_GiveRewardSet" = { at = "main+0x122af0", word = 0xd503237f }        # type 0x23 PERSONAL (unused): reward set id +2 (1..0x157a) expanded by 0x7ab320 into up to 4 stacks, each given by 0x9c1df8
+"Quest::QuestEffectTownRegister" = { at = "main+0x122c08", word = 0xd503237f }       # effect 0x26: args idx, on/off, target stage; writes town record bit0 and target; may call the arrival routine 0x9bdf50 or set bit4; no visitor guard
+"Quest::Effect28_NpcMoveExtra" = { at = "main+0x122d30", word = 0x79401408 }         # type 0x28 WORLD: NPC move with extra bytes (u8 +0xc, u8 +0xe) via 0x123f5c -> 0x117d44
+"Quest::Effect2B_NpcCommandC" = { at = "main+0x122d58", word = 0xd503237f }          # type 0x2b WORLD: NPC command 0xc (0x11690c) for chara +2 with a point position (+8/+0xa)
+"Quest::QuestEffectType2E" = { at = "main+0x122e90", word = 0xb0019b08 }             # quest effect type 0x2e (not read further)
+"Quest::QuestEffectTownRecordBit5" = { at = "main+0x122edc", word = 0x79400401 }     # quest effect type 0x2f: town record bit 5
+"Quest::Effect32_AiSkipReactionTrans" = { at = "main+0x122fd0", word = 0x79400401 }  # type 0x32 WORLD: m_sAISkipReactionTrans (+0xac, 2 chara slots) set/clear
+"Quest::Effect33_EventPopWild" = { at = "main+0x123008", word = 0x79c00c08 }         # type 0x33 WORLD: m_sEventPopWildCreature (+0xb4, 10 x 0x10): flag +8 set adds (timer f32 +6, chara +4, id +2 < 500), else removes the chara's entry
+"Quest::Effect34_NpcMoveVariant" = { at = "main+0x123028", word = 0x79401408 }       # type 0x34 WORLD: NPC move variant via 0x124320 -> 0x117e30 (AI command 9 / 0xd)
+"Quest::Effect35_PlaceNpcAtBlock" = { at = "main+0x123054", word = 0xd503237f }      # type 0x35 WORLD: place/create NPC chara +2 at a block position via 0x124478 -> 0x1182d8
+"Quest::EffectResetChara" = { at = "main+0x123384", word = 0xd503237f }              # effects 0d / 1a (arg 0x2c): reset NPC chara (0x2a1f44, 0x2a1dc0 -> RequestPartyNPC on a visitor), AI command 1
+"Quest::Effect25_SendNpcHome" = { at = "main+0x123d80", word = 0x51000408 }          # type 0x25 WORLD: send chara +2 into its house (house bounds 0x2b737c, free cell 0x117980, AI move 0x117c28), flag +4
+"Quest::QuestEffectSetHome" = { at = "main+0x1245c0", word = 0xd503237f }            # effect 0x39: args chara, n; finds a house id via 0x954de0 then 0x2af768 -> m_Home writer 0x2c6bc0
+"Quest::CondFriendPointCompare" = { at = "main+0x127580", word = 0xd503237f }        # condition kind 0x884 (data id, value, op): 0x28cc60 -> 0x2821f4 -> 0x31fb00 returns the friend record +0x2c via the 3-way select; ops 1 >, 2 >=, 3 ==, 4 <=, 5 <
+"Ability::ScriptAbilitySetClear" = { at = "main+0x12c35c", word = 0xb9400408 }       # script command ability set/clear: +4 u32 id (1..0xf9, low byte), +8 u32 value (1 sets, 2 clears, else nothing); writes bit id&7 of byte id>>3 in the ability bits
+"Contents::ActQuestOpenBC0" = { at = "main+0x12c4cc", word = 0xb9400408 }            # contents action 0xbc0: bit0 of R+0x6faa09 + n (quest-open history)
+"Quest::ActionSetUniqueRequestFlag" = { at = "main+0x12c528", word = 0xb9400401 }    # action 0xbc1(id, which, value) -> 0x62df0c: which=1 sets request flags bit 1, which=2 bit 0
+"Contents::ResetContentSlot" = { at = "main+0x1319c0", word = 0xd503237f }           # clears the slot's saved record (via 0x5c9e80) and resets the entry
+"Contents::SetupContent" = { at = "main+0x131da0", word = 0xd503237f }               # loads up to 600 nodes of 0x50 B at sched+0x6cb38 (count sched+0x6cb30), runs 0x130cc4, 0x132940, 0x132a40 per node (switch over node kinds 0xdac..0xe10); on resume reg...
+"Contents::AdvanceContentTimers" = { at = "main+0x132420", word = 0xb9400008 }       # adds dt to the saved record's floats (record +0x3fc..)
+"Contents::RequestContentResource" = { at = "main+0x132758", word = 0xd503237f }     # (sched, id) requests the content resource keyed id + 0x1bba (ranges remapped +0x1b95, +0x1b48, +0x1ae4, +0x1a80, +0x1a39) through *(main+0x3561720) (0x113a5a8); handle...
+"Quest::ContentsTalkedToCharacter" = { at = "main+0x1355ec", word = 0xd503237f }     # (GM+0xd8 scheduler, &actor id) notification after a claimed talk in 0x31347c; key 0x27d848 in 1..0x3fe; skipped when GM+0x90 bit 2 is set or on shared island; runs 0x1...
+"Event::PostFeedNotice" = { at = "main+0x136548", word = 0xd503237f }                # kind 29 notice (SC, &actor id, item): refuses on a visitor / shared island; item 1..0x11f7, data id 1..0x3ff; SC+0x11aad2 data id, +0x11aad0 item, +0x11aae0 = 0x1d; 0x...
+"Quest::ReportFeedProgress" = { at = "main+0x33503c", word = 0xd503237f }            # reports request progress: unique 0x61c9f4(UR, &handle, item) @0x3353f8 and general type 0x2d 0x62be5c(UR+0x32d8, ..) @0x335410 (returns on a visitor); no role test bef...
+"Quest::RequestOfCreatureIndex" = { at = "main+0x3b2190", word = 0xd503237f }        # (i 1..0x3ff) returns the request id r (1..0x4b0) linked to creature index i; used to build list D
+"Resident::GetGeneralEntry" = { at = "main+0x3b74d0", word = 0xd503237f }            # general request entry for a chara: the mirror on a visitor (kind 5 app rows: active and 3 / 4)
+"Quest::Effect11_CharaRecordByte" = { at = "main+0x3b8574", word = 0xd503237f }      # type 0x11 WORLD: byte +0x173 of the chara's 0x180-byte record = (+4 != 0); offline copy Save+0x120+chara*0x180, online mirror Save+0x14c2d28+chara*0x180
+"Quest::QuestEffectSkill" = { at = "main+0x3bcca8", word = 0xd503237f }              # quest effect 0x02: skill history R+0x6d82f0+id*8 bit0, notice, then skill switch 0x2f85f0(CM+0x30) which raises quest event type 0x12 via 0x2f918c -> 0x2f9680 -> 0x11d...
+"Quest::ShowSkillLearnedNotice" = { at = "main+0x45eae0", word = 0xd503237f }        # (slot, skill id) notice shown by effect type 0x02
+"Story::StoryOffTest" = { at = "main+0x538750", word = 0x90017a68 }                  # test used by the story bus gate (story off condition)
+"Resident::AddChallengeProgress" = { at = "main+0x54fd60", word = 0xd503237f }       # (CM, id, amount, flag, x) gates (ids 1..0x4b0; types 0x29/0x2a/0x38 skip the GM+0x12 test; 0x3d special), adds amount to the node keyed by id in tree CM+0x18020 / +0x1...
+"Challenge::RecordChallengeClaim" = { at = "main+0x550080", word = 0xd503237f }      # (CM, id, uid*, claim, date*) host only: records a participant's claim bit, uid and date, then raises kind 7 when the id is listed
+"Story::ApplyAreaLevel" = { at = "main+0x57f1ac", word = 0x39400068 }                # applier for replication kind 0x16: reads old area level, plays the level-up cue (0xb5960 cue 0x30) when old is 1..10 and below new, then writes the new level
+"Challenge::SetParticipant" = { at = "main+0x5be220", word = 0xd503237f }            # (id, uid*, set) picks 0x5be520 or 0x5be2bc via 0x77ecb0
+"Challenge::SetParticipantEntry" = { at = "main+0x5be520", word = 0x12003c28 }       # (R+0x108, id, uid*, set) set=1 puts uid in the first free entry, 0 clears it; 0x5be2bc is the shared island twin
+"Challenge::FindParticipantIndex" = { at = "main+0x5be910", word = 0xd10043ff }      # (R+0x108, id, uid*) index 0..9 of a uid among the record's 10 entries, 0xff when absent
+"Quest::Effect1E_MemoryPiece" = { at = "main+0x5d1264", word = 0x12003c28 }          # type 0x1e PERSONAL: memory-piece history Save+0x73a552+id (1..0x12a) bit0; report 0x1136580(1,id)
+"Quest::GetQuestState" = { at = "main+0x5d85c0", word = 0x51000428 }                 # (id) reads state byte of quest id; rejects id outside 1..1000; maps DLC ids 801..1000 to the DLC history block
+"Quest::SetStoryQuestState" = { at = "main+0x5d865c", word = 0x51000428 }            # (story = root+0x4a26a0, id, state 1..4): writes the quest state byte; only three call sites (start, complete, close step)
+"Quest::GetQuestFlag" = { at = "main+0x5d86e4", word = 0x51000428 }                  # (id) reads bit0 of the quest's second byte (condition met, pump should step it)
+"Quest::SetQuestFlag" = { at = "main+0x5d8774", word = 0x51000428 }                  # (m_story x0, id w1, value w2) setter of a quest's goal flag; with 0x5d865c the only setters of quest state/flag
+"Quest::UniqueRequestTick" = { at = "main+0x6125c0", word = 0xd503237f }             # the unique request tick (MU), called from 0x62dddc at 0x62de30
+"Resident::UniqueRequestStateLists" = { at = "main+0x612ae0", word = 0xd503237f }    # per-state lists MU+0xc90 / +0x12f0 / +0x1950 / +0x1fb0 / +0x2610 for states 1..5; a raw record write moves nothing until the slot is queued (0x6154c0)
+"Resident::UniqueRequestOffer" = { at = "main+0x612f50", word = 0xd503237f }         # unique request offer gates
+"Resident::UniqueRequestOfferStep" = { at = "main+0x6132b8", word = 0xd503237f }     # offer step: needs the creature's request component +0x10 free and no general request 1..5 on it; sets component +0x10 = id and a balloon; stores state 2 at 0x613450
+"Quest::UniqueRequestState3Checker" = { at = "main+0x613c9c", word = 0xd503237f }    # state-3 checker (frame 0x6125c0) -> state 4 via 0x6145e4; per type: type 0xd compares progress to target else bag count of item row+0x40 (0x614028) and a second item (...
+"Resident::UniqueRequestFulfilStep" = { at = "main+0x6145e4", word = 0xd503237f }    # fulfil step from the frame check; stores state 4 at 0x614720
+"Resident::UniqueRequestTakeOn" = { at = "main+0x614860", word = 0xd503237f }        # take-on step (talk 0x48e9ec -> 0x61aa80 -> here): component +0x10 = id, checks the condition once, stores state 3 at 0x6149f8
+"Resident::QueueRequestSlot" = { at = "main+0x6154c0", word = 0xd503237f }           # (MU+0x2c70, &slotptr) queues a request slot so its state list picks it up
+"Resident::UniqueRequestTownMatch" = { at = "main+0x615b90", word = 0xd503237f }     # town match test for a chara's request ids; has no actor-handle test so progress helpers may count on a visitor too
+"Quest::GetHabitatGroupCount" = { at = "main+0x6166d8", word = 0xd503237f }          # (group = table 1054 row +0x11) -> kept tally R[0x3565860] u32[group] + sum over list 0x35651f0 entries of that group; a kept per-group tally, not a scan of placed obje...
+"Quest::UniqueRequestComplete" = { at = "main+0x618304", word = 0xd503237f }         # unique completion: clears request component +0x10 (0x6183b0), takes the bubble off with 0x3b1800(talk, 1) at 0x618490, writes record 5 and re-queues the slot with 0x61...
+"Resident::CountHandInRequestsGoal" = { at = "main+0x618b00", word = 0xd503237f }    # (CM) request town-goal hook: gates GM+0x12 != 0, FM+0x327d44 not 3..14, mask bit 18; walks the goal list; the first goal whose town == calling process's GM+0x18, state...
+"Quest::CompletionReward" = { at = "main+0x618dd0", word = 0xd503237f }              # piece #7 reward of request completion 0x618304 (w2 = who is rewarded, -1 pays nobody; returns at 0x618f08 for -1)
+"Resident::OfferNextUnique" = { at = "main+0x619508", word = 0xd503237f }            # completion step 15: offers the creature's next unique id at once
+"Resident::UniqueProgressCount" = { at = "main+0x619c00", word = 0xd503237f }        # progress +2 writer used by per-event helpers 0x61adf0..0x61e6e8; siblings 0x619f60 and 0x61a380
+"Resident::UniqueRequestTalkStep" = { at = "main+0x61aa80", word = 0xd503237f }      # talk step for unique requests: take-on (-> 0x614860) and report (-> 0x618304); raises contents kind 2 notice via 0x135788
+"Resident::BindUniqueRequests" = { at = "main+0x61ccc0", word = 0xd503237f }         # (MU, &handle) from resident init 0x295600: binds every listed id of the chara whose 0x615b90 passes (town match), re-applies saved states 2 / 3 / 4
+"Quest::UniqueRequestWaitingLine" = { at = "main+0x61dad8", word = 0xd503237f }      # requester's waiting line: flags & 2 picks the u16 at row +0x34 or +0x36 (talk/scene id 1..2999), then requires state == 3; bit 1 starts nothing
+"Quest::GeneralRequestTick" = { at = "main+0x61f220", word = 0xd503237f }            # (M6 = MU+0x32d8, s0) general request tick: 0x61f340, mask bit 16 (0xbb8e4), 0x61f5a0, checker 0x61f800 (every process), then on a non-visitor (0x61f260) the loop over...
+"Resident::GeneralCheck34" = { at = "main+0x61f800", word = 0xd503237f }             # general request check 3 <-> 4 on every process on its own bag (via 0x62294c); why kind 6 never sends state 4
+"Resident::GeneralMirrorReader" = { at = "main+0x62096c", word = 0x39400068 }        # kind 6 slot 1 reader: replays a host step on the mirror with the game's functions (0x620bd4 / 0x620f84(0,1,0) / 0x6218e0(0,1)), no rewards
+"Resident::GeneralRequestOffer" = { at = "main+0x620bd4", word = 0xd503237f }        # offer a general request: 0x628ec0(.., 2) plus icon
+"Quest::GeneralRequestComplete" = { at = "main+0x6218e0", word = 0x79400028 }        # (M6, &h, w2 rewards, w3 replay) general completion; sets state 5 through 0x628ec0 and removes the bubble via 0x3b1800 at 0x621b90 (both on every replay); reward 0x3bcd...
+"Quest::IsGeneralRequestUpkeepCandidate" = { at = "main+0x6234c0", word = 0x79400028 } # (M6, &h) true when the creature is loaded, its request component holds no unique id (+0x10 not 1..200), its general entry (3-way select) is active (+0x18) and mask bit...
+"Quest::ClearType9RequestEntry" = { at = "main+0x6253c4", word = 0x79400028 }        # via 0x6237a0: clears a type-9 general entry with 0x628bc0 when the creature holds no unique id and the entry is active; host world upkeep (the clear raises kind 6 on t...
+"Quest::SetRequestDayLimit" = { at = "main+0x628344", word = 0xd503237f }            # (comp, ...) stores entry +0x17 = m_LimitDay (the day limit), not a progress count; called from accept 0x620f84 when the entry state is 2 and non-visitor with row+4 + (...
+"Resident::SetGeneralRequestState" = { at = "main+0x628ec0", word = 0xd503237f }     # the only setter of a general request entry state; host raises kind 6 slot 1 unless the new state is 4
+"Quest::AddGeneralProgress" = { at = "main+0x6292b8", word = 0x79400028 }            # (M6, &h, n) adds progress to a general entry
+"Quest::RaiseGeneralRequestKind6" = { at = "main+0x6294c0", word = 0xd503237f }      # raises replication kind 6 slot 2 for types 1, 3, 9, 0x2d, 0x2e, 0x33 and 0x39 (mask 0x0208_6000_0000_020a), only when IsHost says host
+"Quest::RequestAcceptHandIn" = { at = "main+0x62a1a0", word = 0xd503237f }           # accept / hand-in, online: state 2 sets bit 0 of the creature actor (+0x20 object) +0x248 word when +0x264 is set (0x62a368) then 0x620f84(M6, &h, 1, 0, 0) at 0x62a620;...
+"Quest::GeneralProgressHabitat" = { at = "main+0x62b3e0", word = 0xd503237f }        # (M6, w1 unused, w2 habitat id 1..500) type 3 progress handler; returns at once on a visitor; also counts type 0x2e when the id is 0xa8 or 0x8d
+"Quest::GeneralProgressType9" = { at = "main+0x62b72c", word = 0xd503237f }          # general request progress handler for type 9: returns on a visitor
+"Quest::GeneralProgressType2E" = { at = "main+0x62bbc0", word = 0xd503237f }         # general request progress handler for type 0x2e: returns on a visitor (return at 0x62bc04, epilogue 0x62be3c)
+"Quest::GeneralProgressCreatureGiven" = { at = "main+0x62be5c", word = 0xd503237f }  # (M6, &h, w2) type 0x2d handler; returns on a visitor (0x62be8c); caller 0x33503c
+"Quest::InitGeneralRequestsForActor" = { at = "main+0x62c0a0", word = 0xd503237f }   # (MU+0x32d8, &h) general-request half of actor init; returns at once on a visitor
+"Quest::RequestManagerFrame" = { at = "main+0x62dddc", word = 0xd503237f }           # request manager frame: 0x6125c0(MU) at 0x62de30 (the unique tick), then tail 0x61f220(MU + 0x32d8) at 0x62de5c
+"Quest::ReportHabitatRequestProgress" = { at = "main+0x62de60", word = 0xd503237f }  # only caller of 0x62b3e0 (type 3 habitat handler) via its tail; called from 0x95820c
+"Resident::HostApplyGeneralStep" = { at = "main+0x62e0a4", word = 0xd503237f }       # host applies a visitor's general step: 0x620f84(0, 1, f) / 0x6218e0(0, 1) on the host's entry with no rewards
+"Resident::WipeGeneralMirror" = { at = "main+0x62e160", word = 0xd503237f }          # visitor only: clears the mirror entries' fields (charas 4..0x418) at session end; called only by the online teardown 0xbcbb0
+"Challenge::ClearChallengeTables" = { at = "main+0x62f460", word = 0xd503237f }      # host only: clears CM tables including list CM+0x18114 (0x4f5 bytes) and CM+0x15478
+"Resident::ChallengeFrame" = { at = "main+0x631020", word = 0xd503237f }             # challenge / town goal manager frame: 0x6319e0 drains the pending tree to the outgoing array; 0x6333e0 applies on non-visitors; 0x633150 sends on a visitor
+"Resident::ChallengeDrain" = { at = "main+0x6319e0", word = 0xd503237f }             # moves the pending-add tree CM+0x18020 into the outgoing array CM+0x17f1c (8 B each, max 30; count CM+0x17f18)
+"Resident::ChallengeApply" = { at = "main+0x6333e0", word = 0xd503237f }             # non-visitor apply: per entry state check, progress 0x64974c, and on the host online raises kind 7 for the goal index; 0x63a634 when amount > 0
+"Challenge::WriteGoalUpdate" = { at = "main+0x633f60", word = 0xd503237f }           # (CM, list idx, stream) host writer of the kind 7 goal update: id, host state, 4 session-player slots with uid, claim bit, progress
+"Quest::GetChallengeBaselineIndex" = { at = "main+0x634ec4", word = 0xd503237f }     # (CM, goal id) -> k index of the goal's baseline slot (6-byte baseline rows)
+"Challenge::ReadGoalUpdate" = { at = "main+0x6355c0", word = 0xd503237f }            # reader of the kind 7 goal update; sets the mirror state, claim bit and pays via 0x637480
+"Challenge::ReadProgressBaseline" = { at = "main+0x636c34", word = 0xd503237f }      # (CM, id, a, b, c) progress baseline: visitor CM+id*6+0x1549e, else own R+0x73c878+id*6 (shared island R+0xfd6ad4)
+"Challenge::IsChallengeParticipant" = { at = "main+0x636ddc", word = 0x51000428 }    # (CM, id) participant test: shared island rows with +0x2a 1..0x11f7 always 1; visitor mirror +0x11 bit 0; host own uid registered (0x5be100)
+"Quest::OpenChallenge" = { at = "main+0x637040", word = 0x51000428 }                 # opens a challenge; writes the own record only when not a visitor
+"Challenge::ChallengeReopenTest" = { at = "main+0x6371b0", word = 0x51000428 }       # (CM, id) rows with +0x2d == 2 and test 0x63c0f4: true makes 0x6355c0 set state 1 (goal reopens; likely timed goals)
+"Quest::WriteChallengeState" = { at = "main+0x63732c", word = 0x51000428 }           # challenge state writer; writes the own record only when not a visitor
+"Money::PayChallengeReward" = { at = "main+0x637480", word = 0xd503237f }            # pays a challenge reward by adding to the same coin word inline
+"Challenge::ClaimChallenge" = { at = "main+0x639440", word = 0x51000428 }            # (CM, id) host: state 4 then kind 7 raise when listed; visitor: calls 0x63a940 which sends the claim
+"Challenge::SendChallengeClaim" = { at = "main+0x63a940", word = 0x51000428 }        # visitor arm: sends RequestChallengeProgress (+0x4b = 1, id, uid, date) and queues the id at CM+0x1803c
+"Quest::RunHabitatChallengeStep" = { at = "main+0x63ec80", word = 0xd503237f }       # the one direct caller of 0x63efa0
+"Quest::StepHabitatCountChallenges" = { at = "main+0x63efa0", word = 0xd503237f }    # (CM, w1) challenge step of habitat-count goals; per listed goal id counts habitats found minus a baseline; no visitor refusal inside
+"Quest::BuyItemsChallengeHandler" = { at = "main+0x6438c0", word = 0xd503237f }      # 'buy items' challenge handler (type 0x29): skips when visitor and not Cloud (site 0x643934); on Cloud the host counts a visitor's buy via request case 0x21f38c
+"Resident::ClaimChallengeGoal" = { at = "main+0x645c90", word = 0x51000428 }         # goal claim: pays only a non-visitor; a visitor is paid by the host's goal update 0x6355c0; pay 0x637480, reward 0x645d40
+"Challenge::BuildClaimableList" = { at = "main+0x645f20", word = 0xd503237f }        # (CM, list*) ids in CM+0x18114 whose area filter passes and whose state is 3
+"Challenge::BuildClaimedByOthersList" = { at = "main+0x646520", word = 0xd503237f }  # (CM, list*) online only: ids of 0x645f20 whose mirror +0x11 bit 2 is set (another player claimed)
+"Quest::Effect29_UniqueRequestFlag" = { at = "main+0x65486c", word = 0x12001c08 }    # type 0x29: unique-request history Save+0x6fabd9+id*4 (id u8 1..200): if byte == 1 then byte+3 |= 4
+"Creature::RegisterPlacedHabitat" = { at = "main+0x957630", word = 0xd503237f }      # (x0, w1, w2 placed index) creates / registers a placed-habitat record (0x957860, 0x94e2a0, list append at x0+8), then 0x95820c(x0, rec+0x2034, hab, placed, 1, 0) at 0x...
+"Creature::HabitatDetectionRecord" = { at = "main+0x95820c", word = 0x51000448 }     # (x0, w1 1-based record index (x0+(w1-1)*0x34+0x2018), w2 habitat id 1..500, w3 placed index, w4, w5) w5 bit 0 skips 0x62de60 (tbnz at 0x958430 / 0x9584c0); 0x62de60 ca...
+"Creature::ApplyReplicatedHabitat" = { at = "main+0x959d00", word = 0x710ffc3f }     # member-side applier of a replicated placed-habitat record (x2 reader, x3 flags); calls 0x95820c(.., w4 = flags bit 1 clear && rec+0x203a != 0, w5 = 0) at 0x959e58; onl...
+"Quest::QuestCloseGlowMarker" = { at = "main+0x9832e0", word = 0xd503237f }          # (kind-5 owner +0x2f30e0, id) for the current stage's 20 entries whose slot 0x204 row u16 +0 == id and whose bit at Save+0x7416cc is clear marks the entry and spawns ef...
+"Creature::HabitatScanTick" = { at = "main+0x9aa160", word = 0xd503237f }            # (dt) habitat scan state machine (state at +0x11e238, jump table; list count +0x11eb10, u16 indices +0x11eb14 of placed records with +0x240 set -> 0x9ab400); returns on...
+"Creature::PlacedHabitatRecordStep" = { at = "main+0x9b1ebc", word = 0xd503237f }    # (rec) calls 0x957630(*(main+0x3577d98), rec+8, rec+0xa) at 0x9b1f70; callers 0x9abe40 (host world scan) and 0x9b3774 (from 0x548e60); a no-op on a member
+"Challenge::ClaimWhatOthersClaimed" = { at = "main+0xe55d40", word = 0xd503237f }    # claims each id of 0x646520 through 0x645c90; caller 0xf00c90 (PC menu)
+"Quest::PlayReportKind" = { at = "main+0x1136580", word = 0xd503237f }               # (kind, id) builds a play report: kind 1 memory piece, 2 recipe, 6 skill
+"Quest::PlayReportFunctionFlag" = { at = "main+0x1137158", word = 0xd503237f }       # (w0 = ability id, sign-extended) builds the nn::prepo play report 'function_flag' with w0 as value; callers 0x10c0d0 0x10c33c 0x11a100 0x11a800 0x121bb8 0x1227fc 0x12c...
+
+# Residents (town creatures) (existing research notes)
+"Resident::PairCrossTalk" = { at = "main+0x30fa0", word = 0xd503237f }               # pair cross-talk of two residents via 0x31e00(data id A, B); runs only when GM+0x90 bit 0 is clear (offline); reads the conversation-row byte
+"Resident::PairTalkLookup" = { at = "main+0x31e00", word = 0xd503237f }              # (data id A, B): pair cross-talk lookup used by 0x30fa0
+"Resident::CreatureFreeCheck" = { at = "main+0x34b20", word = 0xd503237f }           # refuses (0) the creature 0x654484(73) binds while unique request 73 is in state 2..4 (non-visitor, off Cloud); callers 0x2b5ba0 / 0x51304 return it, 0x34864 tests it,...
+"Resident::IsCharacterInTown" = { at = "main+0x49f40", word = 0xd503237f }           # data id 0x2c in stage 1..31 with stage flag bit 2 set and bit 3 clear -> not in town; otherwise bit 3 of the town record Save+0x4a27cc+id
+"Resident::IsCreatureTownBit3" = { at = "main+0x4a380", word = 0xd503237f }          # (chara) 0x2844c0 true -> 0; visitor -> 0; shared island -> 0; else bit 3 of R+0x4a27cc+idx; bit set leaves the creature out; callers 0x11915c x3, 0x284308 (tail), 0x4e...
+"Resident::PopulationDriver" = { at = "main+0xba8c0", word = 0xd503237f }            # per frame (dt in s0): not visitor: 0x1caa60 batch, 0x1c8114, 0x1c9440, 0x1c9ae0; host-only 0x1c8fe0 on GM+0x8c bit6 change; 0x1c91e0 respawn; also calls the trace spaw...
+"Ability::CanDoSpecialtyWorkChara" = { at = "main+0x114108", word = 0xd503237f }     # (k, chara, member, flag) specialty-work check for a character: idx = chara-4; special index, visitor or shared island ask 0x11421c with idx 0
+"Resident::IsPlainResidentChara" = { at = "main+0x1141b4", word = 0xd503237f }       # (chara) false if chara-4 is a special index, false on a visitor, else not shared island; one caller 0x11915c at stage start
+"Ability::MaySpecialtyWork" = { at = "main+0x11421c", word = 0xd503237f }            # (k 1..0x3f, idx, member, flag) may specialty work k be done: per-creature override slot if present else by kind via 0x113f10 (0x15->79, 0x16->99, 0x18->116, 0x1a->84,...
+"Home::TownRecordOnSpawn" = { at = "main+0x115ee4", word = 0xd503237f }              # on actor init (from 0x295600 at 0x295f64): sets stage-now = GameMgr+0x18; if bit4 and stage == m_Home+0x16 runs 0x9bde50 and clears bit4; skipped while visiting
+"Resident::IsRequest73CreatureInStoryScene" = { at = "main+0x13aaf4", word = 0xd503237f } # true when the creature is request 73's, its state is 2 or 3 and R+0x972c26 == 0 -> 0x5f92b4(W, id); only caller 0xf17d30 (true = action refused)
+"Resident::IsCreatureAcquaintanceOf" = { at = "main+0x332c80", word = 0xd503237f }   # (comp, &uid) true when the selected record (Cloud / own / visitor copy) parents +0x8 == uid or uid is in the +0x31 ring (10 entries)
+"Resident::AddFriendshipGain" = { at = "main+0x3a89fc", word = 0xd503237f }          # (comp, s16 amount, w2 flag) every friendship gain: returns for amount < 1; points = 0x31fb00(comp) + amount x comfort factor (comfort record R+0xa2150 / copy R+0x1564d...
+"Resident::TickStorySkitTimer" = { at = "main+0x3ab5dc", word = 0xd503237f }         # story-skit timer tick (+0x18 on: +0x14 -= dt; at 0 calls setter 0x3ad540(id,0,0); special resident 0x2c: R+0x95bbf4 = -1.0)
+"Resident::GetTalkRecord" = { at = "main+0x3acb4c", word = 0xd503237f }              # (comp) returns the talk record pointer of comp+0xc via the three-way select; only caller 0x3af844 reads +0x10
+"Resident::HasUnfinishedUniqueRequest" = { at = "main+0x3b5624", word = 0xd503237f } # (&h) true if any listed record != 5; true for character 0 (every creature on a visitor); callers 0x29b1cc, 0x625668
+"Resident::GetActorQuestComponent" = { at = "main+0x3b7630", word = 0xd503237f }     # (&actor id) the actor's quest component (vt+0x408 + 0x29a8) or stand-in main+0x3567940
+"Resident::GetSelectedFriendRecord" = { at = "main+0x3b7708", word = 0xd503237f }    # (comp) returns the friend record this process selects (Cloud / visitor copy / own); 0x3b7e48 is a twin
+"Resident::IsFriendLevelForNameTag" = { at = "main+0x3b7bd8", word = 0xd503237f }    # (chara) name-tag friendship test: visitor off Cloud returns false (0x3b7cd0); else row kind +0x33 (1 false, 2 true), then level from points vs row thresholds +0x16..+0...
+"Resident::GetThankMeter" = { at = "main+0x3b7ee8", word = 0xd503237f }              # reads friend record +0x2e (Cloud / copy / own select)
+"Resident::AddAcquaintanceRing" = { at = "main+0x3b8128", word = 0xd0018d69 }        # (rec, &uid) ring add: null or present -> 0; else writes at +0x31 + idx*0x10 (idx = +0xd1), idx = (idx+1) % 10, returns 1; does not test parents
+"Resident::AddMultiFollowRing" = { at = "main+0x3b8278", word = 0xd0018d69 }         # (rec, &uid) same for the multi-follow ring (+0xd2 / +0x172); also refuses the parents id
+"Resident::IsFriendRegistered173" = { at = "main+0x3b87f4", word = 0xd503237f }      # (comp) visitor -> false; else friend record (own or Cloud) byte +0x173 != 0
+"Resident::BefriendCreature" = { at = "main+0x3b9674", word = 0xd503237f }           # (comp, &uid, w2, w3) befriend; callers 0x1225bc, 0x12dc94, 0x481e2c, 0x4a9920 (slot 166), 0x4aa3e0 (slot 169); no-parents path 0x3b990c: visitor not Cloud AIState +0xa...
+"Resident::SettleNewCreature" = { at = "main+0x3b9b40", word = 0xd503237f }          # (comp, w1, w2) settle step: visitor with actor+0x20 +0x264 set -> talk delta +0x248 |= 4 and return (0x3b9c78); else AIState +0xa branches, move learning loop i 1..0x3...
+"Resident::AddFriendPoints" = { at = "main+0x3bb660", word = 0xd503237f }            # (comp, points, flag) clamps to species row +0x26, returns when unchanged; visitor off Cloud returns before the store (0x3bb838..0x3bb844); visitor on Cloud stashes at...
+"Resident::AddThankPoints" = { at = "main+0x3bc034", word = 0xd503237f }             # stores +0x2e = min(tuning +0x218, value) only when +0x176 == 0, then sets +0x176 = 1; on shared island online as host raises kind 6; 0x3b7ee8 reads +0x2e
+"Resident::RecalculateComfort" = { at = "main+0x3d6734", word = 0xf9400028 }         # (x0 = actor+0x3080, x1 = context): gathers parts (0x3d7340, 0x3d7dcc, 0x3d81bc, 0x3d8684), stores the result block (+0x5c4..+0x5f0) and a 0x341-byte cache at component...
+"Resident::GiveItemToCreature" = { at = "main+0x46e308", word = 0x12003c28 }         # (&actor, item, count, w3, w4, w5) gift; friendship part 0x46e5f8..0x46e824 needs w3 bit 0, item != 0x1b0, !0x168e4(w5), +0x175 clear; points from tuning +0x65c/+0x660/...
+"Home::UpdateHomeAndTalkFlags" = { at = "main+0x4bc8c0", word = 0xd503237f }         # loops 0x416 charas with up to 4 select calls each; sets/clears talk +0xe/+0xf against the Home record's +0xa and stage data R+0x7aa434; also a Home select at 0x4bc9bc
+"Resident::HostHandleRequestSetNpcParents" = { at = "main+0x54c5bc", word = 0xd503237f } # host handler of RequestSetNPCParents: IsHost, finds the actor, calls only 0x296770(comp, msg+0x36); not the resident block, not 0x3b9b40
+"Resident::HostHandleRequestAcquaintance" = { at = "main+0x5524dc", word = 0xd503237f } # host handler: 0x2a25c0 for each non-null of the 10 ids at msg +0x36 .. +0xc6
+"Home::ReadHomeComponent" = { at = "main+0x5a2600", word = 0xb4000641 }              # reads the m_Home record with the same 3-way base select; type 3 + house id + stage
+"Resident::UniqueMoveIn" = { at = "main+0x6191e8", word = 0xd503237f }               # request completion step 9: move in (type 0x14), guarded by 0x616dbc; writes m_Home
+"Resident::AddFriendship" = { at = "main+0x619410", word = 0xd503237f }              # (&handle) friendship gain for a creature's per-chara record; mission row done and request completion both call it
+"Resident::GetUniqueCharaOfActor" = { at = "main+0x61d068", word = 0xd503237f }      # (&h) character of a resident actor (+0x39f0 data id -> 0xa58cc0 record +8); 0 when the bind gate is false
+"Resident::UniqueUnbind" = { at = "main+0x61d1ac", word = 0xd503237f }               # unbind: slot+0 = invalid constant *(0x34d1c68); from vtable 0x322f7f8 slot +0x50 via 0x297b80/0x2974a0 (teardown likely)
+"Resident::CreatureGetMemberIndex" = { at = "main+0x666d64", word = 0x5287a188 }     # resident vt+0x468: returns u8 actor +0x3d0c (a member index compared with NM+0xb3381)
+"Resident::RosterKindCaller" = { at = "main+0x9a3840", word = 0xd503237f }           # calls 0x298758; called from 0xbcde0
+"Home::ArriveAtHomeFromActor" = { at = "main+0x9bde50", word = 0x79400008 }          # (actor id*): same as 0x9bdf50 starting from a spawned actor (via 0x25c538)
+"Home::HomeGuardedAccess" = { at = "main+0x9bdf50", word = 0x7110641f }              # guards: chara < 0x41a, not a visitor (0x376c4()==0); also passes for the host
+
+# Creatures and forms (existing research notes)
+"Creature::IsCreatureCanEat" = { at = "main+0x3a6e0", word = 0xd503237f }            # (&actor id): 0x281e94 -> 0x3a9f40 record byte +0xa in {1, 3, 5}; no role test
+"Player::ActorHandleFromCharaId" = { at = "main+0x4cd90", word = 0xd503237f }        # (out, chara id, 0): wraps 0x28cc60 on *(main+0x3561928); handle is at +0x27fe of the actor
+"Creature::IsHabitatListOn" = { at = "main+0xbba2c", word = 0xd001a528 }             # -> GM+0x8f bit 1 (habitat list enabled, permission mask bit 25)
+"Creature::IsCreatureNearPlayer" = { at = "main+0x1106f0", word = 0x51000408 }       # (data id, radius): a creature of that data id is within radius of the player; exactly 3 callers
+"Creature::ShowFirstHabitatTip" = { at = "main+0x1108e8", word = 0x51000408 }        # shows the first-time habitat tip (0xa8cc30(0, 0x11a, 10, 1)) while root+0x6d8029 bit 0 clear and 0x9533c0 holds
+"Creature::DexSetterGate" = { at = "main+0x11672c", word = 0xd503237f }              # gate checked by the creature log bit-0/1 setters before they add hints
+"Creature::WildPopReaderA" = { at = "main+0x117320", word = 0xd503237f }             # reads the event wild-pop table
+"Resident::SetPopFlags" = { at = "main+0x11752c", word = 0xd503237f }                # (+0x2a) pop flags written at unique completion (stage save)
+"Script::IssueWalkOrder" = { at = "main+0x117d44", word = 0xd503237f }               # (id, &pos, mode&1, 0, 0, angle) builds an order (kind 5 place when bit 0 of w2 else 1 walk), releases and leaves the actor, writes the AI command slot via 0x29205c; re...
+"Creature::IsResidentInBox" = { at = "main+0x121690", word = 0xd503237f }            # (creature data id, box) takes the first live resident of the data id (0x28cc60), its position (vt+0x10) -> cell ((x+102400)/100, y/100, (z+102400)/100) compared with t...
+"Creature::EditEventWildPop" = { at = "main+0x1240dc", word = 0xd503237f }           # (timer s0, id w0, chara w1, add w2): add or remove an entry of the event wild-pop table and clear the pop flag of placed objects with +0x1c == id
+"Creature::CreatureAiStateTick" = { at = "main+0x31bc10", word = 0xd503237f }        # AI state tick: returns at once on a visitor (0x376c4) and, online, when the actor's vt+0x478 IsMine is false; reads the AIState order via 0x31d05c
+"Creature::ReadAiStateOrder" = { at = "main+0x31d05c", word = 0xd503237f }           # reads the AIState order kind at rec +0x40
+"Creature::GetFriendshipPoints" = { at = "main+0x31fb00", word = 0xd503237f }        # (comp) friendship points getter (own or Cloud, else 0)
+"Creature::IsCreaturePresentInArea" = { at = "main+0x3327d4", word = 0xd503237f }    # creature present-in-area test; row (+0xd) bits 5/2 in towns, 4/1 on Cloud, 6/3 in story (site 0x332afc)
+"Creature::CreatureEats" = { at = "main+0x333be0", word = 0xd503237f }               # (creature object, item, w2, w3, w4) friend component via actor +0x27fe; thank meter via 0x3bc034 when +0x176 == 0 and 0x3a620(item); AI fed handler vt+0x78; reaction 0...
+"Creature::GetCreatureComponent" = { at = "main+0x333f10", word = 0xd503237f }       # (&u16 handle) creature component (actor vt+0x408 obj +0x2ca0) or the static stand-in main+0x3567db0 when the actor is not found
+"Creature::CreatureEatReaction" = { at = "main+0x333fa0", word = 0xd503237f }        # (obj, item, w2&1, w3&1, w4&1) eat reaction: 0x33503c first; picks a creature action (0x22, 0x2f4, 0x2f7, 0x113/0x2fb, 0x1bd/0x2fe) and builds it through 0x330614; eat...
+"Creature::CopyOrderToAiState" = { at = "main+0x336214", word = 0xb0018a69 }         # (slot, order): copies order +8..+0x2c into AIState rec +0x50..+0x74 and flags at +0x74
+"Talk::WriteTalkParam0xC" = { at = "main+0x339d60", word = 0xd503237f }              # writes talk record +0xc (u16) at 0x33a12c through the record select
+"Creature::SetWorkPart" = { at = "main+0x33a368", word = 0xd503237f }                # writes the actor's work part (+0x2cc8) through the replicated-field setter 0x3c294c, only when the actor's IsMine (vt+0x478) holds
+"Creature::ClearWorkRow" = { at = "main+0x33aa9c", word = 0xd503237f }               # clears the character's row in the per-character table (root +0x741a38) and marks 0x282dc4(..., 0x1a)
+"Creature::WorkAiNodeA" = { at = "main+0x34f100", word = 0xd503237f }                # creature work AI node; reads 0x859b78 (record worker-at-work)
+"Creature::WorkAiNodeB" = { at = "main+0x350710", word = 0xd503237f }                # creature work-state AI node; reads 0x859b78 and writes the work part via 0x33a368
+"Creature::WorkAiNodeC" = { at = "main+0x350c50", word = 0xd503237f }                # second work-state AI node that writes the work part via 0x33a368
+"Creature::CreatureActionReport9" = { at = "main+0x36f2bc", word = 0xd503237f }      # creature action class 0x32392b8 slot 5 (entry 65 of the action-class pointer table starting at 0x34c0410); reports type 9 to 0x62b72c / 0x61b838 with w2 = byte +0x19c...
+"Talk::ReadTalkArmed" = { at = "main+0x3acbf0", word = 0xd503237f }                  # reads talk record +0x10 (event-talk flag)
+"Creature::ApplyTalkArmedFlag" = { at = "main+0x3ad29c", word = 0xd503237f }         # (comp, v) host apply: same record select, +0x10 = v & 1, dirty mark 0x282dc4(.., 0x10) only on stage 0x11
+"Talk::ReadTalkParam0xF" = { at = "main+0x3add24", word = 0xd503237f }               # reads talk record +0xf
+"Talk::HostOnlyTalkStep" = { at = "main+0x3ae37c", word = 0xd503237f }               # host-only function; returns on a visitor; reads talk record +0x11; its Cloud answer only feeds a balloon display parameter
+"Talk::SelectStorySkitRecord" = { at = "main+0x3b2278", word = 0xd503237f }          # story skit record select; tests data id 0x2c (professor) before its select so the professor block R+0x95bbe0 stays on the own base
+"Talk::ReadTalkArmed2" = { at = "main+0x3b3034", word = 0xd503237f }                 # another reader of talk record +0x10
+"Talk::WriteTalkParam0xE" = { at = "main+0x3b30e4", word = 0xd503237f }              # writes talk record +0xe through the record select
+"Talk::WriteTalkParam0x11" = { at = "main+0x3b3244", word = 0xd503237f }             # writes talk record +0x11 through the record select
+"Creature::TalkEndRegisterCreature" = { at = "main+0x3b88b4", word = 0xd503237f }    # talk-end registration: sets bit 1 via 0xa983d4; on a non-host online process with GM+0x11 bit 0 clear skips the bit-0 step 0xa982b0; for add-on kind-3 creatures runs s...
+"Creature::GetDexByteBit1" = { at = "main+0x3b8fac", word = 0x12003c08 }             # (creature log no.) -> bit 1 of the creature log byte
+"Creature::GetDexByteBit0" = { at = "main+0x3b9024", word = 0x12003c08 }             # (creature log no.) -> bit 0 of the creature log byte
+"Creature::QueueDexScene" = { at = "main+0x3b9060", word = 0xd503237f }              # (slot, &actor id): queues the 'registered in the creature log' event 0xe7e; only caller 0x3b88b4
+"Creature::SetReplicatedField" = { at = "main+0x3c294c", word = 0xd503237f }         # Replicated-field setter used by the work component; some argument roles remain unknown.
+"Creature::QueueNewHabitatOffer" = { at = "main+0x45f2a0", word = 0x12003c28 }       # (slot, hab, placed, flag): builds the new-habitat event record and queues it via 0x45d5a0; event 0xe7b, or 0x106a when the box is outside the map limits
+"Talk::SetTalkParam0x11Multi" = { at = "main+0x4a5040", word = 0x79400008 }          # writes talk record +0x11 through four record selects
+"Creature::RegisterAtTalkEnd_Alt" = { at = "main+0x4a9920", word = 0xd0017ec8 }      # second caller of 0x3b88b4 and of the bit-2 setter
+"Talk::SetTalkParams0xE0xF" = { at = "main+0x4ab3d4", word = 0xd503237f }            # writes talk record +0xf then +0xe through six record selects
+"Creature::CreatureToDexNumber" = { at = "main+0x4acc20", word = 0xd503237f }        # creature id -> creature-log number via the creature table row u16 +0x28
+"Talk::ResetTalkParams0xE0xF" = { at = "main+0x4bbde0", word = 0xd503237f }          # writes +0xe/+0xf (one strh) of the talk record
+"Talk::ClearTalkArmed" = { at = "main+0x4bd420", word = 0xd503237f }                 # clears talk record +0x10 through three selects and marks the actor dirty on the clear path
+"LinkPlay::ReceiveRequestCreateNpc" = { at = "main+0x54bacc", word = 0xd503237f }    # (msg) host-only receive of RequestCreateNPC (data id msg+0x58 in 1..0x3ff; pos +0x44, second vec +0x70, owner +0x62); queues to 0x2c0e48
+"Creature::GetDexByteBit2" = { at = "main+0x5bd458", word = 0x12003c08 }             # (creature log no.) -> bit 2 of the creature log byte
+"Creature::GetDexByteBit3" = { at = "main+0x5bd494", word = 0x12003c08 }             # (creature log no.) -> bit 3 of the creature log byte
+"Creature::SetDexByteBit0" = { at = "main+0x5bd4d0", word = 0x12003c08 }             # (creature log no.) sets bit 0 of root+0x6fa1a4+no; nudges the autosave timer
+"Creature::SetDexByteBit1" = { at = "main+0x5bd558", word = 0x12003c08 }             # (creature log no.) sets bit 1 of the creature log byte
+"Creature::SetDexByteBit2" = { at = "main+0x5bd5e0", word = 0x12003c08 }             # (creature log no.) sets bit 2 of the creature log byte
+"Creature::SetDexByteBit3" = { at = "main+0x5bd668", word = 0x12003c08 }             # (creature log no.) sets bit 3 of the creature log byte
+"Creature::IsHabitatShown" = { at = "main+0x5c03d8", word = 0x12003c08 }             # habitat shown bit 1 (counting 0xab82c0 etc.)
+"Creature::GetHabitatBit" = { at = "main+0x5c0418", word = 0x12003c08 }              # habitat history reader (sibling of 0x5c03d8)
+"Creature::SetHabitatFoundBit" = { at = "main+0x5d11e4", word = 0x12003c28 }         # (hab) sets habitat byte bit 0 and nudges the autosave timer
+"Save::SerializeTalkComponentRecord" = { at = "main+0x5eb6c0", word = 0xd503237f }   # serializer of one talk record (0x38 bytes per chara, m_TalkComponentSaveParam + story skit fields); vtable slot, no direct callers
+"Creature::WildPopEntryAccessA" = { at = "main+0x5f9d4c", word = 0x12003c28 }        # accessor of the event wild-pop table (R+0x972ba0); read by 0x117320, 0x1b44e0, 0x1ba440
+"Creature::WildPopEntryAccessB" = { at = "main+0x5f9d6c", word = 0x12003c28 }        # second accessor of the event wild-pop table
+"Creature::ReplicatedDexBit2" = { at = "main+0x620f84", word = 0x79400028 }          # GameReplication side: sets only bit 2 of the creature log byte and hint bits
+"Creature::RescanHabitatTally" = { at = "main+0x651400", word = 0xd503237f }         # full rescan of the habitat group tally at stage load (from 0xb3b60): zeroes R (0x194 bytes), walks 64x64 placed-object chunks
+"Creature::ResetHabitatTally" = { at = "main+0x651f80", word = 0xd503237f }          # stage-init reset of the habitat tally (from 0xb6320)
+"Creature::HabitatTallyAdd" = { at = "main+0x652dc0", word = 0xd503237f }            # adds to the habitat group tally; reached via 0x652d94 from the placed-object state tick 0x839d84 when an object's state byte +0x58 changes (0x652fd4 is the remove)
+"Creature::ReplicatedDexBit2_Alt" = { at = "main+0x654080", word = 0x51000428 }      # GameReplication side: sets only bit 2 and hint bits
+"Creature::IsMotionPackLoaded" = { at = "main+0x8d1130", word = 0xd503237f }         # (packs, id): is the pack requested and loaded
+"Creature::AddMotionSetUser" = { at = "main+0x8d11c0", word = 0x12003c28 }           # (-, number): add a user to the character number's motion set; the first user binds the motions when the set is loaded
+"Creature::RemoveMotionSetUser" = { at = "main+0x8d1380", word = 0x12003c28 }        # (-, number, all): take a user away from the set; the last user unbinds the motions
+"Creature::ReleaseMotionPack" = { at = "main+0x8d2420", word = 0xd503237f }          # (packs, id, flush): give the pack request back
+"Creature::HabitatTipCondition" = { at = "main+0x9533c0", word = 0xd503237f }        # extra condition of the first-time habitat tip
+"Creature::HabitatExistsForPop" = { at = "main+0x955aa0", word = 0xd503237f }        # habitat-exists check used by the wild-pop pass before spawning
+"Creature::HabitatFindNonZeroSlot" = { at = "main+0x956be0", word = 0xd503237f }     # (x0, w1, placed, 0) branch of 0x957588 when w1 != 0
+"Creature::HabitatBuildFind" = { at = "main+0x957588", word = 0xd503237f }           # (x0, w1, hab, placed, flag): habitat build's find; w1 == 0 -> 0xa9802c, 0xa96f5c, 0x45f2a0(0,hab,placed,flag&1); else 0x956be0
+"Creature::ClearPlacedObjectPopFlag" = { at = "main+0x9597c0", word = 0xb9400008 }   # clears the pop flag of placed objects whose +0x1c equals the entry id
+"Creature::ShowHabitatFromRecordList" = { at = "main+0x9598c0", word = 0xd503237f }  # walks the object's list of habitat records (count +0xf018, entries +0xf020), finds record with +0 == w1, habitat u16 +8, placed u32 +4, then calls 0x45f2a0
+"Creature::ValidateHabitatRecord" = { at = "main+0x989e90", word = 0xd503237f }      # checks a placed world habitat record (+8 u16 used as registry id, +0x46c bit 1, +0x46e in 1..1249); never compares with the habitat argument
+"Creature::GetCreatureName" = { at = "main+0xa34cc8", word = 0xd503237f }            # (id 1..1023) -> UTF-8 name of the creature in the game's language
+"Creature::SetHabitatHintFound" = { at = "main+0xa96e28", word = 0xd503237f }        # (creature, hab) sets hint + found; callers 0x1c2034 trace, 0x480964 / 0x4809c4 / 0x480a24 talk grants, 0x6218bc, 0x654108, 0x9c28cc
+"Creature::MarkHabitatFound" = { at = "main+0xa96f5c", word = 0xd503237f }           # (hab) found: if bit 0 clear -> 0x5d11e4, 0xa97360, clear bit 2, 0x1108e8 first-time tip
+"Creature::HasHabitatHint" = { at = "main+0xa96fe8", word = 0xd503237f }             # (creature, hab) reads the hint bitmap bit; callers 0x9c2134 0xf889b0 0xf8ac80 0xf8dd08 0xf91f90 (Habitat creature log creature cells)
+"Creature::SetCreatureHint" = { at = "main+0xa970a0", word = 0xd503237f }            # (creature, 0) sets the hint for a creature
+"Creature::IsHabitatFound" = { at = "main+0xa9731c", word = 0x12003c08 }             # habitat found bit; read by the list cell 0xf68290
+"Creature::SetHabitatHintsAll" = { at = "main+0xa97360", word = 0x12003c08 }         # (hab) hints of every creature of a habitat; from 0xa96f5c found, 0xa96fb8
+"Creature::GetDexBitsByCreatureA" = { at = "main+0xa9767c", word = 0xd503237f }      # reader of the creature-log byte by creature id
+"Creature::GetDexBitsByCreatureB" = { at = "main+0xa97730", word = 0xd503237f }      # reader of the creature-log byte by creature id
+"Creature::SetHabitatSceneShown" = { at = "main+0xa9802c", word = 0xd503237f }       # (hab) sets habitat bit 1 (scene shown) unless already set
+"Creature::HabitatSceneGate" = { at = "main+0xa98098", word = 0xd503237f }           # tested by 0x95820c after 0x5c03d8 (bit 1)
+"Creature::GetDexBitsByCreatureC" = { at = "main+0xa98148", word = 0xd503237f }      # reader of the creature-log byte by creature id
+"Creature::GetDexBitsByCreatureD" = { at = "main+0xa981fc", word = 0xd503237f }      # reader of the creature-log byte by creature id
+"Creature::SetDexBit0" = { at = "main+0xa982b0", word = 0x51000408 }                 # (creature, ...) sets bit 0 of the creature-log byte (via 0x5bd4d0), gate 0x11672c, hints 0xa970a0(creature,0), report 0x1136720
+"Creature::SetDexBit1" = { at = "main+0xa983d4", word = 0xd503237f }                 # (creature, 0) sets bit 1 (via 0x5bd558), same flow as SetDexBit0
+"Creature::SetDexBit2" = { at = "main+0xa984e4", word = 0xd503237f }                 # (creature) sets bit 2 (via 0x5bd5e0) and reports
+"Creature::SetDexBit3" = { at = "main+0xa985c8", word = 0xd503237f }                 # (creature) sets bit 3 (via 0x5bd668) and reports
+"Creature::SendCreatureLogReport" = { at = "main+0x1136720", word = 0xd503237f }     # platform play report only (strings: creature-log, flag, habitat info); no UI
+
+# Followers (existing research notes)
+"Follow::CanCreatureJoinPlayer" = { at = "main+0x16570", word = 0xd503237f }         # (&player id, &npc, 0, &msg, 1) will this creature come with this player: data table field +0x12 == 114/331 refuses, then AI-state legs; which leg refuses an escort is...
+"Player::AnyPlayerBusyTest" = { at = "main+0x267c4", word = 0xd503237f }             # ([[0x3483b90]], 0xff): walks 0x2815c4 players, reads +0x27fe then 0x2817c4 +0x10; the offer needs 0
+"Follow::ResidentLivesHere" = { at = "main+0x115fe4", word = 0xd503237f }            # (&id) false -> the follower cannot come (branch of 0x4b1558)
+"Follow::IsTownResident" = { at = "main+0x116114", word = 0xd503237f }               # (&id): town flag = 0x286de4, not a visitor, not shared island (0x77ecb0), data id 1..0x3ff, bit 0 of R+0x4a27cc+data id
+"Follow::FollowOrReleaseCreature" = { at = "main+0x117b18", word = 0xd503237f }      # (data id, mode, 0, 1, 0) mode 3 = start following: creature via 0x28cc60(PlayerMgr, id) then leader = local player through 0x2a1ed4 -> 0x659280; modes 1 and 0xb releas...
+"Contents::ActFollowDAC" = { at = "main+0x12c940", word = 0xaa0003e8 }               # contents action 0xdac {data id, mode}: returns without effect when mode == 2 or mode not in {1, 3..0x1e}; else 0x117b18(data id, mode, 0, 1, 0)
+"Contents::ActJoinFollowerDB1" = { at = "main+0x12ca8c", word = 0xb9400401 }         # contents action 0xdb1 {data id}: join follower via 0x404e34 -> 0x657a20
+"Contents::ActReleaseFollowerDED" = { at = "main+0x12cfb0", word = 0xb9400401 }      # contents action 0xded {data id}: release follower (= mode 1 fixed) via 0x117b18
+"Contents::ActCharaJoinLeaveDF4" = { at = "main+0x12d09c", word = 0xb9400401 }       # contents action 0xdf4 {data id, mode,..}: mode 1 releases the creature at the partner id (record +0x11f2) via 0x2a1f44 + 0x2a1dc0 + 0x291fcc + 0x29205c; mode 2 -> 0x2b...
+"Follow::FollowerOwnTest" = { at = "main+0x3af938", word = 0xd503237f }              # (&id) own test for data ids 215 and 206 in 0x4b1558; true -> cannot come
+"Follow::OfferFollow" = { at = "main+0x3ba100", word = 0xd503237f }                  # tail of talk condition 0x4e: likely offers the follow
+"Follow::SetFollowFlag" = { at = "main+0x3f0ef0", word = 0xd503237f }                # (npc part, on, &leader) sets part+0x1e = follow flag; old leader read from part+8
+"Follow::JoinFollowerSlot" = { at = "main+0x404e34", word = 0xb0018ae8 }             # picks PlayerMgr+0x30 (else +0x38) by w0 and reads its actor id at +0x27fe; calls 0x657a20
+"Follow::GateCallback4E" = { at = "main+0x49a380", word = 0xd503237f }               # event callback slot 0x4e (table 0x34c20a0): online rule - any town-creature follower (the story follower with data id 0x2c excepted) stops the passage and offers event...
+"Follow::GateCallback50" = { at = "main+0x49b060", word = 0xd503237f }               # twin of 0x49a380 over the leaving player's slot list; online rule at 0x49b584; pick -> event 0xe59, no pick -> event 0x107b
+"Follow::FollowerRefusalCallback54" = { at = "main+0x49bb60", word = 0xd503237f }    # callback 0x54 of event 0xe5f: releases the follower and tail-enters the gate 0x7b0d80 at 0x49be44
+"Event::CbWalkWithMeAnswer" = { at = "main+0x4a4ec0", word = 0x79400008 }            # event callback slot 141: 'walk with me' answer: 0x45a0e0 invite count + party list count (party manager +0x170) == 5 -> refusal event 0x12e; else sets bit 0x200 of cre...
+"Follow::MapTripCallback84" = { at = "main+0x4a59e0", word = 0xd503237f }            # map-trip callback 0x84: walks followers with 0x4b1558 and calls 0x465840 -> event 0xe5f
+"Follow::CanFollowerComeAlong" = { at = "main+0x4b1558", word = 0xd503237f }         # (&u16 actor id) -> bit 0: can this follower go to the next area; town flag/house branch -> can, lives false -> cannot, home record +0x16 in 1..31 -> cannot, data id 21...
+"Talk::TalkCond4e" = { at = "main+0x4d2f98", word = 0xd503237f }                     # talk condition 0x4e (talk table slot 77, tail 0x3ba100): likely the come-along offer; needs every term below
+"Follow::AnyFollowerIn170" = { at = "main+0x4da0e0", word = 0xd0017d48 }             # any of the u16 ids (bit 11 clear, kind 1..4) in party manager +0x170; no role test; 0x4e7a40 counts them
+"Follow::IsStoryFollowMarked" = { at = "main+0x4dc0f4", word = 0xd503237f }          # mark reader refusing the talk stop-following of a marked creature
+"Follow::CountSlotList" = { at = "main+0x4e4500", word = 0xd503237f }                # (leader) count of valid ids in the leader's slot list; > 4 refuses invites, 0 goes straight to attach, 1..4 sum lists 0..3 (each counts max(n,1)) and refuse at >= 10
+"Follow::CountPartyFollowers" = { at = "main+0x4e7a40", word = 0xb0017ce8 }          # counts the followers of the local player's party list +0x170 (any follower counts)
+"Follow::HostHandleRequestPartyNpc" = { at = "main+0x5519bc", word = 0xd503237f }    # host handler of RequestPartyNPC: +0x3a set -> 0x551b40; +0x38 set -> 0x657a20 attach to +0x34; else detach the npc from its current leader on the host (+0x34 unused)
+"Talk::StopFollowingTalk" = { at = "main+0x551b40", word = 0xd503237f }              # talk stop-following handler (leave call at 0x551e60)
+"Quest::CompletionEscortEnd" = { at = "main+0x617d98", word = 0xd503237f }           # piece #8 of the request completion: calls 0x659588 directly with x1=0, w4=0, w5=0 (return 0x617e94); not routed through 0x2a1dc0
+"Follow::OnlinePartyTick" = { at = "main+0x656200", word = 0xd503237f }              # online authority's per-frame party tick: per player slot and listed creature, if part+0x1e is set and part+0x10 is not a valid leader asks 0x16570; yes sets part+0x10,...
+"Follow::OfflineCarryArrival" = { at = "main+0x6571a0", word = 0x52800028 }          # (PM) arrival side of the follower carry (from 0xb4240 at 0xb4398): per entry finds or spawns (0x658028) the creature and invites it (0x657a20); offline-gated, then cle...
+"Follow::InviteFollower" = { at = "main+0x657a20", word = 0xd503237f }               # (PM, &leader, &npc, w3, w4) invite a creature to follow: returns if already in a slot list (0x659f40) or the story list (+0x170); leader cap via 0x4e4500; attach via 0...
+"Follow::SpawnFollower" = { at = "main+0x658028", word = 0xd503237f }                # (unused x0, &leader actor id, data id, mode, &16 bytes, out id via x8): spawns a creature next to its leader; mode 0/2 offline carry, 1 online tick; mode 1 may use ind...
+"Follow::RemoveFromPartyList" = { at = "main+0x658560", word = 0xd503237f }          # (pg, &player, &npc) takes a creature out of the slot list; NOT the leave 0x659588 (no journal line)
+"Follow::AttachToPartyList" = { at = "main+0x6587e0", word = 0xd503237f }            # (pg, &leader, &npc): needs an empty entry in list[slot] (and list 10 at +0x198 when the leader is own/B3); writes npc into both; slot from leader vt+0x3f0 -> vt+0x4a8...
+"Follow::PartyAttachFollower" = { at = "main+0x659280", word = 0x79400028 }          # (party mgr, &leader, &npc, flag): detaches first (0x659588 w4=0,w5=1), 0x45a0e0 refresh; if the local list (+0x170) holds 5 followers detaches the oldest; predicate 0x...
+"Follow::LeaveParty" = { at = "main+0x659588", word = 0xd503237f }                   # follow leave helper (w4, w5 flags): w4 = 1 scripted release, w5 = 1 coop-style leave; called by 0x2a1dc0 at 0x2a1ea4 (return 0x2a1ea8) and by Part Ways (return 0x2df514)
+"Follow::CanAttachLocalFollower" = { at = "main+0x6599c0", word = 0xd503237f }       # attach predicate: leader must be local (vt+0x1e0) and both lists (+0x170 / +0x198) need a free slot
+"Follow::PartyReleaseLocal" = { at = "main+0x659bf8", word = 0xd503237f }            # requires the leader actor to be local; 0x659d80 writes the invalid constant over the creature id in lists +0x170 and +0x198, sets part +0x35e0+0x10 invalid and follow...
+"Follow::RemoveFromStoryLists" = { at = "main+0x659d80", word = 0xd503237f }         # story leave's list part: removes the npc from +0x170 then +0x198; returns 0 without touching +0x198 when not in +0x170
+"Follow::IsInAnySlotList" = { at = "main+0x659f40", word = 0xd503237f }              # scans party lists 0..3 online (+0x148 offline) and returns 1 if the creature is in one
+
 [globals]
 GameMgr = "main+0x3561710"   # a pointer to the game manager
 EnvMgr = "main+0x35616f8"    # a pointer to the environment manager: the weather manager is at +0x10, the time manager at +0x58
@@ -1986,6 +2357,29 @@ ScriptSubCommandTable = "main+0x34c18b8"         # sub-command table for script 
 ScriptCallbackPointerTable = "main+0x34c1998"    # pointer table that holds the address of 0x4851dc (likely a script / condition callback table)
 ScriptArgResolverTable = "main+0x34c1c58"        # 87 argument resolvers (slots 325..411) used by 0x456814 / 0x452334 and four command handlers: which actor/player an argument names
 InvalidActorHandleU16 = "main+0x34d1c68"         # bss u16 whose value is stored as the actor in a queued scene by contents action 2000; likely the invalid-handle constant (value not read at runtime)
+
+# Quests, requests and story (existing research notes)
+QuestEffectSwitchTable = "main+0x2805c68"        # quest effect type switch table (u8 index = type-1, target 0x11b23c + 4*entry) used by 0x11b214
+QuestConditionJumpTable = "main+0x2805ca8"       # jump table for quest condition types 1..0x1b (handlers 1 0x11cd04, 3 0x11cd40, 4 0x11cd7c, 5 0x11cdc4, 6 0x11ce44, 7 0x11ce64, 8 0x11ce9c, 9 0x11cebc, 0xa 0x11cf00, 0x...
+StoryStepActionTable = "main+0x322d658"          # table of 16-byte rows of story-line step actions: 0 0x10bdc8, 1 0x10be20, 2 0x10c0d0, 5 0x10c248, 6 0x10c270, 8 0x10c33c, 9 0x10c4b8, 10 0x10c4d8
+QuestListPtr = "main+0x34efd60"                  # pointer to the quest-list object QL (lists, +0x1b8 count, +0x1bc ids, +0x210 mutex): set by 0x118d44 (init), cleared by 0x119010; gate of effect 0x15
+RequestMgr = "main+0x3565160"                    # pointer to the request manager MU: unique slots at MU + id*16; the general manager M6 = MU + 0x32d8 (the kind 6 replication owner); M6+0x2b38 / +0x2b40 = area list of...
+ChallengeMgr = "main+0x3565170"                  # pointer to the challenge manager (CM): visitor mirror of goal state at CM+id*0x12+0xc, baselines CM+k*6+0x1549e, goal id list CM+0x18114 with counts CM+0x18600, shop c...
+
+# Residents (town creatures) (existing research notes)
+SpecialtyKindJumpTable = "main+0x2805c4d"        # jump table used by 0x11421c to pick the ability required per specialty kind
+ResidentActorVtable = "main+0x322f7f8"           # vtable of the resident creature actor class (kind 2); ctor 0x294f20, init slot +0x4a8 0x295600
+CharacterMgrPtr = "main+0x3561708"               # pointer to the character manager object (0x84090 bytes, vtable 0x322d1f0, ctor 0xbecc0 -> 0x2be100); CM = object + 0x10 runs frame 0x2ca740
+
+# Creatures and forms (existing research notes)
+OrderVtablePtr = "main+0x3484250"                # pointer to the order struct's vtable base (order +0 = [main+0x3484250]+0x10)
+MotionPackMgr = "main+0x3561738"                 # pointer to the motion pack manager: +0x8c830 = 6-byte record per pack id 1..1023 (requests u16 at +8, loads u16 at +10)
+MotionSetList = "main+0x35619e8"                 # pointer to the list of motion sets: entry pointers at *(list+0x18), slots u16 at +0x20, in use u16 at +0x22
+DefaultParentBytes = "main+0x3561b40"            # 16-byte default value; a creature whose parent bytes equal it is skipped by the follower carry write
+AiCommandSlotStandIn = "main+0x3568a50"          # stand-in AI command slot returned by 0x291fcc when the actor has none
+
+# Followers (existing research notes)
+TalkGlobalFlags = "main+0x3565138"               # pointer to a flags object; talk condition 0x4e requires [[ptr]] bit 2 clear (not named)
 
 [fields]
 "GameMgr.stage" = { offset = 0x18, size = 1 }        # the area the player is in (12: Palette Town; 1-10: the story towns)
@@ -2564,6 +2958,76 @@ InvalidActorHandleU16 = "main+0x34d1c68"         # bss u16 whose value is stored
 "ScriptWork.building_key" = { offset = 0x15dc, size = 12 }       # three u32 (+0x15dc/+0x15e0/+0x15e4) read by command 0x4e as a building key [script context +0x38 (work object)]
 "ScriptWork.player_id" = { offset = 0x1a86, size = 2 }           # u16 player id read by command 0x78 (move a player) [script context +0x38 (work object)]
 "ScriptWork.window_player" = { offset = 0x2000, size = 1 }       # byte selecting the player that the message-window pre-step works on [script context +0x38 (work object)]
+
+# Quests, requests and story (existing research notes)
+"GameMgr.contents_scheduler" = { offset = 0xd8, size = 8 }       # pointer to the contents scheduler (45 slots of 0x25c8 B); not the scheduler itself
+"GameMgr.quest_lists" = { offset = 0x3b9328, size = 560 }        # quest list object QL: list C count +0; list A count +0x60, entries +0x64 {id, float timer}; list B count +0x1b8, ids +0x1bc; mutexes +0x1b0/+0x210
+"Save.ability_bits" = { offset = 0x4a26a8, size = 32 }           # ability bitset: bit id&7 of byte id>>3, ids 1..0xf9 (id 0 unused)
+"Save.story_ctrl_flag" = { offset = 0x4a26c8, size = 4 }         # story control flag bits (m_storyCtrlFlag); content condition 0x32 tests bit n; action 0xbbd sets or clears
+"Save.story_stage_flags" = { offset = 0x4a26cc, size = 8 }       # per-stage flag word, stride 8 (32 stages): bit 0 stage flag, bit 1, bit 2 set by effect 0x2d, bit 3 set by effect 0x38
+"Save.story_stage_state" = { offset = 0x4a2bcc, size = 256 }     # per-stage state word, 32 stages x 8 bytes; bit 0 = (building/PC state == 1); read live by 0x114c1c
+"Save.quest_state_words" = { offset = 0x4a3700, size = 2000 }    # quest words: u16 per quest at +0x4a3700 + id*2 (not id-1): low byte = state, 0x100 = flag
+"Save.quest_dlc_history" = { offset = 0x4a3f00, size = 512 }     # m_storyQuestDLC1History: DLC quest n (801..1000) at +(n-800)*2, same {state, flags} pair
+"Save.quest_ui_state" = { offset = 0x4a4100, size = 256 }        # mission UI byte per row b (1..200): 5 or 3 written by 0x118be0 / 0x1188c0; never moves back (likely)
+"Save.trainer_level" = { offset = 0x4a4400, size = 1 }           # trainer level; raised by story step action 5 (0x10c248); content condition 0xaf0 compares it (op table 1 >, 2 >=, 3 ==, 4 <=, 5 <)
+"Save.story_line_entry" = { offset = 0x4a4410, size = 16 }       # story-line entry, stride 0x10, index b 1..0xfe: +8 u8 id, +0xa s16 step, +0xc u16 condition bits (first 8 bytes not in the save directory)
+"Save.quest_open_history" = { offset = 0x6faa09, size = 1 }      # quest-open history bit 0 per quest id (effect 04)
+"Save.unique_request_records" = { offset = 0x6fabd9, size = 800 } # m_uniqueQuestHistoryVer2: 200 x 4 B at +id*4: byte0 state (1 default, 2 offered, 3 accepted, 4 fulfilled, 5 done), byte2 progress
+"Save.challenge_state" = { offset = 0x6fb0ae, size = 216 }       # per-challenge state at +id*0xd8 (shared island has a twin); first entry size shown
+"Save.memory_piece_history" = { offset = 0x73a552, size = 1 }    # memory piece history bit 0 per id (1..299) (effect 1e)
+"Save.area_max_level" = { offset = 0x7414b4, size = 32 }         # m_maxDevelopmentLevel per stage
+"Save.effect_command_flags" = { offset = 0x972ba8, size = 8 }    # m_effectCommandSaveData m_flags; bit 2 is set by quest effect 0x2a
+"Save.cloud_challenge_progress" = { offset = 0xf9757c, size = 259416 } # m_CloudChallengeProgress (0x3f558); per-entry state byte at R+0xf97650 + i*0xd8 (i < 0x4b1)
+"Save.cloud_challenge_progress_v67" = { offset = 0xfd6ad4, size = 1032 } # m_CloudChallengeProgressV67 (0x408); baseline table k*6 (own twin R+0x73c878)
+
+# Residents (town creatures) (existing research notes)
+"AIState.kind" = { offset = 0x8, size = 1 }                      # roster kind stored by 0x298758 / 0x2a6580 (1..0xdf valid) [Save+0x7b26e8 + chara*0x1e0 (AIState array of m_saveStage)]
+"AIState.is_valid_data" = { offset = 0xb, size = 1 }             # m_isValidData: the stage roster flag (set = kind in 1..0xdf) [Save+0x7b26e8 + chara*0x1e0]
+"CharacterStatus.position" = { offset = 0x10, size = 16 }        # vec4 position; +0x20 f32 rotY, +0x24 u16 m_id (data id), +0x26 m_hp, +0x27 m_sex, +0x28 m_worldAreaId, +0x29 m_flag (bit 2 set by actor init) [Save+0x835af0 + chara*0x30]
+"Feeling.desire_values" = { offset = 0x8, size = 4 }             # m_uDesireValueList[4]: u8 desire value each; +0xc m_uHungerLevelInParty [Save+0x24ca50 + chara*0x10]
+"ResidentActor.replication_writer" = { offset = 0x3d0a, size = 1 } # writer byte of NPC replication entries (0xff = none) [a resident actor]
+"ResidentActor.owner" = { offset = 0x3d0c, size = 1 }            # character owner byte (0xff = none; slot < 4); set via vt+0x470; member's copy mirrors the host's table [a resident actor]
+"Save.home_records_own" = { offset = 0x8b860, size = 32 }        # home record array base (stride 0x20 per character) used when not a visitor (own island, also session host)
+"Save.town_record" = { offset = 0x4a27cc, size = 1024 }          # town record by data id: bit 0 registered, bit 3 present in town, bit 4 arrival, bit 6 set by effect 0x37; bits 2/5 by other effects
+"Save.town_target_stage" = { offset = 0x4a32e0, size = 1024 }    # target stage per data id (m_targetStageForEnableMoveStage)
+"Save.home_records_mirror" = { offset = 0x154e468, size = 32 }   # mirror home record array (stride 0x20 per character) used only by a visitor
+
+# Creatures and forms (existing research notes)
+"Actor.name_id" = { offset = 0x39f0, size = 2 }                  # u16 id used to look the creature's name up (resident row - 4 seen); for actors only [actor pool entry]
+"CreateComponent.target_vec" = { offset = 0xd0, size = 16 }      # target vector written by 0x28d940; +0x105 cleared, +0xf8 countdown ms/1000 [actor+0x20b0]
+"GameMgr.habitat_list_flags" = { offset = 0x8f, size = 1 }       # bit 1 = habitat list enabled (permission mask bit 25), read by 0xbba2c
+"PlayerMgr.creature_pool" = { offset = 0x18, size = 8 }          # pointer to 64 creature actor objects of 0x3d20 bytes (kind 2 table at PM+0x50) [*(main+0x3561928)]
+"PlayerMgr.creature_actor_table" = { offset = 0x50, size = 8 }   # first of 64 kind-2 (creature) actor pointers (PM+0x50+i*8), searched by the id lookup 0x281360 [*(0x3561928)]
+"PlayerMgr.creature_handle_array" = { offset = 0x36e, size = 2 } # element 0 of a u16 handle array, capacity 64 (descriptor +0x2b8), matches the 64 creatures [*(0x3561928)]
+"ResidentActor.data_id" = { offset = 0x39f0, size = 2 }          # u16 creature data id / species id (resident gate reads part +0x39f2) [a resident actor]
+"Save.habitat_tip_flags" = { offset = 0x6d8029, size = 1 }       # bit 0 set once the first-time habitat tip was shown (0x1108e8 shows it while clear)
+"Save.skill_history" = { offset = 0x6d82f0, size = 8 }           # per skill id stride 8: bit 0 learned (shared), +0 use count per player
+"Save.habitat_hints" = { offset = 0x6d85a4, size = 1 }           # m_CreatureHistory hint bitmap: byte R+0x6d85a4 + creature*0x81 + (hab>>3), bit hab&7, creature 1..0x3ff, hab 1..0x1f3 (0x81 bytes per creature)
+"Save.creature_history" = { offset = 0x6d8624, size = 129 }      # per creature id stride 0x81: bit 1 set by effect 14; hint bit at +0x6d86a5 + (chara-1)*0x81 by effect 05
+"Save.habitat_history" = { offset = 0x6f89a4, size = 6000 }      # 500 entries x 0xc: +0 bits (0 found, 1 scene shown, 2 new in list), +4 u32 trace-type bits
+"Save.creature_history_6fa1a4" = { offset = 0x6fa1a4, size = 1 } # per-creature history bits 0-3 at +dexNo (seen/registered); one array shared by all local players
+"Save.placed_habitat_row" = { offset = 0xa44a98, size = 40 }     # table rows 0..0x400 stride 0x28; habitat of placed p = u16 at row (p+1) +0x1c
+"TalkRecord.walk_timer" = { offset = 0x8, size = 4 }             # f32 walk-up timer; replicated as s16 when dirty byte+1 bit 6 [Save+0x93ba0 (own) / +0xae5138 (Cloud) / +0x15567a8 (host copy) + chara*0x38]
+"TalkRecord.value_c" = { offset = 0xc, size = 2 }                # u16 talk parameter written by 0x339d60 [as walk_timer]
+"TalkRecord.value_e" = { offset = 0xe, size = 1 }                # u8 talk parameter set/cleared by 0x4bc8c0, 0x4ab3d4, 0x3b30e4, 0x4bbde0 [as walk_timer]
+"TalkRecord.value_f" = { offset = 0xf, size = 1 }                # u8 talk parameter, read by 0x3add24 [as walk_timer]
+"TalkRecord.event_talk_armed" = { offset = 0x10, size = 1 }      # u8 event-talk flag: set by callback 195 and 0x3ad29c, cleared by 0x4bd420 / 0x4edf60, read by conditions 29 / 31; replicated (dirty byte+2 bit 0) [as walk_timer]
+"TalkRecord.unnamed_argument" = { offset = 0x11, size = 1 }      # u8 talk parameter written by 0x4a5040 and 0x3b3244, read by 0x3ae37c [as walk_timer]
+"TalkRecord.story_skit_timer" = { offset = 0x14, size = 4 }      # f32 m_fStorySkitTimer (reset value -1.0) [as walk_timer]
+"TalkRecord.have_story_skit_timer" = { offset = 0x18, size = 1 } # u8 m_bHaveStorySkitTimer (file-version gated) [as walk_timer]
+"TalkRecord.story_skit" = { offset = 0x1a, size = 2 }            # u16 m_StorySkit (the scene) [as walk_timer]
+"TalkRecord.story_skit_contents" = { offset = 0x1c, size = 2 }   # u16 m_StorySkitContents [as walk_timer]
+"TalkRecord.story_skit_talk_menu" = { offset = 0x1e, size = 10 } # 5 x u16 m_StorySkitTalkMenu (serializer 0x5eb910); +0x28 5 x u16 m_StorySkitTalkMenuText [as walk_timer]
+"TalkRecord.story_skit_talk_menu_text" = { offset = 0x28, size = 10 } # 5 x u16 m_StorySkitTalkMenuText [as walk_timer]
+
+# Followers (existing research notes)
+"FollowPart.leader_id" = { offset = 0x10, size = 2 }             # u16 valid leader id, written only by the party tick's yes (or the visitor tick) [actor vt+0x408 -> +0x35e0]
+"FollowPart.invited_flag" = { offset = 0x1d, size = 1 }          # set by the invite (0x657a20 w3) and by the story attach; cleared by the party tick on a no [actor vt+0x408 -> +0x35e0]
+"FollowPart.follow_flag" = { offset = 0x1e, size = 1 }           # follow flag written by 0x3f0ef0; the party tick undoes an attach whose creature fails 0x16570 [actor vt+0x408 -> +0x35e0]
+"PartyManager.offline_invites" = { offset = 0x148, size = 40 }   # entry 8: local invite party offline (entries 0..3 = invite party of net slot n; 4..7 = a visitor's receive buffer) [**(0x3484170)]
+"PartyManager.story_followers" = { offset = 0x170, size = 40 }   # entry 9: story followers of this process's player (5 u16 ids; never replicated); entry 8 (+0x148) offline invite party; entry 10 (+0x198) every follower of the local player; records of 0x28 from +8...
+"PartyManager.all_followers" = { offset = 0x198, size = 40 }     # entry 10: every follower of the local player (5 u16 ids) [**(0x3484170)]
+"Save.follower_carry_table" = { offset = 0x7400f4, size = 100 }  # offline follower carry table: 5 x 0x14 {u16 data id, 16 bytes parent bytes, byte flag}; written by the trip executor, consumed and cleared by the arrival step 0x6571a0
 
 [areas]
 "12" = "Palette Town"
