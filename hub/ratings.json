@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-05T08:56:00Z",
+ "generated": "2026-12-05T08:56:25Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 1,
@@ -12,6 +12,10 @@
   },
   "Dittobyte__modtopia__build-camera-v": {
    "up": 3,
+   "down": 0
+  },
+  "Dittobyte__modtopia__camera-distance-v": {
+   "up": 1,
    "down": 0
   },
   "Dittobyte__modtopia__community-achievements-v": {
