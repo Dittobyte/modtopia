@@ -925,6 +925,80 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Settings::OptionsParent62BuildTabBar" = { at = "main+0x101315c", word = 0xd503237f } # class 0x62 tab bar build (3 cells): list entries type 0x2f ids 0..2, icons via 0xa7c05c(cell+0x30, 5/6, sprite) pairs 0x88/0x87, 0x8a/0x89, 0x8e/0x8d, title via 0xeb1b...
 "Settings::SortOptionRows" = { at = "main+0x10c9740", word = 0xd503237f }            # sorts option rows by the record order byte +0x15
 
+# Save data (existing research notes)
+"Stage::StageReady" = { at = "main+0xb56e0", word = 0xd503237f }                     # stage-ready step: re-enables autosave and starts an immediate save of CMNDAT + STGDAT + SCSHDAT after arriving home
+"Stage::GetSavePermissionBit" = { at = "main+0xbba74", word = 0xd001a528 }           # tail of the permission check; returns GM+0x8f bit 4 (save permission)
+"Story::StepActionAutosaveNudge" = { at = "main+0x10be20", word = 0xd503237f }       # story step action kind 1: no quest-state write; scans DLC quests 801..1000 with row +0xb0 == 1 for state 3/4 and calls the autosave nudge 0x4577e4(GM+0x3b9590, 1, flag)
+"Save::CountAdvanceRecordsBit0" = { at = "main+0x1146c0", word = 0xf0019b69 }        # counts bit 0 over the 31 records R+0x4a26cc + n*8 (n 1..31) in the advance save data
+"Save::AdvanceRecordBit1" = { at = "main+0x114714", word = 0x12001c08 }              # (n 1..31) bit 1 of record R+0x4a26cc + n*8, else false
+"Save::GetRootFlagA0" = { at = "main+0x114750", word = 0xb001a268 }                  # byte R+0xa0 bit 0 (the 'did not disconnect correctly' bit per the title run); meaning otherwise unknown
+"Event::IsGlobalEventBusy" = { at = "main+0x1176a4", word = 0xd001a248 }             # true when *(GM+0xd0) exists and its byte +0x6ea is nonzero; blocks autosave
+"Session::PlayerNameByUserId" = { at = "main+0x3ba780", word = 0xd503237f }          # (uuid*) -> name block (name, u32 language +0x1c) or 0: own uuid Save+0x13d3a89 -> Save+0x74187c[lang]; online and not GM+0x11 bit0 -> 0x538abc member block; stage 0x11...
+"Save::RequestAutosaveNow" = { at = "main+0x4577e4", word = 0x52840b08 }             # (AS, now, backup) acts only when autosave is on and at step 0; now=1 sets the timer to its limit and flags bit 2 so the next step-0 frame goes to the gate; if the gate...
+"Event::WriteFestRecordTableA" = { at = "main+0x4f0da0", word = 0xd503237f }         # 3-way select (Cloud, visitor, own): u16 x100 record table (own Save+0x6cecb8, visitor +0x17184c6, Cloud +0xfe8388) then u8 x100 elapsed days
+"Event::WriteFestRecordTableB" = { at = "main+0x4f0f80", word = 0xd503237f }         # 3-way select: u8 x100 best-time table (own Save+0x6cedf4, visitor +0x1718602, Cloud +0xfe84c4) then u8 x100 second table
+"Save::CreateDirectoryObject" = { at = "main+0x5a6f20", word = 0xd503237f }          # builds the field-directory object (4 entry slots STGDAT/CMNDAT/SYDAT/SCSHDAT, bitmaps, counts, cursor); object pointer at *(main+0x3565150)
+"Save::RawFieldHook" = { at = "main+0x5a71e0", word = 0xd503237f }                   # raw-field hook: writing appends {offset, name-path hash} per field; reading takes the next entry on hash match or searches unused entries, else skips the field
+"Save::TagFileName" = { at = "main+0x5a75c8", word = 0xd503237f }                    # builds the tag file name used by 0x5a7940 for the save-mount tag file
+"Save::LoadFieldDirectoryTagData" = { at = "main+0x5a7940", word = 0x71000c7f }      # loads a field directory for a version without one in romfs: shared island TagData (0x5451b0) for stage 0x11 STGDAT, else a tag file in the save mount
+"Save::SaveJobEntry" = { at = "main+0x5a7bb0", word = 0xd503237f }                   # queued mode-2 save job entry; calls 0x5a7c20
+"Save::BuildSaveJob" = { at = "main+0x5a7c20", word = 0xd503237f }                   # mode 0: always writes file 0 (CMNDAT); files 1 (STGDAT of req+4) and 2 (SCSHDAT) unless the request kind (+8) is 2
+"Save::BuildLoadJob" = { at = "main+0x5a8748", word = 0xd503237f }                   # mode 0: GM+0x20==1 adds file 0 (CMNDAT), GM+0x24==1 adds file 1 (STGDAT), entry+0x2b adds file 2
+"Save::BackupGameSaveJob" = { at = "main+0x5a8a34", word = 0xd503237f }              # posts the G00 -> B00 backup job (also reached from the autosave state with the backup bit)
+"Save::DeflateBuffer" = { at = "main+0x5a9480", word = 0xd503237f }                  # zlib deflate used when building a save file; chooses the level
+"Save::WriteSaveFileHeader" = { at = "main+0x5a9600", word = 0xd503237f }            # for CMNDAT (w0 = 0) copies 0xf0 bytes of Save+0x18 (or the autosave snapshot) to header+0x40, then header+0xc8 bit 1 = (w5 & 1) and header+0xcc = home; header+0xc8 is...
+"Save::WriteSaveHeaderAlt" = { at = "main+0x5a9d00", word = 0xd503237f }             # alternate header writer for other job kinds; picks header size 0x130 / 0x124 / 0x40 by file type
+"Save::WriteSaveRequest" = { at = "main+0x5aa0e0", word = 0xd503237f }               # (arg1 stage, w2 home, w3 online byte, w4 kind): kinds 2..4 make one 0x5a9600 call with w0 = 0 (CMNDAT); other kinds call it with 0 (0x5aa208) then 1 (STGDAT, 0x5aa274)...
+"Save::BuildSaveFile" = { at = "main+0x5aa3e0", word = 0xd503237f }                  # builds header + zlib body; sets +0xa bit2 and +0x10 = end offset; fills file request (+0x18 name, +0x38 folder, +0x10 buffer, +4 length)
+"Save::PreSaveFixups" = { at = "main+0x5aa8b8", word = 0xd503237f }                  # pre-save fixups called by the full-save serializer 0x5aa0e0 (at 0x5aa198) and by the autosave snapshot 0x5ae428 (at 0x5ae4cc); skipped for type-5 saves
+"Save::LoadSaveJob" = { at = "main+0x5aac60", word = 0xd503237f }                    # load job: inflate, pick directory (0x5aaf40), copy it (0x5ab1a8), read fields (0x5ab420); error 0xf = no directory, 0x10 = version refused
+"Save::PickFieldDirectory" = { at = "main+0x5aaf40", word = 0xd503237f }             # (file type, version) -> romfs resource id of the field directory via table 0x280ba50 (LINKDATA #12283..#12295)
+"Save::CopyFieldDirectory" = { at = "main+0x5ab1a8", word = 0xb9400829 }             # copies the directory of the file's version into the directory object; calls 0x5a7940 when the version has no romfs directory
+"Save::ReadSaveFile" = { at = "main+0x5ab420", word = 0xd503237f }                   # save file reader (mode 1): version range check; CMNDAT header +0x40.. is copied back to R+0x18
+"Save::AutosaveMachine" = { at = "main+0x5adbb0", word = 0xd503237f }                # autosave state machine: step u32 at AS+0x2050 (GM+0x3bb5e0), flags u8 at AS+0x2058 (bit0 on, bit1 backup, bit2 now); steps 0 timer (300 or 600 s) then gate, 1 snapshot...
+"Save::AutosaveReadiness" = { at = "main+0x5ae060", word = 0xd503237f }              # all readiness gates: save task, slot count, per-slot mode/queue, global event busy, per-actor, stage and permissions; returns bit 0
+"Save::AutosaveSnapshot" = { at = "main+0x5ae428", word = 0xd503237f }               # builds the world/holder snapshot for the save job: needs empty snapshot slots, 3 allocations and world copy attach (0x2146d8); then posts via 0x241324
+"Save::ChooseAutosaveKind" = { at = "main+0x5ae78c", word = 0xf0017d88 }             # autosave kind choice: kind 3 for '0x11 and not host' or 'not 0x11 and visitor'; visitor autosave writes CMNDAT + SCSHDAT, never STGDAT
+"Save::SaveRootCtor" = { at = "main+0x5aec04", word = 0xd503237f }                   # constructor of the save root object; stores vtable slot 0 value 0x32532d0 at this+0
+"Save::SaveMemberRecordsB" = { at = "main+0x5aed70", word = 0xd503237f }             # second save-side walker of the member records
+"Save::ResetSaveRoot" = { at = "main+0x5aee00", word = 0xd503237f }                  # (R) reset to save defaults: SaveData defaults (0x5aef60), holder defaults (0x5b08a0 on R+0x13d4920), clears tables, allocates two buffers
+"Save::SaveDataDefaults" = { at = "main+0x5aef60", word = 0xd503237f }               # (R+0x10) zeroes header, sets system-save defaults: user name = account nickname, user id = new UUID (call at 0x5af08c), then common/stage defaults
+"Save::ResetHeaderBlock" = { at = "main+0x5af240", word = 0xd503237f }               # (Save) zeroes Save+0x18..Save+0x108 (stp xzr at 0x5af29c covers +0x98..+0xa8) when Save+0x6cfdd8 bit 0 is clear, then 0x5b7a20; called from 0xb12a0 at 0xb12e0
+"Save::HolderSerialize" = { at = "main+0x5b36c0", word = 0x39409028 }                # holder serializer for the common-data file component; writes drop lists for stage kind 3 via 0x5b3dc0; dispatches 0x5b3700
+"Save::BagHolderSerializer" = { at = "main+0x5b3700", word = 0xd503237f }            # CMNDAT load/save of the holder: commonFlags +0xc074, slots +0xc070/+0xc072, online bag (holder+0x10), offline bag (holder+0x830)
+"Save::SerializeStoreItemInventory" = { at = "main+0x5b3dc0", word = 0xd503237f }    # serializes m_storeItemInventory_v3 with a fixed 0x77a9-slot loop (not through the slice resolvers)
+"Save::InitSaveDefaults" = { at = "main+0x5b5dc0", word = 0xd503237f }               # new-save defaults: sets every quest state byte to 1 and the mission UI block
+"Save::SerializeSaveData" = { at = "main+0x5b8080", word = 0xd503237f }              # SaveData serializer: calls the stage save serializer; same code for read and write
+"Save::MakeCarryOverSnapshot" = { at = "main+0x5b8e64", word = 0xd503237f }          # takes the carry-over snapshot of the player when leaving a session (no disk save)
+"Save::RestoreCarryOverSnapshot" = { at = "main+0x5b9db0", word = 0xd503237f }       # restores the carry-over snapshot into the common part and the holder when arriving home (called from loader state 0xe)
+"Save::CtorSaveCommon" = { at = "main+0x5c6400", word = 0xd503237f }                 # constructor of the common save block (m_saveCommon); touches the played-bit / skit-history fields
+"Save::SerializeCommonSave" = { at = "main+0x5ca320", word = 0xd503237f }            # m_saveCommon serializer; on load reads raw m_PlayerName (0xe1 bytes at Save+0x741799) then rebuilds the 0x20-byte live name table at Save+0x74187c
+"Save::SerializeStageSave" = { at = "main+0x5d2c40", word = 0xd503237f }             # m_saveStage serializer; field m_CloudStageSaveData is a virtual call on m_saveStage+0x30fcf8 with no condition around it (0x5d4120)
+"Quest::SerializeStoryBlock" = { at = "main+0x5d7520", word = 0xd503237f }           # m_story serializer: functionFlag, storyStageUniqueFlag, storyStageState, quest history, DLC history, UI state, charaTownFlag, trainerLevel
+"Home::SerializeHomeRecord" = { at = "main+0x5e96cc", word = 0xd503237f }            # m_Home record serialiser: m_nHomeType +8, m_uHomeUniqueID +0xa, m_uHomeStageID +0xc, lastHomeBlockPos, m_uLastHomeStageID, m_bLastHomeBlockHouse, m_uCraftBuildStageID,...
+"Save::AIStateSerializer" = { at = "main+0x5eba00", word = 0xd503237f }              # serializer of the AIState record (0x1e0 bytes); +0xb = m_isValidData
+"Save::CharacterComponentArrays" = { at = "main+0x5edb60", word = 0xd503237f }       # gives base offsets and strides of the character component arrays (the _v1 names are the current layout)
+"Save::ConvertLegacyCloudCommon" = { at = "main+0x5f0820", word = 0xd503237f }       # converts the legacy raw Cloud common component (read only from files < 0x3000009) into the v2 container
+"Save::SerializeOwnCommonContainer" = { at = "main+0x5f11a0", word = 0xd503237f }    # serializer of the own common component container R+0x118 (vtable 0x3253770); 0x5d9140 is the owning character save serializer
+"Save::SaveStageAIStateComponent" = { at = "main+0x5f4240", word = 0xd503237f }      # component of m_saveStage holding the AIState array (R+0x7b26e8, chara*0x1e0)
+"Save::FindSpecialtyOverrideA" = { at = "main+0x5fa154", word = 0x12003c28 }         # finder in the per-creature specialty override slots (5 slots x 8 B at R+0x972ba0+0x164)
+"Save::FindSpecialtyOverrideB" = { at = "main+0x5fa19c", word = 0x12003c29 }         # second finder in the per-creature specialty override slots
+"Save::SerializeBuildRecord" = { at = "main+0x5fd068", word = 0xd503237f }           # serializer of one 0x30-byte build record (helper list, start time/day, unique id, type, state, scaffold step, front building id, flags, underfluid cube id)
+"Save::SerializeBuildingMoveRecord" = { at = "main+0x5fe848", word = 0xd503237f }    # serializer of one 0x20-byte building move record (m_buildingMoveSaveData)
+"Save::SerializeCloudStageSaveData" = { at = "main+0x60ca60", word = 0xd503237f }    # serializer of m_CloudStageSaveData (same function reads and writes); one 0x11 test only on the legacy version path (< 0x3000036)
+"Save::EventCampaignSerializer" = { at = "main+0x60fa00", word = 0xd503237f }        # serializer of m_eventCampaignSaveData
+"Save::WriteSaveName" = { at = "main+0x66c020", word = 0xb9819808 }                  # save-name writer; checks [x0+0x198] > 5 before its pacibsp at 0x66c02c
+"Save::ConstructCloudStageObject" = { at = "main+0x66f4a0", word = 0xd503237f }      # ctor of m_CloudStageSaveData (vtable from GOT 0x3486890 = 0x32545a0+0x10); constructs the Cloud container
+"Save::ConstructCloudCommonContainer" = { at = "main+0x6716c0", word = 0xd503237f }  # ctor of the Cloud container; called only from 0x66f4a0; instruction-for-instruction the same array setup as 0x679ae0
+"Save::CopyBagsToSnapshot" = { at = "main+0x6794c0", word = 0xaa1f03e8 }             # (dst, src) field copy of both bags (item word bits 0..30 + count) and holder slots/flags into the autosave snapshot
+"Save::ConstructOwnCommonContainer" = { at = "main+0x679ae0", word = 0xd503237f }    # ctor of the own common container (R+0x118)
+"Tables::LookupRecordFlag" = { at = "main+0x71e050", word = 0x12003c08 }             # (u16 id) looks up a record; the valid lookup uses flag bit 43; fallback id 0xffff returns false; nonzero result rejects an autosave
+"Save::SaveRequestMenuCtor" = { at = "main+0xff9d3c", word = 0xd503237f }            # class 0x64 ctor (0xa8 bytes, vtable 0x333bb90): menu that issues the game's own common-data-only save request (+0x48)
+"Save::ShowSaveErrorApplet" = { at = "main+0x112b80c", word = 0xb4000440 }           # (text, 0x400, number) save manager error applet; callers 0x240460, 0x245fe0, 0x5adbb0
+"Save::SaveStreamTell" = { at = "main+0x113af58", word = 0xb9401008 }                # save stream: tell (current offset)
+"Save::SaveStreamSeek" = { at = "main+0x113af68", word = 0xf9400408 }                # save stream: seek
+"Save::SaveStreamCopy" = { at = "main+0x113af80", word = 0x39409808 }                # save stream: copy bytes (stream, ptr, size)
+
 [globals]
 GameMgr = "main+0x3561710"   # a pointer to the game manager
 EnvMgr = "main+0x35616f8"    # a pointer to the environment manager: the weather manager is at +0x10, the time manager at +0x58
@@ -1055,6 +1129,25 @@ OptionsScreenVtable = "main+0x333c130"           # vtable of the Options list sc
 OptionsInPlayParentVtable = "main+0x333c400"     # class 0x62 vtable
 OptionsChoiceValueNameTable = "main+0x3340520"   # pointer table by id-1, 0x24 entries, to arrays of u16 text ids
 GameLanguage = "main+0x36ca680"                  # pointer-slot holding a u32 game text language: 0 JA, 1 EN, 2 FR, 3 IT, 4 DE, 5 ES, 6 zh-Hant, 7 KO, 8 zh-Hans; null before it is set
+
+# Save data (existing research notes)
+SaveVersionTable = "main+0x28024d0"              # file type -> data version {0x0200017d, 0x0300018b, 0x04000006, 0x0100013b} (kind<<24 | version)
+SaveDirectorySlotByKind = "main+0x28029a0"       # file kind -> directory slot: STGDAT 0, CMNDAT 1, SYDAT 2, SCSHDAT 3
+SaveKindTable = "main+0x2803a80"                 # file type (0 CMNDAT,1 STGDAT,2 SCSHDAT,3 SYDAT) -> kind {2,3,4,1}
+SaveDirectoryCapacities = "main+0x2804230"       # directory entry capacities per slot: 0x280000 / 0x1c0000 / 0x800 / 0x800
+SaveDirectoryResourceTable = "main+0x280ba50"    # (file type, version) -> field directory resource id, 6 columns per type
+SaveObjectList = "main+0x280bab0"                # serializer object lists per file: CMNDAT {SaveData, holder}, STGDAT {SaveData, holder, world}, SCSHDAT {R+0x1718bb0}
+SavePathTypeNames = "main+0x3252eb8"             # Table of 82 serializer type names; system-save type is 69 and the final join-inventory type is 81.
+OwnCommonContainerVtable = "main+0x3253770"      # vtable of the own common component container R+0x118 (serializer 0x5f11a0, ctor 0x679ae0)
+CloudCommonContainerVtable = "main+0x3253d40"    # vtable of the Cloud common component container (serializer 0x5edb60, ctor 0x6716c0)
+SaveRequestMenuVtable = "main+0x333bb90"         # class 0x64 vtable
+SaveRootGot = "main+0x3483b60"                   # GOT slot holding the pointer to the save root R (same object as *(main+0x3561930))
+WorldDirtyByte = "main+0x3558bc4"                # u8 world-dirty flag: the autosave writes nothing while 0 (gate 0x5adc90); mostly 1; also read by terrain/chunk code
+SaveMgr = "main+0x35619d0"                       # pointer to the save manager (MGR): +0x40 field-directory object, +0xb8 current task whose +0x608 is the task error
+SlotEventModePtr = "main+0x35650e8"              # object with per-slot u32 mode words at +0x140 (+4*slot); reset value -1; checked by the autosave readiness function
+SlotEventQueuePtr = "main+0x3565100"             # per-slot event queue: 64 u16 entries at +i*0x20fa0+0x30+j*0x708; ids 1..2999 block autosave
+SaveDirectoryObjectPtr = "main+0x3565150"        # pointer to the field-directory object D (= save manager +0x40)
+SaveFileSystemPtr = "main+0x36cadf0"             # pointer to the save file-system worker (FS); vtable +0x30 reports ready
 
 [fields]
 "GameMgr.stage" = { offset = 0x18, size = 1 }        # the area the player is in (12: Palette Town; 1-10: the story towns)
@@ -1428,6 +1521,43 @@ GameLanguage = "main+0x36ca680"                  # pointer-slot holding a u32 ga
 "Save.language" = { offset = 0x13d40b0, size = 4 }               # m_systemSave.m_Language u32 (m_systemSave at R+0x13d3a60, +0x650)
 "Save.message_speed" = { offset = 0x13d40b4, size = 1 }          # m_systemSave.m_MessageSpeed u8; following bytes: operation type, camera rotation speed, camera spacing, BGM, SE and voice volume (+0x13d40b5.. one byte each), m_Flags u32 at +0x13d40c0 (system +0x660)
 "Save.spectator_mode_row" = { offset = 0x13d40d0, size = 4 }     # bit 1 holds the observation mode settings row; read into host settings by 0xe7d508 (u32 word assumed)
+
+# Save data (existing research notes)
+"AutoSave.timer" = { offset = 0x2054, size = 4 }                 # float seconds timer (starts at 600 on request; 300 when AS+0x2068 is nonzero) [GameMgr+0x3b9590]
+"AutoSave.enable_flags" = { offset = 0x2058, size = 1 }          # bit 0 = autosave enabled; bit 2 of the request flag is set by RequestAutosave
+"GameMgr.save_request" = { offset = 0x78, size = 16 }            # pre-trip save request: type 2, +0x7c stage, +0x7d home, +0x7e online, +0x80 kind (-1 when mask bit 28 is clear)
+"GameMgr.autosave_state" = { offset = 0x3bb5e0, size = 4 }       # autosave step; values 1..5 mean a save is in flight (area move waits on it); +0x3bb5e8 bit 0 autosave enable; +0x3bb600 stage-change request
+"GameMgr.autosave_timer" = { offset = 0x3bb5e4, size = 4 }       # f32 autosave timer: the name entry sets it to max(itself, 570.0); stops counting when the simulation is skipped; +0x3bb5e0 is the autosave state, +0x3bb5e8 a flag byte (bit 0, bit 2)
+"Player.look_slot_record_index" = { offset = 0x18b0, size = 8 }  # pointer to an object whose u16 at +0x18 is passed to the record lookup 0x71e050 by the readiness check [a player actor]
+"Player.state_byte_1ec2" = { offset = 0x1ec2, size = 1 }         # u8 actor state; value 13 blocks an autosave [a player actor]
+"Player.flags_245e" = { offset = 0x245e, size = 1 }              # u8 whose bit 7 gates the autosave readiness record lookup [a player actor]
+"Save.header_block" = { offset = 0x18, size = 240 }              # R+0x18..R+0x108: copied into the CMNDAT header +0x40.. and back on load (live data)
+"Save.header_id" = { offset = 0x1c, size = 4 }                   # u32 copied to CMNDAT/STGDAT header +0x44; likely a per-save id (differs G00 vs B00); readers not found
+"Save.save_flags" = { offset = 0xa0, size = 1 }                  # header save flags: bit 0 set by story step action 9 (story save flag), bit 1 the unclean-exit flag; header block +0x18..+0x108 has no directory entry
+"Save.home_stage" = { offset = 0xa4, size = 1 }                  # the player's home stage id (1..0x1f); target of go-home trips; copy at CMNDAT header +0xcc
+"Save.advance_save_data" = { offset = 0x4a26a0, size = 1 }       # m_saveCommon.m_advanceSaveData (story flags object, 'm_story' in older notes; serializer likely 0x5d7520); m_saveCommon +0x4a2598; size of the whole object not stated
+"Save.event_campaign_save_data" = { offset = 0x6cec30, size = 8 } # m_eventCampaignSaveData object (vtable 0x3253470, serializer 0x60fa00); history array at +8
+"Save.event_campaign_history" = { offset = 0x6cec38, size = 90 } # m_eventCampaignHistory: 15 slots x 6 bytes (raw 0x5a); 0x29d910 reads bit 0 of byte slot*6, 0x284660 bit 3
+"Save.general_event_campaign_history" = { offset = 0x6cecb8, size = 424 } # m_generalEventCampaignHistory: read as 0x1a8 bytes then unpacked to 50 entries (u16 at +0x88.., stride 4)
+"Save.take_out_arrival_flags" = { offset = 0x6cfddc, size = 1 }  # flag word: bit 6 = an ordered item arrived, bit 7 = a creature gift arrived; read by PC tile 3 gates and the pause-menu entry badges, cleared by the take-out screen (0xf53b58: mode 0 clears bit 6,...
+"Save.rocket_house_drop" = { offset = 0x73b258, size = 8 }       # m_rocketHouse record (the materials drop); serialized table offset 0x73b150 + 0x108; the record's stage byte is at R+0x73b264
+"Save.rocket_house_electric_energy" = { offset = 0x73b260, size = 4 } # m_electricEnergy of the materials-drop record (u32); category 1 'electricity' in the drop's stage check reads it
+"Save.rocket_house_phase" = { offset = 0x73b264, size = 2 }      # m_rocketPhase = the materials drop's current stage (u16); quest condition 9 reads it; written by the drop's close
+"Save.known_user_names" = { offset = 0x73b428, size = 5200 }     # CMNDAT m_userPlayerDataV45: 100 x 0x34 {uuid 16, name block 0x20 (language u32 at +0x2c), byte +0x30}; fallback of 0x3ba780 for users not in the session; writer not found; STGDAT twin m_userPlayerD...
+"Save.player_name_table" = { offset = 0x741799, size = 225 }     # common-save player name table: 9 language slots x 25 bytes; zero in a single-player save; title writes name at +lang*0x19
+"Save.player_name_live" = { offset = 0x74187c, size = 288 }      # 9 x 0x20: live per-language name mirror (name 0x19 UTF-8 at +0, u32 language at +0x1c); not saved, rebuilt from m_PlayerName at load
+"Save.addon_history_flags" = { offset = 0x74199c, size = 16 }    # u8 per add-on index (1..15): set to 1 by the load step for every owned add-on; probably m_DlcOwnershipHistoryFlag
+"Save.specialty_override_slots" = { offset = 0x972d04, size = 40 } # m_sSpecialtyWorkFlagVer2: 5 slots x 8 B inside the effect-command save data (R+0x972ba0+0x164): u16 idx, +2 kind, +6 on, +7 off
+"Save.bag_stored_table_cloud" = { offset = 0xfd85a0, size = 8 }  # stored bag table used while on stage 0x11
+"Save.access_flower_honey" = { offset = 0x13d32fe, size = 68 }   # per-user honey access field (STGDAT 0x55c695): a byte then user ids (likely 4 x 16 B); layout not read
+"Save.elapsed_days" = { offset = 0x13d3638, size = 4 }           # m_saveStage.m_elapsedDays u32 (= R+0x10+0x7419a0+0xc91c88); m_daytime follows at +4
+"Save.month" = { offset = 0x13d3642, size = 1 }                  # m_saveStage.m_month u8
+"Save.day" = { offset = 0x13d3643, size = 1 }                    # m_saveStage.m_day u8
+"Save.stage_id" = { offset = 0x13d3a50, size = 1 }               # Saved stage id byte at SaveRoot+0x13d3a50; the alternate base in older notes is superseded.
+"Save.user_name" = { offset = 0x13d3a68, size = 33 }             # system-save user name (0x21 bytes), account nickname when defaults were made
+"Save.user_id" = { offset = 0x13d3a89, size = 16 }               # the player UUID (SYDAT data 0x21); compared for join refusal and self-disconnect
+"Save.player_count_setting" = { offset = 0x13d40d4, size = 1 }   # saved participant count setting (2, 3 or 4); R+0x13d40d0 bit0/bit1 are the next rows (bit1 = observation mode)
+"Save.restore_today_flag" = { offset = 0x13d40d5, size = 1 }     # when 0 the Internet trip request 0xe81668 is allowed; otherwise the 'already restored today' message appears
 
 [areas]
 "12" = "Palette Town"
