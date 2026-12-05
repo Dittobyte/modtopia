@@ -1160,3 +1160,84 @@ instruction there, for the hook's `word`.
 | main+0x78b808 | 0x79403ba9 | `Item::PlaceKitNextToPlayer` +0xc8 | verified | ldrh w9,[x29,#0x1c] reads back the player's cell z (u16); x (u32 x \| y<<16) at x29+0x18; joined as x10 \| x9<<32 into x1 of 0x788b50(w0 = actor+4 & 0xfff, x1 = cell, w2 = actor+4 >> 30, x3 = &out) (disassembly; encoding 79403ba9; the cell units equal the party cells by reading only) |
 | main+0xeeecb0 | 0xb940a808 |  | verified | handler for action 0xbc (via 0xeeae10): state +0xa8 1 -> 3, sound 3, then 0xeef6b4(screen) opens the sort popup (registered by 0xeeabe0 (actions 7, 8, 0xa5, 0xb2, 0xbc)) |
 | main+0xef0c38 | 0xa940a3e2 | `Craft::FillCraftList` +0xb8 | verified | right after the call to 0xe634e0: local vector {u16* ids at [sp+8], count [sp+0x10]} on the stack; w21 = list, w20 = tab category (seen in a live run; a recipe-id filter can compact the ids here) |
+
+
+### Functions: Storage boxes
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Storage::GetContainerTypeRange` | main+0x3424d4 | verified | listing |
+| `Session::SerializeJoinHolder` | main+0x573d60 | verified | read the static code reading and its source/destination offsets |
+| `Storage::GetContainerSliceAndStore` | main+0x5b1c84 | verified | read statically |
+| `Storage::ResolveDescriptorBacking` | main+0x5b32a4 | verified | caller audit |
+| `Storage::ContainerTypeOfCharacter` | main+0x5b35f4 | verified | static code reading |
+| `Storage::NormalContainerStore` | main+0x5bc41c | likely | call shape from 0x2876a4 |
+| `Storage::GetContainerSlotBaseForScreen` | main+0x5bc618 | verified | listing and call list |
+| `Gimmick::FindCabinetRecordForCell` | main+0x753420 | verified | disassembly |
+| `Storage::ApplyContainerSnapshot` | main+0x765f00 | verified | listing 0x765f00..0x7660ac |
+| `Storage::AllocateStorageBoxId` | main+0x776540 | verified | does not check or clear the item slice, so a new box can get an id whose slice still holds items; callers 0x7725c0 and 0x774f80 |
+| `Gimmick::MaterialsDropListedAndSum` | main+0x78d320 | verified | listing |
+| `Storage::RemoveStorageBoxDropContents` | main+0x7b4fc0 | verified | 0x773da0 / 0x5da088 release the record; only the box's own id is walked |
+| `Storage::FindOpenScreenById` | main+0x7b5aa0 | verified | 0x7bce98 caller |
+| `Storage::StorageBoxRemoveHandler` | main+0x7bca60 | verified | item 0x7fd -> gimmick 0x1a -> vtable 0x3268000, +0xe0 = 0x7bca60; local pickup passes a null output; gimmick 0xa4 uses 0x83d6a0 |
+| `Gimmick::MaterialsDropSlot22` | main+0x7e633c | verified | listing 0x7e639c..0x7e6430 |
+| `Gimmick::MaterialsDropScreenOpenClose` | main+0x7e6680 | verified | listing |
+| `Gimmick::MaterialsDropClose` | main+0x7e67c0 | verified | listing |
+| `Gimmick::MaterialsDropUseAfterGrant` | main+0x7e77a4 | verified | listing 0x7e7890..0x7e78c4 |
+| `Ui::SetContainerFramePose` | main+0xa67f64 | verified | verified in a game |
+| `Ui::OpenDepositScreen` | main+0xa94b38 | verified | xrefs |
+| `Storage::GetSlotByIndex` | main+0xe6d930 | verified | caller audit |
+| `Storage::SetStagedSlot` | main+0xe6df5c | likely | caller audit |
+| `LinkPlay::OnlineContainerMoveRequest` | main+0xe6e4fc | verified | read statically; treated as synced |
+| `Storage::GetSelectedSubrange` | main+0xe6ecd0 | likely | caller audit |
+| `Storage::MoveHeldToDescriptorSlot` | main+0xe6f280 | likely | caller audit |
+| `Storage::SwapTwoDescriptorSlots` | main+0xe6f464 | likely | caller audit |
+| `Storage::TransferCountHeldSlot` | main+0xe6f78c | likely | caller audit |
+| `Storage::TransferBetweenDescriptors` | main+0xe6f984 | likely | caller audit |
+| `Storage::CommitTempToContainer` | main+0xe709c0 | verified | runtime write traps |
+| `Storage::TakeOutListHoldsItems` | main+0xe8d4a0 | verified | listing (w3 = wzr at 0xe8d59c) |
+| `Storage::TakeOutAll` | main+0xe8d6a0 | verified | 0xe8d7e8, 0xe8da6c, 0xe8db14 |
+| `Storage::ValidateContainerScreen` | main+0xfef220 | verified | read in the code |
+| `Storage::MatchOpenContainerScreen` | main+0xff08c0 | verified | world removal of a box closes its open screen through it (0x7bce98 / 0x7bd074 / 0x83da80); 0x7b5aa0 re-derives the id from the entity cell and compares |
+| `Storage::ContainerPageSelectorCallback` | main+0xff19bc | verified | observed through writing ids and index in a live run |
+| `Storage::StageContainer` | main+0xff359c | verified | read at 0xff35d0 |
+
+### Globals: Storage boxes
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `ContainerKindStoreTable` | main+0x2808bcc | verified | code image layout |
+| `ContainerSlotCountTable` | main+0x280baf0 | verified | read statically |
+| `ContainerFirstSlotTable` | main+0x280bb2e | verified | used by the slice resolvers 0x5b1c84 / 0x2ee4bc |
+| `TakeOutScreenVtable` | main+0x33373a0 | verified | class method table and listings; no role getter and no request send in any of them |
+| `StageStoreTable` | main+0x3484c48 | verified | static read |
+| `ContainerScreenStaging` | main+0x36853b0 | verified | snapshot 0xe70dc4 silently truncates when full; commit 0xe709c0 clears destination slots past the source length |
+
+### Fields: Storage boxes
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `ContainerPanel.cached_type` | +0xc1 (1 bytes) | verified | the cell painter 0xfe4894 reads type and id from the panel, not from the screen |
+| `ContainerPanel.cached_id` | +0xd4 (2 bytes) | verified | read by the cell painter 0xfe4894 |
+| `Save.member_containers_saved` | +0x6ceed0 (3840 bytes) | verified | capstone |
+| `Save.storage_root` | +0x14c2a40 (8 bytes) | likely | call args |
+| `Save.member_containers` | +0x1717528 (3840 bytes) | guess | selection in 0x2876a4 via 0x2a18e4; flushed through 0x5bbe20 on leave |
+
+### Hook sites: Storage boxes
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x2155e0 | 0xd503237f |  | verified | builds a container snapshot gated at 80 entries into a 0x41a-byte buffer (sync or event use is a guess) (read in the code) |
+| main+0x2160c0 | 0xd503237f |  | verified | clamps a container's slot count to 20 after 0x2ee4bc (compare 0x14); purpose unknown (read in the code; sibling 0x221d00) |
+| main+0x2211a0 | 0xd503237f |  | verified | reads up to 80 entries into a stack array and writes back with 0x2354e4(first+i) (read in the code) |
+| main+0x222a20 | 0xd503237f |  | likely | Link Play pickup request handler (host side); one of the drop-manager spawn callers; checks the bag mirror (named in the host request-check RE; listed among 0x74f7a0 callers) |
+| main+0x2354e4 | 0xd503237f |  | verified | (H, list, index, &stack, 0, &containerId) resolves storage via 0x5b1c84, writes the packed payload, clamps count to stack max (0x2355a0..0x235648) |
+| main+0x2876a4 | 0xd503237f |  | verified | (actor id, &first, &count) picks a character's item container: type 0x5b35f4(actor); online, owner = 0x2a18e4(the character's m_Friend parent user id at record+8) -> member index; host's own -> 0x5bc41c, idx 0..3 otherwise -> Save+0x1717528 + idx*0x3c0; table counts u16 main+0x280baf0[type], first u16 main+0x280bb2e[type] (static code reading) |
+| main+0x2edf64 | 0xd503237f |  | likely | swap/move executor over a descriptor: checks descriptor slot +0xc against bag/store capacity, gets each backing with 0x5b32a4 (caller audit) |
+| main+0x2ee1e4 | 0xd503237f |  | verified | with 0x2ee550: a third take (0xe8db80) to a chosen bag slot through descriptors; the source descriptor's +0x14 temp byte is 0 so it removes from the own store (disassembly) |
+| main+0x2ee4bc | 0xd503237f |  | verified | (type, id, &first, &count): slice arithmetic as 0x5b1c84 without picking a store (used by the sort to find a container's slots) |
+| main+0x2ee550 | 0xd503237f |  | verified | container transfer/merge executor: checks slot indexes against 130 (bag) or 1509 / 30633 (stores), resolves both descriptors' stores, adds the first slot to each index before moving (code at 0x2ee6f4..0x2ee750 via 0x5b31d4) |
+| main+0x2ee774 | 0xd503237f |  | verified | container take: adds the item to the selected bag (0x2e70e0), shows notices 0x2e51d8 / 0x2e5fc0 / 0x2e6420, then removes from the source via 0x5b1c84(.., kind w21, id w24, w3 = IsVisitor (0x2eea70)) and decrements slot*16 (+0xc count; at 0 the item word is cleared to bit 31) (0x2ee7c4..0x2ee9a4, 0x2eea6c..0x2eead8; on a visitor removal resolves to R+0x170f658 for kinds 0x14 / 0x1a so the own slot keeps the item) |
+| main+0x2eea74 | 0x12000003 | main+0x2ee774 +0x300 | verified | after 'bl IsVisitor' at 0x2eea70, 'and w3, w0, #1' (word 0x12000003) makes w3 the use-temp flag of 0x5b1c84, so a visitor's removal goes to the temp list R+0x170f658; x23 (item pointer) is overwritten at 0x2eea2c before it, so callers are told apart only by the frame-record LR [x29+8] (disassembly) |
+| main+0x2ef480 | 0xd503237f |  | likely | sort/compact one container: passes store+first and count to 0x5b3420 then re-resolves for 0x5b25e0 (caller audit) |
+| main+0xff939c | 0xd503237f |  | verified | sets the container panel page (+0xd9), rebuilds the grid, repaints and updates the dots (called by the selector callback 0xff19bc) |

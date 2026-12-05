@@ -401,6 +401,43 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Craft::CraftScreenCtor" = { at = "main+0x10381ac", word = 0xd503237f }              # class 0xe3 ctor (size 0x12f0, vptr 0x333cf28: +0x10 0xeeabe0, +0x38 0xeeae14 open/build, +0x48 0xeec660 per frame): the workbench crafting screen, created once at boot
 "Ui::GridHeaderCtor" = { at = "main+0x1038368", word = 0xd503237f }                  # class 0xe5 ctor (0xd0 bytes, vtable 0x333de78): header of the 0xe4 grid
 
+# Storage boxes (existing research notes)
+"Storage::GetContainerTypeRange" = { at = "main+0x3424d4", word = 0xd503237f }       # (type, idx, &first, &count) registry range of a container type (count from 0x280bb6c, first from 0x280bbaa); 0x34255c(type, idx) gives local id = idx - first
+"Session::SerializeJoinHolder" = { at = "main+0x573d60", word = 0xd503237f }         # join snapshot holder part: only the 0x77a9 storage slots (16 B each) at holder+0x16090; the bags are not sent
+"Storage::GetContainerSliceAndStore" = { at = "main+0x5b1c84", word = 0xd503237f }   # (_, type, id, online, &first, &count): count = u16 0x280baf0[type], first = u16 0x280bb2e[type] + count*id (types 0x1b/0x1c no id term; type 4 via 0x2876a4); store com...
+"Storage::ResolveDescriptorBacking" = { at = "main+0x5b32a4", word = 0xd503237f }    # resolves a move descriptor's backing: store-kind 1 forwards type/id/temp to 0x5b1c84 and returns its first/count; bag path uses the native bag
+"Storage::ContainerTypeOfCharacter" = { at = "main+0x5b35f4", word = 0xd503237f }    # (actor id*) 0 unless bit 11 clear and id>>12 in 1..4; flag 6 -> 5 (stage 0x11: 7), flag 7 -> 8 (10), flag 0x1d -> 0x18 (0x19), flags via 0x28586c(actor, flag)
+"Storage::NormalContainerStore" = { at = "main+0x5bc41c", word = 0xd503237f }        # (0, 1, type, 0) the normal (host/offline) store of a container type
+"Storage::GetContainerSlotBaseForScreen" = { at = "main+0x5bc618", word = 0xd503237f } # (type, id, temp, &first, &count) thin wrapper of 0x5b1c84; only caller 0xe6dc2c (screen slot arrays, temp = IsVisitor)
+"Gimmick::FindCabinetRecordForCell" = { at = "main+0x753420", word = 0x72001c1f }    # (kind, x, y, z, &idx, &n) scans the cabinet records R+0xa0ee28 (0x610 x 0x10: +0xe bit 0 used, +0xc/+0x8/+0xa the cell) for the cell; found -> idx and 0x34255c count
+"Storage::ApplyContainerSnapshot" = { at = "main+0x765f00", word = 0xd503237f }      # online container snapshot apply (vt+0x2f8 of classes 0x3268000, 0x326d7e0, 0x32762f8, 0x3278b08 and 0x327cf68 family tail here): returns 0 on many exits (not a visitor...
+"Storage::AllocateStorageBoxId" = { at = "main+0x776540", word = 0xd503237f }        # (type, x, y, z): takes the first record in the type's partition with the occupied bit clear and writes cell, bit and type
+"Gimmick::MaterialsDropListedAndSum" = { at = "main+0x78d320", word = 0xd503237f }   # table 514 (manager table slot 0x7a, rows 0..100): first loop decides 'listed', second sums 0x3a54a0(R+0x13d4920, type, id, item descriptor 0x9ca7b0, 0, IsVisitor)
+"Storage::RemoveStorageBoxDropContents" = { at = "main+0x7b4fc0", word = 0xd503237f } # removal handler: drops the box's own slice stacks into the world (0x74f7a0) and clears them (0x5b2f34)
+"Storage::FindOpenScreenById" = { at = "main+0x7b5aa0", word = 0xd503237f }          # find open container screens by id; re-derives the id from the entity cell
+"Storage::StorageBoxRemoveHandler" = { at = "main+0x7bca60", word = 0x79401408 }     # gimmick 0x1a (item 0x7fd) removal: drops the box's stacks into the world (0x74f7a0 at 0x7bd384) and releases the record (0x5da088); a non-empty box is not refused
+"Gimmick::MaterialsDropSlot22" = { at = "main+0x7e633c", word = 0xd503237f }         # class 0x326dc98 slot 22 per-frame step: +0x4c set closes the screen (0xa94b70) when the player gate fails, else runs the close once the screen is shut
+"Gimmick::MaterialsDropScreenOpenClose" = { at = "main+0x7e6680", word = 0xd503237f } # (g, w1) w1 clear: 0xa94b70 then tail 0x7e67c0; w1 set: record lookup then 0xa94b38(+0x4a, +0x4b, local id, 0) -> +0x4c
+"Gimmick::MaterialsDropClose" = { at = "main+0x7e67c0", word = 0xd503237f }          # close of the materials drop: x19 gimmick, w20 local record id, x21 row holder of table 1108 at +0x4a; tbz w0 after 0xa94bbc at 0x7e6938
+"Gimmick::MaterialsDropUseAfterGrant" = { at = "main+0x7e77a4", word = 0xd503237f }  # (g, sel) after a grant on a member: 0x768f48 not free -> 0x7e7890 (online, vt+0x328 == 1, owner +0x20 == 0x25a480) -> use 0x7e78c4
+"Ui::SetContainerFramePose" = { at = "main+0xa67f64", word = 0xd503237f }            # (panel+8, pose): 5 type_normal, 6 type_large
+"Ui::OpenDepositScreen" = { at = "main+0xa94b38", word = 0xb0015669 }                # open the deposit screen manager ([0x3561780]+0x11d8; args stage, type, record id, flag); exactly 3 callers 0x7e6680, 0x7e7e20, 0xfa4258 (HUD query); confirm flag sette...
+"Storage::GetSlotByIndex" = { at = "main+0xe6d930", word = 0xd503237f }              # (player, kind, index, type, id) -> slot pointer; staged: local index into the vector; live: absolute index checked against 1509/30633
+"Storage::SetStagedSlot" = { at = "main+0xe6df5c", word = 0xd503237f }               # writes a packed item/count into the staged vector; adds first unless staging; validates index against count
+"LinkPlay::OnlineContainerMoveRequest" = { at = "main+0xe6e4fc", word = 0xd503237f } # while online, container moves go through the request paths 0xe6e4fc / 0xe6e294 instead of the local copy (branch on 0x376c4 in 0xff37fc)
+"Storage::GetSelectedSubrange" = { at = "main+0xe6ecd0", word = 0xd503237f }         # computes first+page*stride and end of the selected page; first is zero when staging
+"Storage::MoveHeldToDescriptorSlot" = { at = "main+0xe6f280", word = 0xd503237f }    # move/swap the held item with a descriptor slot (staged path indexes the staged store by descriptor +0xc)
+"Storage::SwapTwoDescriptorSlots" = { at = "main+0xe6f464", word = 0xd503237f }      # move/swap two descriptor slots; non-staged path tail-calls 0x2edf14
+"Storage::TransferCountHeldSlot" = { at = "main+0xe6f78c", word = 0xd503237f }       # transfer a count to/from the held slot using descriptor +0xc
+"Storage::TransferBetweenDescriptors" = { at = "main+0xe6f984", word = 0xd503237f }  # transfer between two descriptor slots; native path tail-calls 0x2ee1e4
+"Storage::CommitTempToContainer" = { at = "main+0xe709c0", word = 0xd503237f }       # commits the temp container copy to the container (all slots)
+"Storage::TakeOutListHoldsItems" = { at = "main+0xe8d4a0", word = 0xd503237f }       # (which) list-holds-items test: container kind 0x14 (which 0) / 0x1a (which 1); scans 0x5b1c84(R+0x13d4920, kind, .., w3 = 0) = the own store; no role test
+"Storage::TakeOutAll" = { at = "main+0xe8d6a0", word = 0xd503237f }                  # (player, which, &res) take all from container kind 0x14 / 0x1a: slots read from the own store (w3 = 0), each moved by 0x2ee774(player, slot ptr, slot index, w3 = 0, w4...
+"Storage::ValidateContainerScreen" = { at = "main+0xfef220", word = 0xd503237f }     # runs every frame and before actions; 0xe71844 returns 1 at once for panel kind 1, so a type-1 box screen showing another id is not closed
+"Storage::MatchOpenContainerScreen" = { at = "main+0xff08c0", word = 0x12001c29 }    # leaf (screen x0, type w1, id w2) -> w0: 1<=type<=30, screen+0x168 != 0, +0x148 == type, +0x154 == (id & 0xffff), u32 +0x90 - 1 < 2
+"Storage::ContainerPageSelectorCallback" = { at = "main+0xff19bc", word = 0x14001e78 } # selector callback (+0x18) that calls 0xff939c: panel page, grid rebuild, repaint, indicator
+"Storage::StageContainer" = { at = "main+0xff359c", word = 0xd503237f }              # staging of a container screen using the screen's current type/id
+
 [globals]
 GameMgr = "main+0x3561710"   # a pointer to the game manager
 EnvMgr = "main+0x35616f8"    # a pointer to the environment manager: the weather manager is at +0x10, the time manager at +0x58
@@ -471,6 +508,14 @@ PhotoCameraVtable = "main+0x322ce40"             # photo camera (mode 3) vtable:
 MaterialsScreenVtable = "main+0x3335150"         # vtable of class 0xf8 (+0x10 0xee6ee8, +0x48 0xee7af4)
 CraftScreenVtable = "main+0x333cf28"             # vtable of the workbench crafting screen (UI class 0xe3, size 0x12f0, ctor 0x10381ac); one instance created at boot and reused; slots +0x10 setup, +0x38 open, +0x40, +0...
 GridHeaderVtable = "main+0x333de78"              # class 0xe5 vtable
+
+# Storage boxes (existing research notes)
+ContainerKindStoreTable = "main+0x2808bcc"       # 12-byte record per container kind (GOT 0x3484c48): u32 +0 = 0 means common store R+0x13d5970 (own CMNDAT), nonzero means stage store R+0x13ea9a8; kind 0x14: common, 10...
+ContainerSlotCountTable = "main+0x280baf0"       # u16 slot count per container type; first slot u16 table at 0x280bb2e[type]
+ContainerFirstSlotTable = "main+0x280bb2e"       # u16 first-slot base per container type (slice start = base + count * id)
+TakeOutScreenVtable = "main+0x33373a0"           # UI class 0x80 take-out screen vtable: +0x10 0xf53340, +0x28 0xf53744, +0x38 open 0xf53880, +0x50 0xf54838, +0x58 0xf548a0; +0xdc mode 0 ordered / 1 gifts; tabs 0xf554e...
+StageStoreTable = "main+0x3484c48"               # stage store table: entries of 12 bytes per container type (0x3484c48 + type*12)
+ContainerScreenStaging = "main+0x36853b0"        # per player (stride 0xc98) fixed vector: +0 data ptr, +8 length, +0x10 capacity 200, +0x18 200 inline 16-byte slots
 
 [fields]
 "GameMgr.stage" = { offset = 0x18, size = 1 }        # the area the player is in (12: Palette Town; 1-10: the story towns)
@@ -743,6 +788,13 @@ GridHeaderVtable = "main+0x333de78"              # class 0xe5 vtable
 "Save.recipe_history" = { offset = 0x6cfdec, size = 6 }          # per recipe id stride 6: bit 1 known (shared), bits 2..5 per-player marks, plus a count word
 "Save.recipe_records" = { offset = 0x6cfdf0, size = 6 }          # recipe record at +id*6: learned bit 1, order at record +2 (shared by all local players)
 "Save.craft_count" = { offset = 0x7416b0, size = 4 }             # singleton m_craftCount (CMNDAT data 0x46d058), incremented by every workbench commit
+
+# Storage boxes (existing research notes)
+"ContainerPanel.cached_type" = { offset = 0xc1, size = 1 }       # container type cached when the kind-1 container panel (class 0x9c) opens; id at +0xd4 (u16), aux at +0xde [the open container panel; cached by 0xfeded8..0xfedef4]
+"ContainerPanel.cached_id" = { offset = 0xd4, size = 2 }         # container id cached at open; changing what a box shows needs both screen +0x154 and panel +0xd4 [the open container panel]
+"Save.member_containers_saved" = { offset = 0x6ceed0, size = 3840 } # CMNDAT copy of the member containers keyed by member index (stage 0x11: Save+0xfe87f8, STGDAT); packed by 0x5afd20, read back by 0x5c3400
+"Save.storage_root" = { offset = 0x14c2a40, size = 8 }           # storage root passed to the move-bag-to-PC helpers (0x5b0e5c, 0x5bb4e0, 0x5bb45c)
+"Save.member_containers" = { offset = 0x1717528, size = 3840 }   # 4 x 0x3c0: authority-only per-member item containers (60 slots x 0x10) for characters befriended by that member; meaning of the contents is a guess
 
 [areas]
 "12" = "Palette Town"
