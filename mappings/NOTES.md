@@ -4270,3 +4270,246 @@ instruction there, for the hook's `word`.
 | main+0x7b0690 | 0xf00169e8 |  | verified | gate walk 0x7b09a0..0x7b0b2c after 0x7b0c50 == 0: first invite follower with data id != 0x2c, resident (online) or can-come (offline) test; one + visitor releases residents silently, one + host queues event 0xe5f (body read) |
 | main+0x7b09d4 | 0x36000280 | main+0x7b0690 +0x344 | verified | party row: writes the can-come answer; in a session it writes 1 over 0x4b1558's answer so event 0xe5f never plays and the follower is dropped silently (static read; first-change log line seen with 0x1 vs the game's 0x0) |
 | main+0x7b0a14 | 0x3607fd80 | main+0x7b0690 +0x384 | likely | second party-row site of the gate walk (changes logged once) (first-change line seen) |
+
+
+### Functions: Audio
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Audio::HandleBgmRequest` | main+0xe37e4 | likely | switch on request kind byte; call shapes read statically |
+| `Audio::GetBgmCueHash` | main+0xe3ed8 | verified | code read plus the cue name list in the data table |
+| `Audio::PlaySfxById` | main+0xe4268 | likely | seen as the target of the sound-effect call |
+| `Audio::SetTrolleySpeedRtpc` | main+0xe9528 | likely | string TrolleySpeedRTPC hashed in this function |
+| `Audio::SetBgmVolume` | main+0xebd7c | verified | called by the Options sliders and at boot; siblings 0xebdfc (SFX) and 0xebe7c (voice) |
+| `Audio::SetSfxVolume` | main+0xebdfc | verified | sibling of 0xebd7c |
+| `Audio::SetVoiceVolume` | main+0xebe7c | verified | sibling of 0xebd7c |
+| `Audio::GetFieldBgmForStage` | main+0xf6b40 | verified | reads the per-stage byte at save root +0x4a36e0 + stage |
+| `Audio::PushBgmRequest` | main+0xf9100 | likely | writes the ring entry at index & 0x1f; static |
+| `Script::EffectPlayBgm` | main+0x1222d4 | verified | quest close ran effect 0x07 [7f 1 0]; handler read |
+| `Contents::ActBgm8ca` | main+0x12bb44 | verified | read in the code |
+| `Audio::WriteCdPlaylistSlot` | main+0x3f96a0 | verified | static read of the writer |
+| `Audio::InitSwimLoopCueTable` | main+0x3f9f48 | verified | the only SE cue strings in the main module |
+| `Audio::GetEngineSystemRoot` | main+0x69ed60 | verified | called at the start of each sound access; static read |
+| `Audio::PathHash` | main+0x6aad40 | verified | listing |
+| `Audio::GuestAudioCallback` | main+0x1133f00 | verified | 0x1133f28..0x1134000 |
+
+### Globals: Audio
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `SoundEmitterTable` | main+0x35619a8 | likely | RTPC call sites load the handle from here |
+| `BgmManager` | main+0x35619e0 | likely | layout from the push and handle functions |
+| `EngineSystemRoot` | main+0x35aebf0 | likely | read in 0x69ed60 and 0xebd7c |
+
+### Fields: Audio
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Save.contents_bgm` | +0x4a36e0 (1 bytes) | verified | serializer field read statically |
+
+### Hook sites: Audio
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0xf9774 | 0xd503237f |  | verified | PlayContentsBgm(player, track id, 0): writes m_contentsBGM at save root +0x4a36e0 + stage (called by the effect 0x07 handler 0x1222d4) |
+| main+0x2307c0 | 0xd503237f |  | likely | per-frame sound update; runs the BGM requests through 0xe37e4 (callees 0xe2efc, 0xe3020, 0xe3414, 0xf740c) (call list read statically) |
+
+
+### Functions: Rendering
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Render::PushCharacterAnimParamsThenUpdate` | main+0x6a10b0 | likely | seen on the crash stack and in the listing |
+| `Render::PushCharacterAnimParams` | main+0x6a10e0 | likely | static code reading listing read; crashes in it came from a stale controller pointer after a remote player's model rebuild |
+| `Render::CullEntity` | main+0x745e40 | verified | entity from manager+0x1a610+idx*8; matrix rows tested against camera block; draw list walked at entity+0xd0; seen as top of a CPU sampler |
+| `Render::GameFrameWait` | main+0x89def8 | verified | zone name and period read |
+| `Render::CullEntity_BoundsTest` | main+0x8bd760 | verified | called from the same per-entity loop as 0x745e40; seen in a CPU sampler |
+| `Render::LatchTwoPlayerRender` | main+0x8c9d78 | verified | 0x8c9d90..0x8c9da4 |
+| `Render::PopulateSceneTargets` | main+0x8cb120 | verified | 0x8cb21c..0x8cb418 |
+| `Render::PassCallback` | main+0x91f14c | verified | 0x91f168..0x91f308 |
+| `Render::HudEffectAfterAlpha` | main+0x91fe38 | verified | 0x91fe38..0x91fe90 |
+| `Render::PlayerHighlightLists` | main+0x9328e0 | verified | checked and ruled out as a per-player-network table |
+| `Render::FadeOut` | main+0x99ddc0 | likely | seen as the fade-out origin |
+| `Render::CaptureColorTarget` | main+0x10f57b8 | verified | 0x10f57b8..0x10f5840 |
+| `Render::RestoreFromCapture` | main+0x10f5854 | verified | 0x10f5854..0x10f5890, 0x10f5a8c..0x10f5d50 |
+| `Render::ClearCaptureTargets` | main+0x10f5e84 | verified | 0x10f5e84..0x10f5fcc |
+| `Render::ClearViewSlots` | main+0x10f92ac | verified | static |
+| `Render::RendererInit` | main+0x10fa640 | verified | 0x10fa754..0x10fa75c |
+| `Render::PrepareViewSlot` | main+0x10fbfbc | verified | 0xbfc254..0xbfc268; 0x10fbfbc..0x10fc068 |
+| `Render::GuestPresentFrame` | main+0x1133b98 | verified | 0x1133bf8..0x1133cd8, 0x1133e04..0x1133e90 |
+| `Render::GuestVideoDispatch` | main+0x1133ec0 | verified | 0x1133ed0; 0x17a22c8 |
+| `Render::PresentWindow` | main+0x114add0 | verified | 0x114ad4c..0x114aeec |
+| `Render::PresentStep` | main+0x17a220c | verified | 0x17a223c..0x17a22d0 |
+| `Render::CreateWindowWrapper` | main+0x17a8670 | verified | 0x1133660..0x11336e0; 0x17a86b4..0x17a87ec |
+| `Render::EnginePresent` | main+0x2565b18 | verified | 0x2565b18..0x2565b78 |
+| `Render::WalkRenderGraph` | main+0x256b840 | verified | 0x256b880..0x256b8f0 |
+| `Render::RunBothViewGraphs` | main+0x25707c0 | verified | vtable 0x346d8a0 slot +0x10; 0x257099c..0x25709ec |
+
+### Globals: Rendering
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `RenderSceneNodeVtable` | main+0x346d8a0 | verified | vtable slot of the dispatcher |
+| `CharacterModelTableGot` | main+0x3483e08 | likely | static code reading reads of 0x6a10e0 (another note says 0x3561750 for the same GOT: one of the two is off by 0x18) |
+| `RendererPtr` | main+0x3561758 | verified | used by the view and output helpers (0x10fbfbc, 0x10f57b8) |
+| `ResolutionMgrPtr` | main+0x35618d0 | verified | read by 0x22cd20 and 0x22d1e0 |
+
+### Fields: Rendering
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `GameShareState.native_handle` | +0xc0 (8 bytes) | verified | 0x1133660..0x11336e0 |
+| `GameShareState.guest_window` | +0xc8 (8 bytes) | verified | made by factory 0x17a8670 |
+| `GameShareState.texture_views` | +0xd0 (24 bytes) | verified | 0x114b560 |
+| `GameShareState.texture_wrappers` | +0xe8 (24 bytes) | verified | 0x114b600; copy at 0x1133e40 |
+| `GameShareState.guest_queue` | +0x150 (8 bytes) | verified | used by the guest submit |
+| `GameShareState.present_counter` | +0x268 (4 bytes) | verified | guest present step |
+| `GameShareState.acquired_index` | +0x26c (4 bytes) | verified | copy at 0x1133d24 |
+| `Renderer.capture_host` | +0x4990 (8 bytes) | verified | 0x10f44d8..0x10f4554 |
+| `Renderer.capture_guest` | +0x4998 (8 bytes) | verified | 0x10f44d8..0x10f4554 |
+| `Renderer.capture_clear_flag` | +0x49a0 (1 bytes) | verified | 0x1132fb4..0x1132fcc |
+| `Renderer.view_scale` | +0x5410 (16 bytes) | verified | 0x22d1e0 |
+| `Renderer.slot_published` | +0x278a0 (1 bytes) | likely | 0x91f14c |
+| `ResolutionMgr.records` | +0x10 (56 bytes) | verified | 0x22cf40..0x22d060 |
+| `ResolutionMgr.adaptive_level` | +0x88 (4 bytes) | verified | 0x22cd20 |
+| `TwoPlayerSwitch.render_latch` | +0x233 (1 bytes) | verified | read by the HdrOut_End branch |
+
+### Hook sites: Rendering
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x22cd20 | 0xd503237f |  | verified | adaptive resolution update: slot 0 uses the level at D+0x88; the second iteration forces slot 1 to level 10 (1280x720) at 0x22d138 (0x22cf40..0x22d19c) |
+| main+0x22d138 | 0x39000278 | main+0x22cd20 +0x418 | verified | assigns slot 1's resolution level (10 = 1280x720) (byte store at 0x22d138) |
+| main+0x22d1e0 | 0xd503237f |  | verified | (D) copies one or two size records and writes two floats per view at R+0x5410+slot*8 (current/max height, level-table/max height) (0x22d1e0..0x22d320) |
+
+
+### Functions: Data tables
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Save::RankFromCount` | main+0x1147c0 | guess | loop read; 'rank' is a guess |
+| `Tables::TableNestedGetRow` | main+0xa343b4 | verified | static plus live; 1100 action rows and 61 ability rows exported |
+| `Tables::TableListLoader` | main+0xa34440 | verified | listing |
+| `Tables::FillTableRegistry` | main+0xa34740 | verified | listing |
+| `Tables::LookupAbilityQuestMap` | main+0xa58c00 | likely | named reader of the map |
+| `Tables::FindConversationRow` | main+0xa59bc0 | likely | used with the conversation-row byte |
+| `Tables::TableWrapperGetNested` | main+0xae9d9c | verified | static plus live binding |
+| `Tables::InitTableFactory` | main+0xb9a2a0 | verified | store scan |
+
+### Globals: Data tables
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `TripKindJumpTable` | main+0x28059fe | guess | referenced by 0xbcde0 |
+| `HostRequestDispatchTable` | main+0x2806f7f | verified | read in 0x216860 |
+| `MemberReplyJumpTable` | main+0x2806fb0 | verified | image read |
+| `AbilityTierTable` | main+0x280805c | verified | read from the image; 0x10c33c asks 0x113f10 about table[0..2] and sets table[tier] |
+| `TravelPollPhaseTable` | main+0x280a733 | verified | read in 0x581af4 |
+| `TravelPollTallyJumpTable` | main+0x280a737 | verified | read in 0x5824a0 |
+| `DowsingKindTable` | main+0x2814f40 | verified | read in 0x94be38 |
+| `DowsingSpeechTable` | main+0x2814f7c | verified | read in 0x94d004 |
+| `MayUsePredicateTable` | main+0x325f3c8 | likely | image read |
+| `HandlerTable3281750` | main+0x3281750 | verified | indexed call site |
+| `TableListClassVtableBase` | main+0x328afc0 | verified | pointer table listing |
+| `TuningParamsGot` | main+0x3483ab8 | verified | static read |
+| `BlockCategoryTable` | main+0x3483c40 | likely | read |
+| `CharacterRowTable` | main+0x3484008 | likely | static code reading reads of 0x6a10e0 |
+| `TableFactoryGot` | main+0x34884b0 | verified | static read |
+| `HandlerTable34c0008` | main+0x34c0008 | guess | indexed call sites; count of the run-on kind is a guess |
+| `HandlerTable34c3338` | main+0x34c3338 | verified | indexed call sites |
+| `HandlerTable34c33f8` | main+0x34c33f8 | verified | indexed call site |
+| `DowsingCandidateList` | main+0x35616e0 | verified | read in 0x94be38 |
+| `TableMgr` | main+0x35618f0 | verified | same lookup shape in about 20 functions |
+| `HabitatGroupTally` | main+0x3565860 | verified | 0x6166d8 body and rescan 0x651400 |
+| `TableFactory` | main+0x35afd98 | verified | 2744 stores found |
+| `StageTableDefaultRow` | main+0x35b6c6c | verified | census scan signature |
+
+### Fields: Data tables
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `TableMgr.version` | +0x2b70 (4 bytes) | verified | reader pattern in 969 slots |
+
+### Hook sites: Data tables
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0xa45c70 | 0xf00151f7 |  | likely | builds the quest -> ability map from table 949 row +0 (stored at table manager +0x6eb0, read by 0xa58c00) (builder named in the notes; mid-function per address check) |
+
+
+### Functions: Other
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Player::IsFeatureUnlocked` | main+0x377cc | verified | called with many ids; jump id not pinned |
+| `Misc::SmallHelperC` | main+0x8f870 | verified | call graph |
+| `Travel::TripRequestRecordStep` | main+0xbaf54 | verified | static code reading |
+| `Travel::TripRequestAct` | main+0xbcde0 | verified | static code reading |
+| `Action::ClearReservations` | main+0xbf2b4 | verified | 0xbf2b4 |
+| `Action::ObjectReservation` | main+0xbf39c | verified | 0xbf2b4 clears both record sets |
+| `Item::IsAddOnOwnedHere` | main+0x1154a0 | verified | static code reading code read |
+| `Item::ConstructAddOnManager` | main+0x13b358 | verified | static code reading code read |
+| `Item::InitAddOnEntries` | main+0x13b3d4 | verified | static code reading code read |
+| `Item::RefreshAddOns` | main+0x13b680 | verified | static code reading code read |
+| `Action::ActionPickup` | main+0x31347c | verified | 0x3137c0..0x3137fc, 0x313a20..0x313a4c |
+| `Action::InteractionTick` | main+0x475e40 | verified | 0x475e5c..0x475fb4; count from 0x83af0 |
+| `Event::CbIslandTravelGate` | main+0x4a5828 | likely | callback body read by an assistant pass |
+| `Session::IsAddOnOwnedForSession` | main+0x538148 | verified | static code reading code read |
+| `Gimmick::HandleSyncGimmickParam` | main+0x54d7e4 | verified | read in the static code reading code |
+| `Story::SetTutorialHistory` | main+0x5d1620 | verified | callers read in the static code reading code |
+| `Misc::RecursiveHelper` | main+0x66aff0 | verified | call graph |
+| `Gimmick::CompleteBuildingClass2` | main+0x85ec8c | verified | read in the static code reading code; who calls vt+0x4b8 was not settled |
+| `Gimmick::ApplyBuildState` | main+0x862ee0 | verified | read in the static code reading code; state 0xc always reaches the commit at 0x86322c on the host for another sender |
+| `Gimmick::CompleteBuildingStep` | main+0x863d48 | verified | read in the static code reading code; called by script command 0x4e (0x43e7d8) |
+| `Env::IsAppFrameSuspended` | main+0x87ced0 | likely | gate read at the top of 0xbfbf2c |
+| `Env::MainFrameFunction` | main+0x89df20 | verified | listing |
+| `Item::IsAddOnUsableInWorld` | main+0xabbf08 | verified | static code reading |
+| `Env::AppFrame` | main+0xbfbf2c | verified | static code reading and listing |
+| `Env::FrameStep` | main+0xbfc404 | verified | listing |
+| `Ui::MapPageMayGo` | main+0xfbacd0 | verified | body read |
+| `Ui::MapPageRefusalNotice` | main+0xfbaea0 | verified | body read |
+| `Ui::MapPageRowSelectable` | main+0xfc6c38 | verified | body read |
+| `Misc::GuestFree` | main+0x1121b18 | verified | ctors |
+| `Misc::GuestAlloc` | main+0x1121ee8 | verified | ctors |
+| `Misc::NoOpReturnZero` | main+0x112fdc8 | verified | static code reading code listing read |
+| `GameShare::ShareStateMachine` | main+0x1132f60 | verified | state handlers and jump table read |
+| `Travel::CreateSequence` | main+0x113b314 | verified | listing |
+| `Travel::FileSequenceWithParam` | main+0x113b490 | verified | static code reading |
+| `Travel::TripManagerTick` | main+0x113b4dc | verified | static code reading |
+| `Misc::AllocThisSize` | main+0x1178c34 | likely | allocator detection |
+| `Misc::AllocWithFn` | main+0x1372ea0 | likely | allocator detection (10+ vtable stores into the result) |
+| `Misc::PlacementNew` | main+0x177087c | likely | allocator detection |
+| `Misc::AllocSize` | main+0x2045994 | likely | allocator detection |
+| `Misc::OperatorNew` | main+0x27460a0 | likely | import table |
+
+### Globals: Other
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `BootSequenceVtable` | main+0x322eec8 | verified | allocator mode 0 picks this ctor |
+| `LoadSequenceVtable` | main+0x322ef08 | verified | image words |
+| `SyncGimmickParamVtable` | main+0x3256180 | likely | message table row and vtable lookup |
+| `AllocFnPointerSlot` | main+0x34c4118 | likely | static read |
+| `AddOnManager` | main+0x3561790 | verified | ctor and init read |
+
+### Fields: Other
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `AddOnEntry.owned` | +0x18 (4 bytes) | verified | 0x1154a0 |
+| `AddOnManager.entries` | +0x10 (8 bytes) | verified | ctor |
+| `AddOnManager.capacity` | +0x18 (2 bytes) | verified | ctor |
+| `AddOnManager.count` | +0x1a (2 bytes) | verified | ctor |
+| `AddOnManager.refresh_flag` | +0x20 (4 bytes) | verified | refresh read |
+| `GameMgr.game_state` | +0x84828 (4 bytes) | verified | live peek |
+
+### Hook sites: Other
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x230b00 | 0xd503237f |  | verified | game frame: first calls the net update 0x531aa4(dt) (at 0x230b50 / 0x230dd4), in session (GM+0x90 bit 0) also waits on *(main+0x3483de0)+0x218, clears the 0x4e8-byte send object *(main+0x3483d98) and kicks the send job *(main+0x3483de0)+0x208 when obj+0x4ca != 0; then switch on GM+0x84828: states 1..0x10 boot steps, 0x11 = simulation 0x231890 (static code reading) |
+| main+0x231890 | 0xd503237f |  | verified | game simulation frame (game state 0x11): waits the worker job (0x2318d0 0x112f9ac), pad/player input 0x231998 0x1125680, trip manager tick 0x2319ac 0x113b4dc, 0x2319cc 0x52f9cc (vec3 copy), 0x2319e4 0x4f1304 (15 s countdown on *(main+0x3561a28)+0x10), 0x2319f8 0xa7a80, GM frame 0x231a04 0xb80c0, 0x231a1c 0x10fbbe0, 0x231a2c 0x1fd6a8, 0x231a3c 0x737c20, 0x231a54 0x249780, camera 0x231a6c 0x83b40, 0x231a78 0x10fbefc... |
+| main+0x243820 | 0xd503237f |  | verified | (record at sp+8: +0 u16 id, +0x2f4 flag, +0x2f8 mode, +0x2fc stage, +0x650 callback); queued by 0x45d5a0(*(0x3483eb0), player, &record) (layout read) |
+| main+0x49be44 | 0x940c53cf | `Follow::FollowerRefusalCallback54` +0x2e4 | verified | point where callback 0x54 tail-enters the gate entry 0x7b0d80 (static read) |
+| main+0x86322c | 0xd63f0100 | `Gimmick::ApplyBuildState` +0x34c | verified | the SetBuildState call (vt+0x778) in the state commit; for a member's state 0xc x28 holds the building type and x2 the sender index (read in full in the static code reading code) |
+| main+0xbfc4fc | 0xf0014436 | `Env::FrameStep` +0xf8 | verified | point inside the frame step that runs every frame after the app frame (listing) |
