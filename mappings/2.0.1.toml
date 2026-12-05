@@ -372,6 +372,35 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Photo::EnterPhotoMode" = { at = "main+0xfcc54c", word = 0xd503237f }                # (actor +0x53c0) enters photo mode for a PM actor; called from the pause menu 0xfc9588
 "Photo::SdkAlbumEntry" = { at = "main+0x112fe94", word = 0xd503237f }                # SDK album save entry; takes buffer and length, no player/account argument
 
+# Crafting and recipes (existing research notes)
+"Contents::ActLearnRecipeBCC" = { at = "main+0x12c59c", word = 0xb9400401 }          # contents action 0xbcc: learn a recipe (0x2e7240 on PlayerMgr+0x30)
+"Craft::WorkbenchInteract" = { at = "main+0x74ce20", word = 0xd503237f }             # station virtual +0x28 of vtable 0x3262c80: slot from actor vt+0x218, stamps bit 13 for player 2 at 0x74ce8c; its player-2 arm exits at 0x74cf74; action 4 posts denial...
+"Craft::WorkbenchSetSlotBit" = { at = "main+0x74d508", word = 0x12001c28 }           # (slot, on/off) bit writer on the station u16 +0xa bits 12/13
+"Craft::WorkbenchCommit" = { at = "main+0x74def8", word = 0xd503237f }               # station commit virtual -> 0x74df80; local branch uses station u16 +0xa bit 13 and T to select PM+0x38; Link Play has a request/reply branch
+"Craft::CraftTakeIngredients" = { at = "main+0x74e8a4", word = 0xd503237f }          # ingredient handling (-> 0x74f380): debits associated containers then the selected player's bag via 0x2e8754
+"Craft::CraftGiveOutput" = { at = "main+0x74eae0", word = 0xd503237f }               # output -> 0x2e4ea4 uses the selected actor, so player 2's product can enter the online bag; remainder via 0x74f7a0 as a world drop
+"Craft::BuildStartApply" = { at = "main+0x8603dc", word = 0x12001c28 }               # vt+0x4e0 build-start apply shared by classes 0x327cf68 (kits) and 0x327e248 (slots at 0x327d448 / 0x327e728); hooks check 0x86bc20, commit 0x86322c
+"Craft::BuildStatusQuery" = { at = "main+0x87d940", word = 0xd503237f }              # class 0x327d8d8 vt+0x4e0 (slot 0x327edb8): lock (0x2745de0 / 0x2745dd0) around a list lookup over obj+0x1308..+0x1318 returning status 3/4/5 via 0x9fc100; writes no bu...
+"Craft::SwapGridPages" = { at = "main+0xa70664", word = 0x51000428 }                 # on a tab change swaps the two 0xe4 grids (front/back, +0x60 4 <-> 5) so element 0x1fd is the front one
+"Recipe::BuildRecipeIdList" = { at = "main+0xe634e0", word = 0x51000428 }            # (&vec, tab/list, tab category) fills a u16 vector with recipe ids: the recipe source for the crafting list
+"Ui::QuantityPickerCtor" = { at = "main+0xec014c", word = 0xd503237f }               # class 0x2d quantity picker (craftable-amount selector)
+"Craft::CraftGridCellFrame" = { at = "main+0xed29b8", word = 0xd503237f }            # +0x48 per-frame slot of the item cell class 0x38 used by the crafting grids
+"Ui::MaterialsScreenCtor" = { at = "main+0xee6e64", word = 0xd503237f }              # class 0xf8 ctor (vptr 0x3335150: +0x10 0xee6ee8, +0x48 0xee7af4): materials / request screen with tabbed lists child 0xf6 (0xee5c18, vptr 0x3335030); key guide 0xee81d0
+"KeyGuide::MakeRequestKeyGuide" = { at = "main+0xee81d0", word = 0xd503237f }        # key guide of class 0xf8: state 2 -> set 30 (back, remove, add stack, supply every required material, info) or 170 when +0xad == 8; state 3 -> set 62; else set 19
+"Craft::CraftScreenSetup" = { at = "main+0xeeabe0", word = 0xd503237f }              # slot +0x10 of class 0xe3: setup / registration
+"Craft::CraftScreenSortActionThunk" = { at = "main+0xeeae10", word = 0x14000fa8 }    # action 0xbc handler entry of class 0xe3 that leads to 0xeeecb0
+"Craft::CraftScreenOpen" = { at = "main+0xeeae14", word = 0xd503237f }               # slot +0x38 of class 0xe3: open/build; takes the station kind from the screen's args (+0x80)
+"Craft::CraftScreenSlot40" = { at = "main+0xeec540", word = 0xd503237f }             # slot +0x40 of class 0xe3; role not named
+"Craft::CraftScreenFrame" = { at = "main+0xeec660", word = 0xd503237f }              # slot +0x48 of class 0xe3: per-frame update, runs only while the screen is shown
+"Craft::CraftScreenSlot58" = { at = "main+0xeed50c", word = 0xd503237f }             # slot +0x58 of class 0xe3; role not named
+"Craft::DrawCraftDetailPane" = { at = "main+0xeed680", word = 0xd503237f }           # (detail child 0x1ff class 0xe5, recipe id): draws name, picture, text and the materials owned/needed counts
+"Craft::OpenSortPopup" = { at = "main+0xeef6b4", word = 0xd503237f }                 # (screen) opens the sort popup of the crafting screen
+"Craft::FillCraftListWithCursor" = { at = "main+0xef0734", word = 0xd503237f }       # (grid, tab, kind, cursor, scroll): calls the fill 0xef0b80, then ListSetCursor(model, cursor, 0) and ListSetFirstRow(model, scroll); an empty result gets one {0xb, 0}...
+"Craft::FillCraftList" = { at = "main+0xef0b80", word = 0x51000428 }                 # (grid, list, tab category): resets count/cursor/scroll, fills a temp u16 vector (cap 0x5dc) via 0xe634e0, then pushes {0xb, id} per id in 1..0x5db
+"Craft::CraftGridHeader" = { at = "main+0xef0d00", word = 0xd503237f }               # header of the 0xe4 grid (two header texts, slots 5/6); the 0xe3 per-frame reads table +0x330 and the yes/no dialog
+"Craft::CraftScreenCtor" = { at = "main+0x10381ac", word = 0xd503237f }              # class 0xe3 ctor (size 0x12f0, vptr 0x333cf28: +0x10 0xeeabe0, +0x38 0xeeae14 open/build, +0x48 0xeec660 per frame): the workbench crafting screen, created once at boot
+"Ui::GridHeaderCtor" = { at = "main+0x1038368", word = 0xd503237f }                  # class 0xe5 ctor (0xd0 bytes, vtable 0x333de78): header of the 0xe4 grid
+
 [globals]
 GameMgr = "main+0x3561710"   # a pointer to the game manager
 EnvMgr = "main+0x35616f8"    # a pointer to the environment manager: the weather manager is at +0x10, the time manager at +0x58
@@ -437,6 +466,11 @@ ShopConditionFnTable = "main+0x3484e48"          # pointer to the condition func
 
 # Photos (existing research notes)
 PhotoCameraVtable = "main+0x322ce40"             # photo camera (mode 3) vtable: +0x30 update 0x8e660, +0x38 view 0x8fd38, +0x60 0x85724 (invert flags +9/+10); object in the camera manager at +0x730, size 0xf0
+
+# Crafting and recipes (existing research notes)
+MaterialsScreenVtable = "main+0x3335150"         # vtable of class 0xf8 (+0x10 0xee6ee8, +0x48 0xee7af4)
+CraftScreenVtable = "main+0x333cf28"             # vtable of the workbench crafting screen (UI class 0xe3, size 0x12f0, ctor 0x10381ac); one instance created at boot and reused; slots +0x10 setup, +0x38 open, +0x40, +0...
+GridHeaderVtable = "main+0x333de78"              # class 0xe5 vtable
 
 [fields]
 "GameMgr.stage" = { offset = 0x18, size = 1 }        # the area the player is in (12: Palette Town; 1-10: the story towns)
@@ -693,6 +727,22 @@ PhotoCameraVtable = "main+0x322ce40"             # photo camera (mode 3) vtable:
 "Save.photo_done_history" = { offset = 0x6fab09, size = 1 }      # m_photoDoneHistory bit 0 at +id for positive ids
 "Save.photo_frame_history" = { offset = 0x6fab89, size = 1 }     # photo frame history bit 0 per id (1..63) (effect 1f)
 "Save.photo_slot_save_data" = { offset = 0x1232b40, size = 8 }   # stage's shared m_photoSlotSaveData (placed photos); size of the table not given
+
+# Crafting and recipes (existing research notes)
+"CraftGrid.columns" = { offset = 0x78, size = 4 }                # columns (5); +0x7c rows (5), +0x98 cursor, +0x9c previous cursor, +0xa0 scroll row [grid child of the craft screen]
+"CraftGrid.model" = { offset = 0x80, size = 8 }                  # list model pointer; model+8 -> vector {entries, count, cap 1500}, entry 12 bytes {u32 type 0xb, u16 recipe id at +4, u32 0} [grid child of the craft screen (class 0xe4)]
+"CraftScreen.child_table" = { offset = 0x48, size = 8 }          # child table: children looked up by element id with FindUiChild(screen+0x48, element, &class) [workbench crafting screen]
+"CraftScreen.action_list" = { offset = 0x78, size = 8 }          # action list of the screen (A, B, details, favorite, sort) [workbench crafting screen]
+"CraftScreen.station_args" = { offset = 0x80, size = 8 }         # args; entries {u32 0x16, u8 station kind 1..9} taken by the open slot [workbench crafting screen]
+"CraftScreen.tab" = { offset = 0xa4, size = 1 }                  # u8 current tab [workbench crafting screen (UI class 0xe3, vtable 0x333cf28)]
+"CraftScreen.state" = { offset = 0xa8, size = 4 }                # 1 browsing; 3/4/5 dialogs (the Sort action sets 1 -> 3) [workbench crafting screen]
+"CraftScreen.shown_recipe" = { offset = 0xb0, size = 2 }         # u16 recipe id shown in the detail pane [workbench crafting screen]
+"CraftScreen.kind_cursor_table" = { offset = 0xc0, size = 16 }   # per-kind table {ptr, count 10} of 8-byte entries (cursor, scroll) [workbench crafting screen]
+"Recipe.result_item" = { offset = 0x12, size = 2 }               # u16 result item id (type u8 at +0x21) [recipe table row: TableMgr+0x10+0x330 (+0 while count < 0x67) -> row [entry+8]]
+"Recipe.type" = { offset = 0x21, size = 1 }                      # u8 recipe type [recipe table row]
+"Save.recipe_history" = { offset = 0x6cfdec, size = 6 }          # per recipe id stride 6: bit 1 known (shared), bits 2..5 per-player marks, plus a count word
+"Save.recipe_records" = { offset = 0x6cfdf0, size = 6 }          # recipe record at +id*6: learned bit 1, order at record +2 (shared by all local players)
+"Save.craft_count" = { offset = 0x7416b0, size = 4 }             # singleton m_craftCount (CMNDAT data 0x46d058), incremented by every workbench commit
 
 [areas]
 "12" = "Palette Town"
