@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-05T22:57:02Z",
+ "generated": "2026-12-05T22:57:15Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 1,
@@ -15,6 +15,10 @@
    "down": 0
   },
   "Dittobyte__modtopia__camera-distance-v": {
+   "up": 1,
+   "down": 0
+  },
+  "Dittobyte__modtopia__color-presets-v": {
    "up": 1,
    "down": 0
   },
@@ -35,11 +39,15 @@
    "down": 0
   },
   "Dittobyte__modtopia__instant-text-v": {
-   "up": 7,
+   "up": 8,
+   "down": 0
+  },
+  "Dittobyte__modtopia__photo-mode-v": {
+   "up": 1,
    "down": 0
   },
   "Dittobyte__modtopia__play-stats-v": {
-   "up": 4,
+   "up": 5,
    "down": 0
   },
   "Dittobyte__modtopia__run-speed-v": {
