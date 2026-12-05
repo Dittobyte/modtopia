@@ -2060,3 +2060,197 @@ instruction there, for the hook's `word`.
 | main+0x1006470 | 0xd503237f |  | verified | confirm dialog state 0xc; 0x100b3c0 builds the dialog text (likely) (read statically) |
 | main+0x100b294 | 0x3950a668 | `Settings::OptionsDrawRow` +0x394 | verified | instruction after the row widget call in OptionsDrawRow: x19 = row, id at row +0x420; label text is set with 0xf35f20(row, 4, 0xa8, s) (read statically) |
 | main+0x1013e4c | 0xd503237f |  | verified | tab input of the in-play options parent (class 0x62) (read statically) |
+
+
+### Functions: Save data
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Stage::StageReady` | main+0xb56e0 | verified | listing: calls the autosave nudge 0x4577e4 with (1, 0) |
+| `Stage::GetSavePermissionBit` | main+0xbba74 | verified | 0xbba74 call at the end of 0x5ae060 |
+| `Story::StepActionAutosaveNudge` | main+0x10be20 | verified | read in the static code reading code |
+| `Save::CountAdvanceRecordsBit0` | main+0x1146c0 | guess | loop read; record meaning a guess |
+| `Save::AdvanceRecordBit1` | main+0x114714 | likely | read; meaning a guess |
+| `Save::GetRootFlagA0` | main+0x114750 | likely | read |
+| `Event::IsGlobalEventBusy` | main+0x1176a4 | verified | 0x1176a4..0x1176cc |
+| `Session::PlayerNameByUserId` | main+0x3ba780 | verified | static code reading; same walk in 0x581da0 (bool) and 0x5bfce0 (byte +0x30) |
+| `Save::RequestAutosaveNow` | main+0x4577e4 | verified | disassembly |
+| `Event::WriteFestRecordTableA` | main+0x4f0da0 | verified | read in the static code reading code |
+| `Event::WriteFestRecordTableB` | main+0x4f0f80 | verified | read in the static code reading code |
+| `Save::CreateDirectoryObject` | main+0x5a6f20 | verified | constructed from the save manager ctor; slot sizes read from the allocation sizes |
+| `Save::RawFieldHook` | main+0x5a71e0 | verified | read both stream modes in the listing; unmatched hash leaves the field default |
+| `Save::TagFileName` | main+0x5a75c8 | likely | referenced by the tag-file branch |
+| `Save::LoadFieldDirectoryTagData` | main+0x5a7940 | likely | called by 0x5ab1a8 at the no-directory branch; result copied into the directory object |
+| `Save::SaveJobEntry` | main+0x5a7bb0 | verified | job chain |
+| `Save::BuildSaveJob` | main+0x5a7c20 | verified | read in the static code reading code at 0x5a7edc..0x5a7fb0 |
+| `Save::BuildLoadJob` | main+0x5a8748 | verified | read in the static code reading code; callers 0x241cf4, 0x241e18, 0x2458c4 |
+| `Save::BackupGameSaveJob` | main+0x5a8a34 | verified | callers include menu saves and autosave state 2 |
+| `Save::DeflateBuffer` | main+0x5a9480 | verified | called from 0x5aa3e0 before the length store |
+| `Save::WriteSaveFileHeader` | main+0x5a9600 | verified | listing 0x5a96d4..0x5a9704 |
+| `Save::WriteSaveHeaderAlt` | main+0x5a9d00 | verified | csel of the three sizes at 0x5a9d24..0x5a9d40 |
+| `Save::WriteSaveRequest` | main+0x5aa0e0 | verified | listing; passes w5 = w3 & 1 at 0x5aa1d8 / 0x5aa24c; only caller 0x5a7c20 (call at 0x5a7fd8) |
+| `Save::BuildSaveFile` | main+0x5aa3e0 | verified | listing: compression call then stores of the end offset and request fields |
+| `Save::PreSaveFixups` | main+0x5aa8b8 | verified | listing |
+| `Save::LoadSaveJob` | main+0x5aac60 | verified | listing of the load path; error codes stored in the job result |
+| `Save::PickFieldDirectory` | main+0x5aaf40 | verified | table dump and the lookup code; ids match the directory files by size |
+| `Save::CopyFieldDirectory` | main+0x5ab1a8 | verified | listing; the copy fills the slot that the raw-field hook later reads |
+| `Save::ReadSaveFile` | main+0x5ab420 | verified | listing: range compare and the block copy into the save root |
+| `Save::AutosaveMachine` | main+0x5adbb0 | verified | jump table 0x280a8ae -> 0x5adc40 / 0x5adc84 / 0x5adcc0 / 0x5add34 / 0x5adde0 / 0x5ade04 |
+| `Save::AutosaveReadiness` | main+0x5ae060 | verified | every gate listed in the notes; also used by native save UI callers |
+| `Save::AutosaveSnapshot` | main+0x5ae428 | verified | 0x5ae428..0x5ae788; copies the holder at 0x5ae554..0x5ae568 |
+| `Save::ChooseAutosaveKind` | main+0x5ae78c | verified | read in the save-kind analysis |
+| `Save::SaveRootCtor` | main+0x5aec04 | verified | listing |
+| `Save::SaveMemberRecordsB` | main+0x5aed70 | verified | fixed 4 bound |
+| `Save::ResetSaveRoot` | main+0x5aee00 | verified | called from the title boot machine; callees read in the listing |
+| `Save::SaveDataDefaults` | main+0x5aef60 | verified | listing 0x5af078..0x5af08c shows the nickname copy and the UUID generator call |
+| `Save::ResetHeaderBlock` | main+0x5af240 | likely | listing |
+| `Save::HolderSerialize` | main+0x5b36c0 | verified | vcall at 0x5a98d4 reaches it; also writes the bags |
+| `Save::BagHolderSerializer` | main+0x5b3700 | verified | read; mode 2 (autosave) is handed the snapshot copy |
+| `Save::SerializeStoreItemInventory` | main+0x5b3dc0 | verified | serializer read in a static code reading |
+| `Save::InitSaveDefaults` | main+0x5b5dc0 | verified | read in the code; listed as bulk writer of the history |
+| `Save::SerializeSaveData` | main+0x5b8080 | verified | chain read from SaveData down to the Cloud block |
+| `Save::MakeCarryOverSnapshot` | main+0x5b8e64 | verified | called on the leave path instead of a save request |
+| `Save::RestoreCarryOverSnapshot` | main+0x5b9db0 | verified | called by 0xb3378 before the arrival placer |
+| `Save::CtorSaveCommon` | main+0x5c6400 | likely | scan |
+| `Save::SerializeCommonSave` | main+0x5ca320 | verified | static code reading body @0x5ceaa4..0x5cec60; old save versions copy the single old name into the current language slot first |
+| `Save::SerializeStageSave` | main+0x5d2c40 | verified | pseudocode and listing 0x5d4038..0x5d4150 |
+| `Quest::SerializeStoryBlock` | main+0x5d7520 | verified | field names in its serializer strings |
+| `Home::SerializeHomeRecord` | main+0x5e96cc | likely | static code reading interleaves branches; three offsets confirmed by use |
+| `Save::AIStateSerializer` | main+0x5eba00 | verified | save field table |
+| `Save::CharacterComponentArrays` | main+0x5edb60 | verified | component read |
+| `Save::ConvertLegacyCloudCommon` | main+0x5f0820 | likely | named as an unconditional user of the Cloud range |
+| `Save::SerializeOwnCommonContainer` | main+0x5f11a0 | verified | offset comparison |
+| `Save::SaveStageAIStateComponent` | main+0x5f4240 | verified | component read |
+| `Save::FindSpecialtyOverrideA` | main+0x5fa154 | likely | named in the notes with its sibling 0x5fa19c |
+| `Save::FindSpecialtyOverrideB` | main+0x5fa19c | likely | named in the notes with its sibling 0x5fa154 |
+| `Save::SerializeBuildRecord` | main+0x5fd068 | verified | field-name list of the serializer |
+| `Save::SerializeBuildingMoveRecord` | main+0x5fe848 | verified | field-name list of the serializer |
+| `Save::SerializeCloudStageSaveData` | main+0x60ca60 | verified | whole function read |
+| `Save::EventCampaignSerializer` | main+0x60fa00 | verified | field table |
+| `Save::WriteSaveName` | main+0x66c020 | verified | listing |
+| `Save::ConstructCloudStageObject` | main+0x66f4a0 | verified | ctor chain read |
+| `Save::ConstructCloudCommonContainer` | main+0x6716c0 | verified | both listings compared |
+| `Save::CopyBagsToSnapshot` | main+0x6794c0 | verified | read |
+| `Save::ConstructOwnCommonContainer` | main+0x679ae0 | verified | listing compared with 0x6716c0 |
+| `Tables::LookupRecordFlag` | main+0x71e050 | verified | 0x71e050..0x71e0a4 |
+| `Save::SaveRequestMenuCtor` | main+0xff9d3c | verified | class table |
+| `Save::ShowSaveErrorApplet` | main+0x112b80c | likely | callers pass the save task error |
+| `Save::SaveStreamTell` | main+0x113af58 | verified | listing |
+| `Save::SaveStreamSeek` | main+0x113af68 | verified | listing |
+| `Save::SaveStreamCopy` | main+0x113af80 | verified | listing |
+
+### Globals: Save data
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `SaveVersionTable` | main+0x28024d0 | verified | values read from the table, header u32 +4 matches |
+| `SaveDirectorySlotByKind` | main+0x28029a0 | verified | table read at the directory slot selection |
+| `SaveKindTable` | main+0x2803a80 | verified | read in the header writer |
+| `SaveDirectoryCapacities` | main+0x2804230 | verified | table read when the directory object is built |
+| `SaveDirectoryResourceTable` | main+0x280ba50 | verified | table dump read by 0x5aaf40 |
+| `SaveObjectList` | main+0x280bab0 | verified | writer loop at 0x5a99a0..0x5a99e4 |
+| `SavePathTypeNames` | main+0x3252eb8 | verified | table dump; used when building the name path |
+| `OwnCommonContainerVtable` | main+0x3253770 | verified | ctor and serializer chain |
+| `CloudCommonContainerVtable` | main+0x3253d40 | verified | ctor and serializer chain |
+| `SaveRequestMenuVtable` | main+0x333bb90 | verified | class table |
+| `SaveRootGot` | main+0x3483b60 | verified | used in several notes |
+| `WorldDirtyByte` | main+0x3558bc4 | verified | readers 0x148630, 0x14a294, 0x172e60, 0x179980, 0x1e02e0, 0x1e0a40, 0x203020, 0x203210; cleared at 0x5a8c4c and by the serializer; set again about 6 ms after each autosave write |
+| `SaveMgr` | main+0x35619d0 | verified | used for the directory object and the task error getter |
+| `SlotEventModePtr` | main+0x35650e8 | verified | loop in 0x5ae060 fails on a zero mode word |
+| `SlotEventQueuePtr` | main+0x3565100 | verified | checked in the readiness function 0x5ae060 |
+| `SaveDirectoryObjectPtr` | main+0x3565150 | verified | named in the directory object description |
+| `SaveFileSystemPtr` | main+0x36cadf0 | verified | checked together with MGR in the readiness function 0x5ae060 |
+
+### Fields: Save data
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `AutoSave.timer` | +0x2054 (4 bytes) | verified | request and tick code |
+| `AutoSave.enable_flags` | +0x2058 (1 bytes) | verified | checked by request and tick |
+| `GameMgr.save_request` | +0x78 (16 bytes) | verified | 0xbcde0 writes; 0x240460 state 6 passes it to 0x241324 |
+| `GameMgr.autosave_state` | +0x3bb5e0 (4 bytes) | verified | read in the area-move sequence state 6 |
+| `GameMgr.autosave_timer` | +0x3bb5e4 (4 bytes) | verified | 0x43d3e0 stores; GM frame |
+| `Player.look_slot_record_index` | +0x18b0 (8 bytes) | likely | 0x5ae248..0x5ae2f4 |
+| `Player.state_byte_1ec2` | +0x1ec2 (1 bytes) | verified | 0x5ae2bc |
+| `Player.flags_245e` | +0x245e (1 bytes) | verified | 0x5ae248..0x5ae2f4 |
+| `Save.header_block` | +0x18 (240 bytes) | verified | copy at 0x5ab47c..0x5ab498 |
+| `Save.header_id` | +0x1c (4 bytes) | likely | copied on write and load, not compared |
+| `Save.save_flags` | +0xa0 (1 bytes) | verified | step action 9 and header pseudo rows |
+| `Save.home_stage` | +0xa4 (1 bytes) | verified | read by the load sequence and 0xbd45c |
+| `Save.advance_save_data` | +0x4a26a0 (1 bytes) | verified | save tree |
+| `Save.event_campaign_save_data` | +0x6cec30 (8 bytes) | verified | serializer table and 0x60fa00 |
+| `Save.event_campaign_history` | +0x6cec38 (90 bytes) | verified | serializer 0x60fa00 copies 0x5a bytes; readers 0x29dc70 |
+| `Save.general_event_campaign_history` | +0x6cecb8 (424 bytes) | likely | serializer 0x60fac0..0x60fb38 |
+| `Save.take_out_arrival_flags` | +0x6cfddc (1 bytes) | verified | readers 0xeff488, 0xeff21c, 0xeffac4, 0xf00a7c, 0xf2568c, 0xf256b0; writers 0xe88e3c, 0x492258 |
+| `Save.rocket_house_drop` | +0x73b258 (8 bytes) | verified | serializer table and deposit work |
+| `Save.rocket_house_electric_energy` | +0x73b260 (4 bytes) | verified | listing 0x7e70bc, 0x78d320 |
+| `Save.rocket_house_phase` | +0x73b264 (2 bytes) | verified | close 0x7e67c0 writes with strh; 0x7e6a50..0x7e6a88 |
+| `Save.known_user_names` | +0x73b428 (5200 bytes) | verified | 0x3ba780, 0x581da0, 0x5bfce0 |
+| `Save.player_name_table` | +0x741799 (225 bytes) | verified | title keyboard stores and the serializer's language conversion |
+| `Save.player_name_live` | +0x74187c (288 bytes) | verified | 0x5ca320 rebuild; writers 0x43d3e0 and 0xf6fc40; zeroed by 0x5c6400 |
+| `Save.addon_history_flags` | +0x74199c (16 bytes) | likely | writer 0xb12a0 load step |
+| `Save.specialty_override_slots` | +0x972d04 (40 bytes) | verified | finders 0x5fa154 / 0x5fa19c |
+| `Save.bag_stored_table_cloud` | +0xfd85a0 (8 bytes) | verified | stage test in 0x575644 |
+| `Save.access_flower_honey` | +0x13d32fe (68 bytes) | likely | serializer 0x5d2c40 and directory |
+| `Save.elapsed_days` | +0x13d3638 (4 bytes) | verified | save field table via serializer 0x5d2c40 |
+| `Save.month` | +0x13d3642 (1 bytes) | verified | save field table |
+| `Save.day` | +0x13d3643 (1 bytes) | verified | save field table |
+| `Save.stage_id` | +0x13d3a50 (1 bytes) | verified | Save serializer field table. |
+| `Save.user_name` | +0x13d3a68 (33 bytes) | verified | copy at 0x5af078..0x5af088 |
+| `Save.user_id` | +0x13d3a89 (16 bytes) | verified | 28 functions form this address; generated at 0x5af08c and overwritten by a load |
+| `Save.player_count_setting` | +0x13d40d4 (1 bytes) | verified | read by host flows 0xe7d508; written by the Settings row |
+| `Save.restore_today_flag` | +0x13d40d5 (1 bytes) | likely | checked at menu state 0x30 and in 0xe81668 |
+
+### Hook sites: Save data
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0xb58cc | 0x9423a191 |  | likely | Cloud host save-soon test; 0x240cd8 is the Cloud host ignoring a failed save (hand pass chunk C1) |
+| main+0xb8400 | 0xd503237f |  | verified | stage-update arm: ticks the trip record, picks camera work, tail-calls the autosave tick 0x5adbb0(AS, dt) at 0xb8da0 (arm of the stage update dispatch) |
+| main+0xbd12c | 0x29102938 |  | verified | ordinary non-Cloud offline trip, kind 0, with save permission set: save kind 0 (0xbd0e0..0xbd12c; 0xbd1dc..0xbd1e8) |
+| main+0x2146d8 | 0xd503237f |  | verified | attaches the world copy used by the save snapshot (success required in 0x5ae428) |
+| main+0x2402a0 | 0x12003c29 |  | verified | 0x164-byte function, 7 callers (0xbcbb0, 0xc6fd4, 0xcb180, 0xd17b0, 0xd59a0, 0x23f000, 0x240460), calls 0x45d5a0 (call graph) |
+| main+0x240674 | 0x7100151f |  | verified | departure sequence: kind -1 skips its save step here (0x240670..0x240680) |
+| main+0x240d90 | 0x94000165 |  | verified | mode-4 departure posts save mode 0 once the task and AS are idle (for GM+0x80 < 5) (0x240d58..0x240d90) |
+| main+0x241324 | 0xd503237f |  | verified | (MGR, save request, mode 0, 0): posts the save job; can refuse (returns 0) when the worker is busy or the per-stage record lookup fails; area-move code ignores the result (read in the static code reading code; refusal tests at 0x2413f4..0x241400) |
+| main+0x2414b0 | 0xf9405c08 |  | verified | returns [*(main+0x35619d0)+0xb8]+0x608, the current save task's error number (short getter; setters are slot 18 of the save task vtables) |
+| main+0x242fcc | 0x97fff8d6 | main+0x241f00 +0x10cc | verified | loader writes a shared island save request with the online byte = 1 (branch: stage 0x11 and GM+0x24 == 0, 0x242530..0x242540) (listing) |
+| main+0x245200 | 0xd503237f |  | verified | writes the SYDAT (system / options) file; 7 callers (options screens, save-manager steps) (posts its own job; callers listed from the options code) |
+| main+0x245cb0 | 0x3901ad0a | main+0x245740 +0x570 | verified | stores the did-not-disconnect flag into trip request +0x6b (byte store) |
+| main+0x245fe0 | 0xd503237f |  | verified | save-manager sequence step; new-game save requests (cases 7 / 0x11); shows the save task's application error (sequence vtable 0x322ef48; error number from 0x2414b0) |
+| main+0x247f00 | 0xd503237f |  | verified | backup notes text entry: header text id 8, buffer 0x101, max 0x20/0x40; stores Save+0x13d41dc and Save+0x13d40d7 (0x101 B each), language at Save+0x13d42e0 / +0x13d41d8; returns 1 (static code reading read) |
+| main+0x2aa774 | 0xd503237f |  | verified | uses the local player's own name/UUID from the system save instead of the member table for the local slot (with 0x2c8e04) (read in the listing) |
+| main+0x2fc0bc | 0xf0018c29 |  | verified | copies the own user id (16 bytes at R+0x13d3a89) (disassembly) |
+| main+0x5a733c | 0x94040e81 | `Save::RawFieldHook` +0x15c | likely | inside the raw-field hook: the field path string buffer (sp+0x11f) is complete here (path appended just before the hash call) |
+| main+0x5a96e4 | 0x394322e8 | `Save::WriteSaveFileHeader` +0xe4 | verified | header+0xc8 = (header+0xc8 & ~2) \| (w5 & 1 ? 2 : 0): stores the request's online byte as the did-not-disconnect bit (listing 0x5a96e4..0x5a9704) |
+| main+0x5a98d4 | 0xd63f0100 | `Save::WriteSaveFileHeader` +0x2d4 | verified | virtual call dispatching the holder component serializer 0x5b36c0 -> 0x5b3700 (object list contains component 3, the holder) |
+| main+0x5a9998 | 0xf8410d15 | `Save::WriteSaveFileHeader` +0x398 | verified | CMNDAT snapshot dispatch loads the holder S and passes it as x0 to the holder serializer (ldr of S before the vcall) |
+| main+0x5a9a78 | 0xd100c3a0 | `Save::WriteSaveFileHeader` +0x478 | verified | end of the outgoing CMNDAT write before stream cursor teardown (outgoing bytes are final here) (reached on every mode-0 and mode-2 CMNDAT write) |
+| main+0x5ab3f0 | 0x97fff154 | `Save::CopyFieldDirectory` +0x248 | verified | call to 0x5a7940 for a save version with no romfs directory (bl at this address) |
+| main+0x5adc74 | 0x940000fb | `Save::AutosaveMachine` +0xc4 | verified | step 0 call of the readiness function 0x5ae060 (timer expiry path) |
+| main+0x5adc78 | 0x36001dc0 | `Save::AutosaveMachine` +0xc8 | verified | exit when readiness bit 0 is clear: step and request bit stay as they were (branch after the call) |
+| main+0x5adc84 | 0x940000f7 | `Save::AutosaveMachine` +0xd4 | verified | step 1 re-checks readiness 0x5ae060 (second veto point) (call in step 1 code) |
+| main+0x5adc98 | 0x34000ce8 | `Save::AutosaveMachine` +0xe8 | verified | step 1 requires the byte at main+0x3558bc4 to be nonzero, else the world copy is cancelled and the step jumps to 5 (cbz after the byte load) |
+| main+0x5adf78 | 0x9400012c | `Save::AutosaveMachine` +0x3c8 | verified | step 1 calls the snapshot builder 0x5ae428 (call in step 1 code) |
+| main+0x5ae02c | 0xb9205274 | `Save::AutosaveMachine` +0x47c | verified | stores step 1 when readiness passed (store of the step word) |
+| main+0x5ae0c0 | 0x2a0003f3 | `Save::AutosaveReadiness` +0x60 | verified | copies the local slot count (1 or 2) from 0x1149c to w19 for every per-slot loop below (mov w19,w0) |
+| main+0x5ae110 | 0x3400090e | `Save::AutosaveReadiness` +0xb0 | verified | fails the save when the slot's u32 mode word at MS+0x140+4*i is zero (cbz in the slot loop) |
+| main+0x5ae1c4 | 0x54000360 | `Save::AutosaveReadiness` +0x164 | verified | fails the save when the slot mode is 4 or 12 (b.eq after the compares) |
+| main+0x5ae1d0 | 0x54fff9a1 | `Save::AutosaveReadiness` +0x170 | verified | loop branch of the mode+queue slot loop (b.ne back edge) |
+| main+0x5ae224 | 0x54fffee1 | `Save::AutosaveReadiness` +0x1c4 | verified | loop branch of the mode-only slot loop (queue absent) (back edge) |
+| main+0x5ae294 | 0x54000320 | `Save::AutosaveReadiness` +0x234 | verified | loop branch of the per-actor readiness loop (slot 0 = PM+0x30, slot 1 = PM+0x38) (back edge) |
+| main+0x5ae2bc | 0x54fffba0 | `Save::AutosaveReadiness` +0x25c | verified | rejects a present actor whose u8 +0x1ec2 equals 13 (b.eq in the per-actor loop) |
+| main+0x5ae35c | 0x3607f6a0 | `Save::AutosaveReadiness` +0x2fc | verified | rejects when GM+0x8f bit 6 (mask bit 30) is clear (tbz in the stage/permissions block) |
+| main+0x5ae3a0 | 0x54fff440 | `Save::AutosaveReadiness` +0x340 | verified | loop branch of the queue-only slot loop (event mode object absent) (back edge) |
+| main+0x5ae56c | 0x52981008 | `Save::AutosaveSnapshot` +0x144 | verified | after the bag copy: x21 is the holder base S; AS+0x10 = S (stored at 0x5ae560); the online-bag base is S+0x10 inside the holder (holder ctor 0x5b05e0 installs the vptr at S; same S reaches 0x5b3700 via 0x5a9998) |
+| main+0x5af08c | 0x94865d09 | `Save::SaveDataDefaults` +0x12c | verified | call of the UUID generator that makes the new user id (call target is the platform UUID generator) |
+| main+0x5af744 | 0xf10012df | `Bag::PreSaveCopyMemberBags` +0xa4 | verified | loop bound 4 of the member-record save walk (cmp x22,#4) |
+| main+0x5b5f20 | 0x52808008 | `Save::InitSaveDefaults` +0x160 | verified | loop writing state 1 into 1024 story-quest state bytes from Save+0x4a3700 (S+0x1060), stride 2 (capstone 0x5b5e84..0x5b5f60) |
+| main+0x5b5f40 | 0x91200348 | `Save::InitSaveDefaults` +0x180 | verified | loop writing state 1 into 256 DLC quest state bytes from Save+0x4a3f00 (S+0x1860) (capstone) |
+| main+0x66c02c | 0xd503237f | `Save::WriteSaveName` +0xc | verified | the pacibsp inside WriteSaveName (a shrink-wrapped prologue; not a function entry) (listing) |
+| main+0xe7c064 | 0x97d76de0 | main+0xe7c00c +0x58 | verified | session-manager state 0x19 calls the ordinary autosave request here (before state 0x1a calls 0xbf054) |
+| main+0xfb9428 | 0x97d278ef | main+0xfb9270 +0x1b8 | verified | Save and Quit Yes: calls 0x4577e4(AS, 1, 0) (autosave now) then screen state 3 waits for AS steps 1 and 2 (pause UI update (+0x1b8) called from 0xfb91ec; state 2 polls the Yes/No dialog at 0xfb93f4, recheck of action 0xe at 0xfb9404) |
+| main+0xfb9490 | 0xb9007909 | main+0xfb9270 +0x220 | verified | quit trip: state 5 waits MGR idle and AS idle, writes GM+0x78 = {type 2, stage 0, home 0, online 0, kind -1}, queues trip 4 (0x240460 enters its save state 6 only for unsigned kind < 5, so kind -1 posts no save and goes to the title) |
+| main+0xfc6e30 | 0x97d5ac20 |  | verified | visitor pause menu sets 64/109 (return to the home area); no Save and Quit for a visitor (static trace) |
+| main+0xfd2858 | 0x97d213e3 |  | verified | config/DLC screen 0x16d asks for an autosave after the readiness check (also 0xfd2f10) (0xfd2834..0xfd2858) |
+| main+0xffa900 | 0x97c91a89 |  | verified | common-file direct write post that bypasses any GameShare veto (enters 0x241324 directly) |
