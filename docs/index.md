@@ -26,6 +26,7 @@ page has an "Edit this page on GitHub" link at the bottom. See [Contributing](co
 - A mod can react to events, have settings, change what a game function does, add its own files and draw over the game.
 - The [Guides](guides/) explain each part, and the [API reference](api.html) lists every function.
 - [Mappings](mappings.html) give names to the game's functions, so your `mod.toml` stays readable.
+- Browse the [mapping catalog](mappings-reference.html), or follow [examples for hooks and game memory](mappings-usage.html).
 - Translators: the [Fan Translation Kit](https://github.com/Dittobyte/modtopia/tree/main/translation-kit) turns a translation into a mod.
 - When your mod is ready, [publish it](publishing.html) and list it in the community hub.
 

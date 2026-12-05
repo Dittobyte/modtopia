@@ -10,7 +10,16 @@ has_children: true
 Mods use the names in `mod.toml` and with `host->resolve`; the loader resolves them for the game version being played. A name a version's file
 doesn't have turns the mod off with a message naming it, instead of letting it patch the wrong code.
 
-The [reference](mappings-reference.html) lists every name that exists, with how to hook it.
+The [reference](mappings-reference.html) lists every published function, global and field, grouped by system and game version.
+[Using mappings](mappings-usage.html) walks through named hooks, reading a player's position, internal hook sites and confidence tags.
+
+The expanded 2.0.1 catalog covers camera, input, players, items, crafting, storage, Link Play, title, settings, saves, stages, UI and more.
+These additions do not add support for another game version. Check the version columns and the
+[evidence notes](https://github.com/Dittobyte/modtopia/blob/main/mappings/NOTES.md) before using a name.
+
+Functions have entry addresses and instruction words. Globals name addresses holding pointers, tables or other data. Fields describe
+offsets and sizes within an object; they are not names that `host->resolve` can look up. Internal hook sites and facts the format cannot
+hold stay in the evidence notes. Confidence tags describe the evidence for a role: verified, likely or guess.
 
 ## Format
 
@@ -44,5 +53,8 @@ A pull request with:
 - **Evidence** in `mappings/NOTES.md`: how you know what it is (what calls it, what it reads, what changes in the game when you hook it). One
   or two lines is enough.
 - **Both game versions** where you can. A name in one version only is fine; say so.
+- **The Pages reference:** run `python scripts/mappings_reference.py` after changing mappings or evidence, and commit the result.
+  `python scripts/mappings_reference.py --check` detects a stale catalog. Update [the usage examples](mappings-usage.html) when an API or
+  mapping correction changes how a mod should use a name.
 
 Names are never removed once published: a wrong one is marked deprecated, with what replaces it, so mods using it keep working until they move.
