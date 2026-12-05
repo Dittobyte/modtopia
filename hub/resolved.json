@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-04T21:37:54Z",
+  "generated": "2026-12-05T02:55:37Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
@@ -8,7 +8,7 @@
       "id": "play_as_pokemon",
       "name": "Play as Pokemon",
       "version": "1.7.17",
-      "description": "Play as any Pokémon: ZL + L3 transforms you and back, ZL + R3 (or F3) lists them all. Camera judders while flying? Turn off Running jump keeps speed in Recompia's settings.",
+      "description": "Play as any Pokémon: fly, swim, emote, use its ability. ZL + L3: transform. ZL + R3 or F3: Pokémon list. D-pad Down: emotes.",
       "authors": [
         "cycalo"
       ],
@@ -29,8 +29,8 @@
       "download": {
         "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.10.0/recompia_play_as_pokemon-1.7.17.pkmod",
         "file": "recompia_play_as_pokemon-1.7.17.pkmod",
-        "size": 225631,
-        "sha256": "3c0e8dfe0c764e49c88645944d49739692c73a4b4732462511cc71a5021eb5cc"
+        "size": 218911,
+        "sha256": "7123920a9df67e783a8045496a01721d8c956a60670e0ec7ac3283a7d927959c"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
       "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.10.0",
