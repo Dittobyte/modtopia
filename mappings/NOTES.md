@@ -1931,3 +1931,49 @@ instruction there, for the hook's `word`.
 | main+0x4accfc | 0x3940614a |  | likely | inline stage 0x11 test; reads the Cloud challenge shop info table R+0xf9317c and sets common flags bit 26 (census note; base missed by the tracker) |
 | main+0x54f41c | 0x94115724 | `Session::HandleIslandCommand` +0x74 | likely | a site inside 0x54f3a8, the island-command handler (function-start table) |
 | main+0x859c1c | 0x39406115 |  | likely | placement/gimmick handler Cloud arm: user id compared with owner id; non-owner refused (also 0x85e6a4 sends a notice/request, 0x85f30c, 0x85f5e0, 0x876b30, 0x878f68; predicates 0x808ecc, 0x87733c) (hand read of the six handlers) |
+
+
+### Functions: Title screen
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Ui::SetPaneFromTableId` | main+0xa7cb48 | verified | read statically |
+| `Input::BindDirectionInput` | main+0xa85920 | verified | read statically |
+| `Title::GetTitleResult` | main+0xa88214 | verified | listing |
+| `Title::TitleSetInput` | main+0xa88274 | verified | listing |
+
+### Globals: Title screen
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `TitleStateTable` | main+0x283c20a | verified | read by the title per-frame function |
+| `TitleScreenVtable` | main+0x3338bd8 | likely | class table |
+| `TitleVtableSlotShowKeyGuide` | main+0x3338c18 | verified | read statically |
+| `TitleVtablePtr` | main+0x34a4b18 | verified | read statically |
+
+### Hook sites: Title screen
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x240ca4 | 0x943be9ef |  | verified | departure sequence can submit title mode 1 here (0x240af8..0x240ca4) |
+| main+0x244a80 | 0xd503237f |  | verified | boot sequence update: logos / fades / save probes; at state 0x10 files the load sequence 0x113b490(tm, 1, {boot+0x35, ...}); enter 0x244994 sets +0x36 = param 0 > 0 and clears +0x30 / +0x35 / +0x37 (static code reading) |
+| main+0x244f10 | 0xb9403008 |  | verified | every boot-sequence frame sets flags in boot+0x30: system data load 0x245324 -> 0x20 (error 0x100); probe 1 0x241d78(saveMgr, req, 0) -> 0x10, task error (saveMgr+0xb8 -> +0x608) -> 0x400, done 0x80; probe 2 0x241d78(.., 1) -> 8, error 0x200, done 0x40; boot state 9 copies 0x400 into boot+0x35 (listing) |
+| main+0x2454ac | 0xd503237f |  | verified | seq+0x45 = param 0 > 0 (boot's no-save flag); seq+0x38..+0x42 = local date/time (0x1128d9c / 0x1129004 / 0x1128e7c; year >= 1970); without +0x45 starts the title fade and BGM (0xa9fcc4, 0x9102e0, 0x8d575c) (static code reading) |
+| main+0x245740 | 0xd503237f |  | verified | save load sequence update (vtable 0x322ef08 slot 4), state in seq+0xc: 0 start (year >= 2061 -> state 0xc; seq+0x45 set -> state 0xa result 0), 1 wait resources, 2 submit load (0x5a8748), 3 wait (ok -> 4; error -> seq+0x10 = 2 -> 0xa), 4 open title (0x10ff380, 0xa880c8, input off, 0x2001a0), 5..6 fade in and input on, 7 poll 0xa88214 into seq+0x10 until 0..3, 8 input off and fade out, 9 close title (0xa881b8); res... |
+| main+0x245a24 | 0x942109fc | main+0x245740 +0x2e4 | verified | state 7: the only call to the title result getter 0xa88214 (result stored in seq+0x10) (callers) |
+| main+0x245c18 | 0x39428108 | main+0x245740 +0x4d8 | verified | state 9 reads Save+0xa0 bit 1 (the did-not-disconnect flag) into seq+0x44 (0x245c10..0x245c20) (listing) |
+| main+0x245c1c | 0x53010508 | main+0x245740 +0x4dc | verified | ubfx w8,w8,#1,#1: extracts Save+0xa0 bit 1 just before 0x245c20 stores seq+0x44 (listing) |
+| main+0x245c80 | 0x943bd604 | main+0x245740 +0x540 | verified | state 0xa with result 2: calls 0x113b490(tm, 0, {1, ..}) = re-runs the boot sequence with boot+0x36 = 1 (listing) |
+| main+0xf6f124 | 0xd503237f |  | verified | title screen constructor; vtable via PTR 0x34a4b18 (+0x10); +0x8 state (0xa67df4 set, 0xa67de4 test), +0x30 pane holder, +0x68 text handler, +0x78 input bindings (read statically) |
+| main+0xf6f21c | 0xd503237f |  | verified | binds title inputs on +0x78: 0xa85920(.., 0xe6/0xe7/0xe8, 7, cb, 2, 0x1c16) for directions, 0xa85ab0 for actions 7 (A), 8 (B), 0xb, 0xc, 0x80 ((-) settings); callbacks PTR 0x34a4b20..b48 (read statically) |
+| main+0xf6f47c | 0xd503237f |  | verified | fills the title layout: photos via 0xf6f580 (slots 5/8/0xb), slots 0x13 and 0x15 pictures from table ids 0x209 / 0x20a via 0xa7cb48, version text in slot 0x16 (text 0x24b) (read statically) |
+| main+0xf6f580 | 0xd503237f |  | verified | title layout fill: logo/press pictures slots 0x13/0x15 (0xa7cb48 ids 0x209/0x20a), version slot 0x16 text 0x24b (static read) |
+| main+0xf6fb2c | 0xd503237f |  | verified | title vtable slot (0x3338c18): sets +0xa4 = 1, calls 0xf707a0, then 0xe60be4(mgr, player, 0x98 = 152, 0, 0); else hides via 0xe577e4 (runtime text probe chain through 0xf6fb84) |
+| main+0xf6fba8 | 0xd503237f |  | verified | (obj, state) sets +0xa4 = state, calls 0xf707a0 (enter), shows key guide 152 on state 1 and hides it otherwise (static code reading) |
+| main+0xf6fc28 | 0x14000006 |  | likely | next title vtable slot (0x3338c20): per-frame state machine (only a raw disassembly was read; no static code reading function there) |
+| main+0xf6fc40 | 0xd503237f |  | verified | title per-frame state machine; case 0xf6fcf0 asks the per-language name (same 3 writes as the name entry) then goes to state 7; cancel paths zero both slots (stores read at 0xf6fdf0..0xf6fe64, 0xf6fec0, 0xf70570, 0xf7062c) |
+| main+0xf6fdf0 | 0x94070644 | main+0xf6fc40 +0x1b0 | likely | a site inside 0xf6fc40 (title screen code, earlier listed as a function) (function-start table) |
+| main+0xf71250 | 0xd503237f |  | verified | builds, for each language, whether its 0x20-byte name slot holds a name and its language word < 9; true for the current language means no name needed (read; used by the title A handler 0xf714ac) |
+| main+0xf714ac | 0x3942e008 |  | verified | action 7 (A) callback (0xf6f3b4 -> 0xf714ac, bound via 0xa85ab0 as 0x34a4b28): needs title+0xb8 and state +0xa4 == 1; sets state 5 (name entry) when 0xf71250() is true (current language's name empty), else state 2; state 2 ends with +0xa4 = 0xc, +0xa8 = 1 (continue) (listing) |
+| main+0xf71550 | 0x3942e008 |  | verified | callback 0x34a4b20 = 0xf6f3b0 -> 0xf71550 (via 0xa85920, actions 0xe6/0xe7/0xe8/7): acts only when title+0xb8 and state 1 and the backup date Save+0x13d3a9a is set and not 1970-01-01 09:00: enters title state 9 (backup found text table 2324 0x9c), then 0xa (text 0x9f), 0xb (0x5a8a34(saveMgr,1,0) restore); not the continue path (listing; returns 1 when it acts) |
+| main+0xfb94b8 | 0x940607ea |  | verified | title trip: submits mode 4 after storing type 2 / kind -1 (0xfb9490..0xfb94a0); kind -1 skips the departure save step (0xfb9438..0xfb94c4; 0x240674..0x240680) |
