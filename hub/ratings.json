@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-05T10:56:47Z",
+ "generated": "2026-12-05T11:53:17Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 1,
@@ -19,7 +19,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__community-achievements-v": {
-   "up": 11,
+   "up": 13,
    "down": 0
   },
   "Dittobyte__modtopia__discord-status-v": {
@@ -31,7 +31,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__instant-text-v": {
-   "up": 4,
+   "up": 6,
    "down": 0
   },
   "Dittobyte__modtopia__play-stats-v": {
@@ -55,7 +55,7 @@
    "down": 0
   },
   "omarbenjdida97__bigger_portal_pod": {
-   "up": 1,
+   "up": 2,
    "down": 0
   }
  }
