@@ -1241,3 +1241,693 @@ instruction there, for the hook's `word`.
 | main+0x2eea74 | 0x12000003 | main+0x2ee774 +0x300 | verified | after 'bl IsVisitor' at 0x2eea70, 'and w3, w0, #1' (word 0x12000003) makes w3 the use-temp flag of 0x5b1c84, so a visitor's removal goes to the temp list R+0x170f658; x23 (item pointer) is overwritten at 0x2eea2c before it, so callers are told apart only by the frame-record LR [x29+8] (disassembly) |
 | main+0x2ef480 | 0xd503237f |  | likely | sort/compact one container: passes store+first and count to 0x5b3420 then re-resolves for 0x5b25e0 (caller audit) |
 | main+0xff939c | 0xd503237f |  | verified | sets the container panel page (+0xd9), rebuilds the grid, repaints and updates the dots (called by the selector callback 0xff19bc) |
+
+
+### Functions: Link Play: sessions and players
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `GameShare::HasSecondLocalPlayer` | main+0x207d4 | verified | body read |
+| `Online::IsVisitor` | main+0x376c4 | verified | disassembly: byte load at +0x90 then bit-field extract of bit 2 (a later correction of the older online reading) |
+| `Session::IsOnline_Alt` | main+0x52440 | verified | cross-reference scan |
+| `Session::GameMgrCtor` | main+0x52768 | verified | store of zero to +0x90 seen in the disassembly |
+| `LinkPlay::IsHost` | main+0xa40bc | verified | role census getter list; tail-called by talk condition 21 |
+| `Session::GetMemberRecord` | main+0xb19d8 | verified | read the static code reading |
+| `Session::BuildHostMask` | main+0xbb740 | verified | argument construction read at the call |
+| `LinkPlay::SessionMaskGetterFirst` | main+0xbb778 | verified | read statically |
+| `LinkPlay::SessionMaskBit22` | main+0xbb9bc | verified | one of the per-bit getters |
+| `LinkPlay::SessionMaskBit23` | main+0xbb9e0 | verified | link-play interact/story options therefore do not change the shop check |
+| `LinkPlay::DropDetector` | main+0xbca8c | verified | branch reading incl. the stage 0x11 compare |
+| `Session::OnlineTeardownStep` | main+0xbcbb0 | verified | callers via cross-reference scan; teardown role from the session-lost study |
+| `Travel::FileTrip` | main+0xbd45c | verified | disassembly; callers 0x5483a0, 0xe800ac tail call, 0xfb9ea0 pause menu |
+| `Session::SendStageMove` | main+0xbd84c | verified | read the static code reading; send via 0x25af98 or 0x25b050 by 0x25af7c |
+| `LinkPlay::CloseTheConnection` | main+0xbdc68 | verified | REA static code reading |
+| `GameShare::EndGameShare` | main+0xbdd28 | verified | listing; called via 0xe81788 |
+| `Session::ShowStageMoveNotice` | main+0xbde60 | verified | read the static code reading |
+| `Session::ShowMemberTripNotice` | main+0xbe200 | verified | read the static code reading |
+| `Session::GameShareStart` | main+0xbf054 | verified | 0xbf054..0xbf098 |
+| `Player::IsGameShareEnding` | main+0xbf220 | verified | 0xbf220..0xbf2b0 |
+| `Player::IsGuestSlotEnding` | main+0xbf270 | verified | 0xbf220..0xbf2b0 |
+| `Session::GameShareEndCleanup` | main+0xbf340 | verified | 0xbf340..0xbf398 |
+| `LinkPlay::SendMessageForced` | main+0x30c69c | verified | listing |
+| `Session::CopyAllMemberSlotsB` | main+0x30e2d8 | verified | shape from the site census |
+| `LinkPlay::IsRequestQueueIdle` | main+0x313418 | verified | call-site scan |
+| `Player::OtherPlayerItemUnrolled` | main+0x3aa7c8 | likely | site census |
+| `Creature::WriteOnlinePlayerRecords` | main+0x3dc400 | likely | size of the array not traced |
+| `LinkPlay::ClearRequestWaitBytes` | main+0x46aa6c | likely | body read; role (request wait bytes) a guess |
+| `Action::RequestGuestInteractionCancel` | main+0x477d80 | verified | 0x477db0..0x477ef8; callers 0x1132f48, 0x113347c |
+| `Player::OtherPlayerItemUser` | main+0x4a9cd4 | verified | site census of actor items |
+| `LinkPlay::RaiseGameReplicationKind` | main+0x4b1d54 | verified | listing |
+| `Session::NetUpdate` | main+0x531aa4 | verified | static code reading |
+| `Session::SessionFlagCheck` | main+0x531eb0 | guess | used as a veto in 0xe80a4c |
+| `LinkPlay::StartHostingWrapper` | main+0x531f04 | verified | callers read |
+| `Session::StartHosting` | main+0x531f1c | verified | copies the player-count word into NM+0xb3304; wrapper 0x531f04 calls it |
+| `Session::LeaveSession` | main+0x532590 | verified | read the static code reading |
+| `Session::IsHostMember` | main+0x533f94 | likely | stated as the call target of authority checks; not read in detail |
+| `Session::GetMemberCount` | main+0x534224 | verified | also the source of the play-report player count |
+| `LinkPlay::BroadcastCharacterOwnership` | main+0x5345a0 | verified | callee of 0x2af34c |
+| `LinkPlay::TripJoinCheck` | main+0x534820 | verified | tests read |
+| `Session::GetSessionVersion` | main+0x534c6c | verified | two-instruction body |
+| `Session::RefreshMemberRecordsAtStart` | main+0x534c74 | verified | caller of 0x535240 seen in the listing |
+| `Session::BuildOwnMemberRecord` | main+0x535240 | verified | read the static code reading; slot NM+0xb3381; sources save+0x13d3a89, +0x74187c, +0x4a26a8, +0x6bee08 |
+| `Session::VisitMemberRecords` | main+0x535a04 | guess | MemberAdd routing is corrected by the event delegate table; call-chain role only. |
+| `LinkPlay::OnMemberDelete` | main+0x535c80 | verified | only caller 0x66aa9c; delegate hash is MemberDelete |
+| `Session::RaiseFailedToGetUserId` | main+0x536cf0 | verified | read the static code reading |
+| `Session::SelfDisconnectWrapper` | main+0x5373a4 | verified | callers |
+| `Session::SelfDisconnect` | main+0x5373b8 | verified | callers (reason): 0x53bf08 (1 resend data), 0x53ce00 (0 quality), 0x545890 (9), 0x54687c (5 UGC), 0x547d34 (8), 0x561a50 (2 resend count), 0x57c4c4 (7), wrapper 0x5373a4 (its own w0: 6 return-from-background from 0x231df8, 3, 4) |
+| `Session::GetMemberAreaInfo` | main+0x537674 | verified | reads NM+0x20d0, NM+0x2700, NM+0x2d80 |
+| `Session::SetMemberAreaFlag` | main+0x537700 | verified | read in the listing |
+| `LinkPlay::BeginFreeCommunication` | main+0x53783c | likely | seen at menu time |
+| `LinkPlay::StoreLinkCode` | main+0x537894 | verified | live visitor runs |
+| `LinkPlay::QueueIslandVisit` | main+0x5378b4 | verified | live runs |
+| `LinkPlay::GetSessionKey` | main+0x537bc4 | likely | named beside the key in live notes |
+| `Session::RaiseJoinFullMember` | main+0x538540 | verified | read the static code reading |
+| `Session::RaiseJoinDeviceDeactive` | main+0x5385f0 | verified | read the static code reading |
+| `Session::IsNmPhaseBelow19` | main+0x53876c | verified | static code reading |
+| `Session::FindMemberNameBlock` | main+0x538abc | verified | static code reading read |
+| `Session::SessionMgrCtor` | main+0x53a310 | verified | called by 0x22f520 right after the 0xb3b10 byte allocation |
+| `Session::HostDefaultsWriterB` | main+0x53ae58 | verified | store of 4 |
+| `Session::PickErrorText` | main+0x53b210 | verified | mapping read statically |
+| `Session::NetTick` | main+0x53be50 | verified | static code reading |
+| `Session::StartupFsm` | main+0x53bfe4 | verified | order inside the tick |
+| `Session::HostHandoverA` | main+0x53c204 | verified | call graph; lock calls seen |
+| `Session::HostHandoverB` | main+0x53c8f0 | verified | call graph |
+| `Session::CommunicationQualityTimeout` | main+0x53ca60 | verified | static code reading; dt comes from 0x531aa4 so a skipped simulation keeps it counting |
+| `Session::PollSessionUsable` | main+0x53cf04 | likely | callers and callee; role from the call shape |
+| `Session::HostHandoverC` | main+0x53d370 | verified | call graph |
+| `Session::MapEngineStatus` | main+0x53d46c | verified | 6->0xc, 7/8->0xe, 9->0x10, 10->0x12, 0xb->0x14, 0xc->0x16, 0xe->0x18, 0xf->0x1a |
+| `Session::CreateParamsInit` | main+0x53d880 | verified | default store of 0x1000100000004 at p+0x220 |
+| `LinkPlay::BuildCreateParams` | main+0x53da40 | verified | disassembly of the clamp read |
+| `Session::IsSessionConnected` | main+0x53e400 | verified | read the static code reading |
+| `Session::HostHandoverD` | main+0x53e4e0 | verified | call graph |
+| `Session::ReadKtglHostIndex` | main+0x53eae4 | verified | read the static code reading |
+| `Session::RewriteDefaultProperty` | main+0x53ecec | verified | read the static code reading |
+| `Session::EnqueueReliableMessage` | main+0x53f300 | verified | read the static code reading; queue entry layout in the notes |
+| `LinkPlay::SetRequestSlotMask` | main+0x53fa00 | verified | mask update read |
+| `Session::RecordReceivedSequence` | main+0x53fb80 | verified | read the static code reading |
+| `Session::CheckPendingMessages` | main+0x53fca0 | likely | listing; table at 0x280a538 |
+| `Session::HostDefaultsWriter` | main+0x541640 | verified | store of 4 into NM+0xb3304 |
+| `Session::JoinSyncApply` | main+0x541cbc | verified | read the static code reading; kind at msg+0x30, tag +0x34, chunk index +0x36, payload +0x28 |
+| `Session::HostRequestJoinSyncHandler` | main+0x542600 | verified | capstone 0x5426a0..0x542998 |
+| `LinkPlay::HostJoinRequestCheck` | main+0x5463c0 | verified | shape read |
+| `Session::ShowOnlineError` | main+0x547278 | verified | read the static code reading |
+| `LinkPlay::ReceiveWithDedupe` | main+0x547980 | verified | callers scanned; ring size read |
+| `Session::SendWithResend` | main+0x547b18 | verified | read the static code reading |
+| `Session::HandleMemberNetworkData` | main+0x547c94 | verified | compare against R+0x13d3a89 followed by the disconnect raise |
+| `Session::HandleRequestSessionMemberNetworkData` | main+0x548308 | verified | read the static code reading |
+| `Session::HandleRequestRejectMember` | main+0x5483a0 | verified | read the static code reading |
+| `Session::HandleResponseRejectMember` | main+0x548684 | verified | read the static code reading |
+| `Session::HandleRequestCloseSession` | main+0x548704 | verified | read the static code reading |
+| `LinkPlay::EntityReplicationHandler` | main+0x54870c | verified | vtable and call read |
+| `Session::ReceiveCharacterHostReplication` | main+0x548988 | verified | vtable slot read |
+| `Session::ReceiveReplication` | main+0x548c08 | verified | read the static code reading; result logged as SuccessEntityFlag |
+| `Session::SendReplication` | main+0x548c78 | verified | read the static code reading |
+| `Session::ReceiveGameReplication` | main+0x548dd4 | verified | vtable slot read; 0x549b00 is slot 22 |
+| `Session::ApplyGameReplication` | main+0x548e60 | verified | read the static code reading; slot 21 override 0x548dd4 |
+| `Session::HandleJoinSync` | main+0x549d00 | verified | thin relay seen in the static code reading |
+| `Session::HandleRequestJoinSync` | main+0x549d58 | verified | thin relay seen in the static code reading |
+| `Session::HandleChangeBlock` | main+0x549d8c | verified | read the static code reading |
+| `Session::HandleAddParts` | main+0x54a62c | verified | read the static code reading |
+| `Session::HandleRemoveParts` | main+0x54a97c | verified | read the static code reading |
+| `Session::HandleReplaceParts` | main+0x54b1c0 | verified | read the static code reading |
+| `Session::HandleRequestReturnNpc` | main+0x54bfa4 | verified | read the static code reading |
+| `Session::HandleDeleteNpc` | main+0x54c228 | verified | read the static code reading |
+| `Session::HandleBreakBlock` | main+0x54c898 | verified | read the static code reading |
+| `Session::HandleSyncCharacterOwnership` | main+0x54c954 | verified | read the static code reading |
+| `Session::HandleRequestDropItem` | main+0x54d9e4 | verified | read the static code reading |
+| `Session::HandleAccessRoomRequest` | main+0x54dde4 | verified | read the static code reading |
+| `Session::HandleAccessRoomResponse` | main+0x54e0ac | verified | read the static code reading |
+| `Session::HandleSyncPickUpPlacedParts` | main+0x54e284 | verified | read the static code reading |
+| `Session::HandleSyncKairikiParts` | main+0x54e44c | verified | read the static code reading |
+| `Session::HandleTram` | main+0x54e64c | verified | read the static code reading |
+| `Session::HandleDamageToCharacter` | main+0x54ec44 | verified | read the static code reading |
+| `Session::HandleSyncPartsActivate` | main+0x54ecc4 | verified | read the static code reading |
+| `Session::HandleSyncControlHumidity` | main+0x54f0b4 | verified | read the static code reading |
+| `Session::HandleStageMove` | main+0x54f1f4 | verified | read the static code reading; vtable of the message 0x3256c90 |
+| `Session::HandleIslandCommand` | main+0x54f3a8 | verified | read the static code reading; calls 0x9a50ac, 0x9a518c, 0x9a5260 |
+| `Session::HandleRequestResourceUse` | main+0x5506dc | verified | read the static code reading |
+| `Session::HandleRequestResourceUseLarge` | main+0x550818 | verified | read the static code reading |
+| `LinkPlay::OnResponseResourceUse` | main+0x550b08 | verified | listing |
+| `Session::HandleEntryOperationDirection` | main+0x551024 | verified | read the static code reading |
+| `Session::HandleMinigameCommand` | main+0x55177c | verified | read the static code reading |
+| `Session::HandleRequestHomeNaviPartyNpc` | main+0x551ffc | verified | read the static code reading |
+| `LinkPlay::HandleRequestGimmickOwnership` | main+0x5529bc | verified | static skim, message row 34 |
+| `Session::HandleRequestNpcTaskRequest` | main+0x5536a0 | verified | read the static code reading |
+| `Session::HandleRequestNpcTaskResponse` | main+0x554154 | verified | read the static code reading |
+| `Session::HandleRequestNpcGathering` | main+0x5542cc | verified | read the static code reading |
+| `Session::HandleRequestPickUpPlacedPartsRequest` | main+0x5545b0 | verified | read the static code reading |
+| `Session::HandleRequestPickUpPlacedPartsResponse` | main+0x554854 | verified | read the static code reading |
+| `Session::HandleRequestCharacterOwnershipRequest` | main+0x554a60 | verified | read the static code reading |
+| `Session::HandleRequestCharacterOwnershipResponse` | main+0x556a14 | verified | read the static code reading |
+| `Session::HandleRequestKairikiPartsRequest` | main+0x55950c | verified | read the static code reading |
+| `Session::HandleRequestKairikiPartsResponse` | main+0x559b9c | verified | read the static code reading |
+| `Session::HandleRequestNpcPopExecutorAccessRequest` | main+0x55a0c0 | verified | read the static code reading |
+| `LinkPlay::HandleMsg27InteractCreature` | main+0x55a39c | verified | read |
+| `Session::HandleSyncNpcFirstContactResponse` | main+0x55a538 | verified | read the static code reading |
+| `Session::SetGameMgrSlotMask` | main+0x55a6f4 | verified | mask builder; readers not listed |
+| `Session::HandleSurveyCommand` | main+0x55aa54 | verified | read the static code reading |
+| `Session::HandleColliderInterfaceOwnershipRequest` | main+0x55b1b0 | verified | read the static code reading |
+| `Session::HandleColliderInterfaceOwnershipResponse` | main+0x55b4f4 | verified | read the static code reading |
+| `Session::HandleNotice` | main+0x55b720 | verified | read the static code reading |
+| `Session::HandleDowsing` | main+0x55bbe8 | verified | read the static code reading |
+| `Session::HandleRelicHappeningStart` | main+0x55bd60 | verified | read the static code reading |
+| `Session::HandlePopSeaLegendChara` | main+0x55be5c | verified | read the static code reading |
+| `Session::HandleReserveFuwanteCallRequest` | main+0x55c4c0 | verified | read the static code reading |
+| `Session::HandleReserveFuwanteCallResponse` | main+0x55c804 | verified | read the static code reading |
+| `Session::HandleFriendInventory` | main+0x55c940 | verified | read the static code reading; kind at msg+0x40 |
+| `Session::HandleRequestRepopHomelessNpcForSearch` | main+0x55d20c | verified | read the static code reading |
+| `Session::RegisterMessageDelegates` | main+0x55d2e0 | verified | read the listing |
+| `Session::ResendPump` | main+0x5618a0 | verified | static code reading |
+| `Session::MemberDataPump` | main+0x565720 | verified | call chain |
+| `Session::JoinSyncJoinerStep` | main+0x56f600 | verified | read the static code reading; member property reads and the request sends per phase |
+| `Session::JoinSyncWorldReceived` | main+0x56fb70 | verified | read the static code reading |
+| `Session::JoinSyncPickFirstArea` | main+0x56fd00 | likely | role inferred from the position reads against the area table at world+a*0xc040 |
+| `Session::JoinSyncFinish` | main+0x56ffe0 | verified | read the static code reading |
+| `Session::SendJoinWorldChunks` | main+0x570320 | verified | read the static code reading; goes out through 0x53f300 |
+| `Session::BuildJoinWorldSnapshot` | main+0x5708a0 | verified | read the static code reading: fixed serialiser order, zlib init/deflate/end calls, buffer size constant |
+| `Session::JoinSyncDestructor` | main+0x570bc8 | verified | read the static code reading |
+| `LinkPlay::JoinSnapshotPart1` | main+0x570bfc | verified | pseudocode read; talk table is not in this snapshot |
+| `LinkPlay::BuildJoinAreaOrder` | main+0x570e40 | verified | called from the host snapshot 0x5708a0 and joiner handler 0x541cbc |
+| `LinkPlay::JoinWriteCommonHost` | main+0x571f40 | verified | listing: no bl, constants only |
+| `LinkPlay::JoinReadCommonMirror` | main+0x572200 | verified | listing |
+| `LinkPlay::JoinStagePart` | main+0x572454 | verified | listing: constants only, no bl |
+| `LinkPlay::JoinSnapshotResidents` | main+0x573f80 | verified | pseudocode read |
+| `LinkPlay::JoinSnapshotStageRecords` | main+0x574198 | verified | pseudocode read |
+| `Session::SendJoinAreaChunks` | main+0x574580 | verified | read the static code reading |
+| `Session::BuildJoinAreaBlob` | main+0x574b40 | verified | read the static code reading; entity list comes from 0x1a7970 |
+| `LinkPlay::MirrorFillOnJoin` | main+0x575644 | verified | body is a stage test plus a tail call; caller at 0x542994 ignores x0 |
+| `Session::ReadGameEventKindB` | main+0x57e3d4 | verified | read the static code reading |
+| `LinkPlay::ReplicationReadKind0x27` | main+0x57e718 | verified | pseudocode read |
+| `LinkPlay::ReplicationReadKind0x17` | main+0x57f2dc | verified | pseudocode read |
+| `Session::SerializeGameEventKindB` | main+0x57fc10 | verified | read the static code reading |
+| `Ability::AbilityActionGate` | main+0x5a55c8 | verified | read the static code reading; mode byte *(*(GM-global)+0x28) picks own / save bytes / host record |
+| `LinkPlay::ReadMemberUuidsUnrolled` | main+0x5b7100 | verified | unrolled loads read |
+| `Save::GuestRuntimeReset` | main+0x5bb45c | verified | 0x5bb45c..0x5bb4bc |
+| `Save::GuestRuntimeSeed` | main+0x5bb4e0 | verified | 0x5bb514..0x5bb550; join copy 0x5bb54c |
+| `Save::GetSlotUuid` | main+0x5d62d4 | verified | UUID table at R+0x13d32ff + slot*0x11 |
+| `Save::GetSlotUuidB` | main+0x5d6304 | verified | listed as getter |
+| `Session::BaseMessageHandler` | main+0x65c7ec | verified | read the static code reading |
+| `Session::ChangeHostListener` | main+0x66ab7c | verified | read the static code reading; slot 0 0x66ab68 tests the hash |
+| `LinkPlay::BuildCharacterReplication` | main+0x684080 | likely | cited from earlier notes |
+| `Session::LeaveCallback` | main+0x692a80 | verified | read the static code reading |
+| `Session::BuildGameReplication` | main+0x694540 | verified | static code reading via a created function; per-kind serialiser dispatch |
+| `LinkPlay::SyncGimmickOwnershipCtor` | main+0x74fd48 | verified | listing |
+| `LinkPlay::WriteContainerSnapshot` | main+0x7662e0 | verified | named as its writer |
+| `LinkPlay::ReadAllMemberUuids` | main+0x998cc0 | verified | loop read |
+| `LinkPlay::MemberRoleCode` | main+0xe7a878 | verified | hand pass |
+| `Session::SessionMgrTick` | main+0xe7bd54 | verified | read in the listing |
+| `Session::SmEnterState` | main+0xe7c1a0 | verified | jump table decode |
+| `LinkPlay::StoreVisitedIslandA` | main+0xe7cb40 | likely | named in the call chain |
+| `LinkPlay::StoreVisitedIslandB` | main+0xe7ccb0 | likely | named in the call chain |
+| `Settings::HostFlow` | main+0xe7d508 | verified | unnamed argument[0x17] load in the listing |
+| `Session::OpenSessionWithCode` | main+0xe7d644 | verified | menu and direct call produce the same record and states in a live run |
+| `Session::RequestSearchByCode` | main+0xe7d79c | verified | state-to-call map |
+| `Session::SearchSessions` | main+0xe7d8d0 | verified | direct call in a live run |
+| `Session::RejectMember` | main+0xe7da08 | verified | listing |
+| `Session::MapEngineStatusToSmState` | main+0xe7db24 | verified | table bytes vs targets |
+| `LinkPlay::BuildIslandList` | main+0xe7dda0 | verified | called from home on host and visitor in live runs |
+| `LinkPlay::PrepareIslandList` | main+0xe7e1cc | verified | live runs |
+| `LinkPlay::LinkCodeGate` | main+0xe7e89c | verified | live runs |
+| `LinkPlay::CreateCloudSession` | main+0xe7e978 | verified | live runs; command word read 0 afterwards, not 0xd |
+| `LinkPlay::SearchSessions` | main+0xe7eb5c | verified | live runs on host and visitor |
+| `LinkPlay::JoinSession` | main+0xe7ecc0 | verified | live visitor runs |
+| `LinkPlay::HandleVisitResult` | main+0xe7ee84 | verified | live runs: needed before go-online and search, a bare acknowledge makes the search fail |
+| `LinkPlay::TakeSessionResult` | main+0xe7efc4 | verified | live runs; without it state 0xb waits its 5 s timer |
+| `Session::HasSmErrorBits` | main+0xe7fc14 | verified | short body |
+| `Session::RequestJoin` | main+0xe7ffc8 | verified | state-to-call map and gate reading |
+| `Session::GoBackHome` | main+0xe800ac | verified | branches read; returns 0 for a visitor with another member |
+| `Session::RequestEngineReset` | main+0xe80140 | verified | state write and callers |
+| `Session::PreJoinCheck` | main+0xe80a4c | verified | compares read in the listing |
+| `LinkPlay::PickIslandListEntry` | main+0xe8105c | verified | menu and direct call in live runs |
+| `LinkPlay::GoOnline` | main+0xe81148 | verified | live runs on host and visitor |
+| `Session::RequestTripCurrentStageB` | main+0xe815e0 | likely | gates read |
+| `Session::RequestTripCurrentStageA` | main+0xe81668 | likely | gates read; chains from the menu |
+| `Session::StartGameShare` | main+0xe8170c | verified | 0xe8170c..0xe81784; stores mode bit at SM+0x1a68 and u64 1 at +0x1a6c |
+| `Session::EndGameShareMenuEntry` | main+0xe81788 | verified | 0xbdd28..0xbddf0 |
+| `Session::RefreshMemberRecordsOnline` | main+0xeb1f90 | verified | caller of 0x535240 seen in the listing |
+| `Session::UiTickDriver` | main+0x103a7e0 | verified | jump table main+0x283b385; role of the second name only from another note |
+| `GameShare::CreateIndividualDisplays` | main+0x11320f4 | verified | static |
+| `Session::GameShareQueueState1` | main+0x1132ef0 | verified | called by 0xbf054 |
+| `Session::GameShareStop` | main+0x1132f04 | verified | 0x1132f04..0x1132f5c |
+| `Session::GameShareState3` | main+0x11331cc | verified | 0x11331cc..0x11333d8 |
+| `Session::GameShareState4` | main+0x1133274 | verified | 0x1133274..0x11333d8 |
+| `Session::GameShareState5` | main+0x11333dc | verified | 0x1133414..0x1133480 |
+| `Session::GameShareState7` | main+0x113349c | verified | 0x113349c..0x11335c8 |
+| `Session::GameShareState1` | main+0x11335cc | verified | 0x1133660..0x11336e0 |
+| `Session::ReadGuestNickname` | main+0x1133820 | verified | 0x1133834..0x11338e8 |
+| `Session::GameShareState8` | main+0x1133a10 | verified | 0x1133a10..0x1133b94 |
+| `LinkPlay::AdhocDeviceUp` | main+0x1ac3f54 | likely | call chain read statically |
+| `LinkPlay::LdnJobSetup` | main+0x1ac59c0 | likely | call chain read statically |
+| `LinkPlay::LdnWorker` | main+0x1ac5e20 | verified | NodeCountMax is job+0x10 at the CreateNetwork call 0x1ac60b4 |
+| `LinkPlay::LdnJobStep` | main+0x1ac694c | likely | function-pointer task chain, copy of +0x220 into the job not traced |
+| `LinkPlay::LdnConnect` | main+0x1ac9608 | verified | result mapping read in the listing |
+| `LinkPlay::RejectConnectedNodes` | main+0x1ac9d08 | verified | unrolled loop shows the backend is written for LDN 8 nodes |
+| `LinkPlay::BuildAdvertiseData` | main+0x1b54d88 | verified | size bound and block count read in the listing |
+| `Session::KtglGetMemberId` | main+0x1b6e528 | verified | getter read |
+| `Session::KtglSessionUsable` | main+0x1b92208 | verified | read the static code reading |
+| `Session::AllocMemberId` | main+0x1b93a00 | verified | memset 0xff then clears ids in use from member+0x362; inline bitset up to 0x100 ids, heap above |
+| `Session::CacheMaxMembers` | main+0x1b93d38 | verified | one store |
+| `Session::AddMember` | main+0x1b93e2c | verified | allocator and setter calls read; vf+0x178 called afterwards |
+| `Session::SetMemberId` | main+0x1b9405c | verified | stores read in the listing |
+| `Session::KtglGrantHost` | main+0x1b95300 | verified | read the static code reading |
+| `Session::KtglSessionSend` | main+0x1b95cac | verified | callee of both senders |
+| `Session::KtglEnterSessionLost` | main+0x1b99edc | verified | read the static code reading; also called from 0x1ba0300 and 0x1ba0420 |
+| `Session::KtglHostChange` | main+0x1b9c420 | verified | read the static code reading; host id at session+0xe88 |
+| `Session::KtglGhostMemberUpdate` | main+0x1b9c960 | likely | role from event names and call shape |
+| `Session::KtglGhostPacketReceive` | main+0x1ba0420 | likely | role from call shape |
+
+### Globals: Link Play: sessions and players
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `SmTickJumpTable` | main+0x283b385 | verified | jump-table decode |
+| `SmEnterJumpTable` | main+0x283b3a2 | verified | jump-table decode |
+| `SmStatusMapTable` | main+0x283b3dc | verified | jump-table decode matched against targets |
+| `NetHandlerVtable` | main+0x3255088 | verified | handler reached from this table |
+| `NetworkMgrPointerSlot` | main+0x3484d68 | verified | Existing GOT table identifies 0x3484d68 -> 0x3561a20. |
+| `IsOnlineAltPtr` | main+0x34c0320 | verified | pointer table scan |
+| `SessionMgrHolder` | main+0x3561780 | verified | every UI request loads it this way |
+| `FallbackMemberRecordPtr` | main+0x3561798 | verified | GOT 0x34840c8; guarded callers of the member-record table fall back to it |
+| `GameShareState` | main+0x3561898 | verified | GOT 0x3483e28; 14 direct external reads plus the state machine |
+| `NetworkMgr` | main+0x3561a20 | verified | 0x53ca60 adds to +0xb3374 each frame; self-disconnect at 20 s |
+| `OnlinePlayerRecordsPtr` | main+0x35659f8 | likely | layout from 111 access sites; meaning of the records is a guess (callers sit in the creature range) |
+| `ZeroUuid` | main+0x3566a38 | verified | default for the UUID getter at 0x5d62d4 when the slot is out of range |
+| `FallbackPlayerRecord` | main+0x3567c70 | verified | guarded users of the 0x35659f8 table share it |
+| `FallbackPlayerObject` | main+0x3568f50 | verified | used by the writer 0x491510 as fallback |
+
+### Fields: Link Play: sessions and players
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `GameMgr.game_share_flags` | +0x11 (1 bytes) | likely | seen in selectors and 0x282dc4 |
+| `GameMgr.slot_mask` | +0x3b9eb (1 bytes) | verified | mask update |
+| `GameShareState.current_state` | +0x18 (4 bytes) | verified | state machine 0x1132f60 copies next to current at the tick |
+| `GameShareState.next_state` | +0x1c (4 bytes) | verified | same |
+| `GameShareState.mode_or_status` | +0x28 (4 bytes) | verified | 0x112a540 check; state 6 |
+| `GameShareState.guest_nickname` | +0x90 (32 bytes) | verified | written by 0x1133820 |
+| `KtglCreateParams.max_members` | +0x220 (4 bytes) | verified | ctor and builder |
+| `KtglMember.member_id` | +0x362 (2 bytes) | verified | allocator and setter read |
+| `LinkPlaySession.state` | +0x0 (4 bytes) | verified | state machine read; probe in a live run |
+| `LinkPlaySession.code` | +0x4 (6 bytes) | likely | open-session function reads SM+4 |
+| `LinkPlaySession.create_record` | +0xc (4 bytes) | verified | state 6 call |
+| `LinkPlaySession.request_lists` | +0x30 (8256 bytes) | verified | 55 sites in 5 functions |
+| `LinkPlaySession.host_stage` | +0x60 (1 bytes) | verified | store at 0xe7d6e8 |
+| `LinkPlaySession.internet_session` | +0x63 (1 bytes) | likely | writes in 0xe7d644, 0xe7d508, 0xe7e978; StartHosting copy |
+| `LinkPlaySession.search_results` | +0x98 (232 bytes) | verified | direct search call in a live run |
+| `LinkPlaySession.search_count` | +0x1358 (4 bytes) | verified | as above |
+| `LinkPlaySession.online_flags` | +0x1a7c (4 bytes) | likely | gates of the requests |
+| `LinkPlaySession.error_bits` | +0x1a80 (4 bytes) | verified | setters and menu close handler read |
+| `LinkPlaySession.state_timer` | +0x1a84 (4 bytes) | likely | enter function |
+| `LinkPlaySession.left_slot_mask` | +0x2079 (1 bytes) | verified | u8 holds 8 slots only |
+| `LinkPlaySession.state_records` | +0x20c0 (1072 bytes) | likely | 245 sites in 21 functions |
+| `LinkPlaySession.area_records` | +0x2500 (2144 bytes) | verified | 56 sites in 9 functions |
+| `LinkPlaySession.area_bitsets_a` | +0x2d80 (128 bytes) | verified | slot 4 would be the first set of table B |
+| `LinkPlaySession.area_bitsets_b` | +0x2e00 (128 bytes) | verified | Cleared by the MemberAdd handler at 0x546190. |
+| `LinkPlaySession.session_handle` | +0xb3298 (8 bytes) | verified | read by GetMemberCount |
+| `LinkPlaySession.player_count` | +0xb3304 (4 bytes) | verified | copied from settings+0x50 by StartHosting |
+| `LinkPlaySession.own_slot` | +0xb3381 (1 bytes) | verified | read by tables guards |
+| `LinkPlaySession.engine_command` | +0xb33c4 (4 bytes) | verified | posters check it before writing |
+| `LinkPlaySession.engine_status` | +0xb33c8 (4 bytes) | verified | mapping read |
+| `LinkPlaySession.local_name_uuid` | +0xb33cd (17 bytes) | verified | read by the join check |
+| `LocalPlayersHolder.local_players_minus_one` | +0x232 (1 bytes) | verified | about 50 per-slot loops use 1 + this byte |
+| `MultiplayerMenu.state` | +0xa4 (4 bytes) | verified | jump table |
+| `MultiplayerMenu.entries` | +0xd0 (20 bytes) | verified | stride read |
+| `MultiplayerMenu.method` | +0xf4 (1 bytes) | verified | read in the step |
+| `NetManager.request_lists` | +0x30 (8244 bytes) | verified | used by 0x547980 and 0x53fb80 |
+| `NetManager.slot_left_mask` | +0x2079 (1 bytes) | verified | table scan |
+| `NetManager.slot_state_records` | +0x20c0 (268 bytes) | likely | stride verified; base only likely |
+| `NetManager.slot_area_records` | +0x2500 (536 bytes) | verified | site scan of the area users |
+| `NetManager.area_set_a` | +0x2d80 (32 bytes) | verified | getter read |
+| `NetManager.area_set_b` | +0x2e00 (32 bytes) | verified | accessor read |
+| `NetManager.max_players` | +0xb3304 (4 bytes) | verified | copy in 0x531f1c |
+| `NetManager.host_member_index` | +0xb3380 (1 bytes) | verified | session notes; unlock check reads it |
+| `NetManager.own_slot` | +0xb3381 (1 bytes) | verified | getter 0x25a480 returns it |
+| `NetManager.online_status` | +0xb33c8 (1 bytes) | likely | reader census |
+| `NetManager.own_name_uuid` | +0xb33cd (1 bytes) | verified | read by the join check |
+| `OnlineMgr.startup_fsm_state` | +0xb334c (4 bytes) | verified | live handover runs |
+| `OnlineMgr.handover_fsm` | +0xb3350 (4 bytes) | verified | written and watched in live two-instance runs |
+| `OnlineMgr.engine_command` | +0xb33c4 (4 bytes) | verified | read once per frame in live runs while calling the SM functions |
+| `OnlineMgr.visit_request_state` | +0xb3ae4 (4 bytes) | verified | watched in live visitor runs |
+| `Player.net_slot` | +0x5a38 (1 bytes) | verified | getter body; creation passes the net index |
+| `Save.member_uuids` | +0x13d32ff (17 bytes) | verified | getters 0x5d62d4/0x5d6304/0x572454; unrolled readers; census |
+| `Save.member_records` | +0x14c2a48 (184 bytes) | verified | ~45 users, most guarded with slot & 0xfc; size = one record |
+| `Save.talk_records_host_copy` | +0x15567a8 (58800 bytes) | verified | select sites |
+| `Save.member_character_id` | +0x1718432 (8 bytes) | guess | scan of accesses; meaning guess |
+| `Save.guest_name_record` | +0x1718b04 (32 bytes) | likely | 0x5bb45c resets it |
+
+### Hook sites: Link Play: sessions and players
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0xbb0c4 | 0x9441df90 | `Travel::TripRequestRecordStep` +0x170 | verified | trip tick calls the GameShare stop 0x1132f04 when kind 0xf is processed and the session is playing (0xbb0a4..0xbb0c4) |
+| main+0xbb770 | 0x17ffd5fc |  | verified | tail call into the permission-mask builder 0xb0f60 (branch at the start of the per-bit getter block) |
+| main+0xbd548 | 0xb9400008 |  | likely | cleanup without a trip used for a host whose session ended (branch of the drop detector) (branch of the drop detector) |
+| main+0x20d240 | 0xd503237f |  | verified | block replication apply queue: on apply failure or u32 count at W+0x920da30 == 0x2710 (10000, capacity of the 4-byte entry array at W+0x920da34; next field at W+0x9217674) raises reason 4 and returns (ret 0x20d6c0); host queue target of 0x3f4344 (static code reading; array size by arithmetic) |
+| main+0x20ea80 | 0xd503237f |  | verified | applies a received block replication through the entity manager; reaches the world SetBlock 0x137e20 via 0x20eda0 (call chain 0x548c08 -> 0x20ea80 -> 0x20eda0 -> 0x137e20 in the static code reading) |
+| main+0x20eda0 | 0xd503237f |  | verified | per-cell block replication worker; no role-gate call; calls 0x137e20 with desc+0xe 0xb/9/0x1b, 0x12e560, 0x137620, 0x17f398 (static read; entry 0x20ea80 needs online + visitor) |
+| main+0x214910 | 0x79400008 |  | verified | (block map + 0x9218378) q[0] == q[1]: requests sent == answers taken; used by 0x313418 for a visitor (read in the static code reading) |
+| main+0x214924 | 0x12001c28 |  | guess | Helper called with the member slot by the MemberAdd handler at 0x546190; full purpose remains unknown. (call from 0x546190) |
+| main+0x214974 | 0xd503237f |  | verified | (queue, record) generic request send: only visitors, type <= 0x22, local player; strict records refused silently while q[0] != q[1] or q[4] < 0x23; copies 0x3b0 bytes (callers ignore the result; a 0x3c0-byte copy is enough to resend) |
+| main+0x215900 | 0xd503237f |  | verified | copies the bag into the record (words rec+0, counts rec+0x2cf) for kinds outside mask 0x22008c00 (10, 11, 15, 25, 29); kind at rec+0x3b8 (static code reading code read) |
+| main+0x216860 | 0x93401c28 |  | verified | host request handler switch (cases 0x216924..0x22566c); handlers use the member bag mirror through 0x5bc840: 0x2177e8 0x217e84 0x218174 0x21847c 0x218758 0x218df0 0x2197a0 0x21cb64 0x21d620 0x21d79c 0x21dc00 0x21e6f4 0x21eb58 0x21f38c 0x21f748 0x220908 0x220c00 0x220e58 0x2211a0 0x221d00 0x222a20 0x222d20 0x223760 0x2241a0 0x224fe8 0x226180 (enclosing-function search) |
+| main+0x21961c | 0x3949d448 |  | verified | host-side apply of a received talk-end record (entries 0x50 bytes); an entry applies only when 0x2cb7ec(actor, sender, 0) passes (0x21b96c) unless entry flag bit 25; static code reading copy of 0x2197a0 area (static code reading ) |
+| main+0x21a2a0 | 0x297fbd4c | main+0x2197a0 +0xb00 | verified | hash map (0x235680, sp+592) built from the record item list (130 slots, rec+296 / +813) and the added items (0x82 entries) (read) |
+| main+0x21a2f4 | 0x910943f4 | main+0x2197a0 +0xb54 | verified | type 0xb: x24 = 0x5bc840(sender) = the host mirror of the member bag (read) |
+| main+0x21acd4 | 0xf9402b28 |  | likely | kind 0xb host handler: x19 &= (map count == 0): the record items and the host mirror of the member bag must balance exactly; then the rec+0xc4 kind checks (0x99486c, 0x809380, 0x64b260) at 0x21acf8 (read) |
+| main+0x21b970 | 0x3607fac0 | main+0x2197a0 +0x21d0 | verified | tbz w0,#0 after bl 0x2cb7ec at 0x21b96c: w0 clear skips the whole entry; x0 = sp+0x240 (&u16 actor id), x1 = x29-0x24 (&u8 sender index), w2 = 0 (word 0x3607fac0) |
+| main+0x21b97c | 0x36d000e8 | main+0x2197a0 +0x21dc | verified | tbz w8,table 26 where applied entries join (passed test, or flag bit 25 with no test); w8 = the entry flags (word 0x36d000e8) |
+| main+0x21c19c | 0xb941b7e8 | main+0x2197a0 +0x29fc | verified | per entry: answer 0 -> 0x21c6d8 -> 0x21c990 skips the entry delta, the friend gift (0x21c46c) and the post-talk action (0x21c8bc..0x21c8f4 -> 0x4b0b50(n): reward list, action 4 = 0x4b6258); drop spawns (0x21b160 path) are skipped too (read) |
+| main+0x221d00 | 0xd503237f |  | verified | host check of request kind 0x1a (container store / building-kit deposit): balances the request's bag against the member's mirror; refusal replies with the mirror and text id 0xf2 (read in full: gates, then a counted-map balance, success copies the request bag into the mirror) |
+| main+0x226280 | 0xd503237f |  | verified | member-side reply switch on request kind (rec+0x3b8, u16 table main+0x2806fb0); on a host refusal overwrites the whole selected bag from the reply in six kinds (switch and per-kind rollback reads) |
+| main+0x226684 | 0xb4001220 | main+0x226280 +0x404 | verified | kind 0x1e reply (inline): null check before the bag rollback (after 0xa9571c) (inline branch read) |
+| main+0x2267fc | 0xb4000660 | main+0x226280 +0x57c | verified | kind 0x1d reply (inline): null check before the bag rollback (inline branch read) |
+| main+0x226868 | 0xb4000300 | main+0x226280 +0x5e8 | verified | kind 0x1f reply (inline): null check before the bag rollback (after 0xa88eac) (inline branch read) |
+| main+0x2287a0 | 0xd503237f |  | verified | kind 0xb reply: sub-switch on rec+0xc4 (0..5), refusal -> bag rollback, then 0x46aa6c(success) (read) |
+| main+0x2288ac | 0x37000313 | main+0x2287a0 +0x10c | verified | kind 0xb member reply: bit 0 of the host's answer decides success (-> 0x22890c) or refusal (tbnz on the answer) |
+| main+0x2288c4 | 0xb40002a0 | main+0x2287a0 +0x124 | verified | kind 0xb reply: null check after the selected-bag fetch; null path skips the bag rollback and 0x46aa6c (refusal branch read) |
+| main+0x228f00 | 0x36000062 |  | verified | kind 0xf reply (PC storage): success returns 1; refusal reads 130 x (u32,u8) from the rec+0x3b0 blob into the selected bag (read) |
+| main+0x228f38 | 0xb4000620 | main+0x228f00 +0x38 | verified | kind 0xf reply: null check after the selected-bag fetch on the refusal branch (bag rollback follows) (refusal branch read) |
+| main+0x22a200 | 0xd503237f |  | verified | kind 0x1a reply: rec+0x276 bits 1..2 -> object 0x753200 at rec+0x258 coords; kind 0x1e5 -> 0x8446ac; refusal -> bag rollback (read) |
+| main+0x22a280 | 0x37000374 | main+0x22a200 +0x80 | verified | kind 0x1a member reply: bit 0 of the host's answer decides success (-> 0x22a2ec) or the refusal path (tbnz on the answer in the disassembly) |
+| main+0x22a298 | 0xb40002c0 | main+0x22a200 +0x98 | verified | kind 0x1a reply: null check before the bag rollback; only a refusal reaches it (0x22a280 tests the answer bit first) |
+| main+0x22f520 | 0xd503237f |  | verified | allocates NM (0xb3b10 bytes) and constructs it with 0x53a310 (size built as 0x3b10 + (0xb<<16) at 0x22f6cc/0x22f6e0) |
+| main+0x22fe44 | 0xd503237f |  | verified | NM teardown; clears the 0x3561a20 pointer at 0x230480 (store read) |
+| main+0x23cc00 | 0x39400068 |  | likely | block replication builder; change list at object+0x9069ae0; host/member checks 0x533da0 / 0x533f20 (static code reading via a created function) |
+| main+0x24347c | 0xd503237f |  | verified | under NM+0xb3340's mutex: 0x53e400(NM) and 0x1b92208 of the NM's KTGL session (static code reading) |
+| main+0x2437d4 | 0xb0019208 |  | verified | engine session status read by SM state 2: 2 hosting, 5 joined, 0 failed (mapping via 0xe7db24) |
+| main+0x2437f0 | 0xb0019208 |  | verified | writes -1 over the engine command word and result, freeing the engine; end of HandleVisitResult (live runs) |
+| main+0x2476f8 | 0xd503237f |  | verified | posts engine command 7 (open own island: user id step then island open) when an own-island list entry is picked (live runs) |
+| main+0x247800 | 0xd503237f |  | verified | posts engine command 9 for GoOnline; refuses while the command word is busy, claims the engine whenever it is idle (live runs) |
+| main+0x257e44 | 0xd503237f |  | verified | second online test used by the block / parts senders (gate scan) |
+| main+0x25a480 | 0xd0019148 |  | verified | returns own member index (NM+0xb3381; on the host the host's index) (layout notes) |
+| main+0x25af7c | 0xd0019148 |  | verified | reads *(*(NM)+0xb3348): 0 or block-desc bit 12 makes a visitor send ChangeBlock to the host instead of applying locally (read inside the block-change path on a visitor) |
+| main+0x25dab8 | 0xd503237f |  | verified | (&actor id, kind) online, actor by id, vt+1144 owned -> queues a dirty mark (kind < 46) through 0x5345a0; kind 0x21 carries the travel vote (static code reading code read) |
+| main+0x271360 | 0xd503237f |  | likely | (actor, &stream, &flags) common character record part: transform, mode; calls 0x2720bc, 0x272680, 0x276950; no gate at entry (static code reading read) |
+| main+0x27eae0 | 0xd0019028 |  | verified | host member index (= NM+0xb3380) (described as that field in the ability-unlock notes) |
+| main+0x27f958 | 0xd503237f |  | verified | character vt+0x478: is this actor driven on this process. Offline -> 1; GM+0x11 bit0 -> 1; owner (vt+0x468) 0xff -> IsHost 0xa40bc; else owner == NM+0xb3381 (static code reading re-read; one function; whether the resident vtable slot +0x478 is the same function is open) |
+| main+0x282dc4 | 0xd503237f |  | verified | (actor handle, bits) posts a dirty mark to main+0x3561a20; returns at once unless online, not GameShare, actor found, host, and kind <= 0x27 (listing 0x282dc4..0x282f08) |
+| main+0x289700 | 0xd503237f |  | verified | (PM, msg) creates and updates remote players / owned characters; returns 0 unless online (0x207b0) and GM+0x11 bit0 clear; no visitor test; msg u8 count +0x1b0, payload object +0x28 (static code reading read: unknown id (0x1000\|n) -> 0x289b40 in first free PM+0x38/+0x40/+0x48; applies when !IsMine and newer) |
+| main+0x289d34 | 0xd503237f |  | verified | (player, &stream, &flags) applies the player part of a record; returns at once when IsMine (static code reading read; touches +0x37a8 block, +0x3e49, +0x53c0, held/tool bytes +0x5154/+0x5200/+0x520a, +0x5250 floats, R+0x1718432+slot*2) |
+| main+0x28a594 | 0x97f6b44c | main+0x28a560 +0x34 | verified | call of the resident create/update chain inside CharacterHostReplication receive (static code reading) |
+| main+0x28a908 | 0x3607e8c0 | main+0x28a560 +0x3a8 | verified | the single call of 0x28aae0 (resident create) inside the host-replication receive (static code reading) |
+| main+0x28aae0 | 0xd503237f |  | verified | creates a resident from CharacterHostReplication (position 16 B, second vec -> 0x28d940); tests visitor first (0x28ab28); one caller 0x28a908 (static code reading gate scan) |
+| main+0x293c00 | 0xd503237f |  | verified | (PM, slot): deletes the character whose net slot equals slot (via 0x28b760); called by the MemberDelete handler (loop over PM+0x30..+0x48) |
+| main+0x293db8 | 0xd503237f |  | likely | (PM, leave) teardown deleting every player in PM+0x30..+0x48; used by the online teardown 0xbcbb0 (caller listing) |
+| main+0x2a18e4 | 0xb0019628 |  | verified | (uuid*) 0xff for the null id, NM+0xb3381 for our own (Save+0x13d3a89), 0 for the record user id at Save+0x14c2a59, else later records (static code reading) |
+| main+0x2ab898 | 0xd503237f |  | likely | consumes the 0x10 dirty mark of the talk component (calls 0x2ac320) (call walk beyond the select functions) |
+| main+0x2ac320 | 0xd503237f |  | verified | talk component replication sender: sends talk walk timer (+0x8, as s16) when dirty byte+1 bit 6 and +0x10 when dirty byte+2 bit 0; picks Cloud/copy/own record base (pseudocode read whole) |
+| main+0x2ad820 | 0xd503237f |  | verified | reader of the talk component replication; on stage 0x11 re-marks the actor dirty (0x282dc4 with 0x10) after its store (listing 0x2addb0..0x2adf70) |
+| main+0x2cb584 | 0xd503237f |  | verified | drops the message when NM+0xb3348 is set and +0xb3349 clear; 0x30c69c sets +0xb3349 first (forced send) (listings) |
+| main+0x2cb7ec | 0xd503237f |  | verified | (actor, sender idx, 0) owner write: off the host writes unconditionally; on the host passes only when owner == sender; handler of SyncCharacterOwnership 0x54c954 (static code reading f_71002cb7ec read) |
+| main+0x2df830 | 0xd503237f |  | verified | chara serializer streaming +0x5216/+0x5217, +0x5218 and +0x19 byte under group bit 1; the travel vote rides it (static code reading code read) |
+| main+0x303058 | 0xd503237f |  | verified | copies every NM slot record (state, area, bitsets) whole; unrolled over slots (shape from the site census) |
+| main+0x3dcb00 | 0xb900011a | `Creature::WriteOnlinePlayerRecords` +0x700 | verified | store of the [0x35659f8] online per-player record pointer (store seen; record size not traced) |
+| main+0x53dec8 | 0x528025a8 | `LinkPlay::BuildCreateParams` +0x488 | verified | writes the session version 301 into the Default block at +0xbc (immediate 0x12d store) |
+| main+0x53df04 | 0x7100111f | `LinkPlay::BuildCreateParams` +0x4c4 | verified | compare of the participant count with 4: the upper clamp (the host cap of 4) (compare-with-4 then select; part of the clamp 2..4) |
+| main+0x53df0c | 0x52800089 | `LinkPlay::BuildCreateParams` +0x4cc | verified | loads the constant 4 for the upper clamp of the session size (pairs with the compare at 0x53df04) |
+| main+0x546190 | 0xd503237f |  | verified | MemberAdd handler; calls 0x535a04 and 0x214924 with the member slot. (MemberAdd delegate at 0x325c300 dispatches through 0x66aa84.) |
+| main+0x548734 | 0x97f503f3 | `LinkPlay::EntityReplicationHandler` +0x28 | likely | slot-21 receive of CharacterOwnerReplication jumps here into 0x289700 (slot 21 0x54870c -> 0x548734) (HANDLERS-RE as cited) |
+| main+0x5728b4 | 0xf9400660 | `Session::JoinSyncBagPiece` +0xf4 | verified | writer: loads the stream before writing the one-byte 'stored bag found' flag (byte at sp+0x1c); flag 0 -> only 1 byte sent (flag byte is 0 at entry, 1 when the lookup found an entry; the stream vtable +0x18 writes it) |
+| main+0x5728d4 | 0x394073a8 | `Session::JoinSyncBagPiece` +0x114 | verified | re-reads the found flag from the stack; zero returns 1 so no bag entries follow (branch read in the disassembly) |
+| main+0x572988 | 0x34000ae8 | `Session::JoinSyncBagPiece` +0x1c8 | verified | reader: branch on the flag byte just read (w8); zero skips applying a stored bag (cbz on the flag in the reader path) |
+| main+0xe7c00c | 0xb0013728 |  | verified | session-manager states 0x19/0x1a: save, then wait, then start GameShare (0xe7c00c..0xe7c0d8) |
+| main+0xe7c0c0 | 0x97c90be5 | main+0xe7c00c +0xb4 | verified | session-manager state 0x1a calls GameShareStart 0xbf054 once the save task and GM+0x3bb5e0 conditions pass (state table 0x283b3a2) |
+| main+0xe7ce08 | 0xd503237f |  | verified | SM state 3 handler: hosting is up; runs the mask builder and sets GM+0x90 = 3 (classified mid-function by the address tool) (state table) |
+| main+0xe7fbdc | 0xd0013708 |  | verified | SetSmErrorBit(n): SM+0x1a80 \|= 1 << n (n < 32) (short body inside a larger function range) |
+| main+0x11336b8 | 0x9419d3ee | `Session::GameShareState1` +0xec | verified | guest window desc on the stack: u8 buffers, u32 format, u32 width, u32 height (literal 1920x1080), +0x10 native handle (static and live) |
+| main+0x1ac60b4 | 0x943209f3 | `LinkPlay::LdnWorker` +0x294 | verified | CreateNetwork call: config {IntentId, channel 0, NodeCountMax = (u8) job+0x10, version} (argument setup before the call; security/user configs come from fixed tables) |
+
+
+### Functions: Online layer and replication
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Online::JoinWithCode` | main+0x536cd4 | verified | seen in a live visitor run |
+| `Online::IsNetOnline` | main+0x537844 | likely | named as the getter of that field |
+| `Online::RaiseNoUserIdErrorB` | main+0x5386a0 | verified | result constant built here |
+| `Online::GetCachedUserId` | main+0x538818 | verified | caller count from cross references |
+| `Online::GetCachedUserIdAlt` | main+0x538840 | verified | reads the same slot |
+| `Online::GetOwnOnlineUserId` | main+0x541298 | verified | calls the id parser 0x1633460; used by the completion callback |
+| `Online::RefreshCachedUserId` | main+0x5454ec | verified | read in code |
+| `Resident::HandleChallengeProgress` | main+0x54fbc0 | verified | read in the code |
+| `Resident::ChallengeSendToHost` | main+0x633150 | verified | build and send call read; message name by handler pairing |
+| `Online::GetRejectSameUserIdName` | main+0x66a838 | verified | string getter registered with the error type table |
+| `Online::GetRejectSameUserIdCode` | main+0x66a844 | verified | returns the immediate; no constant of the full code is built elsewhere |
+| `Online::KtglResultName` | main+0x66a970 | verified | read in code |
+| `Online::KtglResultCode` | main+0x66a97c | verified | read in code |
+| `Online::OnSessionClosed` | main+0x66aa40 | verified | delegate 0x325c2e0 |
+| `Online::MemberDeleteDispatch` | main+0x66aa9c | verified | delegate 0x325c320 |
+| `Online::UserIdFetchDone` | main+0x6925bc | verified | read in code |
+| `Online::OnlineErrorDelegateHandler` | main+0x69309c | verified | vtable row and call |
+| `Online::QueueOnlineErrorReport` | main+0x1138c04 | verified | called after the error message is formatted |
+| `Online::MapValueSetTimestamp` | main+0x130b75c | verified | used by the MetaData writers |
+| `Online::MapValueSetBool` | main+0x130bd40 | verified | used by the MetaData writers |
+| `Online::ParseUserResourceName` | main+0x133e1c0 | verified | collection words compared exactly |
+| `Online::ParseUserResourceNameChecked` | main+0x133e4b0 | verified | wrapper |
+| `Online::BuildUserResourceName` | main+0x133e7e0 | verified | read in code |
+| `Online::RegisterErrorDetailType` | main+0x13424c0 | verified | read in code |
+| `Online::ParseErrorDetail` | main+0x13432a0 | verified | read in code |
+| `Online::ChannelCreateCallInternal` | main+0x1415f60 | verified | call chain |
+| `Online::ChannelCreateCall` | main+0x1416330 | verified | every stub reaches it through channel vtable +0x18 |
+| `Online::CallHookPerformOpsThunk` | main+0x141634c | verified | vtable read |
+| `Online::ChannelGetState` | main+0x1416394 | verified | vtable read |
+| `Online::ChannelWaitForStateChange` | main+0x141641c | verified | vtable read |
+| `Online::GrpcCoreStartBatch` | main+0x141c7a0 | verified | read in code |
+| `Online::GrpcCoreStartBatchZeroOps` | main+0x141c9f0 | verified | read in code |
+| `Online::CoreCodegenStartBatch` | main+0x1624f54 | verified | 93 call sites |
+| `Online::ClientContextInit` | main+0x162524c | verified | read in code |
+| `Online::ClientContextAddMetadata` | main+0x16257cc | verified | read in code |
+| `Online::ResultToNnResult` | main+0x1631d40 | verified | read in code |
+| `Online::LogOnlineResult` | main+0x1632760 | verified | read in code |
+| `Online::ParseUserId` | main+0x1633460 | verified | read in code; a malformed id kept the invalid cached value |
+| `Online::FormatUserId` | main+0x1634d90 | verified | read in code |
+| `Online::GetClientUserIdString` | main+0x1641a3c | verified | used by create step 1 |
+| `Online::GrpcFillOps` | main+0x167a12c | verified | op layout read here |
+| `Online::GrpcClientStatusOp` | main+0x167c480 | verified | read in code |
+| `Online::MapValueSetInt` | main+0x169da44 | verified | used by the MetaData writers |
+| `Online::MapValueSetString` | main+0x169da48 | verified | used by the MetaData writers |
+| `Online::AttachBytesToDocument` | main+0x169da4c | verified | read in code |
+| `Online::CommitDocumentsCall` | main+0x169db70 | likely | identity inferred from call chain and live traffic |
+| `Online::GetDocumentCallBlocking` | main+0x169dff0 | verified | read in code |
+| `Online::DocumentCommitPath` | main+0x169e5b0 | verified | call chain |
+| `Online::CreateDocumentShortAliasCall` | main+0x169e7c8 | verified | read in code and seen in a live run |
+| `Online::GetDocumentCallImpl` | main+0x16a0af8 | verified | call chain |
+| `Online::CreateDocumentShortAliasImpl` | main+0x16a59c4 | verified | call chain |
+| `Online::MakeDocumentReference` | main+0x16af700 | verified | read in code |
+| `Online::OpenWriteBatch` | main+0x16af874 | verified | read in code |
+| `Online::GetDocumentShortAliasCall` | main+0x16af880 | verified | called by create step 1 in visit mode |
+| `Online::DocumentAttachmentOpNoData` | main+0x16b5048 | likely | call site only |
+| `Online::AttachmentUploader` | main+0x16b6488 | verified | string tag and call chain; live run showed one plain PUT of the whole body |
+| `Online::HttpUploadStepA` | main+0x16c21f0 | verified | header strings referenced |
+| `Online::HttpUploadStepB` | main+0x16c2700 | verified | header strings referenced |
+| `Online::HttpUploadStepC` | main+0x16c2c20 | verified | header strings referenced |
+| `Online::HttpUploadStepD` | main+0x16cc630 | verified | header strings referenced |
+| `Online::ParseDocumentShortAliasName` | main+0x16ce560 | verified | seen in a live run (abort without the scopes segment) |
+| `Online::BuildTenantCurrentPrefix` | main+0x16ceba0 | verified | read in code |
+| `Online::BuildDocumentShortAliasName` | main+0x16ced60 | likely | read in code; an earlier reading omitted the scopes segment |
+| `Online::OnlineLoginStep` | main+0x1ac34c0 | likely | table position; role likely |
+| `Online::StartLdnWorker` | main+0x1ac42a0 | verified | thread creation read |
+| `Online::AdHocDeviceUpTask` | main+0x1ac4660 | verified | call chain read |
+| `Online::LdnWorkerThread` | main+0x1ac59a0 | verified | thread started in fn 0x1ac42a0 at 0x1ac45e0; call chain read |
+| `Online::BuildLdnJob` | main+0x1ac6f60 | verified | callers walked back |
+| `Online::LdnScan` | main+0x1ac9370 | verified | call arguments read |
+| `Online::RecursiveNetHelper` | main+0x1adbd20 | verified | call graph |
+| `Online::KtglErrorCodeString` | main+0x1af9ec4 | verified | read in code |
+| `Online::FormatKtglErrorMessage` | main+0x1afa060 | verified | read in code |
+| `Online::KtglOnlineDocumentLayer` | main+0x1b234a8 | verified | strings and call |
+| `Online::KtglTransactionRetry` | main+0x1b2dcc0 | verified | read in code |
+| `Online::LdnClearAdvertiseData` | main+0x1b54c10 | verified | call read |
+| `Online::LdnGetNetworkInfo` | main+0x1b553dc | verified | calls and store read |
+| `Online::OnlineJoinReply` | main+0x1b68440 | verified | only online producer of that error besides the LDN wrapper |
+| `Online::KtglP2pUpdate` | main+0x1b9a0c0 | verified | static code reading; no constant near 5.7 s found |
+| `Online::OnlineShowError` | main+0x1bba6f4 | likely | contains 0x1bba7a0 |
+| `Online::ReportKtglError` | main+0x1bba7a0 | likely | called from error sites |
+| `Online::KtglOnlineUpdate` | main+0x1bbfa28 | likely | static code reading |
+| `Online::ShowOnlineErrorNumber` | main+0x1bce544 | verified | formula read in the listing and checked with two codes |
+| `Online::CreateGameSessionTask` | main+0x1bf3f80 | verified | read in code; empty ticket name aborted in a live run |
+| `Online::BuildTrackTicketRequest` | main+0x1bf9dc0 | verified | read in code |
+| `Online::ParseCreationTicketNameChecked` | main+0x1c2a390 | verified | read in code |
+| `Online::ParseCreationTicketName` | main+0x1c2a3e0 | verified | empty-name abort seen in a live run |
+| `Online::ParseMatchUserSessionName` | main+0x1c2a800 | verified | read in code |
+| `Online::ParseMatchUserSessionNameChecked` | main+0x1c2ac20 | verified | wrapper |
+| `Online::ParseMatchmakingTicketNameChecked` | main+0x1c2ae70 | verified | wrapper |
+| `Online::ParseMatchmakingTicketName` | main+0x1c2aec0 | verified | read in code |
+| `Online::ParseGameSessionName` | main+0x1c2b2e0 | verified | read in code |
+| `Online::ParseGameSessionNameChecked` | main+0x1c2b5d0 | verified | wrapper |
+| `Online::BuildSearchConfigName` | main+0x1c2b780 | likely | read in code |
+| `Online::BuildMatchmakingConfigName` | main+0x1c2b940 | likely | read in code |
+| `Online::BuildCreationTicketName` | main+0x1c2bb00 | verified | read in code |
+| `Online::BuildGameSessionName` | main+0x1c2be80 | verified | read in code |
+| `Online::ConvertUserDefinition` | main+0x1c2c040 | verified | read in code |
+| `Online::MatchmakingStubInit` | main+0x1c3efdc | verified | read in code |
+| `Online::ConvertMatchedUserSession` | main+0x1c9f1d8 | verified | read in code |
+| `Online::ConvertSucceededTicket` | main+0x1c9f340 | verified | read in code |
+| `Online::ConvertGameSession` | main+0x1ca00c0 | verified | read in code |
+| `Online::ConvertMatchUserSession` | main+0x1ca052c | verified | read in code |
+| `Online::SessionConnectWait` | main+0x1ca2ec8 | likely | read in code and fits live runs; exact condition not bisected |
+| `Online::SessionConnectTask` | main+0x1ca2fa4 | verified | error strings referenced |
+| `Online::SessionConnect` | main+0x1ca2fc4 | likely | read in code; live runs delivered it from the store first |
+| `Online::SessionTokenRequestSite` | main+0x1ca792c | verified | one request site per RPC |
+| `Online::RpcCallHelper` | main+0x1ca8118 | verified | one request site per RPC, same pattern |
+| `Online::SessionRefreshRequestSite` | main+0x1cac64c | likely | one request site per RPC |
+| `Online::SessionRefreshResponseSite` | main+0x1cac940 | likely | constructs the response |
+| `Online::ParseSessionRelativeName` | main+0x1cd12a0 | likely | read in code; one note called it a builder |
+| `Online::ParseSessionDocName` | main+0x1cd15e0 | verified | read in code |
+| `Online::BuildSessionName` | main+0x1cd1830 | verified | read in code |
+| `Online::BuildSessionDocName` | main+0x1cd19b0 | verified | read in code |
+| `Online::BuildSessionTargetName` | main+0x1cd1b30 | verified | read in code |
+| `Online::BuildSessionDefermentName` | main+0x1cd1cf0 | verified | read in code |
+| `Online::SessionStubInit` | main+0x1cd1ef8 | verified | read in code |
+| `Online::SessionStubPrepareAsync` | main+0x1cd3364 | verified | read in code (traced for GetDocument) |
+| `Online::KeepSessionRawSlot34` | main+0x1cd6098 | likely | vtable slot read |
+| `Online::KeepSessionStreamCallback` | main+0x1cd60f4 | likely | call chain |
+| `Online::KeepSessionRawSlot35` | main+0x1cd61b4 | likely | vtable slot read |
+| `Online::KeepSessionRawSlot36` | main+0x1cd624c | likely | vtable slot read |
+| `Online::ClientAsyncCallInit` | main+0x1ce12dc | verified | called from PrepareAsync |
+| `Online::KeepSessionStreamTarget` | main+0x1cfdeb0 | likely | call chain |
+| `Online::BeginTransactionRequestSite` | main+0x1d07f54 | verified | one request site per RPC |
+| `Online::BeginTransactionResponseSite` | main+0x1d082a0 | verified | constructs the response class |
+| `Online::RollbackTransactionRequestSite` | main+0x1d0bf80 | verified | one request site per RPC |
+| `Online::RollbackTransactionResponseSite` | main+0x1d0c280 | verified | constructs the response |
+| `Online::CommitTransactionRequestSite` | main+0x1d0f6e0 | verified | one request site per RPC |
+| `Online::CommitTransactionResponseSite` | main+0x1d0f9e0 | verified | constructs the response class |
+| `Online::KeepSessionRequestSiteA` | main+0x1d18494 | likely | one of two request sites |
+| `Online::KeepSessionRequestSiteB` | main+0x1d210ac | likely | one of two request sites |
+| `Online::KeepSessionResponseSiteB` | main+0x1d22868 | likely | constructs the stream response class |
+| `Online::RegisterSessionTarget` | main+0x1d270f0 | verified | read in code |
+| `Online::GetDocumentRequestSite` | main+0x1d27e94 | verified | traced end to end |
+| `Online::BuildRpcOperation` | main+0x1d281c0 | verified | traced for GetDocument; same template for other unary RPCs |
+| `Online::StoreRpcFinalResult` | main+0x1d29a6c | verified | read in code |
+| `Online::RpcTaskBuilderA` | main+0x1d2ac30 | verified | read in code |
+| `Online::RpcTaskBuilderB` | main+0x1d2ad94 | verified | read in code |
+| `Online::RpcFiberCoordinator` | main+0x1d2b0bc | verified | read in code |
+| `Online::RpcCoordinatorThunk` | main+0x1d2b700 | verified | vtable slot read |
+| `Online::RpcRetryLoop` | main+0x1d2b8c0 | verified | read in code (traced for GetDocument) |
+| `Online::MoveRpcResultToStatus` | main+0x1d2bc88 | verified | read in code |
+| `Online::RpcRetryDecision` | main+0x1d2be20 | verified | read in code |
+| `Online::ListDocumentsRequestSite` | main+0x1d2d248 | verified | one request site per RPC |
+| `Online::ListDocumentsResponseSite` | main+0x1d2d5c0 | verified | constructs the response |
+| `Online::WriteDocumentsRequestSite` | main+0x1d33fbc | verified | one request site per RPC |
+| `Online::WriteDocumentsResponseSite` | main+0x1d342a0 | verified | constructs the response |
+| `Online::WriteParticipantDocument` | main+0x1d41dc0 | verified | read in code; live run showed the write and its transforms |
+| `Online::P2pStartupTask` | main+0x1d45f40 | verified | read in code; a lone host passes it with no peer |
+| `Online::ReadParticipantTransformResult` | main+0x1d4a4f8 | verified | read in code |
+| `Online::WriteParticipantHelper` | main+0x1d4b540 | verified | call chain |
+| `Online::BuildParticipantDocName` | main+0x1d4b5ec | verified | read in code |
+| `Online::ReadMailboxDocument` | main+0x1d4b7dc | verified | read in code |
+| `Online::BuildMailboxDocName` | main+0x1d4baf0 | verified | read in code |
+| `Online::ReadSessionDataDocument` | main+0x1d4bfec | verified | read in code |
+| `Online::SessionCollectionWordUs` | main+0x1d4c160 | verified | read in code |
+| `Online::BuildOwnUserSessionDocName` | main+0x1d4c16c | verified | read in code |
+| `Online::ReadUserSessionDocument` | main+0x1d4c2bc | verified | read in code |
+
+### Globals: Online layer and replication
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `StatusToNnResultTable` | main+0x28b50f4 | verified | read in code; NOT_FOUND maps to 2321-1536 |
+| `StatusDetailsTrailerKey` | main+0x28b722f | verified | string referenced by the client status op |
+| `SessionClosedDelegate` | main+0x325c2e0 | verified | vtable rows and event hash |
+| `MemberAddDelegate` | main+0x325c300 | verified | vtable rows and event hash |
+| `MemberDeleteDelegate` | main+0x325c320 | verified | vtable rows and event hash |
+| `ChangeHostDelegate` | main+0x325c340 | verified | vtable rows and event hash |
+| `OnlineErrorDelegate` | main+0x325d8a8 | verified | vtable row |
+| `ErrorDetailVtable` | main+0x3351020 | verified | read in code |
+| `GrpcChannelVtable` | main+0x3353ac8 | verified | read in code |
+| `GrpcChannelCallHookVtable` | main+0x3353b28 | verified | read in code |
+| `GrpcCoreCodegenVtable` | main+0x3385900 | verified | callee and argument shapes |
+| `SessionStubVtable` | main+0x33d81b8 | verified | read in code |
+| `SessionStubAsyncVtable` | main+0x33d8300 | verified | read in code |
+| `KeepSessionStreamVtable` | main+0x33d9428 | likely | read in code |
+| `GrpcCoreCodegenGot` | main+0x34a93a0 | verified | read in code |
+| `OnlineJobTable` | main+0x34b1a40 | likely | table read in the image; roles likely |
+| `OnlineResultMapKeys` | main+0x34c9b20 | verified | table read |
+| `SessionRpcNameTable` | main+0x34cb0b0 | verified | table read |
+| `InvalidUserIdValue` | main+0x3567868 | verified | the invalid check compares against it |
+| `GrpcCoreCodegenInterface` | main+0x36d5b78 | verified | read through the GOT by 93 sites |
+
+### Fields: Online layer and replication
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `GameMgr.poll_state` | +0x4d25b4 (4 bytes) | likely | read in 0xf5ea78 |
+| `NetMgr.online` | +0xadde8 (1 bytes) | likely | gates of the Internet requests |
+| `NetMgr.internet_session` | +0xb330b (1 bytes) | likely | StartHosting copy and 0x53da40 |
+| `NetMgr.host_member_index` | +0xb3380 (1 bytes) | verified | used by the line-up and ability host select |
+| `NetMgr.own_member_index` | +0xb3381 (1 bytes) | verified | character creation and user-id getter |
+| `NetMgr.engine_status` | +0xb33c8 (4 bytes) | likely | status map reading |
+| `OnlineMgr.cached_user_id` | +0xb33cd (17 bytes) | verified | written by 0x6925bc and 0x5454ec, read by 46 callers and the create code |
+
+### Hook sites: Online layer and replication
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x231df8 | 0xd503237f |  | verified | arms RETURN_FROM_BG self-disconnect 6 only when the user clock changed while out of focus (checks the clock difference and several GM conditions before arming) |
+| main+0x69454c | 0xd503237f |  | likely | record sender (rep, peer): walks the dirty list at rep+0x10ad70/+0x10ad74 from the peer cursor, compares per-peer version bytes, kind 8 -> 0x637988, up to 64 records / 0x442 bytes per message (static code reading of the loop; version semantics likely) |
+| main+0x16cda74 | 0xd503237f |  | likely | attachment reader callback: reads in 0x10000-byte blocks; contains a 0x4000 size threshold (inline vs upload decision undecided) (read in code; 1.5 MB+ islands always went through the upload path) |
+| main+0x1d1ae58 | 0xd503237f |  | likely | KeepUserSession response site (one of two: 0x1d1ae58, 0x1d22868) (constructs the stream response class) |
+| main+0x1d2b7f0 | 0xd503237f | `Online::RpcCoordinatorThunk` +0xf0 | likely | middle step between the coordinator thunk and the retry loop 0x1d2b8c0 (call chain) |
+
+
+### Functions: Shared islands
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Session::IsCloudIslandSession` | main+0x3e2a90 | verified | 0x241968 copies the trip request +0x58 into GM+0x28; the two trips to stage 0x11 write 2; all 24 kind-2 rows read |
+| `Event::CbCloudIslandMark` | main+0x4afca4 | likely | callback body read by an assistant pass |
+| `CloudIsland::SaveIslandCallerA` | main+0x537e40 | likely | direct caller; see island upload timing note |
+| `CloudIsland::SaveTagDataCallerA` | main+0x537e68 | likely | direct caller; not traced |
+| `Session::GetCloudIslandOwnerId` | main+0x5389c4 | likely | read in the placement/gimmick gates; that it is the island owner is likely, not checked against a caller |
+| `CloudIsland::ReadJoinDocuments` | main+0x542c60 | likely | call targets listed; not traced in detail |
+| `CloudIsland::CreateIslandService` | main+0x543104 | verified | read in code; live run confirmed order and result checks |
+| `CloudIsland::VisitIslandByShortId` | main+0x543248 | likely | not traced in detail |
+| `CloudIsland::CommitNewIsland` | main+0x543990 | verified | read in code; the StageData op clearing the attachment is likely |
+| `CloudIsland::UploadIslandData` | main+0x544fec | verified | read in code; deflate init seen; runs periodically in a live run |
+| `CloudIsland::TagDataAccess` | main+0x5451b0 | guess | seen only as a callee of 0x5a7940 whose buffer is copied into the directory |
+| `CloudIsland::CloudStageInit` | main+0x575770 | verified | constructor-shaped; stores the name strings; all island document code sits in 0x575770..0x57cb24 |
+| `CloudIsland::ResolveOwnerMetaName` | main+0x575948 | verified | read in code; empty own id raises the missing-user-id result; visit mode branches on status 0 / 5 / other |
+| `CloudIsland::LoadOrCreateMetaData` | main+0x575df4 | verified | read in code and seen in a live run; branches only on the status code |
+| `CloudIsland::LoadOrCreatePassword` | main+0x5774ec | verified | read in code; live run showed GetDocument then CommitDocuments with one field |
+| `CloudIsland::EnsureShortAlias` | main+0x577d10 | verified | read in code and live run (alias create then a MetaData commit with one masked key) |
+| `CloudIsland::ParseMetaData` | main+0x578730 | verified | an OK reply with an empty body was treated as found-but-unparsable and ended in an SDK abort |
+| `CloudIsland::WriteDefaultMetaData` | main+0x578910 | likely | call chain read; CommitDocuments identity is likely |
+| `CloudIsland::BuildOrParseMetaPath` | main+0x578d80 | verified | read in code; also references the short-code alphabet |
+| `CloudIsland::ReportCreateError` | main+0x5790d8 | verified | read in code |
+| `CloudIsland::VisitByShortIdWorker` | main+0x5798a4 | likely | called by 0x543248; not traced in detail |
+| `CloudIsland::AccessSessionIdData` | main+0x57a3a0 | likely | key string referenced; not traced further |
+| `CloudIsland::AccessSessionIdWithPassword` | main+0x57aa9c | likely | key strings referenced; not traced further |
+| `CloudIsland::AccessForTourismKey` | main+0x57b094 | likely | key string referenced |
+| `CloudIsland::CommitIslandAttachment` | main+0x57bbcc | verified | read in code; live run showed an upload then CommitDocuments with import_attachment |
+| `CloudIsland::AccessTagDataTourism` | main+0x57c694 | likely | key string referenced; callers found |
+| `CloudIsland::SaveIslandCallerB` | main+0x5a7718 | likely | direct caller; not traced |
+| `CloudIsland::SetCloudIslandFlagBit0` | main+0x5bd8fc | verified | read in the code; sibling 0x5bda9c sets bit1 at W+0xf9317c+id |
+| `CloudIsland::SetCloudIslandFlagBit1` | main+0x5bda9c | verified | read in the code, twin of 0x5bd8fc |
+| `Session::GetCloudOwnerUuid` | main+0x9b9d50 | likely | hand pass of the kind-2 rows |
+| `CloudIsland::ReplaceDocNameTail` | main+0x1131b60 | verified | called with public/MetaData and private/PasswordData |
+
+### Fields: Shared islands
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `CloudStage.data_buffer_size` | +0x8 (8 bytes) | likely | read in constructor; buffer size not a limit on the island |
+| `CloudStage.doc_name_ptrs` | +0x80020 (48 bytes) | verified | stored by the constructor |
+| `CloudStage.owner_meta_name` | +0x80050 (128 bytes) | verified | formatted by 0x575948, tail replaced by 0x1131b60 |
+| `CloudStage.visit_short_id` | +0x80188 (8 bytes) | likely | read by 0x575948 in visit mode |
+| `CloudStage.own_island_mode` | +0x80198 (1 bytes) | likely | set by 0x543104, read by 0x575948 |
+| `CloudStage.owner_id` | +0x8019a (17 bytes) | verified | written by 0x578d80 |
+| `GameMgr.session_kind` | +0x28 (4 bytes) | verified | 0x241968 ldp/stp; kind 2 writers 0xe7d2d4 and 0x4aca80 |
+| `Save.cloud_stage_block` | +0xa516a8 (8128576 bytes) | verified | serializer chain |
+| `Save.cloud_common_container` | +0xa516b0 (5512840 bytes) | verified | container serializers compared |
+| `Save.talk_records_cloud` | +0xae5138 (58800 bytes) | verified | container offsets |
+| `Save.cloud_owner_stage_clear_flag` | +0xf93138 (4 bytes) | verified | 0xb12a0 |
+| `Save.cloud_location_name` | +0xf9313c (64 bytes) | verified | 0x570bfc |
+| `Save.cloud_user_player_data` | +0xfd6edc (5200 bytes) | verified | 0x57e718 |
+
+### Hook sites: Shared islands
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x1ab1a0 | 0x94174ec4 | main+0x1aadfc +0x3a4 | likely | island-owner use restriction (cached user id == owner id); a Cloud-only concept; 0x1ab3e0 is the twin (hand pass, consistent with session kind 2 = own island) |
+| main+0x4accfc | 0x3940614a |  | likely | inline stage 0x11 test; reads the Cloud challenge shop info table R+0xf9317c and sets common flags bit 26 (census note; base missed by the tracker) |
+| main+0x54f41c | 0x94115724 | `Session::HandleIslandCommand` +0x74 | likely | a site inside 0x54f3a8, the island-command handler (function-start table) |
+| main+0x859c1c | 0x39406115 |  | likely | placement/gimmick handler Cloud arm: user id compared with owner id; non-owner refused (also 0x85e6a4 sends a notice/request, 0x85f30c, 0x85f5e0, 0x876b30, 0x878f68; predicates 0x808ecc, 0x87733c) (hand read of the six handlers) |
