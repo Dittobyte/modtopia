@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-05T20:03:05Z",
+ "generated": "2026-12-05T20:03:37Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 1,
@@ -35,19 +35,19 @@
    "down": 0
   },
   "Dittobyte__modtopia__instant-text-v": {
-   "up": 6,
+   "up": 7,
    "down": 0
   },
   "Dittobyte__modtopia__play-stats-v": {
-   "up": 3,
+   "up": 4,
    "down": 0
   },
   "Dittobyte__modtopia__run-speed-v": {
-   "up": 3,
+   "up": 4,
    "down": 1
   },
   "Dittobyte__modtopia__save-backups-v": {
-   "up": 1,
+   "up": 2,
    "down": 0
   },
   "MelianLuthien__pokocraft": {
