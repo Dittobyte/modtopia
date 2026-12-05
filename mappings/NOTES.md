@@ -1088,3 +1088,75 @@ instruction there, for the hook's `word`.
 | main+0x258400 | 0xd503237f |  | verified | writes m_photoDoneHistory bit 0 at R+0x6fab09+id for positive ids with no owner selection (0x258458..0x258504) |
 | main+0x259bc0 | 0xd503237f |  | likely | sets player flow state 7 and camera mode 3; 0x8b010 disables character input; callers 0xfcc54c (main menu choice) and 0x2582a4 (flow read statically, callers listed) |
 | main+0x25a4a0 | 0xd503237f |  | likely | returns the camera to mode 0, or mode 4 when the indoor flag is set (read in the code) |
+
+
+### Functions: Crafting and recipes
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Contents::ActLearnRecipeBCC` | main+0x12c59c | verified | read in the code |
+| `Craft::WorkbenchInteract` | main+0x74ce20 | verified | 0x74ce44..0x74cf98 |
+| `Craft::WorkbenchSetSlotBit` | main+0x74d508 | verified | 0x74d508..0x74d56c |
+| `Craft::WorkbenchCommit` | main+0x74def8 | verified | 0x74df44, 0x74dff0..0x74e110 |
+| `Craft::CraftTakeIngredients` | main+0x74e8a4 | verified | 0x74f3c4..0x74f410 |
+| `Craft::CraftGiveOutput` | main+0x74eae0 | verified | 0x74ebbc..0x74ed1c |
+| `Craft::BuildStartApply` | main+0x8603dc | verified | slot reads |
+| `Craft::BuildStatusQuery` | main+0x87d940 | verified | static code reading read |
+| `Craft::SwapGridPages` | main+0xa70664 | verified | seen in a live run |
+| `Recipe::BuildRecipeIdList` | main+0xe634e0 | verified | called by the list fill 0xef0b80 |
+| `Ui::QuantityPickerCtor` | main+0xec014c | verified | static read |
+| `Craft::CraftGridCellFrame` | main+0xed29b8 | verified | read in the code |
+| `Ui::MaterialsScreenCtor` | main+0xee6e64 | guess | static layout; role = crafting screen is a guess |
+| `KeyGuide::MakeRequestKeyGuide` | main+0xee81d0 | guess | static reading only |
+| `Craft::CraftScreenSetup` | main+0xeeabe0 | verified | vtable slot |
+| `Craft::CraftScreenSortActionThunk` | main+0xeeae10 | verified | read statically |
+| `Craft::CraftScreenOpen` | main+0xeeae14 | verified | entry hooked and confirmed in a live run |
+| `Craft::CraftScreenSlot40` | main+0xeec540 | guess | static reading only |
+| `Craft::CraftScreenFrame` | main+0xeec660 | verified | seen in a live run |
+| `Craft::CraftScreenSlot58` | main+0xeed50c | verified | seen called in a live run |
+| `Craft::DrawCraftDetailPane` | main+0xeed680 | verified | seen in a live run |
+| `Craft::OpenSortPopup` | main+0xeef6b4 | verified | called by 0xeeecb0 |
+| `Craft::FillCraftListWithCursor` | main+0xef0734 | verified | read in the code |
+| `Craft::FillCraftList` | main+0xef0b80 | verified | runs on open and every tab change (rebuilt on L / R); argument order per runtime: first is the list, second the tab category |
+| `Craft::CraftGridHeader` | main+0xef0d00 | guess | static reading only |
+| `Craft::CraftScreenCtor` | main+0x10381ac | verified | runtime log of creation plus static read |
+| `Ui::GridHeaderCtor` | main+0x1038368 | verified | class table |
+
+### Globals: Crafting and recipes
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `MaterialsScreenVtable` | main+0x3335150 | verified | static read |
+| `CraftScreenVtable` | main+0x333cf28 | verified | children: two grids 0xe4, two detail panes 0xe5, 0xeb, tab bar 0xed, 0x32 |
+| `GridHeaderVtable` | main+0x333de78 | verified | class table |
+
+### Fields: Crafting and recipes
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `CraftGrid.columns` | +0x78 (4 bytes) | verified | runtime grid log lines |
+| `CraftGrid.model` | +0x80 (8 bytes) | verified | runtime grid log lines |
+| `CraftScreen.child_table` | +0x48 (8 bytes) | verified | read statically |
+| `CraftScreen.action_list` | +0x78 (8 bytes) | verified | seen in a live run |
+| `CraftScreen.station_args` | +0x80 (8 bytes) | verified | seen in a live run |
+| `CraftScreen.tab` | +0xa4 (1 bytes) | verified | read statically and in a run |
+| `CraftScreen.state` | +0xa8 (4 bytes) | verified | seen in a live run |
+| `CraftScreen.shown_recipe` | +0xb0 (2 bytes) | verified | read statically |
+| `CraftScreen.kind_cursor_table` | +0xc0 (16 bytes) | verified | +0xc8 = 0xa seen |
+| `Recipe.result_item` | +0x12 (2 bytes) | verified | runtime (17 recipes -> names) |
+| `Recipe.type` | +0x21 (1 bytes) | verified | runtime |
+| `Save.recipe_history` | +0x6cfdec (6 bytes) | verified | effect 03 and the learn function |
+| `Save.recipe_records` | +0x6cfdf0 (6 bytes) | verified | 0x2e7240 |
+| `Save.craft_count` | +0x7416b0 (4 bytes) | likely | 0x74e1fc increments it |
+
+### Hook sites: Crafting and recipes
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x2e7240 | 0xd503237f |  | verified | learn recipe: sets bit 1 and a count word of the recipe history Save+0x6cfdec+id*6 (id 1..1499); returns early when known (read in the static code reading code) |
+| main+0x2e75c0 | 0xd503237f |  | verified | (player, ids, n, ...) learns n recipes; returns 1 only if any was new (grant category 0x15 returns 0 when all known) (body read and a player log) |
+| main+0x2f5260 | 0xd503237f |  | likely | notice shown when the recipe was already known (unless quiet) (called from 0x2e7240 on the early return) |
+| main+0x2f5480 | 0xd503237f |  | likely | notice shown after a recipe is learned unless quiet (event rows 0xe98 / 0x1092); 0x2f5260 is the known-recipe variant (called from 0x2e7240) |
+| main+0x78b808 | 0x79403ba9 | `Item::PlaceKitNextToPlayer` +0xc8 | verified | ldrh w9,[x29,#0x1c] reads back the player's cell z (u16); x (u32 x \| y<<16) at x29+0x18; joined as x10 \| x9<<32 into x1 of 0x788b50(w0 = actor+4 & 0xfff, x1 = cell, w2 = actor+4 >> 30, x3 = &out) (disassembly; encoding 79403ba9; the cell units equal the party cells by reading only) |
+| main+0xeeecb0 | 0xb940a808 |  | verified | handler for action 0xbc (via 0xeeae10): state +0xa8 1 -> 3, sound 3, then 0xeef6b4(screen) opens the sort popup (registered by 0xeeabe0 (actions 7, 8, 0xa5, 0xb2, 0xbc)) |
+| main+0xef0c38 | 0xa940a3e2 | `Craft::FillCraftList` +0xb8 | verified | right after the call to 0xe634e0: local vector {u16* ids at [sp+8], count [sp+0x10]} on the stack; w21 = list, w20 = tab category (seen in a live run; a recipe-id filter can compact the ids here) |
