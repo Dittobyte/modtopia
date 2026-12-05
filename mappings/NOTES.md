@@ -2254,3 +2254,507 @@ instruction there, for the hook's `word`.
 | main+0xfc6e30 | 0x97d5ac20 |  | verified | visitor pause menu sets 64/109 (return to the home area); no Save and Quit for a visitor (static trace) |
 | main+0xfd2858 | 0x97d213e3 |  | verified | config/DLC screen 0x16d asks for an autosave after the readiness check (also 0xfd2f10) (0xfd2834..0xfd2858) |
 | main+0xffa900 | 0x97c91a89 |  | verified | common-file direct write post that bypasses any GameShare veto (enters 0x241324 directly) |
+
+
+### Functions: Stages and areas, travel
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Stage::IsStageChangeRequested` | main+0x92210 | likely | read in the tick gates |
+| `Stage::BuildStageEntryMask` | main+0xb0d74 | verified | called by 0x241968 right after the copy; the clear is conditional on the offline byte |
+| `Stage::StageEntryLoaderState4` | main+0xb12a0 | verified | pseudocode read; target of the owner-id memcpy at 0xb1530 not resolved |
+| `Stage::WriteDefaultSavedSpot` | main+0xb2560 | verified | stores read in the listing |
+| `Stage::LoaderStateC` | main+0xb2874 | verified | read in the static code reading code |
+| `Stage::StageStart` | main+0xb2920 | verified | read in the static code reading code; runs when loader state is 0xd |
+| `Stage::ArmContentsFromSave` | main+0xb2d20 | verified | read in the static code reading code; reads only static data and saved record ids |
+| `Story::StartStoryLines` | main+0xb2f00 | verified | read in the code |
+| `Stage::CarryOverRestore` | main+0xb3378 | verified | read in the static code reading code |
+| `Stage::PlaceOnArrival` | main+0xb3480 | verified | decision tree read branch by branch |
+| `Stage::PlayStart` | main+0xb4240 | verified | single caller 0x241f00; no early return; call order 0xb4a14, 0xb4b60, 0x1353a0, 0xb50a0 then lock releases |
+| `Stage::StageLeave` | main+0xb6150 | likely | call in sequence state 4 |
+| `Stage::IsSpecialSessionBit` | main+0xb62e4 | verified | getter list of the mask readers |
+| `Stage::BuildMaskType3` | main+0xb7eb0 | verified | static code reading and capstone |
+| `Stage::BuildStage11Mask` | main+0xb7fa0 | verified | jump table 0x28058f0; stage table row 17 is type 3 |
+| `Travel::InitTripRecord` | main+0xbca50 | verified | body read |
+| `Travel::AreaMoveByIndex` | main+0xbda20 | verified | callers scan; callbacks tail-call so x30 cannot name them |
+| `Travel::SetDeparturePending` | main+0xbdc60 | verified | callers and clears read |
+| `Travel::ReceiveStageMove` | main+0xbe5f0 | verified | read in the static code reading code (corrected by a second pass) |
+| `Stage::QueueEvent1091B` | main+0xd17b0 | verified | static code reading |
+| `Stage::QueueEvent1091A` | main+0xd59a0 | verified | static code reading |
+| `Story::StoryLineStepActions` | main+0x10afc0 | verified | read in the code; called from the line start 0x10aaa8 and the bus |
+| `Story::StoryBusStep` | main+0x10b580 | verified | called from the bus GM+0xd0 each frame |
+| `Story::StepActionStageFlag0` | main+0x10bdc8 | verified | read in the static code reading code |
+| `Story::StepActionCounter` | main+0x10c248 | verified | read in the static code reading code |
+| `Story::StepActionTownRegister` | main+0x10c270 | verified | read in the static code reading code; row 6 of the step table at slot 0x322d6b8 |
+| `Story::StepActionStoryBit` | main+0x10c4b8 | verified | read in the static code reading code |
+| `Story::StepActionStageFlag1` | main+0x10c4d8 | verified | read in the static code reading code |
+| `Ability::IsCurrentTownUnlocked` | main+0x114524 | verified | byte table packed in constant 0x9759585756 |
+| `Ability::IsTownUnlocked` | main+0x114574 | verified | read |
+| `Stage::StageStartResidents` | main+0x11915c | verified | calls 0x4a380 three times, returns 0x119250 / 0x1192b0 / 0x119310 |
+| `Event::QueueMoveEvent107b` | main+0x467400 | likely | scan of ldr xN,[x,#cb*8] after GOT 0x3484e08 |
+| `Event::EventCallback52` | main+0x49ba2c | verified | disasm 0x49ba2c..0x49bb54 |
+| `Event::EventCallback53` | main+0x49badc | verified | disasm |
+| `Tables::ScanCloudFriendHomeRecords` | main+0x4c2900 | verified | disasm 0x4c2a20..0x4c2a4c |
+| `Travel::SurveyCommandHandler` | main+0x55aaa4 | verified | read in the static code reading code |
+| `Travel::PollEnd` | main+0x5820bc | verified | member end is the survey-command handler 0x55aaa4 tail-calling it |
+| `Travel::PollAllAtStep` | main+0x582900 | verified | read in the static code reading code |
+| `Travel::PollBuildEnd` | main+0x582cc0 | verified | read in the static code reading code |
+| `Stage::ResetStageEntry` | main+0x5af380 | verified | pseudocode of 0xb12a0 and 0x5af380 plus listing 0x5af470..0x5af530 |
+| `Stage::PostStageLoadFixup` | main+0x5af540 | verified | pseudocode of 0x5af540 and 0x608060 |
+| `Stage::VisitorStageLoadStep` | main+0x5b0100 | verified | read |
+| `Stage::StageHostCheckHelper` | main+0x5bb8e0 | verified | call graph |
+| `Stage::GetSpawnPoint` | main+0x6ffb90 | likely | callers of this entry are only the two branches of 0xb3480 |
+| `Stage::IsCloudIslandStage` | main+0x77ecb0 | verified | whole body read as a listing; caller scan by bl; every result in the 36 talk functions read had exactly one tbz/tbnz reader |
+| `Travel::GateTriggerUpdate` | main+0x7b0420 | verified | read in the static code reading code and runtime trace; first word pacibsp |
+| `Travel::AreaGatePartyCase` | main+0x7b0c50 | verified | disassembly 0x7b07dc..0x7b07f8 and 0x7b0cf8 |
+| `Travel::GateEntry` | main+0x7b0d80 | verified | called from 0x7b0690 at 0x7b0aac |
+| `Travel::AreaGateOpenTest` | main+0x7b0f20 | likely | seen in a trace |
+| `Stage::GatePassageExit` | main+0x7cbc88 | verified | disasm; TRAVEL-RE |
+| `Travel::TabletDestinationHandler` | main+0x7cc180 | verified | 0x7cc450..0x7cc53c, 0x7cc874..0x7cc90c |
+| `Stage::ResetGatePassageExit` | main+0x7cd0b8 | verified | disasm |
+| `Stage::IsCurrentStageTown` | main+0x80e790 | verified | hand pass of the 14 sites: all read GM+0x18 |
+| `Stage::IsStageType4` | main+0x8d0ce0 | likely | predicate list in the census brief |
+| `Stage::IsTownOrCloudStage` | main+0x980c80 | likely | predicate list in the census brief; only one caller site examined |
+| `Stage::IsStoryStageType` | main+0x98c7f0 | likely | predicate list from the census brief and scan of its callers |
+| `Travel::IslandRequestMachine` | main+0x99cac0 | verified | whole-function reads (supersedes the older 0x99cd14 row) |
+| `Stage::IsCloudIslandStage_99df10` | main+0x99df10 | verified | body is compare with 0x11 and set |
+| `Stage::IsTownStageType` | main+0x9b97f0 | verified | census pass over all bl sites; 66 sites read and the answer is overwritten by IsVisitor before use |
+| `Stage::GetStageDefaultSpot` | main+0x9b98a0 | likely | called by 0xb2560 |
+| `Stage::GetStageDefaultFacing` | main+0x9b99c0 | likely | called by 0xb2560 |
+| `Stage::IsDreamStageType` | main+0x9b9ac0 | likely | predicate list in the census brief; one site read |
+| `Travel::VisitorJoinTrip` | main+0xe7cec0 | verified | read in the static code reading code |
+| `Stage::SubmitStageTrip` | main+0x113b460 | verified | live runs; kind 4 before 2 hung the main thread for 10 s |
+
+### Globals: Stages and areas, travel
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `TripKindByReasonTable` | main+0x2805a0d | verified | jump-table decode in 0xbd45c |
+| `StageLoaderSequenceVtable` | main+0x322ee88 | verified | pointer-table row read; slot 2 is the enter step |
+| `StageLimitsPtr` | main+0x3483b70 | likely | read in 0x45f2a0 |
+| `TripSubmitObject` | main+0x3561890 | verified | 13 callers pass it |
+
+### Fields: Stages and areas, travel
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `GameMgr.warp_point` | +0x1a (1 bytes) | likely | visitor trip sets 0xff; placer branch (2) tests < 0x20 |
+| `GameMgr.load_flag` | +0x20 (4 bytes) | verified | copied from GM+0x50 by 0x241968 |
+| `GameMgr.load_mode` | +0x24 (4 bytes) | verified | 0x241968 copy; loader 0x241b20 and fixup 0x5af540 branch on it |
+| `GameMgr.notice_cloud_failed` | +0x3a (1 bytes) | verified | loader condition GM+0x3a\|GM+0x3b |
+| `GameMgr.notice_not_disconnected` | +0x3b (1 bytes) | verified | 0x241968 copy; read by 0x241f00 |
+| `GameMgr.entry_online` | +0x3c (1 bytes) | likely | 0x241968 then 0xb0d74 |
+| `GameMgr.entry_host` | +0x3d (1 bytes) | likely | 0x241968 then 0xb0d74 |
+| `GameMgr.entry_spectator` | +0x3f (1 bytes) | likely | 0x241968 then 0xb0d74 |
+| `GameMgr.entry_special` | +0x40 (1 bytes) | likely | 0x241968 then 0xb0d74 |
+| `GameMgr.trip_request` | +0x48 (16 bytes) | verified | 0xbcde0 and 0xe7cec0 stores; 0x241968 copy |
+| `GameMgr.trip_own_stage` | +0x49 (1 bytes) | verified | as above |
+| `GameMgr.stage_point_table` | +0xc0 (8 bytes) | verified | effect handlers |
+| `GameMgr.stage_trip_record` | +0x3bb600 (32 bytes) | likely | callers read; size assumed to cover to +0x3bb61f |
+| `Save.visited_stage_bits` | +0x98 (4 bytes) | likely | header pseudo row; condition leaf 0xb09 and the trip filer |
+| `Save.saved_spot` | +0x13d3644 (4 bytes) | verified | read by the arrival placer, 0x28bcb4 and join area list; writers 0xb2560, 0x8700e0, 0x969320 |
+| `Save.saved_spot_facing` | +0x13d3648 (1 bytes) | verified | read with the saved spot |
+| `Save.warp_point_id` | +0x13d3a59 (1 bytes) | likely | store in the arrival placer branch (2) |
+
+### Hook sites: Stages and areas, travel
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0xb0f74 | 0xaa0003f3 | `LinkPlay::BuildPermissionMask` +0x14 | verified | first instruction after the frame (word aa0003f3, mov x19,x0): x1 = online, x2 = host, x3 = spectator, x4 = special; x3 goes to w22 at 0xb0ff4, w4 tested at 0xb0f78 (capstone 0xb0f74..0xb0ffc) |
+| main+0xb0f78 | 0x360003c4 | `LinkPlay::BuildPermissionMask` +0x18 | verified | special pattern (w4 set): only bits 26 and 35 (loop 0xb0f78..0xb0fec) (capstone) |
+| main+0xb1030 | 0xf2c0002d | `LinkPlay::BuildPermissionMask` +0xd0 | verified | story area online: x13 = 0x87800000 then movk #1 lsl 32 (word f2c0002d): the movk replaces only bits 32..47 so bits 0..31 of x13 are kept; the loop at 0xb1064 sets bit i (<= 34) when x13 has it; bits 33/34 from the host flag (host -> GM+0x90 bit 1 else bit 2); bit 35 always cleared (capstone 0xb1008..0xb10c8; w3 (spectator) not read in this block) |
+| main+0xb10d0 | 0x942421c8 | `LinkPlay::BuildPermissionMask` +0x170 | verified | type-3 test choosing the town pattern (0xb7eb0) vs the Spectator pattern 0x187800000; Cloud tail through 0x99df10 is dead (hand read, MASK-RE agrees) |
+| main+0xb1100 | 0xf2c0002c | `LinkPlay::BuildPermissionMask` +0x1a0 | verified | type 3 with w3 (Spectator) set: x12 = 0x87800000 and movk #1 lsl 32 (word f2c0002c) adds bit 32; same Spectator pattern as the story area (block 0xb10dc..0xb1190) (capstone) |
+| main+0xb1194 | 0x5280002a | `LinkPlay::BuildPermissionMask` +0x234 | verified | offline story area: loop sets bit i unless 31 <= i <= 35, so the mask is 0x7fffffff (0xb1194..0xb11d4) (capstone) |
+| main+0xb1228 | 0x2a1f03e8 | `LinkPlay::BuildPermissionMask` +0x2c8 | verified | other stages (type 0, temporary trip island type 2 = stage 0xb, type 4 = 0x12..0x1f): bits 0..30 set and 31..35 cleared even when online is set, so IsOnline/IsHost/IsVisitor read 0 there (0xb1228..0xb1274) (capstone) |
+| main+0xb1278 | 0xa9424ff4 | `LinkPlay::BuildPermissionMask` +0x318 | verified | common epilogue of every non-tail path (word a9424ff4), x19 = GM (capstone) |
+| main+0xb35a0 | 0xb9402668 | `Stage::PlaceOnArrival` +0x120 | verified | start of the visitor branch (5) of the arrival placer (0xb35b4 entry of the branch, 0xb3790 tail, 0xb37a8 line-up call) (branch reading) |
+| main+0xb35b4 | 0x90019e88 | `Stage::PlaceOnArrival` +0x134 | verified | entry of the visitor branch (5): reads the saved spot R+0x13d3644 and places the local player (branch reading) |
+| main+0xb37a8 | 0x52800020 | `Stage::PlaceOnArrival` +0x328 | likely | end of arrival placing, before the session line-up 0x28de14 runs (branch reading) |
+| main+0xb3d08 | 0x942333de |  | likely | re-applies the town template R+0x13d32f8 in stages 0xc / 0x11 through setters 0x5c3ea4 / 0x5c4174 / 0x5c407c / 0x5c3f94 (Cloud / copy / own random island history) (hand pass; select that already works for visitors) |
+| main+0xb69a8 | 0x940746b6 |  | verified | forced full transition can remove the guest actor here, even with GameShare active (0xb69a8) |
+| main+0xb7f94 | 0xd65f03c0 | `Stage::BuildMaskType3` +0xe4 | verified | the only ret of the type-3 mask builder; x0 is still GM+0x8c and no instruction in 0xb7eb0 writes x0 (capstone 0xb7eb0..0xb7f94) |
+| main+0x231224 | 0x52800228 |  | verified | submits stage trip kind 0 or 3 at boot (seen as the caller at boot) |
+| main+0x2319b0 | 0x90019988 |  | verified | submits stage trip kind 2 about 8 s after the player is home, and kind 3 on arrival after a 4 (seen as the caller with kinds 2 and 3) |
+| main+0x23f000 | 0xd503237f |  | verified | enter (slot 2) of sequence kind 4 (vtable 0x322ee08): runs once per area-move sequence; switches on GM+0x5c; 0 gives event 0xec0 or 0xeab; 1 -> 0xead; 2 -> 0xeb3 or 0x108a; 3..4 and >=5 fade only; sets ER+0x4022 (static code reading read; callback indices 0xec0 -> 0x8d (+0x468), 0xeab -> 0x96 (+0x4b0)) |
+| main+0x240460 | 0xd503237f |  | verified | update of the area-move sequence (trip kind 4, vtable 0x322ee08): fade, stage leave 0xb6150, save in state 6, then stage loader (state table at 0x2809044 read) |
+| main+0x240b04 | 0x97f9d607 |  | verified | departure sequence unloads the stage here (0x240af8..) |
+| main+0x241968 | 0xd503237f |  | verified | loader slot 2: copies trip request GM+0x48.. into GM+0x18.. (GM+0x24 = trip +0x54), clears the request, runs 0xb0d74 (mask build) and 0x8d0ac0(stage) (listing: paired 16-byte copies then request clears; a visitor arrives with entry mode 2) |
+| main+0x241b20 | 0xd503237f |  | verified | loader state 1: registers setup job 0x241e60, posts the CMNDAT/STGDAT read via 0x5a8748 if the save worker is idle (else no read) (read in the static code reading code) |
+| main+0x241f00 | 0xd503237f |  | verified | stage loader update; state table at 0x2809062; state 0x26 starts the arrival event (0x1084 / 0x1085 after an online move, 0xeac first arrival) (read in the static code reading code) |
+| main+0x242674 | 0x35003348 | main+0x241f00 +0x774 | verified | loader shows the did-not-disconnect (bank 2324 id 0x8b) or Cloud upload failed (0x1ab) notice when GM+0x3a\|GM+0x3b is set (branch and message calls to 0x242cdc..0x242d90) |
+| main+0x244020 | 0xd503237f |  | verified | loader state 0x26 arm (stage != 0x11): reads Cloud Home R+0xadcdf8 and Cloud PartyMember R+0xc8d968 only through the three-way select (pseudocode read) |
+| main+0x245cec | 0x52800168 |  | verified | submits stage trip kind 3 or 0 at boot (seen as the caller at boot) |
+| main+0x49bad8 | 0x17f087d2 | `Event::EventCallback52` +0xac | verified | tail b 0xbda20 of callback cb 0x52 (word 0x17f087d2) (disasm; corrects an earlier note that placed it under cb 0x53) |
+| main+0x49bb54 | 0x17f087b3 | `Event::EventCallback53` +0x78 | verified | tail b 0xbda20 of callback cb 0x53 (word 0x17f087b3) (disasm) |
+| main+0x4a5b04 | 0x37000420 |  | verified | area-change veto while T is set (representative); another is 0x7cc878 (0x4a5b04) |
+| main+0x7b06fc | 0x36000220 | `Travel::GateTriggerUpdate` +0x2dc | verified | instruction after bl 0x7659c8 in the gate press: tbz w0,#0 (word 0x36000220); bit 0 clear = a content record took the press (the gate never opens); gate handle in x19 (chain read) |
+| main+0x7b09a0 | 0xb0016908 | main+0x7b0690 +0x310 | verified | gate case 0: walks the list 0x28ebb0() for a valid id that is not data id 0x2c and passes 0x257e44 / 0x286de4; found -> visitor: calls 0x2a1dc0(player, &id, 0, 0) for each (detaches them) then exits without entering; host -> 0x467980; none found -> 0x7b0d80 (the entry) (disassembly; IsVisitor call at 0x7b0a3c) |
+| main+0x7b0a3c | 0x97e21b22 | main+0x7b0690 +0x3ac | verified | IsVisitor test (bl 0x376c4) in the gate's follower walk: a visitor detaches every follower of the list instead of entering (disassembly) |
+| main+0x7b0aa4 | 0x97ebc4c7 | main+0x7b0690 +0x414 | verified | visitor branch call of 0x2a1dc0 (release / leave) for each follower in the gate's list (disassembly) |
+| main+0x7b0b04 | 0x17ffff0f | main+0x7b0690 +0x474 | verified | return address after the 0x2e6ce0 scene queue at 0x7b0b00 for events 0xa7f / 0xa80 (the 'one companion' gate scenes) (disassembly) |
+| main+0x7b0b18 | 0xd10073a1 | main+0x7b0690 +0x488 | verified | host branch of the gate's follower walk: calls 0x467980(player, &id, ..) (disassembly; body of 0x467980 not read) |
+| main+0x7cbefc | 0x97e3c6c9 | `Stage::GatePassageExit` +0x274 | verified | bl 0xbda20 (area move by index) in the gate passage exit; word 0x97e3c6c9, return 0x7cbf00 (image search) |
+| main+0x7cc878 | 0x360000a0 |  | verified | area-change veto while T is set (tablet destination handler) (0x7cc874..0x7cc928) |
+| main+0xe7cf7c | 0x0a090017 | `Travel::VisitorJoinTrip` +0xbc | likely | computes the trip's spectator byte (+0x6f) from the found session's flag and the type-3 stage check (listing) |
+| main+0xe7d028 | 0xf8054109 | `Travel::VisitorJoinTrip` +0x168 | verified | store of the visitor trip's entry mode (+0x54 = 2) (store seen in the listing) |
+| main+0xe7d3d4 | 0xb9400269 |  | verified | submits stage trip kind 4 when hosting a shared island (seen as the caller of SubmitStageTrip with kind 4) |
+| main+0xe7d4bc | 0xb9400269 |  | verified | submits stage trip kind 4 when joining a shared island (seen as the caller of SubmitStageTrip with kind 4) |
+
+
+### Functions: The world: parts, placement, gimmicks
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Build::BuildLookupForState12` | main+0x3eb28 | guess | named in the state switch |
+| `Player::IsLocalPlayerBusy` | main+0xb530c | likely | read via the update and the talk-bubble gate |
+| `World::GameManagerFrame` | main+0xb80c0 | verified | static code reading |
+| `World::UpdatePlayArea` | main+0xb9fe0 | verified | only caller 0xb8b18; also checks a stage-type 0xc rectangle (s16 at [[0x3483b70]+0x20]+0x72c..0x738), not studied |
+| `Travel::FileStageMove` | main+0xbd5a0 | verified | all calls inside both machines read |
+| `Gimmick::IsNormalPlayCellCheck` | main+0xbf8c8 | verified | listing |
+| `Script::ScanGridForObject` | main+0x128b80 | verified | read |
+| `Contents::ActBuildingState122a` | main+0x12e1d0 | verified | read in the code |
+| `World::GetGridRecord` | main+0x14ebb8 | likely | read |
+| `Build::SyncBuildState` | main+0x3f4344 | likely | called at the end of the advance |
+| `World::LockAndFadePlayer` | main+0x4074e4 | verified | called from the handler on out |
+| `World::ReleasePlayerLock` | main+0x407740 | verified | called in state 3 |
+| `Travel::SetTravelVote` | main+0x417bcc | verified | static code reading code read; all callers listed |
+| `Travel::GetPollStatus` | main+0x417c48 | verified | static code reading code read |
+| `Gimmick::GetGimmickAtCellIfCat2or13` | main+0x480280 | verified | listings |
+| `World::PullBackTeleport` | main+0x4e794c | verified | call verified static, spot verified runtime |
+| `Gimmick::ApplyOwnershipChange` | main+0x538f60 | verified | listing 0x538f60..0x5390e8 |
+| `LinkPlay::HostApplySyncOwnershipTail` | main+0x54cba4 | verified | listing 0x54cba4..0x54d0b8 |
+| `Travel::TravelPollPhaseStep` | main+0x581af4 | verified | static code reading code read |
+| `Travel::TravelPollTally` | main+0x5824a0 | verified | static code reading code read |
+| `Travel::TravelPollResult` | main+0x582ae0 | verified | static code reading code read |
+| `Player::PlaceObject` | main+0x594da0 | verified | read |
+| `Building::SetMovingBuildingId` | main+0x5c3ac4 | verified | callers: building slots, 0x95fae0 (stage start resume), 0x969320 (Link Play handler) |
+| `Building::GetMovingBuildingId` | main+0x5c3b64 | verified | read in the code; used by 0x78b2b0 |
+| `Save::GetTreasureIslandFlag` | main+0x5c62e4 | verified | body read; field meaning from the save tree names |
+| `Save::SetTreasureIslandFlag` | main+0x5c636c | verified | body read |
+| `Save::ResetStageRecord` | main+0x5da2a8 | verified | whole body read; callers include the temporary trip island request tail |
+| `Building::ReportBuildingFinished` | main+0x63f8a0 | likely | called by building vt+0x790 = 0x866924; that +0x790 being the finished step is likely |
+| `Gimmick::GimmickSharedTick` | main+0x74b3d0 | verified | listing |
+| `Gimmick::MultiUserLeaveCat2` | main+0x74cc60 | verified | listing 0x74cc60..0x74cd1c |
+| `Gimmick::BindCompanionToPart` | main+0x74d5e0 | verified | listing |
+| `Gimmick::IsObjectFree` | main+0x752340 | likely | called at 0x7b955c and 0x553144 |
+| `Gimmick::GetGimmickOwner` | main+0x75256c | verified | listing |
+| `World::FindPlacedObjectAtCell` | main+0x753200 | verified | used in the grant reply 0x539884, 0x539b00 |
+| `Gimmick::MultiUserLeaveCat13` | main+0x7568f0 | verified | listing 0x7568f0..0x7569b8 |
+| `Gimmick::SetSeatCreatureId` | main+0x7599d8 | verified | listing |
+| `Gimmick::GimmickUseWrapper` | main+0x7659c8 | verified | listing; callers 0x74b484, 0x79602c, 0x7b06fc, 0x7b80d0, 0x7b9b0c, 0x7cc490, 0x7d5088, 0x7e469c, 0x7e8574, 0x7f6b48, 0x808d68, 0x82b8e4, 0x83d0b0, 0x85eae0 |
+| `Gimmick::GetGimmickPart` | main+0x766780 | verified | static read |
+| `Gimmick::GimmickLeaveBaseNoop` | main+0x7668b4 | verified | listing; vtable slot 0x228 scan |
+| `Gimmick::BaseTakeOwnership` | main+0x767700 | verified | listing 0x767700..0x767928 |
+| `Gimmick::BaseRelease` | main+0x76792c | verified | listing |
+| `Gimmick::IsOwnedBySelf` | main+0x7685dc | verified | listing |
+| `Gimmick::GimmickReleaseVt490` | main+0x768650 | verified | listings |
+| `Gimmick::GetGimmickOwner_7689ac` | main+0x7689ac | verified | static read |
+| `Gimmick::SetGimmickOwner` | main+0x768a60 | verified | static read |
+| `Gimmick::IsGimmickSlotFree` | main+0x768f48 | verified | static read |
+| `Gimmick::GimmickCanRelease` | main+0x769128 | verified | listing |
+| `Gimmick::GimmickReleaseOneSlot` | main+0x769300 | verified | listing |
+| `World::FirstOfOtherPlacedContainer` | main+0x7708cc | verified | correction of an earlier reading |
+| `World::LookupPlacedObject` | main+0x7716c0 | verified | read in the static code reading code; build record first 6 bytes are exactly this key |
+| `World::RegisterPlacedBlock` | main+0x7725c0 | verified | static code reading |
+| `World::BlockTypeOf` | main+0x773c80 | verified | switch read |
+| `World::FindBuildRecordByCell` | main+0x77706c | verified | walks the 16 records at Save+0xa316b0, stride 0x30 |
+| `World::ReplacePlacedObject` | main+0x77d8e0 | verified | static code reading code read |
+| `Gimmick::ApplyGrantReplyUse` | main+0x77e260 | likely | listing 0x539ab8..0x539b68 |
+| `Gimmick::JoinWalkPlacedObjects` | main+0x77e360 | verified | listing |
+| `Gimmick::LeaveWalkPlacedObjects` | main+0x77ece0 | verified | listing 0x77ece0..0x77ed94 |
+| `World::ObjectIdToBuildingRow` | main+0x788340 | likely | fed by 0x8605cc with the object id; kit rows are told apart by the +0x32 key |
+| `Building::IsMovingBuilding` | main+0x78b2b0 | verified | callers: placement validator 0x58b100, building slots +0x820 / 0x8782e4, 0x968900 |
+| `Gimmick::ScriptStartGimmickByCategory` | main+0x78f4a0 | verified | listing 0x78f4a0..0x78f8dc |
+| `Gimmick::TimedUseObjectTick` | main+0x7a5040 | verified | static code reading code read |
+| `Gimmick::TimedUseObjectPress` | main+0x7a5e60 | verified | static code reading code and image read |
+| `Gimmick::ChestClose` | main+0x7b8960 | verified | tbz at 0x7b8b68 after bl 0x313418; sends at 0x7b8dec, 0x7b8c5c |
+| `Gimmick::Class32688e0Slot5` | main+0x7c0be0 | verified | listing 0x7c13d8..0x7c144c |
+| `Gimmick::GimmickOwnerWrapperHostBit` | main+0x7c1450 | verified | checked in the listing |
+| `Gimmick::Class32688e0Release` | main+0x7c1690 | verified | listing; calls |
+| `Gimmick::Class32688e0Vt340` | main+0x7c2c84 | verified | listing 0x7c2c84..0x7c2dac |
+| `Gimmick::PcObjectInteract` | main+0x7d4d80 | verified | disassembly and vtable table |
+| `Gimmick::GimmickClassInteract` | main+0x7e73e0 | verified | static read of the branches |
+| `Gimmick::GimmickClose82a460` | main+0x82a460 | verified | tbz at 0x82a558 |
+| `World::PlacedObjectStateTick` | main+0x839d84 | verified | static code reading code read |
+| `Gimmick::ReleaseStateMachine` | main+0x841c40 | verified | flow read |
+| `World::InitBuildingObject` | main+0x858760 | verified | called from the three classes' slot-20 functions |
+| `Build::ReadBuildStartTime` | main+0x858bc4 | likely | named as a reader of rec+0x18 |
+| `Gimmick::BuildingUpdate` | main+0x859540 | verified | listing |
+| `Build::BuildHasWorkerAtWork` | main+0x859b78 | verified | read |
+| `Home::BuildingKitScreenOpen` | main+0x85b160 | verified | disassembly |
+| `Home::BuildingKitStart` | main+0x85b430 | verified | REA listing and static code reading |
+| `Gimmick::BuildingUpdateVisitor` | main+0x85cc48 | verified | listing |
+| `Gimmick::GimmickClassRelease160` | main+0x85da94 | verified | listing |
+| `Build::BuildKitPressHandler` | main+0x85e29c | likely | read; candidate for the countdown text unconfirmed |
+| `Home::ReadBuildingProperties` | main+0x85fe9c | verified | property-name strings read in the function; stores into object and root +0xa316a8 records |
+| `Home::WriteBuildingProperties` | main+0x8600dc | likely | mirror of the reader |
+| `Build::GetTotalBuildTime` | main+0x8605f0 | verified | vtable slot; used by the advance rule |
+| `Build::GetScaffoldStepCount` | main+0x861aa8 | verified | vtable slot; compared with the step in 0x86adb0 |
+| `Build::ReadBuildingStream` | main+0x8637a0 | verified | read; one of the two writers of rec+0x28 |
+| `Home::SetBuildState` | main+0x865da4 | verified | static code reading |
+| `Home::BuildStateNoticeNonHost` | main+0x8665e4 | verified | static code reading |
+| `Gimmick::BuildingFinished` | main+0x866924 | likely | listing; icall table is likely-grade |
+| `Build::ShouldAdvanceAnyway` | main+0x86793c | likely | vtable slot |
+| `Build::BuildLastStepHook` | main+0x869568 | likely | vtable slot; call order in the tick |
+| `Build::BuildTickState7` | main+0x86adb0 | verified | read; gates listed in the notes |
+| `Build::BuildTickState8` | main+0x86b3e0 | verified | vtable slot read |
+| `Home::CheckBuildRequirements` | main+0x86bc20 | verified | disassembly |
+| `Build::BuildStepAdvanceHookA` | main+0x86bd9c | likely | vtable slot |
+| `Build::IsBuildWorkerAtWork` | main+0x86e704 | verified | read in full; the part's fields are written only where the actor's IsMine holds |
+| `Gimmick::SetSavedSpotInFrontOfObject` | main+0x8700e0 | likely | stores in the listing; same slot in three gimmick vtables |
+| `Build::BuildAfterStepEffects` | main+0x870444 | likely | vtable slot; reads rec+0x28 |
+| `Build::BuildStepAdvanceHookB` | main+0x870e84 | likely | vtable slot |
+| `Build::BuildUnderConstructionTick` | main+0x871314 | likely | vtable slot |
+| `Home::ApplyBuildingState52` | main+0x8720ec | likely | read in the code; meaning of +0x52 likely only |
+| `Home::BuildingStartScreenSide` | main+0x872160 | verified | disassembly |
+| `Home::BuildingProgressDisplay` | main+0x873124 | verified | disassembly |
+| `Build::BuildStepAdvanceHookA_Alt` | main+0x8761f8 | likely | vtable slot |
+| `Gimmick::DowsingSearch` | main+0x94b9ec | verified | static code reading code read |
+| `Gimmick::DowsingStageFiveSearch` | main+0x94be38 | verified | static code reading code read |
+| `Gimmick::DowsingDigSpotSearch` | main+0x94c0e4 | verified | static code reading code read |
+| `Gimmick::DowsingTick` | main+0x94d004 | verified | static code reading code read |
+| `World::PlacedBuildingCellBox` | main+0x9512d8 | verified | arms and w0 readers read; w0 only read by tbnz at 0x951384 |
+| `Home::ResumePendingBuildingMove` | main+0x95fae0 | likely | caller chain read statically |
+| `World::SendRoomReplicationKind13` | main+0x968900 | likely | named as the sender of the reader above |
+| `World::ReadRoomReplicationKind13` | main+0x969320 | verified | stores in the listing; called from 0x548e60 |
+| `World::BuildDigSpotList2` | main+0x97dc20 | likely | earlier dig-spot study quoted |
+| `Travel::SetIslandState` | main+0x99cd98 | guess | callee of 0x99cac0; body not read |
+| `Travel::SendIslandMessage8` | main+0x99d030 | likely | call from 0x99cac0 read; sender body itself not read |
+| `Travel::RequestPlainDreamIsland` | main+0x99d1a0 | verified | whole body read and compared with 0x99cac0 |
+| `Travel::CanFileLeaveOffline` | main+0x99d4d4 | verified | whole body read |
+| `Travel::CanFileGoOffline` | main+0x99df20 | verified | whole body read |
+| `Travel::HostHandleIslandLeave` | main+0x9a0144 | likely | called from the leave machine state 0; callee list only |
+| `Travel::HostHandleIslandOnline` | main+0x9a030c | guess | named in the census as an unread online helper |
+| `Travel::HostHandleIslandType7` | main+0x9a0898 | likely | called from the leave machine state 7; callee list only |
+| `World::BuildingObjectKind` | main+0x9d05d4 | likely | same vtable slot in the three classes |
+| `World::BuildingObjectId` | main+0x9d06d0 | likely | identical slot target in the three building vtables |
+| `Build::IsUnderConstruction` | main+0x9e4aec | likely | vtable slot; used in 0x859540 |
+| `Build::GetStepDivisor` | main+0x9e4c6c | verified | vtable slot; used in the advance rule |
+| `Travel::TravelPollPrompt` | main+0xa891f8 | verified | static code reading code read |
+| `World::ShapeOverlapTest` | main+0x111c4c4 | verified | called from 0x7e820 |
+
+### Globals: The world: parts, placement, gimmicks
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `TownStageMaskJumpTable` | main+0x28058cc | verified | jump-table decode |
+| `Stage11MaskJumpTable` | main+0x28058f0 | verified | jump-table decode |
+| `FacingTable` | main+0x2808b8c | likely | read by the visitor arrival placing |
+| `BuildStateMessageVtable` | main+0x3256170 | verified | read in SetBuildState |
+| `IslandMessage8Vtable` | main+0x3256d20 | verified | read in the themed request |
+| `Category2ObjectVtable` | main+0x3262c80 | verified | category -> class chain checked against a press line |
+| `PlacedObjectVtable` | main+0x32643d0 | verified | slot count and building vtable inheritance |
+| `TimedUseObjectVtable` | main+0x32664f8 | verified | category -> class chain via 0x76c248 / 0x76bcc0 / GOT 0x3487198 |
+| `StageGateObjectVtable` | main+0x3266e68 | verified | category -> class chain via GOT 0x34871a8 |
+| `StoreChestObjectVtable` | main+0x3268000 | verified | press journal class values plus category chain |
+| `BuildingVtableA` | main+0x327cf68 | verified | vtable slot counts and differing slots (+0x700, +0x790, +0x820) compared across the three |
+| `BuildingVtableB` | main+0x327d8d8 | verified | vtable dump read |
+| `BuildingVtableC` | main+0x327e248 | verified | see BuildingVtableA |
+| `WorldGot` | main+0x3483b10 | verified | read by the camera wall check and terrain accessors |
+| `CellRecordTablePtr` | main+0x3483b20 | verified | read in 0x128b80 |
+| `PlayAreaPtr` | main+0x3484060 | verified | loaded by the per-frame play-area update |
+| `WorldPtr` | main+0x34efc98 | verified | tiny block query functions and a live read |
+| `PlacedObjectMap` | main+0x35616f0 | verified | house lookup 0x7716c0 walks it |
+
+### Fields: The world: parts, placement, gimmicks
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `BuildRecord.object_key` | +0x8 (6 bytes) | verified | read by the building lookup and the build-done watch |
+| `BuildRecord.active` | +0xe (1 bytes) | verified | read in the build watch |
+| `BuildRecord.worker_chara` | +0x10 (2 bytes) | verified | read in 0x86e704 |
+| `BuildRecord.start_time` | +0x18 (4 bytes) | verified | read in 0x86adb0 and 0x858bc4 |
+| `BuildRecord.build_type` | +0x1f (1 bytes) | likely | seen in the stream reader's writes |
+| `BuildRecord.build_state` | +0x20 (1 bytes) | verified | written by SetBuildState |
+| `BuildRecord.scaffold_step` | +0x21 (1 bytes) | likely | read |
+| `BuildRecord.flags` | +0x23 (1 bytes) | likely | read in the tick; written by the stream reader |
+| `BuildRecord.worker_at_work` | +0x28 (1 bytes) | verified | only writers are 0x859540 and 0x8637a0; gate read at 0x86b108 |
+| `Building.build_progress_time` | +0x38 (4 bytes) | verified | names come from the property reader 0x85fe9c |
+| `Building.build_state` | +0x51 (1 bytes) | verified | property reader 0x85fe9c and SetBuildState |
+| `Building.facing` | +0x53 (1 bytes) | verified | property reader 0x85fe9c |
+| `Building.previous_fence_error_type` | +0x54 (1 bytes) | verified | property reader 0x85fe9c |
+| `Building.previous_error_type` | +0x55 (1 bytes) | verified | property reader 0x85fe9c |
+| `Building.build_record_index` | +0x59 (1 bytes) | verified | property reader 0x85fe9c |
+| `Building.building_id` | +0x5a (1 bytes) | verified | property reader 0x85fe9c |
+| `Building.front_building_id` | +0x5b (1 bytes) | verified | property reader 0x85fe9c |
+| `BuildingObject.object_id` | +0x1e (2 bytes) | likely | vtable slots and 0x858760 init |
+| `BuildingObject.progress` | +0x38 (4 bytes) | verified | written first in 0x86adb0 before every gate |
+| `BuildingObject.step_timer` | +0x40 (4 bytes) | verified | read in the advance rule of 0x86adb0 |
+| `BuildingObject.build_state` | +0x51 (1 bytes) | verified | static code reading of 0x865da4 |
+| `BuildingObject.cancel_state` | +0x52 (1 bytes) | verified | 0x85b484..0x85b49c |
+| `BuildingObject.requirement_result` | +0x55 (1 bytes) | verified | 0x86bc64 |
+| `BuildingObject.scaffold_step` | +0x57 (1 bytes) | verified | advanced by 0x86adb0 |
+| `BuildingObject.facility_slot` | +0x59 (1 bytes) | verified | 0x865e38 |
+| `BuildingObject.presser_index` | +0x5e (1 bytes) | likely | 0x85b624 / 0x86313c |
+| `GameMgr.flags10` | +0x10 (2 bytes) | verified | 0xb80c0 and writers; 45 readers unchecked |
+| `PlayArea.player_blocks` | +0x10 (420 bytes) | verified | state and timer seen live |
+| `PlayArea.nearest_out_counter` | +0x6a4 (4 bytes) | likely | read in the handler |
+| `PlayArea.edge_bitmap` | +0x6b4 (2048 bytes) | likely | built next to the in/out bitmap |
+| `PlayArea.in_out_bitmap` | +0xeb4 (2048 bytes) | verified | edited live: cleared words kept the player inside |
+| `PlayArea.rebuild_request` | +0x16b4 (1 bytes) | verified | live write |
+| `RayResult.hit_position` | +0x0 (16 bytes) | verified | 0xa2940 |
+| `RayResult.face_plane` | +0x10 (32 bytes) | verified | 0xa2940 tests six full-cell planes at distance < 0.01 |
+| `RayResult.t_in_subsegment` | +0x30 (4 bytes) | verified | 0xa2940 output |
+| `RayResult.hit_cell` | +0x38 (6 bytes) | verified | 0xa2940 writes the selected cell |
+| `RayResult.has_hit` | +0x3f (1 bytes) | verified | first static code reading instructions of 0x20080 |
+| `Save.building_move_save_data` | +0x6bece0 (64 bytes) | verified | serializer fields |
+| `Save.center_built_state` | +0x73ce82 (1 bytes) | verified | writer read in the static code reading code |
+| `Save.dream_trip_return_stage` | +0x7416da (1 bytes) | verified | go and leave machines |
+| `Save.moving_building_id` | +0x7416ea (1 bytes) | verified | serializer fields; setter/getter 0x5c3ac4 / 0x5c3b64 |
+| `Save.cabinet_records` | +0xa0ee28 (6208 bytes) | verified | allocator 0x776540 |
+| `Save.town_records_40` | +0xa2bb28 (2880 bytes) | verified | 0x99cac0 tail and 0x5da2a8 |
+| `Save.build_records` | +0xa316a8 (768 bytes) | verified | serializer field names and the SetBuildState mirror |
+| `Save.build_records_a316b0` | +0xa316b0 (768 bytes) | verified | 0x129b40 and 0x77706c walks |
+| `Save.building_records` | +0xa4eac0 (3520 bytes) | likely | named only |
+| `Save.house_save_data` | +0xa4f880 (8 bytes) | likely | build state writer |
+| `Save.cloud_random_island_history` | +0xfe9702 (6 bytes) | verified | join snapshot reader |
+| `Save.cloud_treasure_island_flag` | +0xfe9748 (1 bytes) | verified | flag getter 0x5c62e4 |
+| `Save.zone_cells` | +0x12332f8 (1703936 bytes) | verified | read live; not stored in this form in save files |
+| `Save.zone_cell_kind_slot0` | +0x123335c (1 bytes) | verified | same grid as zone_cells |
+| `TravelPollStatus.countdown` | +0x10 (4 bytes) | likely | countdown function |
+| `TravelPollStatus.requester` | +0x16 (1 bytes) | likely | vote setter guard |
+| `TravelPollStatus.phase` | +0x17 (1 bytes) | verified | phase table and tally |
+| `TravelPollStatus.requester_flag` | +0x18 (1 bytes) | likely | vote callers |
+| `TravelPollStatus.vote` | +0x19 (1 bytes) | verified | 0x417bcc and 0x2df830 |
+| `WorldItem.transform` | +0x10 (16 bytes) | likely | init 0x93df20 |
+| `WorldItem.position` | +0x20 (16 bytes) | verified | 0x93f7c0 and vtable slot |
+| `WorldItem.rotation` | +0x30 (16 bytes) | likely | static read |
+| `WorldItem.object_id` | +0x60 (2 bytes) | verified | 0x93f7c0, 0x94016c |
+| `WorldItem.index` | +0x80 (4 bytes) | likely | init |
+| `WorldItem.touch_radius` | +0x88 (4 bytes) | verified | vt slot 0x9d0c2c |
+| `WorldItem.flags` | +0x92 (2 bytes) | verified | 0x93df20, 0x93e89c, 0x947a88 |
+| `WorldItem.claim` | +0x94 (1 bytes) | verified | 0x93f7c0, 0x218758 |
+| `WorldItem.walkover_latch` | +0x95 (1 bytes) | verified | 0x93f348, 0x93f7c0, 0x227b08; nothing replicates it |
+| `WorldItem.distance_flag` | +0x97 (1 bytes) | likely | static read |
+| `WorldItemPool.entities` | +0x8020 (655360 bytes) | verified | pool census |
+| `WorldItemPool.alive_markers` | +0xa8020 (32768 bytes) | verified | read by 0x947a88, 0x803698 |
+| `ZoneCell.height_like` | +0x48 (1 bytes) | guess | values sampled on one save; meanings unknown |
+| `ZoneCell.kind` | +0x64 (1 bytes) | verified | rebuild read statically; kinds 0, 2, 3, 5, 9 seen live |
+
+### Hook sites: The world: parts, placement, gimmicks
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0xb8b18 | 0x94000532 |  | verified | the only caller of the play-area update 0xb9fe0 (caller scan) |
+| main+0xba204 | 0x94045391 | `World::UpdatePlayArea` +0x224 | verified | per-player call of the zone measure 0x1cf048 (call site in the update loop) |
+| main+0xba2b8 | 0x940454a2 | `World::UpdatePlayArea` +0x2d8 | verified | per-player call of the out-of-bounds handler 0x1cf540 (call site in the update loop) |
+| main+0xbcde4 | 0xd10243ff | `Travel::TripRequestAct` +0x4 | likely | trip executor body (records from 0xbd5a0 / 0xbda20); offline fills the follower carry table R+0x7400f4 + i*0x14 (i < 5); online host skips the carry via 0x472460 (disassembly) |
+| main+0x135a60 | 0x12800008 |  | verified | contents notice kind 6 with the object id; only caller is 0x17ccbc (caller scan) |
+| main+0x1707c0 | 0x91404008 |  | likely | (GM+0xc0 queue, building row u16 +10, position adjusted by facing) != 0 when a structure job for that id and position is still queued; gates the tick (read in the tick gates) |
+| main+0x17ccbc | 0xd503237f |  | likely | block-write function (body not read); raises the kind-6 contents notice via 0x135a60; its result is what 0x12f334 returns (call only) |
+| main+0x1ceaa0 | 0xf0019c88 |  | verified | (PA): memsets the in/out bitmap PA+0xeb4, sets a bit for every out cell by kind, builds the edge bitmap PA+0x6b4; clears PA+0x16b4 at 0x1cef2c (early-outs on [GOT 0x3561710]+0x98/+0x12 and [[0x3483bc8]]+0x327d44 in a -0xf range; rebuild ran live) |
+| main+0x1cf048 | 0xd503237f |  | verified | (PA, &dir, &dist, ?, pp, cellx, cellz, pos): dist = 0 if the player's cell is out, else distance to the nearest out cell edge among 8 neighbours (read in the code; out cell test uses the bitmap PA+0xeb4) |
+| main+0x1cf540 | 0xd503237f |  | verified | out-of-bounds handler: dist < 1 block -> lock + fade (0x4074e4(p,5)), notice bank 5123 entry 0xd7, state 2 waits 5 s, state 3 pulls back with 0x4e794c (site 0x1cf810) (body read; states and pull-back seen in a recorded run) |
+| main+0x1cf6c4 | 0x94230137 | main+0x1cf540 +0x184 | verified | shows the out-of-bounds notice (also reached through state 1 at 0x1cf898) (read in the handler) |
+| main+0x1cf810 | 0x940c604f | main+0x1cf540 +0x2d0 | verified | state 3 release: builds a request and calls the pull-back 0x4e794c with *(GOT 0x3484100) (call site read in the handler; the spot reached seen live) |
+| main+0x1f0f40 | 0xd503237f |  | verified | (grid, &pos, w2) visitor -> 0; else scans the 5x5 cells around pos for blocks whose kind (table GOT 0xc18) has bit 1 and that 0x45f40 finds; w2 = 0 returns 1 at the first, w2 = 1 calls 0x1f1200 on each (changes blocks) and counts (disassembly) |
+| main+0x2041bc | 0x7940844a |  | verified | (world, rec, xform, flags) placement check, 0 = free; 1 height > 0x80; 2 object count over 0xc5800 (0xc8000 flagged); 9 solid/occupied cell; 0xb missing chunk or no floor or entry 0x185; returns 0 when xform+0x42 bit 10 set (static code reading) |
+| main+0x2111c0 | 0x90019a88 |  | guess | (obj *(main+0x34efc98)) called by the host in the themed request tail; earlier notes said it kicks the move, which was corrected (called from the 0x99cac0 tail; body not read) |
+| main+0x211de0 | 0xd503237f |  | verified | (world, rec, ..., flags) real placement: re-checks 0x2041bc unless flagged; as visitor sends the placement to the host (0x2cb584); as online host broadcasts (0x3f4344); writes via 0x17ccbc (listing) |
+| main+0x2fbe78 | 0x90018c48 |  | verified | (status, dt) own status only, phase 2 or 4: +0x10 -= dt; at <= 0 phase 2 -> 3, 4 -> 5, +0x10 = 0, sync kind 0x21; writes no vote (static code reading code read) |
+| main+0x539620 | 0xd503237f |  | likely | member grant reply handler: w1 bit 0 = grant; clear -> 0x539754 (refused), set -> 0x53965c (sync give-back when NM+0x4d25b4 - 1 <= 4 then 0x539754, else take at 0x539adc) (listing; reply layout +0 packed cell, +0xc kind, +0x10 slot) |
+| main+0x7e7558 | 0xf9416908 | `Gimmick::GimmickClassInteract` +0x178 | verified | vt+0x2d0(gimmick, 0xff, 1, 1): try to take the gimmick's ownership (static read) |
+| main+0x7e76c0 | 0xf9400268 | `Gimmick::GimmickClassInteract` +0x2e0 | verified | ownership refused: vt+0x60 true returns quietly, else the 'another participant is using this' notice 0x10d (static read) |
+| main+0x7e785c | 0x97e9cb09 |  | likely | owner-slot read site in a gimmick class (owner byte at +0x20+slot) (named with 0x7689ac) |
+| main+0x86b108 | 0x900160c9 | `Build::BuildTickState7` +0x358 | verified | gate: rec+0x28 == 0 && step != 0 && flags bit 2 clear returns, so a step past 0 needs the worker at work (read in the tick) |
+| main+0x95137c | 0x97db98d2 | `World::PlacedBuildingCellBox` +0xa4 | verified | bl IsVisitor inside the placed-building cell box (w0 read only by tbnz at 0x951384; both later paths overwrite x0 at 0x951418 / 0x95142c) (arms and readers of w0 read) |
+| main+0x951380 | 0x36000458 | `World::PlacedBuildingCellBox` +0xa8 | verified | return of the IsVisitor call in the placed-building box (ret 0x951380, word 0x36000458, tbz w24,#0,0x951408) (the next instruction reads w0) |
+| main+0x99ae98 | 0xd503237f |  | verified | temporary trip island go machine (state byte +4, states 0..0x1a); state 1 stores current stage in R+0x7416da (unless 0x11), offline away from 0xc files a move to stage 0xc, online goes to state 2 and builds in place (whole machine read; see note 'temporary trip island trip machines') |
+| main+0x99bea8 | 0xd503237f |  | verified | temporary trip island leave machine (state byte +8, states 0..8); state 0 offline files a move home; online a non-host sends island message 5 and the host runs 0x9a0144; state 7 visitor sends type 7 (whole machine read (re-read after the first pass)) |
+| main+0x99cd14 | 0x39406108 | `Travel::IslandRequestMachine` +0x254 | verified | tail test: visitor and GM+0x18 in {0xc,0x11} -> clear the 40 records flagged at +0xe bit 0 with 0x5da2a8 (local reset, not a hand-back) (tail of the themed request read whole; on the host the tail calls 0x2111c0 instead) |
+| main+0x99ce68 | 0x710046df |  | likely | inline Cloud stage test found after widening the scan; in the temporary trip island request code (read by hand) |
+
+
+### Functions: Terrain and cells
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Terrain::GetBlockId` | main+0x17d7c | verified | static code reading and read live |
+| `Terrain::RayCellHit` | main+0x20080 | verified | first static code reading instructions and caller 0x2dba5c (x0=sp+32, x1=x29-48, w2=0x20) |
+| `Terrain::GetBlockClassByShortXyz` | main+0x20ab0 | verified | batch static code reading |
+| `Terrain::GetBlockIdShortXyz` | main+0x21ff4 | verified | static code reading code |
+| `Terrain::CellToPlacedObjectRecord` | main+0x577fc | likely | static code reading |
+| `Terrain::CellCollisionGeometry` | main+0x9ed1c | verified | static read of geometry code |
+| `Terrain::BuildSpecialCellShape` | main+0xa2330 | verified | validators static code reading; slope names inferred from geometry tests, not type names |
+| `Terrain::RayVsCellRange` | main+0xa2940 | verified | static code reading |
+| `Terrain::RayVsCellGeometry` | main+0xa30a0 | verified | static code reading |
+| `World::PlaceBlock` | main+0x12f334 | verified | body read |
+| `Terrain::SetBlock` | main+0x137e20 | verified | static code reading of dig caller regions read |
+| `Terrain::KairikiPartsSend` | main+0x4124f8 | guess | listed among sender sites |
+| `World::ResolveTargetCell` | main+0x42aac8 | verified | 0x42abe4..0x42ac48 |
+| `Terrain::CountMudBlock` | main+0x6520e0 | verified | read in full |
+| `Terrain::CountMudPart` | main+0x652880 | verified | read in full |
+| `Terrain::GetBlockClassByXyz` | main+0x6ea1e0 | verified | batch static code reading |
+| `World::RemoveBrokenDigCell` | main+0x980ca0 | verified | callers read |
+| `Terrain::GetCellFlagByBlockId` | main+0x9c16c0 | verified | static code reading; terrain-vs-placed-object split likely, not full collision |
+
+### Globals: Terrain and cells
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `TerrainShapeOrientation` | main+0x2803640 | verified | read in 0xa2330 |
+| `BlockClassBytes` | main+0x355cbc6 | likely | flag 4 tests it and computes a surface height from the same-class cell above; earlier solidity reading was wrong |
+| `BlockCollisionFlags` | main+0x355d3c6 | verified | static code reading 16-bit read in 0x9ed1c; live ids 2, 22, 53, 81 had flags 3 |
+| `BlockMetadata` | main+0x355e3c6 | verified | read statically |
+| `CleaningSkipCounter` | main+0x35659f4 | likely | gate read |
+
+### Fields: Terrain and cells
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `World.cell_base_ptr` | +0x6000018 (8 bytes) | verified | both block query functions and a live read |
+| `World.chunk_map_ptr` | +0x6000030 (8 bytes) | verified | both block query functions and a live read |
+| `World.chunk_flag_table` | +0x6001038 (8 bytes) | verified | 0x17f560 read statically |
+
+### Hook sites: Terrain and cells
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x17c520 | 0xd503237f |  | verified | 0x798-byte function, 10 callers (0x59dd78, 0x5a60e0, 0x5a6780, 0x7dd188 ...), 15 callees; called by the kind-0x52 world mutation helper (call graph) |
+| main+0x17f560 | 0x90019b88 |  | verified | (x,y,z) per-cell flag: chunk pointer at [world+0x6001038+chunk*0xc040], returns byte2 bit4 of the packed record (static code reading code read; meaning unknown) |
+| main+0x1f4170 | 0xd503237f |  | guess | optional test used for placed-object ids (0x486..0x7ff) in 0x9c16c0 (named in the static code reading) |
+| main+0x203c48 | 0xd503237f |  | verified | (world x0, w2 x, w3 y, w4 z, w5 option, w7 fluids flag) bool replaceability/passability; empty/out-of-range -> (option8^1)&1; solid id -> BlockMeta bit11 (static read of the validators) |
+| main+0x2057b8 | 0xd503237f |  | verified | item/object footprint check: rotates dims by direction; errors 1 (y extent>128), 2 (object capacity), 11 (missing chunk/ground), 12 (invalid table); delegates 0x204a60 (static read) |
+| main+0x20b960 | 0x900193c9 |  | verified | 0xd60-byte function with a static-init style guard; 2 callers (0x59dd78, 0x5a1280) (call graph) |
+
+
+### Functions: Environment, weather and time
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `TimeMgr::ReadStageClock` | main+0x4248c | likely | called by 0x86adb0 step 1 |
+| `TimeMgr::SplitGameClock` | main+0x1145fc | likely | arithmetic read; field meanings likely |
+| `Contents::ActEnvPreset8fc` | main+0x12bb94 | verified | read in the code |
+| `Env::GetEnvironmentLevel` | main+0x58042c | verified | read in the code |
+| `Env::SetEnvironmentLevel` | main+0x5804ec | verified | setter twin of 0x58042c |
+| `Env::UpdateEnvironmentLevel` | main+0x63d32c | verified | called at the end of each comfort tally pass; skips visitors and stage type 4; 0x11374ac |
+| `Env::GetEnvironmentPoints` | main+0x64de60 | verified | bonus index 0x988464(*(0x3561900)+0x2f3cb0) |
+| `Env::EnvironmentLevelFromPoints` | main+0x64e040 | verified | table slot 0x7c, row +0x26 == stage; stage 1 thresholds 0,1,9,26,52,77,100,120,140,160; lower set likely hysteresis |
+
+### Fields: Environment, weather and time
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Save.time_zone_override` | +0x4a4403 (1 bytes) | verified | phase 1 -> 0x1f9e68: zone 1..7 sets daytime to midpoint and freezes the clock, zone 0 resyncs; then phase 2 |
+| `Save.fast_forward_state` | +0x4a4404 (1 bytes) | verified | set by script command 0x12bc64 and quest effect 0x1223a4 |
+| `Save.development_level` | +0x741494 (32 bytes) | verified | getter 0x58042c, setter 0x5804ec; visitor copy at R+0x1718490+stage; shared island copy at R+0xfd84a7 |
+| `Save.cloud_offering_effect` | +0xfd8496 (1 bytes) | verified | kind 0x17 reader |
+| `Save.cloud_environment_level` | +0xfd84a7 (1 bytes) | verified | kind 0x16 reader |
+| `Save.last_rollover_year` | +0x13d3640 (2 bytes) | verified | written by the rollover |
+
+### Hook sites: Environment, weather and time
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x1f7c04 | 0x94000977 | `TimeMgr::Update` +0x24c | verified | only call of 0x1fa1e0 (a visitor takes the host's time); in the unfrozen branch only, so a received time waits while the clock is frozen (disassembly) |
+| main+0x1f8840 | 0xd503237f |  | verified | (W, group, s0): v = 0x978380(*(0x3561900)+0xadcd8); picks the table 1578 row (slot 0x241) for the area group with the largest threshold <= v; weighted draw among 4 ids (weights +1..+4 among ids +5..+8) |
+| main+0x1f8a70 | 0x39406108 |  | likely | weather roll: in stage 0xc a roll of 3 becomes 2 until function 0x3d is unlocked (0x1f8e48 is the twin) (hand pass chunk B) |
+| main+0x1f8f14 | 0x52980008 |  | likely | wraps a clock difference across the day boundary (used by the build progress) (called by 0x86adb0 step 1) |
+| main+0x1f8f9c | 0xd503237f |  | verified | time zone change; with 0x1f9140 the real-clock resync (listing) |
+| main+0x1f9e68 | 0xd503237f |  | verified | phase R+0x4a4402 == 1: waits for the fade (0xa9ff4c(0)); zone 1..7 -> 0x1f8f9c, zone 0 -> 0x1f9140(C, 5); sets phase 2, fades in (0xa9fa34); phase 2 returns to 0 (disassembly) |
+| main+0x1fa1e0 | 0xf0019b28 |  | verified | visitor apply, only when C+0x3c is set: compares received time with own (0x112b0c0); within +-120 s sets catch-up rate C+0xac to 0.5..1.5, otherwise snaps m_daytime and date and sets the rate 1; clears C+0x3c (disassembly) |
+| main+0x1fa474 | 0xd503237f |  | verified | fires the daily reset 0x1facd4 when m_daytime crosses the tuning value 18000 s (05:00) (tuning block +0 +0x8 = 18000 (#12274)) |
+| main+0x1fa6e4 | 0xd503237f |  | verified | (C, days): m_elapsedDays += days, stores the new local date, fast forward state 1 -> 2, clears R+0x13d40d5 on GM+0x8f bit3 (read in the code) |
+| main+0x1fb4c0 | 0x39400048 |  | verified | kind 0x23 serializer: sends y/m/d/h/m/s derived from m_daytime; returns without writing for an all-zero or 1970-01-01 09:00 clock; reader 0x1fb6ec (called from applier 0x548e60) always reads six u16 and writes C+0x30..0x3b, sets C+0x3c = 1 (disassembly) |
+| main+0x1fbbf4 | 0xd0019b28 |  | verified | (W): applies a pending W+0x4; else every 1800 s of game time (or on area change), when unlocked and not a visitor, rolls with 0x1f8840(W, group, 10.0) (1800 s = tuning +0x20 +0x5b0) |

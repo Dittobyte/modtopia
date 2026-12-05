@@ -999,6 +999,231 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Save::SaveStreamSeek" = { at = "main+0x113af68", word = 0xf9400408 }                # save stream: seek
 "Save::SaveStreamCopy" = { at = "main+0x113af80", word = 0x39409808 }                # save stream: copy bytes (stream, ptr, size)
 
+# Stages and areas, travel (existing research notes)
+"Stage::IsStageChangeRequested" = { at = "main+0x92210", word = 0xb9400008 }         # (GM+0x3bb600, 0): the stage-change request test used as a build-tick gate for special kinds
+"Stage::BuildStageEntryMask" = { at = "main+0xb0d74", word = 0xd503237f }            # every stage entry: builds the permission mask with 0xb0f60 from GM+0x3c/+0x3d/+0x3f/+0x40; clears GM+0x90 only when the trip says offline
+"Stage::StageEntryLoaderState4" = { at = "main+0xb12a0", word = 0xd503237f }         # loader step that runs the entry reset 0x5af380 when GM+0x24 is 0 or 2; on stage 0x11 and host copies the owner's stage-unique bits (R+0x4a26cc, 31 stages) into R+0xf93138
+"Stage::WriteDefaultSavedSpot" = { at = "main+0xb2560", word = 0xd503237f }          # from the loader when GM+0x24 == 0: writes the stage default spot (0x9b98a0) and facing (0x9b99c0) into R+0x13d3644 / +0x13d3648
+"Stage::LoaderStateC" = { at = "main+0xb2874", word = 0xd503237f }                   # loader state 0xc step: touches the UI owner +0x1200, sets one byte at [0x3483c80]+0x150c0=1; reads no quest or content field; runs before the setup thread's 0xb2920
+"Stage::StageStart" = { at = "main+0xb2920", word = 0xd503237f }                     # stage start on the setup thread (not the game thread): own character + input lock 4, per-kind branch, then contents arming 0xb2d20, quest list rebuild, 0x11a2c0, 0xb2f00
+"Stage::ArmContentsFromSave" = { at = "main+0xb2d20", word = 0xd503237f }            # (SC): for quests of this stage preloads content scripts via 0x132758, then resumes contents named by the saved record slots via 0x11c4a0(force); not safe to run twice
+"Story::StartStoryLines" = { at = "main+0xb2f00", word = 0xd503237f }                # (bus GM+0xd0, mode) at stage start: keep or start story lines, reset bus queues, refresh warp point and story bit; not on shared island
+"Stage::CarryOverRestore" = { at = "main+0xb3378", word = 0xd503237f }               # loader state 0xe: restores the player block at Save+0x108 and the storage list at Save+0x13d4920 from the leave snapshot when a flag byte is set; no quest or content o...
+"Stage::PlaceOnArrival" = { at = "main+0xb3480", word = 0xd503237f }                 # (GM, flag): arrival placer: spawn point, warp point, GM+0x38 path, home, or (visitor, GM+0x24 = 2) saved spot R+0x13d3644
+"Stage::PlayStart" = { at = "main+0xb4240", word = 0xd503237f }                      # stage play start (loader state 0x13): game thread, once per entry on every process, after loads and join sync, before first contents notice/tick and input-lock release
+"Stage::StageLeave" = { at = "main+0xb6150", word = 0xd503237f }                     # stage leave step of the area move: takes the carry-over snapshot, then fades
+"Stage::IsSpecialSessionBit" = { at = "main+0xb62e4", word = 0xf001a548 }            # mask bit 35 getter (113 sites): the 'special' bit set only by the stage-0x11 event trip
+"Stage::BuildMaskType3" = { at = "main+0xb7eb0", word = 0x5200004b }                 # type 3 stages (hub area 12 0xc/0xd, shared island 0x11): jump table 0x28058cc; bits 1..28 and 30, bit 29 only offline, 0/31/35 clear, 32 online, 33 online and host, 34...
+"Stage::BuildStage11Mask" = { at = "main+0xb7fa0", word = 0x5200004a }               # mask pattern for stage 0x11 when not type 3: bits 1..23, 25..28, 30 set; dead with the current stage table
+"Travel::InitTripRecord" = { at = "main+0xbca50", word = 0x92800008 }                # (rec) trip record init (only caller 0xae10c): +0 = -1 idle, +8 = 0xff00, +0x14/+0x18/+0x1c = 0
+"Travel::AreaMoveByIndex" = { at = "main+0xbda20", word = 0xd503237f }               # area move by index (the area-move filer); exactly 3 callers: gate passage exit 0x7cbc88 (bl 0x7cbefc, ret 0x7cbf00, post-fade), event callbacks cb 0x52 (0x49ba2c tail...
+"Travel::SetDeparturePending" = { at = "main+0xbdc60", word = 0x39007001 }           # (rec, w1) rec+0x1c = w1 (u8 departure pending)
+"Travel::ReceiveStageMove" = { at = "main+0xbe5f0", word = 0xd503237f }              # member side of a received stage move: kind 2 -> record +0xc=4, kinds 12/13 -> home trip, kind 5 -> -1; disconnects if first word<5, GM+0x10&0x81, or not a visitor
+"Stage::QueueEvent1091B" = { at = "main+0xd17b0", word = 0xd503237f }                # queues 0x1091 (site 0xd1ec4 tests only GM+0x90 bit1 and 0x257e44; site 0xd1d8c skips a visitor); clears X+0x498 / +0x49a at the end; also calls 0x465b60 with w2 = 1
+"Stage::QueueEvent1091A" = { at = "main+0xd59a0", word = 0x39444008 }                # queues event 0x1091 with subject X+0x498 (X = *(main+0x35616e8)); skipped on a visitor
+"Story::StoryLineStepActions" = { at = "main+0x10afc0", word = 0xd503237f }          # runs the step actions of a story line (stage bits, ability set/clear, town register, ability tier, ...)
+"Story::StoryBusStep" = { at = "main+0x10b580", word = 0xd503237f }                  # story event bus step: moves story lines on scene ends and quest closes
+"Story::StepActionStageFlag0" = { at = "main+0x10bdc8", word = 0xf9400428 }          # story step action kind 0: a in 1..31 sets bit0 of R+0x4a26cc + a*8 (m_storyStageUniqueFlag of stage a)
+"Story::StepActionCounter" = { at = "main+0x10c248", word = 0xf0019ba8 }             # story step action kind 5: R+0x4a4400 += 1 (u8 counter)
+"Story::StepActionTownRegister" = { at = "main+0x10c270", word = 0xf9400429 }        # story step action kind 6: twin of effect 0x26 for town register idx a (1..0x3ff); returns 1 on every path; no visitor guard
+"Story::StepActionStoryBit" = { at = "main+0x10c4b8", word = 0xf0019ba8 }            # story step action kind 9: R+0xa0 bit0
+"Story::StepActionStageFlag1" = { at = "main+0x10c4d8", word = 0xf9400428 }          # story step action kind 10: a in 1..31 sets bit1 of R+0x4a26cc + a*8
+"Ability::IsCurrentTownUnlocked" = { at = "main+0x114524", word = 0xb001a268 }       # current stage GM+0x18: 0/null false; stages 1..5 need ability 86,87,88,89,151; stage > 5 true
+"Ability::IsTownUnlocked" = { at = "main+0x114574", word = 0x51000408 }              # (stage) same as 0x114524 for a given stage (1..5 -> abilities 86,87,88,89,151; else true)
+"Stage::StageStartResidents" = { at = "main+0x11915c", word = 0xd503237f }           # stage start; for w1 2/3/4 (creatures 0x7d / 0xdc / 0xdb) when 0x4a380 is true writes R+0x4a2845 +0x714 = 2, +0x773 = 3, +0x772 = 4 (R+0x4a2f59 / 0x4a2fb8 / 0x4a2fb7, m...
+"Event::QueueMoveEvent107b" = { at = "main+0x467400", word = 0xd503237f }            # called from 0x49a380 (cb 0x4e); queues event 0x107b with cb 0x52 at 0x467514
+"Event::EventCallback52" = { at = "main+0x49ba2c", word = 0xd503237f }               # event callback cb 0x52 (script slot 0x5f = cb+13): for index & 0xf7 != 4 finds an object by ctx+0x15dc/+0x15e0/+0x15e4 (0x753200 on [0x3483b98]) and calls 0x7cd0b8 (ga...
+"Event::EventCallback53" = { at = "main+0x49badc", word = 0xd503237f }               # event callback cb 0x53: tail-calls area move 0xbda20 at 0x49bb54; queued with event 0xe59
+"Tables::ScanCloudFriendHomeRecords" = { at = "main+0x4c2900", word = 0xd503237f }   # inline == 0x11 test at 0x4c2a38 feeds a 0x400-chara loop over R+0xa516b8 (stride 0x180, Friend Cloud) and R+0xadce78 (stride 0x20, Home Cloud)
+"Travel::SurveyCommandHandler" = { at = "main+0x55aaa4", word = 0xd503237f }         # member-side handler of the poll end message; tail-calls 0x5820bc
+"Travel::PollEnd" = { at = "main+0x5820bc", word = 0xd503237f }                      # (sp, requester, kind, yes bits, participants): sees every poll end on every process with the game's result; calls 0x46a890
+"Travel::PollAllAtStep" = { at = "main+0x582900", word = 0xd503237f }                # (poll, N): true only when every participant has a player character whose status names the poll with ack N; a participant with no character holds the poll in its state...
+"Travel::PollBuildEnd" = { at = "main+0x582cc0", word = 0xd503237f }                 # builds the end arrays yes[i] = status +0x19 (requester forced 1) and calls 0x5820bc(sp, requester poll[2], kind poll[0], &yes, participants poll+4)
+"Stage::ResetStageEntry" = { at = "main+0x5af380", word = 0xd503237f }               # (R, stage) entry reset run when GM+0x24 is 0 or 2: resets stage header, stage character container (0x5d9260 on R+0x741a30), relic info, R+0x1231f38; never touches R+0x...
+"Stage::PostStageLoadFixup" = { at = "main+0x5af540", word = 0xd503237f }            # (R) post-STGDAT-load fix-up, called from stage start 0xb2920 only when GM+0x24 == 1: rebases Cloud shop stock (0x608060), sets Cloud challenge progress bytes, then R+0...
+"Stage::VisitorStageLoadStep" = { at = "main+0x5b0100", word = 0xd503237f }          # (R+0x6ae700) visitor-only step after 0x5affe0: looks up the host's user id in a table; no calls, no bag access
+"Stage::StageHostCheckHelper" = { at = "main+0x5bb8e0", word = 0xd503237f }          # 0x460-byte function called only by 0xbcbb0; calls 0xa40bc (host check), 0x5bbe20, 0x77ecb0 (stage == 0x11)
+"Stage::GetSpawnPoint" = { at = "main+0x6ffb90", word = 0xd503237f }                 # PC spawn point (placed object 0x74a); only used by the offline-flag and own-island entry branches, not for a visitor
+"Stage::IsCloudIslandStage" = { at = "main+0x77ecb0", word = 0xf0016f08 }            # () -> w0 = (GM+0x18 == 0x11): the current stage is shared island. 7-instruction leaf, no prologue; 2884 bl sites in ~1261 functions, one tail call at 0x2cf40c
+"Travel::GateTriggerUpdate" = { at = "main+0x7b0420", word = 0xd503237f }            # (door trigger, action, actor): action 2 every frame while the player faces the gate (focus); action 4 (the press, from 0x313eb8) tail-calls 0x7b0690
+"Travel::AreaGatePartyCase" = { at = "main+0x7b0c50", word = 0xd503237f }            # counts the party list +0x170 via 0x4e7a40: exactly 1 follower -> 2, more -> 3, none -> 0 (or 4 on earlier tests); the caller maps 2 -> event 0xa7f (2687), 3 -> 0xa80 (...
+"Travel::GateEntry" = { at = "main+0x7b0d80", word = 0xd503237f }                    # gate entry reached only after a press passes every test: starts the group departure poll / area move
+"Travel::AreaGateOpenTest" = { at = "main+0x7b0f20", word = 0xd503237f }             # gate open test (gate 13 with history 0 opened with event 3687 in one trace)
+"Stage::GatePassageExit" = { at = "main+0x7cbc88", word = 0xd503237f }               # gate passage exit: faded out and locked input itself; calls area move 0xbda20 (bl at 0x7cbefc, ret 0x7cbf00); state 3 tests 0xa9ff4c and fades with 0xa9fcc4
+"Travel::TabletDestinationHandler" = { at = "main+0x7cc180", word = 0xd503237f }     # destination handler: checks local actor and slot, closes off while ending, returns after notice 0x11e on the guest branch
+"Stage::ResetGatePassageExit" = { at = "main+0x7cd0b8", word = 0x3940e008 }          # resets a gate passage exit object (state +0x38 >= 5 -> 0x74fb80(1,1,..), state 0)
+"Stage::IsCurrentStageTown" = { at = "main+0x80e790", word = 0xd503237f }            # () -> type-3 test of the current stage (GM+0x18); 14 call sites, same meaning as 0x9b97f0 with no argument
+"Stage::IsStageType4" = { at = "main+0x8d0ce0", word = 0xd503237f }                  # (stage) -> stage type == 4 (stages 0x12..0x1f); 2 census sites
+"Stage::IsTownOrCloudStage" = { at = "main+0x980c80", word = 0x12001c08 }            # (stage) -> true for stage 0xc or 0x11 (the two stages the temporary trip island special cases care about); one census site
+"Stage::IsStoryStageType" = { at = "main+0x98c7f0", word = 0xd503237f }              # (stage) -> stage-table row type == 1 (story areas 1..10); 55 census sites
+"Travel::IslandRequestMachine" = { at = "main+0x99cac0", word = 0xd503237f }         # island trip request: a visitor with current stage 0xc/0x11 clears the 40 records R+0xa2bb28+k*0x48 locally via 0x5da2a8 (host calls 0x2111c0 and clears the who-goes ta...
+"Stage::IsCloudIslandStage_99df10" = { at = "main+0x99df10", word = 0x12001c08 }     # stage == 0x11 (shared island), not 'a foreign stage'
+"Stage::IsTownStageType" = { at = "main+0x9b97f0", word = 0xd503237f }               # (stage) -> stage-table row type == 3 (town type: stages 0xc, 0xd, 0x11). 77 call sites, 66 of them are dead tests in bag selectors
+"Stage::GetStageDefaultSpot" = { at = "main+0x9b98a0", word = 0xd503237f }           # (stage) default arrival cell of a stage; facing from 0x9b99c0
+"Stage::GetStageDefaultFacing" = { at = "main+0x9b99c0", word = 0xd503237f }         # (stage) default arrival facing
+"Stage::IsDreamStageType" = { at = "main+0x9b9ac0", word = 0xd503237f }              # (stage) -> stage type == 2 (temporary trip island stage 0xb); a single caller site in the census
+"Travel::VisitorJoinTrip" = { at = "main+0xe7cec0", word = 0xd503237f }              # the visitor's join trip: stores 0x1ffffffff at GM+0x4c, GM+0x54=2, GM+0x58=1, save request GM+0x78={2,home,home,1} kind 0, submits sequence kind 4
+"Stage::SubmitStageTrip" = { at = "main+0x113b460", word = 0xd503237f }              # (stage trip object, kind, ...) submits a stage trip request; kinds seen: 0 then 3 at boot, 2 about 8 s after arriving home, 4 hosting/joining, 3 on arrival
+
+# The world: parts, placement, gimmicks (existing research notes)
+"Build::BuildLookupForState12" = { at = "main+0x3eb28", word = 0x79c00429 }          # lookup used by state 0xc of the building update before it moves to state 0xd
+"Player::IsLocalPlayerBusy" = { at = "main+0xb530c", word = 0xf9404c08 }             # (GM) -> bool: the local player's busy answer (reaches 0x274194); non-authority building update returns when it holds
+"World::GameManagerFrame" = { at = "main+0xb80c0", word = 0xb001a548 }               # GM frame (only caller 0x231a04): story, population, trip FSM 0xbaf54, drop check 0xbca8c, autosave 0x5adbb0, clock 0x1f79b8 (at 0xb84e0 in 0xb8400); returns early when...
+"World::UpdatePlayArea" = { at = "main+0xb9fe0", word = 0xd503237f }                 # (PA, dt) per-frame play-area update; rebuilds the bitmap when PA+0x16b4 != 0, then per player measure (0x1cf048) and handler (0x1cf540)
+"Travel::FileStageMove" = { at = "main+0xbd5a0", word = 0x51008028 }                 # (rec, stage, 0, 0, a, b) files a stage move trip request; the temporary trip island machines call it only offline (go: stage 0xc; return: home stage)
+"Gimmick::IsNormalPlayCellCheck" = { at = "main+0xbf8c8", word = 0xd001a508 }        # (w0, kind, &cell) 1 when [0x3561880]+0x232 == 0 (normal play; 0x207d4 is the same byte != 0); otherwise a 5-entry cell list match
+"Script::ScanGridForObject" = { at = "main+0x128b80", word = 0x12003c0b }            # scans this process world grid (chunk map +0x6000030, cells +0x6000018, object table +0x6c050b0, records [0x3483b20]+idx*0x10, +4 bits 0..11 = object id) for an object...
+"Contents::ActBuildingState122a" = { at = "main+0x12e1d0", word = 0xd503237f }       # contents action 0x122a: building state (vt+0x2b0) and R+0x4a2bcc + stage*8 bit0 (same as event command 0x9f)
+"World::GetGridRecord" = { at = "main+0x14ebb8", word = 0xaa1f03e8 }                 # grid record lookup at an anchor cell (+4 & 0xfff == object id)
+"Build::SyncBuildState" = { at = "main+0x3f4344", word = 0xd503237f }                # (key, 4): host sends a build sync after a step advance
+"World::LockAndFadePlayer" = { at = "main+0x4074e4", word = 0xb00183e8 }             # (player, 5): locks the player and starts the fade used by the out-of-bounds handler
+"World::ReleasePlayerLock" = { at = "main+0x407740", word = 0xb00183e8 }             # releases the lock set by 0x4074e4 (state 3 of the out-of-bounds handler)
+"Travel::SetTravelVote" = { at = "main+0x417bcc", word = 0x39405c08 }                # (status, yes) sets status +0x19 = yes&1 only in phase 2 with matching kind/requester; replicated by 0x25dab8 kind 0x21
+"Travel::GetPollStatus" = { at = "main+0x417c48", word = 0xd503237f }                # (&u16 actor id) -> per-player status block at actor +0x5218 via *(main+0x3483bd0) -> 0x281360 -> vt+1000, else dummy main+0x3567ab0
+"Gimmick::GetGimmickAtCellIfCat2or13" = { at = "main+0x480280", word = 0xd503237f }  # (?, &cell u16 x,y,z) the gimmick at the cell (0x753200) if its category is 2 or 0x13, else 0; 0x2c8514 is a twin
+"World::PullBackTeleport" = { at = "main+0x4e794c", word = 0x79400028 }              # (mgr *(GOT 0x3484100), &req): the out-of-bounds pull-back teleport; target from [[0x3483b90]]+0x240 via 0xd5cf0/0xcf998 else default 0x6ffb90
+"Gimmick::ApplyOwnershipChange" = { at = "main+0x538f60", word = 0x79400008 }        # (&kind u16, x, y, z, &owner u8, take, quiet, slot) kind 1..0x1ff else 0; offline or GM+0x11 bit 0 -> 1 doing nothing; finds the gimmick at the cell (0x766780), kind mu...
+"LinkPlay::HostApplySyncOwnershipTail" = { at = "main+0x54cba4", word = 0xd503237f } # tail of the host SyncGimmickOwnership handler with take 0: 0x538f60 release (quiet from +0xa1), then vt+0x348 data when +0xa2, kinds 0x43 / 0xd7 / 0xd1 special; kinds...
+"Travel::TravelPollPhaseStep" = { at = "main+0x581af4", word = 0xd503237f }          # per-process phase step; table main+0x280a733 [0,4,15,16]: state 1 -> phase 1, state 2 -> requester notice 0xa89664 / non-requester prompt 0xa891f8 (participants >= 2)...
+"Travel::TravelPollTally" = { at = "main+0x5824a0", word = 0xd503237f }              # host-only tally (via 0x582480): state 1 waits phase 1 -> 2; state 2 waits all phase 3 (0x582900) -> 0x582ae0 -> poll+8 = result, state 3; state 3 waits phase 5; state...
+"Travel::TravelPollResult" = { at = "main+0x582ae0", word = 0xd503237f }             # host-only result loop: requester = yes, kind/requester mismatch skipped, a matching vote of 0 gives result 0 at once; an explicit No and no answer are the same byte
+"Player::PlaceObject" = { at = "main+0x594da0", word = 0xd503237f }                  # place: a visitor with a local player builds a request (0x595000..) and sends it with 0x214974, never reaching the grid write 0x211de0, then returns 0 (placed); coordin...
+"Building::SetMovingBuildingId" = { at = "main+0x5c3ac4", word = 0xd503237f }        # (id, which): writes m_movingBuildingId (which 1) or the _v2 field (which 0) in the live copy (own, online or cloud)
+"Building::GetMovingBuildingId" = { at = "main+0x5c3b64", word = 0xd503237f }        # (which) -> the moving building id from the live copy
+"Save::GetTreasureIslandFlag" = { at = "main+0x5c62e4", word = 0xd503237f }          # () reads the flag: Cloud R+0xfe9748 else visitor mirror R+0x1718aff else own R+0x6cfddc bit 24 (m_isCloudTreasureIslandCreateAfterSeason3Update / own flags2 bit 24)
+"Save::SetTreasureIslandFlag" = { at = "main+0x5c636c", word = 0xd503237f }          # () sets the same three-way flag as 0x5c62e4 (Cloud / visitor mirror / own); the themed island request sets it at its end if clear
+"Save::ResetStageRecord" = { at = "main+0x5da2a8", word = 0x92800008 }               # (record, stride 0x48/0x40 block) sets +8 and +0xb u32 to 0, +0x40 u16 to 0, +0x10..+0x3f to 0xff; local only, no message
+"Building::ReportBuildingFinished" = { at = "main+0x63f8a0", word = 0xd503237f }     # sends the play report record_building / building_id (0x1138b3c)
+"Gimmick::GimmickSharedTick" = { at = "main+0x74b3d0", word = 0xd503237f }           # shared tick (slot 22 of 0x3265198; also called by 0x74aee8 and 0x754684): mode 2 press (w4 = 2); false -> state +0x21 = 7 and vt+0x4b8(g, 0); 0x3265198's use (vt+0x4a8...
+"Gimmick::MultiUserLeaveCat2" = { at = "main+0x74cc60", word = 0xd503237f }          # vt+0x228 of class 0x3262c80 (category 2): host only (IsHost): idx <= 3 -> obj+0x3d+idx = 0; if +0x3d..+0x40 all 0: 0x538f60(&kind (vt+0x50), cell (+0x18 u32, +0x1c u16...
+"Gimmick::BindCompanionToPart" = { at = "main+0x74d5e0", word = 0x12001c48 }         # (part, on, idx) idx > 3 -> ret; tail 0x2c7d44([GOT 0x3483b30]+0x10, vt+0x58(part) (category), on & 1, vt+0x268(part) & 0xffffffffffff (cell), idx)
+"Gimmick::IsObjectFree" = { at = "main+0x752340", word = 0xd503237f }                # vt+0x2d0 'is the object free to use'; on the host with w2 it also checks the cell's block is this object
+"Gimmick::GetGimmickOwner" = { at = "main+0x75256c", word = 0x39c08008 }             # vt+0x2c8 of classes 0x3268000, 0x326d7e0, 0x3271340, 0x32762f8 and the 0x327cf68 family: owner = s8 g+0x20 >> 5 (top 3 bits; 0xe0..0xff = free -> 0xff)
+"World::FindPlacedObjectAtCell" = { at = "main+0x753200", word = 0xf9636808 }        # ([main+0x35616f0], x, y, z) -> the placed object at the cell, or 0
+"Gimmick::MultiUserLeaveCat13" = { at = "main+0x7568f0", word = 0xd503237f }         # vt+0x228 of class 0x3263160 (category 0x13): host only, idx <= 3: obj+0x58+idx = 0 (strb at 0x75692c); all of +0x58..+0x5b 0 -> same 0x538f60 release; then obj+0x4c+id...
+"Gimmick::SetSeatCreatureId" = { at = "main+0x7599d8", word = 0xd503237f }           # (obj, &id, idx) online (0x207b0) and idx in -1..3: u16 obj+0x4c+idx*2 = id (offline: slot 0)
+"Gimmick::GimmickUseWrapper" = { at = "main+0x7659c8", word = 0x51000488 }           # wrapper of 0x765b54 (cell lookup and checks first) used by about 16 gimmick uses; returns its answer
+"Gimmick::GetGimmickPart" = { at = "main+0x766780", word = 0xf9636808 }              # cell lookup that tail-calls vt+0x310 (the object's gimmick part)
+"Gimmick::GimmickLeaveBaseNoop" = { at = "main+0x7668b4", word = 0xd65f03c0 }        # base vt+0x228: a plain return (92 vtables), so single-user objects get no leave cleanup from the game
+"Gimmick::BaseTakeOwnership" = { at = "main+0x767700", word = 0xd503237f }           # base vt+0x478 (vt+0x488 0x768644 tails to it): online: vt+0x2d0(g,0xff,1,1) free -> host 0x538f60(own, take 1, quiet 0, slot 0xff) returns its answer; member: w1 -> vt...
+"Gimmick::BaseRelease" = { at = "main+0x76792c", word = 0xd503237f }                 # base gimmick release; with w3=1 on a visitor builds record 0x1a (memset 0x264, +0x258 packed cell, +0x2be kind, +0x3b8 type, +0x3bc 0xf0) sent at 0x767b84
+"Gimmick::IsOwnedBySelf" = { at = "main+0x7685dc", word = 0xd503237f }               # vt+0x2f0 of the same classes: online: owner (+0x20 >> 5) == own idx; free -> IsHost 0xa40bc; offline 1
+"Gimmick::GimmickReleaseVt490" = { at = "main+0x768650", word = 0xf9400008 }         # vt+0x490 release wrapper (g, force, reason 6, queue flag) reaching base release 0x76792c; classes call it at their blocked exits: 0x7b9a4c (w3 0), 0x82b7ac (0), 0x8089...
+"Gimmick::GetGimmickOwner_7689ac" = { at = "main+0x7689ac", word = 0xd503237f }      # vt+0x2c8: owner byte of a slot (0xff past slot 2)
+"Gimmick::SetGimmickOwner" = { at = "main+0x768a60", word = 0xd503237f }             # vt+0x2e0 (g, &owner, quiet, slot): sets the owner, activates/deactivates (0x767ce0 / 0x77c620 / 0x776a60); host with quiet clear reports the cell via 0x3f4344(&cell, 3...
+"Gimmick::IsGimmickSlotFree" = { at = "main+0x768f48", word = 0xd503237f }           # vt+0x2d0 (g, slot, w2, w3): owner == 0xff; on the host with w2 also checks the cell's block (0x1afff4 / 0x1a9840)
+"Gimmick::GimmickCanRelease" = { at = "main+0x769128", word = 0xd503237f }           # vt+0x2f0: owner == own idx, or free and host; required by the base release 0x76792c
+"Gimmick::GimmickReleaseOneSlot" = { at = "main+0x769300", word = 0xd503237f }       # vt+0x490: calls the base release 0x76792c for one-slot classes only; base release: host 0x538f60(own, take 0, quiet 1, slot 0xff) + 0x3f4344 reports; member Sync slot...
+"World::FirstOfOtherPlacedContainer" = { at = "main+0x7708cc", word = 0xf9638808 }   # returns the first node of a DIFFERENT container (+0x4710/+0x4718), not of the placed-object map at +0x46d0
+"World::LookupPlacedObject" = { at = "main+0x7716c0", word = 0xd503237f }            # (&key) -> placed object: walks the placed-object map for the packed cell key, then filters on the object kind row (+0x11 in 0xf, 0x10, 0x77); no stores
+"World::RegisterPlacedBlock" = { at = "main+0x7725c0", word = 0xd503237f }           # per-block registration of a placed block on the block id (*(main+0x3561700)+blk*0xaa+0x10); for classes 3,4,0xf,0x10,0x14,0x28,0x4f with no record and a free cell call...
+"World::BlockTypeOf" = { at = "main+0x773c80", word = 0x12003c08 }                   # block id -> cabinet record type: 4,5,10,0x1b6,0x1bf,0x1f7 -> 3; 6..8 -> 0xf; 9 -> 0x10; 0x1a/0xa4/0xd6 -> 1; 0x19 -> 2
+"World::FindBuildRecordByCell" = { at = "main+0x77706c", word = 0x9001686b }         # (x, y, z) -> index 0..15 of the active build record whose cell matches (+6 bit 0 = active); a miss value was not read to the end (probably 0xff)
+"World::ReplacePlacedObject" = { at = "main+0x77d8e0", word = 0x5288f908 }           # (mgr [0x3483b98], kind from vt+0x260, 0, x, y, z, u32 +0x48, 0) replaces a placed object at its cell
+"Gimmick::ApplyGrantReplyUse" = { at = "main+0x77e260", word = 0xd503237f }          # after the grant reply data is applied (vt+0x2f8, base 0x9d0710 returns 1 in 43 of 57 gimmick vtables) runs vt+0x340(g, resp+8) = the use; answer not read
+"Gimmick::JoinWalkPlacedObjects" = { at = "main+0x77e360", word = 0xd503237f }       # (mgr, idx) join twin of 0x77ece0 (from 0x5755cc, host join state 3): calls every placed object's vt+0x358(obj, idx); vt+0x358 meaning unknown
+"Gimmick::LeaveWalkPlacedObjects" = { at = "main+0x77ece0", word = 0xd503237f }      # (mgr, idx) mgr+0x1c559 == idx -> 0xff; then walks the placed-object std::map (begin mgr+0x46c8, end mgr+0x46d0) calling vt+0x228(obj, idx) on each non-null object (nod...
+"World::ObjectIdToBuildingRow" = { at = "main+0x788340", word = 0xd503237f }         # maps an object id (from vt+0x260) to a row of building table 51
+"Building::IsMovingBuilding" = { at = "main+0x78b2b0", word = 0xd503237f }           # (obj) -> compares obj with the moving building id (0x5c3b64)
+"Gimmick::ScriptStartGimmickByCategory" = { at = "main+0x78f4a0", word = 0x90016b09 } # script-driven (callers 0x45596c, 0x95a608): finds the gimmick by stage row category (+0x11) 0xc / 0x18 and starts 0x79d948 (class 0x3265b20) / 0x7c1838 (class 0x32688e...
+"Gimmick::TimedUseObjectTick" = { at = "main+0x7a5040", word = 0xd503237f }          # tick: states 0 -> 1 -> 2 timed by +0x4c; end of state 2 (0x7a5440) rewards an item and replaces the placed object via 0x77d8e0, so the owner byte goes with the old obj...
+"Gimmick::TimedUseObjectPress" = { at = "main+0x7a5e60", word = 0xd503237f }         # press of class 0x32664f8 (kind 508): mode 0x800 = the use (from player action code 0x31347c / 0x313620, not the A press), mode 2 sets +0x50=1, mode 4 busy line; host t...
+"Gimmick::ChestClose" = { at = "main+0x7b8960", word = 0xd503237f }                  # class 0x3268000 close, from slot 22 0x7b7860; builds release record 0x19/0x1a (or 0xf for kind 0x1c) when 0x313418 is true
+"Gimmick::Class32688e0Slot5" = { at = "main+0x7c0be0", word = 0xd503237f }           # class 0x32688e0 slot 5 action handler; use 0x7c13d8: +0x64+slot == 0 -> 0x765b54; false -> tbz 0x7c141c returns with the owner kept; then 0x7c1838 (event start) true -...
+"Gimmick::GimmickOwnerWrapperHostBit" = { at = "main+0x7c1450", word = 0xd503237f }  # wrapper for slots 5 and 35 of class 0x32688e0: an unowned slot is answered by the host bit alone
+"Gimmick::Class32688e0Release" = { at = "main+0x7c1690", word = 0x12001c28 }         # (g, slot) +0x5d = 0xff; host 0x538f60(own idx, take 0, quiet 0, slot); member SyncGimmickOwnership (+0xa6 idx, +0xa7 slot, +0xa8 take 0) via 0x30c69c when 0x25af7c els...
+"Gimmick::Class32688e0Vt340" = { at = "main+0x7c2c84", word = 0xd503237f }           # class 0x32688e0 vt+0x340 (g, &event): event 4 (not 0x240f88 / +0xa bit 0xe) tail vt+0x28 = slot 5 0x7c0be0(g, 4, NULL) (grant apply re-runs the use with no player); an...
+"Gimmick::PcObjectInteract" = { at = "main+0x7d4d80", word = 0xd503237f }            # PC object class (vtable 0x326b918) slot 5 interaction handler; ability checks 0x377cc(128) / 0x377cc(7) decide opening the PC (0x7d5418) or the refusal message (0x7d4560)
+"Gimmick::GimmickClassInteract" = { at = "main+0x7e73e0", word = 0xd503237f }        # interact of one gimmick class (w1 = action, 4 = use): tries ownership via vt+0x2d0 at 0x7e7558, else notice 0x10d at 0x7e76c0
+"Gimmick::GimmickClose82a460" = { at = "main+0x82a460", word = 0xd503237f }          # class 0x32762f8 close: with the queue idle builds release record 0x1a sent at 0x82a62c
+"World::PlacedObjectStateTick" = { at = "main+0x839d84", word = 0xd503237f }         # placed-object state tick; calls the habitat tally add/remove when an object's state byte +0x58 changes
+"Gimmick::ReleaseStateMachine" = { at = "main+0x841c40", word = 0xd503237f }         # class 0x32794c0 slot 22 per-frame state machine; 0x313418 gate at ret 0x842274 (tbz w0 -> 0x842354 exit); true: 0x84271c(g), vt+0x490(g,0,6,1), +0x52 = 0, notice 0xe;...
+"World::InitBuildingObject" = { at = "main+0x858760", word = 0xd503237f }            # building init shared by the three classes: +0x50 cabinet type, +0x59 = build record found by cell (not allocated here), then vt+0x718
+"Build::ReadBuildStartTime" = { at = "main+0x858bc4", word = 0xd503237f }            # reads the record's start time (+0x18), like 0x86adb0
+"Gimmick::BuildingUpdate" = { at = "main+0x859540", word = 0xd503237f }              # building update (slot 22, +0xb0, of classes 0x327cf68 / 0x327d8d8 / 0x327e248); a visitor (0x376c4 at 0x859818) calls vt+0x4e8 and returns; the state switch at 0x8598d...
+"Build::BuildHasWorkerAtWork" = { at = "main+0x859b78", word = 0x39416408 }          # returns rec+0x28 != 0; called by the creature work AI 0x34f100 and 0x350710
+"Home::BuildingKitScreenOpen" = { at = "main+0x85b160", word = 0xd503237f }          # vt slot 266: deposit-screen open; SetBuildState(obj, 3, 0xff, 0) (state 3 = kit screen open)
+"Home::BuildingKitStart" = { at = "main+0x85b430", word = 0xd503237f }               # (obj) kit start (deposit): start state 6 when 0xa93d78() (screen start chosen) else obj+0x52; vt+0x928, event 4230, vt+0x900, SetBuildState(obj,state,0xff,1); host 0x5...
+"Gimmick::BuildingUpdateVisitor" = { at = "main+0x85cc48", word = 0xd503237f }       # vt+0x4e8: the visitor's building step: switch on +0x51 calling slots 0x6f8, 0x8c8, 0x848, 0x850, 0x858, 0x8f8; never 0x790
+"Gimmick::GimmickClassRelease160" = { at = "main+0x85da94", word = 0xd503237f }      # slot 160 of the 0x327cf68 family: host 0x538f60(own, take 0, quiet 0, slot 0xff); member Sync sent forced when 0x25af7c; called at the end of a use (0x85ec3c, 0x85fe8c)
+"Build::BuildKitPressHandler" = { at = "main+0x85e29c", word = 0xd503237f }          # kit press handler: returns for state mask 0x7c34 or busy; input 0x100 -> vt+0x278 else vt+0x4d8, or 0x92520(player,0x109)
+"Home::ReadBuildingProperties" = { at = "main+0x85fe9c", word = 0xd503237f }         # building vt+0x2f8: reads buildingId, frontBuildingId, BuildState, BuildProgressTime, BuildStartTime/Day, BuildType, previous (fence) error types, IsNPCConditionUnderWa...
+"Home::WriteBuildingProperties" = { at = "main+0x8600dc", word = 0xd503237f }        # building vt+0x300: the writer counterpart of 0x85fe9c
+"Build::GetTotalBuildTime" = { at = "main+0x8605f0", word = 0xd503237f }             # vt+0x5b0: total build time (float, s0)
+"Build::GetScaffoldStepCount" = { at = "main+0x861aa8", word = 0xd503237f }          # vt+0x658: number of scaffold steps
+"Build::ReadBuildingStream" = { at = "main+0x8637a0", word = 0x39400048 }            # vt+0x450 stream reader: reads +0x57,+0x5b,+0x5a,+0x5c,+0x55,+0x54 then rec +0x1f,+0x10, vt+0x938, +0x28 and flag bits 1/2
+"Home::SetBuildState" = { at = "main+0x865da4", word = 0xd503237f }                  # (obj, state, from, leave_screen): returns when +0x51 == 3 and leave_screen clear; writes +0x51 and the facility record byte (main+0x3483b60 root + slot*0x30 + 0xa316c8...
+"Home::BuildStateNoticeNonHost" = { at = "main+0x8665e4", word = 0xd503237f }        # vt+0x788: the non-replicated side of SetBuildState; notices chosen by the facility record's type byte for states 9 / 0xc, display only
+"Gimmick::BuildingFinished" = { at = "main+0x866924", word = 0xd503237f }            # vt+0x790: building finished: 0x62e048 at 0x866ab8 -> 0x61c460 (unique) + tail 0x62bbc0 (general type 0x2e); only icalls site with slot 0x790 is 0x859a24
+"Build::ShouldAdvanceAnyway" = { at = "main+0x86793c", word = 0xd503237f }           # vt+0x798: 'advance anyway' test in the step rule
+"Build::BuildLastStepHook" = { at = "main+0x869568", word = 0x39415c08 }             # vt+0x7c0, called at the last scaffold step just before SetBuildState(8)
+"Build::BuildTickState7" = { at = "main+0x86adb0", word = 0xd503237f }               # (dt, obj) construction tick (vt+0x870): progress from the clock, then gates, then step advance
+"Build::BuildTickState8" = { at = "main+0x86b3e0", word = 0xd503237f }               # (dt, obj) state-8 tick (vt+0x878), sibling of 0x86adb0 with the same gates
+"Home::CheckBuildRequirements" = { at = "main+0x86bc20", word = 0xd503237f }         # r = vt+0x820(obj,1,sender,1,sender) (0x873e20 requirement check); stores r into +0x55; posts a 'missing' notice on the presser's process; returns r == 0
+"Build::BuildStepAdvanceHookA" = { at = "main+0x86bd9c", word = 0xd503237f }         # vt+0x7e8 runs at a step advance (class 0x327d8d8 uses 0x8761f8)
+"Build::IsBuildWorkerAtWork" = { at = "main+0x86e704", word = 0xd503237f }           # (obj) -> bool: worker id from rec+0x10 -> 0x4cd90 handle; kind 1..4 -> byte +0x10 of the actor's work part (+0x2cc8)
+"Gimmick::SetSavedSpotInFrontOfObject" = { at = "main+0x8700e0", word = 0xd503237f } # gimmick slot 278: writes R+0x13d3644 = cell in front of the object, R+0x13d3648 = object facing +0x53
+"Build::BuildAfterStepEffects" = { at = "main+0x870444", word = 0xd503237f }         # vt+0x8b8: scaffold effects after a step; calls vt+0x8e0 when rec+0x28 != 0
+"Build::BuildStepAdvanceHookB" = { at = "main+0x870e84", word = 0xf0016089 }         # vt+0x838 runs at a step advance
+"Build::BuildUnderConstructionTick" = { at = "main+0x871314", word = 0xd503237f }    # vt+0x8c8: runs every tick while under construction; reads rec+0x28
+"Home::ApplyBuildingState52" = { at = "main+0x8720ec", word = 0xd503237f }           # passes building byte +0x52 to vt+0x778
+"Home::BuildingStartScreenSide" = { at = "main+0x872160", word = 0xd503237f }        # vt+0x900: presser's own screen side (lock, camera, 0xa93cd8(1), +0x65); may do +0x52 = +0x51 and SetBuildState(obj,2,0xff,0); host's own start calls it, the request pa...
+"Home::BuildingProgressDisplay" = { at = "main+0x873124", word = 0xd503237f }        # vt+0x928: reads facility record state; returns on state 8, else computes progress percentage and tail-calls vt+0x930; writes no object or record field
+"Build::BuildStepAdvanceHookA_Alt" = { at = "main+0x8761f8", word = 0xd503237f }     # vt+0x7e8 of class 0x327d8d8
+"Gimmick::DowsingSearch" = { at = "main+0x94b9ec", word = 0xd503237f }               # (obj) mode obj+80: 0 -> cell checks pick 0x94be38 or 0x94c0e4; 1 -> 0x94c4ec (not read); else -1; result into obj+60
+"Gimmick::DowsingStageFiveSearch" = { at = "main+0x94be38", word = 0xd00160a8 }      # runs only when GM+0x18 == 5 (else returns 6): ids 1..299 from list *(main+0x35616e0), skipped by root+0x73a552+id bit0 and root+0x6cfdf0+kind*6 bit1, kind table 0x2814...
+"Gimmick::DowsingDigSpotSearch" = { at = "main+0x94c0e4", word = 0xd503237f }        # RM = FM+0x2f30e0 (FM *(main+0x3561900)); index obj+0 counts 0..71; 0..18 = list 2 story dig spots (valid RM+0x828+i*10, stage RM+0x824 == GM+0x18); 20..71 = list 1 rel...
+"Gimmick::DowsingTick" = { at = "main+0x94d004", word = 0xd503237f }                 # dowsing tick (caller 0x9c9a18): timers obj+88/+92; when obj+84 set runs 0x94b9ec; a member with 0x257e44 sends the result to the host (0x94d300, 0x2cb584) else applies...
+"World::PlacedBuildingCellBox" = { at = "main+0x9512d8", word = 0xd503237f }         # placed building's cell box; IsVisitor test at 0x95137c: the host arm reads effect-command record 1 (via 0x5f91b4 / 0x5f915c) and widens the box; callers 0x15190, 0x12a...
+"Home::ResumePendingBuildingMove" = { at = "main+0x95fae0", word = 0xd503237f }      # called from the stage start (0xb2920): resumes a pending building move on arrival; calls SetMovingBuildingId
+"World::SendRoomReplicationKind13" = { at = "main+0x968900", word = 0xd503237f }     # sender of the room replication kind 0x13 (carries the saved spot)
+"World::ReadRoomReplicationKind13" = { at = "main+0x969320", word = 0xd503237f }     # GameReplication kind 0x13 reader: on a member, writes the host's saved spot when the room row byte +0x40 == 2; sender 0x968900
+"World::BuildDigSpotList2" = { at = "main+0x97dc20", word = 0xd503237f }             # builds the story dig-spot list 2 (rebuilt per frame only offline; online it keeps the list from session start, plus a rebuild on the host's own quest effect 0x20; 0x97...
+"Travel::SetIslandState" = { at = "main+0x99cd98", word = 0xd503237f }               # (state) island state writer used by the themed request when it is not the online non-host-clear path
+"Travel::SendIslandMessage8" = { at = "main+0x99d030", word = 0xd503237f }           # host sender of island message type 8 (vtable 0x3256d20); copies the who-goes table +0x1c0 and a flag byte (4 if a stage 1..0x1f check passes, 0 on Cloud)
+"Travel::RequestPlainDreamIsland" = { at = "main+0x99d1a0", word = 0xd503237f }      # (state, requester, seed) unthemed island request: same island state writes (+0x1dc=0) and local loop; host online off stage 0x11 sends type 8; no visitor branch, no cl...
+"Travel::CanFileLeaveOffline" = { at = "main+0x99d4d4", word = 0x90015e28 }          # () -> home stage != 0xc && !IsOnline; home = 0x11 on Cloud else saved stage byte R+0x7416da (0x11 -> 0xc). Always false in an online session
+"Travel::CanFileGoOffline" = { at = "main+0x99df20", word = 0x90015e28 }             # () -> stage in 1..0x1f && stage != 0xc && !IsOnline; false in every online session
+"Travel::HostHandleIslandLeave" = { at = "main+0x9a0144", word = 0xd503237f }        # host handler run after a non-host's island message type 5 (leave); body not read
+"Travel::HostHandleIslandOnline" = { at = "main+0x9a030c", word = 0xd503237f }       # one of the unread online island helpers beside 0x9a0144 / 0x9a0898; not known whether it files a stage move
+"Travel::HostHandleIslandType7" = { at = "main+0x9a0898", word = 0xd503237f }        # host handler for island message type 7 (a visitor's state-7 leave); body not read
+"World::BuildingObjectKind" = { at = "main+0x9d05d4", word = 0x79401408 }            # vtable slot +0x50 of the building classes: returns u16 at +0xa & 0x3ff, the object kind (447 for kit 164)
+"World::BuildingObjectId" = { at = "main+0x9d06d0", word = 0x79403c00 }              # vtable slot +0x260 of all three building classes: returns u16 object+0x1e, the object id a kit item names (164 for the area-3 kit)
+"Build::IsUnderConstruction" = { at = "main+0x9e4aec", word = 0xf9400008 }           # vt+0x528 test used by 0x859540 before it writes rec+0x28
+"Build::GetStepDivisor" = { at = "main+0x9e4c6c", word = 0xf9400008 }                # vt+0x668: divisor in progress >= total*step/divisor
+"Travel::TravelPollPrompt" = { at = "main+0xa891f8", word = 0xd503237f }             # vote prompt: 0 for requester; UI checks 0xebfc48 true -> 0xf5f160(ui,1), no event; else 0xf5f160(ui,x20) and only when x20 == 0 queues event 4220 via 0x467ae0; single...
+"World::ShapeOverlapTest" = { at = "main+0x111c4c4", word = 0x2d400400 }             # overlap test for block shapes 1/6/10 used by the camera sphere check
+
+# Terrain and cells (existing research notes)
+"Terrain::GetBlockId" = { at = "main+0x17d7c", word = 0xaa0003e8 }                   # (world x0, int x w1, int y w2, int z w3) -> u32 block id (low 11 bits of the cell record); 0 for out of range / missing chunk
+"Terrain::RayCellHit" = { at = "main+0x20080", word = 0xd503237f }                   # (Result64* x0, const float startEnd[2][4] x1, u32 flags w2): explicit x0 output; clears result+0x3f; splits the segment into 200-unit subsegments, first hit wins
+"Terrain::GetBlockClassByShortXyz" = { at = "main+0x20ab0", word = 0x79c00428 }      # (world, short xyz*) -> byte from BlockClassBytes for the queried id (0 for missing/out of bounds)
+"Terrain::GetBlockIdShortXyz" = { at = "main+0x21ff4", word = 0x79c00429 }           # (world x0, const s16 xyz[3] x1) -> block id, signed short loads
+"Terrain::CellToPlacedObjectRecord" = { at = "main+0x577fc", word = 0x2a0003e8 }     # world cell -> placed-object record via parallel cell ids and the object pool; optional bounds/type output; not the simple terrain id accessor
+"Terrain::CellCollisionGeometry" = { at = "main+0x9ed1c", word = 0xd503237f }        # (world x0, x w1, y w2, z w3, flags w4, out 0x3e2 x5) -> bool: models a cell as cube, fractional slab or placed-object geometry; x/z outside 32..2016 is always a full cube
+"Terrain::BuildSpecialCellShape" = { at = "main+0xa2330", word = 0xaa0003e8 }        # special terrain shape per cell: byte 2 low nibble 1,3,5,7 = shape 6; 2,4,6,8 = shape 10; 9..12 two shape-6 parts; 13 upper half slab (Y+50..Y+100)
+"Terrain::RayVsCellRange" = { at = "main+0xa2940", word = 0xd503237f }               # ray vs candidate cell range: smallest t <= 1 (ties pick the nearer cell centre; Y uses bottom); writes hit cell, point, planes
+"Terrain::RayVsCellGeometry" = { at = "main+0xa30a0", word = 0xd503237f }            # ray against per-cell generated geometry: calls 0x9ed1c, handles shape types 1 (AABB), 6/10 (custom shapes), outputs the nearest t
+"World::PlaceBlock" = { at = "main+0x12f334", word = 0xd503237f }                    # block placement entry -> 0x211de0 (visitor sends to host, host online 0x3f4344; 0x17ccbc writes the 3-byte cell entry; kind-6 notice via 0x135a60)
+"Terrain::SetBlock" = { at = "main+0x137e20", word = 0x7101fc5f }                    # world SetBlock (world, x, y, z, id, ?, desc*, ?); branch order decides apply-local / queue for replication / send ChangeBlock (see notes)
+"Terrain::KairikiPartsSend" = { at = "main+0x4124f8", word = 0xd503237f }            # sender of the heavy-parts (Kairiki) messages; with 0x4128dc, a block-write send site
+"World::ResolveTargetCell" = { at = "main+0x42aac8", word = 0xd503237f }             # checks the per-slot object/cell record across both players when resolving a terrain/object target
+"Terrain::CountMudBlock" = { at = "main+0x6520e0", word = 0x12003c08 }               # block changed: counts when old id in {17, 72, 73, 292, 381} and new is not (inline literals: id-0x11 < 0x39 with mask 0x0180000000000001, == 0x17d, == 0x124); same gat...
+"Terrain::CountMudPart" = { at = "main+0x652880", word = 0x51000408 }                # part removed: counts variations {55, 56, 1232, 1233, 2775, 2776} (inline literals)
+"Terrain::GetBlockClassByXyz" = { at = "main+0x6ea1e0", word = 0xaa1f03e8 }          # (world, x, y, z) -> byte from BlockClassBytes for the queried id
+"World::RemoveBrokenDigCell" = { at = "main+0x980ca0", word = 0xd503237f }           # (RM, u16 pos[3], flag, breaker16) removal and reward for a broken cell; returns early on a visitor; only caller SetBlock at 0x138ba4
+"Terrain::GetCellFlagByBlockId" = { at = "main+0x9c16c0", word = 0x12003c08 }        # (id, x, y, z, record, flags): ids 1..0x485 return 0x17f560; ids 0x486..0x7ff check object record flags (+0xb bit 1) and optional 0x1f4170; else 0
+
+# Environment, weather and time (existing research notes)
+"TimeMgr::ReadStageClock" = { at = "main+0x4248c", word = 0xb001a208 }               # reads the stage clock of *(main+0x35616f8)+0x58
+"TimeMgr::SplitGameClock" = { at = "main+0x1145fc", word = 0xf0019b68 }              # (_, x1 out u16[6]) splits the game clock at R+0x13d363c: +4 u16, +6 u8, +7 u8, hours = min(f32 +0 / 3600, 23), minutes, seconds; 24 callers
+"Contents::ActEnvPreset8fc" = { at = "main+0x12bb94", word = 0xd001a1a8 }            # contents action 0x8fc: environment preset (0x1f8604 / 0x1f8840 on *(0x35616f8)+0x10), clears R+0x13d3630 bit1
+"Env::GetEnvironmentLevel" = { at = "main+0x58042c", word = 0xd503237f }             # (stage 1..31) -> m_developmentLevel from the right copy (stage 0x11, visitor, own); 14 callers (UI, quests, traces)
+"Env::SetEnvironmentLevel" = { at = "main+0x5804ec", word = 0xd503237f }             # (stage, level): writes m_developmentLevel
+"Env::UpdateEnvironmentLevel" = { at = "main+0x63d32c", word = 0xd503237f }          # (stage): points -> level; on a rise calls 0xb530c(GM) (likely the level-up event), stores, raises game event kind 0x16 when host online
+"Env::GetEnvironmentPoints" = { at = "main+0x64de60", word = 0xd503237f }            # (stage): sum over valid residents whose m_Home stage == stage of 0x28407c(idx), plus a facility bonus from table 1105
+"Env::EnvironmentLevelFromPoints" = { at = "main+0x64e040", word = 0xd503237f }      # (points, stage, down): level = count of u16 thresholds (+0..+0x12) <= points in the table 516 row for the stage; down=1 uses the lower set +0x14..+0x24
+
 [globals]
 GameMgr = "main+0x3561710"   # a pointer to the game manager
 EnvMgr = "main+0x35616f8"    # a pointer to the environment manager: the weather manager is at +0x10, the time manager at +0x58
@@ -1148,6 +1373,39 @@ SlotEventModePtr = "main+0x35650e8"              # object with per-slot u32 mode
 SlotEventQueuePtr = "main+0x3565100"             # per-slot event queue: 64 u16 entries at +i*0x20fa0+0x30+j*0x708; ids 1..2999 block autosave
 SaveDirectoryObjectPtr = "main+0x3565150"        # pointer to the field-directory object D (= save manager +0x40)
 SaveFileSystemPtr = "main+0x36cadf0"             # pointer to the save file-system worker (FS); vtable +0x30 reports ready
+
+# Stages and areas, travel (existing research notes)
+TripKindByReasonTable = "main+0x2805a0d"         # stage-trip reason (0..5) -> trip kind {7,8,9,0xa,0xb,0xe}
+StageLoaderSequenceVtable = "main+0x322ee88"     # stage loader sequence vtable: slot 2 = 0x241968 (entry copy), step 0x241f00
+StageLimitsPtr = "main+0x3483b70"                # pointer whose target holds the habitat-box limits at +0x3dc/+0x3e0
+TripSubmitObject = "main+0x3561890"              # object passed to the stage trip submit 0x113b460
+
+# The world: parts, placement, gimmicks (existing research notes)
+TownStageMaskJumpTable = "main+0x28058cc"        # per-bit jump table (36 u8, base 0xb7eec) of 0xb7eb0, the type-3 stage permission pattern
+Stage11MaskJumpTable = "main+0x28058f0"          # per-bit jump table of 0xb7fa0 (dead branch for stage 0x11 with the current stage table)
+FacingTable = "main+0x2808b8c"                   # facing index (0..3) -> facing value used for the saved spot
+BuildStateMessageVtable = "main+0x3256170"       # vtable of the build-state message class (slot 3 0x65f6b4 serializes key 0x595a for +0x22 and 0x542d for +0x32)
+IslandMessage8Vtable = "main+0x3256d20"          # vtable of temporary trip island message type 8 (sent by the host from 0x99d030)
+Category2ObjectVtable = "main+0x3262c80"         # vtable of placed-object category 2 (kind 204), reached from GOT 0x3487138 = 0x3284b30 -> creator 0x9fc8f0 -> 0x74a5f4
+PlacedObjectVtable = "main+0x32643d0"            # base vtable of placed objects (145 slots) the building classes extend
+TimedUseObjectVtable = "main+0x32664f8"          # vtable of the timed hold-action object class (placed-object category 0x7c, kind 508): slot 5 0x7a5e60, slot 18 0x7a4e38, slot 22 0x7a5040, vt+0x340 0x7a6620, vt+0x2c8...
+StageGateObjectVtable = "main+0x3266e68"         # vtable of the stage gate / trigger object class (category 0x7d): press 0x7b0420 -> 0x7b0690, entry 0x7b0d80, per-frame 0x7adc60 is the gate fade/travel state machine,...
+StoreChestObjectVtable = "main+0x3268000"        # vtable of the store-chest object class (placed-object category 4: kinds 25 / 26 / 209); category 2 (kind 204) is class 0x3262c80
+BuildingVtableA = "main+0x327cf68"               # building class vtable (300 slots), derived from the placed-object base 0x32643d0 (145 slots); slots 150..299 building-only
+BuildingVtableB = "main+0x327d8d8"               # second building class vtable; vt+0x4b8 -> 0x85ec8c; same +0x260 / +0x50 targets as the others
+BuildingVtableC = "main+0x327e248"               # third building class vtable (300 slots), differs from A in a few slots; the kinds of building they map to are a guess
+WorldGot = "main+0x3483b10"                      # GOT slot of the world object pointer (main+0x34efc98); 0x78440 returns early when it is 0
+CellRecordTablePtr = "main+0x3483b20"            # pointer to the cell record table: records at idx*0x10, +4 bits 0..11 = object id
+PlayAreaPtr = "main+0x3484060"                   # pointer to the play-area object PA (read as *(main+0x3484060)); per-player blocks at PA+0x10+p*0x1a4
+WorldPtr = "main+0x34efc98"                      # world object pointer: chunk map at +0x6000030, packed cells at +0x6000018, second per-chunk table at +0x6001038
+PlacedObjectMap = "main+0x35616f0"               # pointer to the placed-object (gimmick) map; +0x46d0 tree keyed by block position holds buildings, beds and other placed objects
+
+# Terrain and cells (existing research notes)
+TerrainShapeOrientation = "main+0x2803640"       # byte orientation mapping indexed by the cell's low nibble for terrain special shapes (used by 0xa2330)
+BlockClassBytes = "main+0x355cbc6"               # u8 per block id (index id) = likely fluid classification: used by slab/fluid branches in 0x9ed1c / 0xa3ce8; 0x20ab0 and 0x6ea1e0 return it
+BlockCollisionFlags = "main+0x355d3c6"           # u16 per block id (id*2): bit0 = ordinary cell collision eligibility used by the ray geometry; ray flag 0x20 requires it
+BlockMetadata = "main+0x355e3c6"                 # u16 per block id (+2*id); bit 11 influences replaceability and targeting (read by 0x203c48 and the query)
+CleaningSkipCounter = "main+0x35659f4"           # skip counter read by the mud counter gate (writers 0x6520e0 / 0x652880)
 
 [fields]
 "GameMgr.stage" = { offset = 0x18, size = 1 }        # the area the player is in (12: Palette Town; 1-10: the story towns)
@@ -1558,6 +1816,110 @@ SaveFileSystemPtr = "main+0x36cadf0"             # pointer to the save file-syst
 "Save.user_id" = { offset = 0x13d3a89, size = 16 }               # the player UUID (SYDAT data 0x21); compared for join refusal and self-disconnect
 "Save.player_count_setting" = { offset = 0x13d40d4, size = 1 }   # saved participant count setting (2, 3 or 4); R+0x13d40d0 bit0/bit1 are the next rows (bit1 = observation mode)
 "Save.restore_today_flag" = { offset = 0x13d40d5, size = 1 }     # when 0 the Internet trip request 0xe81668 is allowed; otherwise the 'already restored today' message appears
+
+# Stages and areas, travel (existing research notes)
+"GameMgr.warp_point" = { offset = 0x1a, size = 1 }               # requested warp point (< 0x20 valid, 0xff none)
+"GameMgr.load_flag" = { offset = 0x20, size = 4 }                # 1 = the loader posts the CMNDAT read; set to 1 by every trip
+"GameMgr.load_mode" = { offset = 0x24, size = 4 }                # stage-entry load mode copied from trip +0x54: 0 first visit, 1 visited (reload STGDAT), 2 Link Play visitor (nothing loaded)
+"GameMgr.notice_cloud_failed" = { offset = 0x3a, size = 1 }      # when set the loader shows the Cloud upload failed notice (else did-not-disconnect via +0x3b)
+"GameMgr.notice_not_disconnected" = { offset = 0x3b, size = 1 }  # copy of trip +0x6b (= R+0xa0 bit 1); loader shows the did-not-disconnect notice
+"GameMgr.entry_online" = { offset = 0x3c, size = 1 }             # session byte copied from trip +0x6c: online flag for the mask build
+"GameMgr.entry_host" = { offset = 0x3d, size = 1 }               # session byte copied from trip +0x6d: host flag for the mask build
+"GameMgr.entry_spectator" = { offset = 0x3f, size = 1 }          # session byte copied from trip +0x6f: spectator flag for the mask build
+"GameMgr.entry_special" = { offset = 0x40, size = 1 }            # session byte copied from trip +0x70: special flag for the mask build
+"GameMgr.trip_request" = { offset = 0x48, size = 16 }            # trip request block GM+0x48..0x57 (copied to +0x18..0x27 on loader enter); +0x4c/+0x50 = 0x1ffffffff, +0x54 load kind, +0x58 second mode
+"GameMgr.trip_own_stage" = { offset = 0x49, size = 1 }           # stage trip request: own stage; 0xff again after use
+"GameMgr.stage_point_table" = { offset = 0xc0, size = 8 }        # table of the loaded stage's points used by quest effects 0x0b/0x0e/0x28/0x2b/0x34
+"GameMgr.stage_trip_record" = { offset = 0x3bb600, size = 32 }   # stage-trip record filed by drop detection and teardown; rec+0x1c at GM+0x3bb61c = departure pending; GM+0x3bb620 = event table (host-only raise)
+"Save.visited_stage_bits" = { offset = 0x98, size = 4 }          # bitset of stages visited / areas the poll may name (content condition 0xb09 tests bit n); also quest condition 0x1a bits
+"Save.saved_spot" = { offset = 0x13d3644, size = 4 }             # packed cell: x bits 0..11, y 12..19, z 20..31; world = n*100 - 0x19000 + 50 (y*100); visitor arrival spot
+"Save.saved_spot_facing" = { offset = 0x13d3648, size = 1 }      # facing index 0..3 into the facing table 0x2808b8c
+"Save.warp_point_id" = { offset = 0x13d3a59, size = 1 }          # last warp point id (= GM+0x1a when arriving by warp point)
+
+# The world: parts, placement, gimmicks (existing research notes)
+"BuildRecord.object_key" = { offset = 0x8, size = 6 }            # 6-byte key of the building object (0x7716c0 resolves it) [stage data **(main+0x3483b60) + 0xa316a8 + i*0x30 (16 slots)]
+"BuildRecord.active" = { offset = 0xe, size = 1 }                # bit 0 = record in use [stage data + 0xa316a8 + i*0x30]
+"BuildRecord.worker_chara" = { offset = 0x10, size = 2 }         # u16 worker character id (1..0x3fe), resolved to an actor handle by 0x86e704 [stage data + 0xa316a8 + i*0x30]
+"BuildRecord.start_time" = { offset = 0x18, size = 4 }           # f32 build start time on the stage clock [stage data + 0xa316a8 + i*0x30]
+"BuildRecord.build_type" = { offset = 0x1f, size = 1 }           # u8 build type, written by the stream reader 0x8637a0 [stage data + 0xa316a8 + i*0x30]
+"BuildRecord.build_state" = { offset = 0x20, size = 1 }          # s8 mirror of the building's build state (SetBuildState) [stage data + 0xa316a8 + i*0x30]
+"BuildRecord.scaffold_step" = { offset = 0x21, size = 1 }        # u8 mirror of the scaffold step [stage data + 0xa316a8 + i*0x30]
+"BuildRecord.flags" = { offset = 0x23, size = 1 }                # bit1 and bit2 = treat as finished time; both written by 0x8637a0 from the stream [stage data + 0xa316a8 + i*0x30]
+"BuildRecord.worker_at_work" = { offset = 0x28, size = 1 }       # u8: the worker is at work; rewritten each tick from vt+0x6e8; 0 holds every scaffold step past 0 [stage data + 0xa316a8 + i*0x30]
+"Building.build_progress_time" = { offset = 0x38, size = 4 }     # f32 BuildProgressTime [a building object (classes with vtables 0x327cf68/0x327d8d8/0x327e248)]
+"Building.build_state" = { offset = 0x51, size = 1 }             # s8 BuildState (state 3 is sticky unless forced) [a building object]
+"Building.facing" = { offset = 0x53, size = 1 }                  # facing 0..3 [a building object]
+"Building.previous_fence_error_type" = { offset = 0x54, size = 1 } # previousFenceErrorType [a building object]
+"Building.previous_error_type" = { offset = 0x55, size = 1 }     # previousErrorType [a building object]
+"Building.build_record_index" = { offset = 0x59, size = 1 }      # index 0..15 into the 16 build records in the save [a building object]
+"Building.building_id" = { offset = 0x5a, size = 1 }             # buildingId [a building object]
+"Building.front_building_id" = { offset = 0x5b, size = 1 }       # frontBuildingId [a building object]
+"BuildingObject.object_id" = { offset = 0x1e, size = 2 }         # u16 object id (164 for the area-3 kit); +0xa & 0x3ff the kind; +0x50 cabinet type; +0x51 build state; +0x59 build record index; +0x61 completion flag [object found by 0x7716c0]
+"BuildingObject.progress" = { offset = 0x38, size = 4 }          # f32 build progress (seconds on the stage clock), raised by the state-7 tick [building object (vtable 0x327cf68 / 0x327d8d8 / 0x327e248)]
+"BuildingObject.step_timer" = { offset = 0x40, size = 4 }        # f32 step-interval timer; reset to 0 on a step advance; must exceed 0.05 s (0.2 s when 0x257e44 holds, 0 when step divisor < 14) [building object]
+"BuildingObject.build_state" = { offset = 0x51, size = 1 }       # build state (3 = kit screen open, 6 = start, 2/3/11/14 are the replicated-by-kind-4 states); SetBuildState never writes +0x52 [placed object of the building kit class (vtable 0x327cf68)]
+"BuildingObject.cancel_state" = { offset = 0x52, size = 1 }      # state the kit screen's cancel goes to; start state when the screen did not choose one [placed object of the building kit class]
+"BuildingObject.requirement_result" = { offset = 0x55, size = 1 } # requirement check result (0x86bc20); 0 = met [placed object of the building kit class]
+"BuildingObject.scaffold_step" = { offset = 0x57, size = 1 }     # current scaffold step [building object]
+"BuildingObject.facility_slot" = { offset = 0x59, size = 1 }     # facility record slot (< 0x10); record byte at root + 0xa316c8 + slot*0x30 [placed object of the building kit class]
+"BuildingObject.presser_index" = { offset = 0x5e, size = 1 }     # slot index of the player who started it [placed object of the building kit class]
+"GameMgr.flags10" = { offset = 0x10, size = 2 }                  # u16 flags: bit 2 = world not ready (GM frame early-out; set by 0xb2560 at 0xb2644, cleared by 0xb3378 at 0xb3428; stage-entry init sets the value 3), bit 0 and 0x80 tested by the drop check, bit 1...
+"PlayArea.player_blocks" = { offset = 0x10, size = 420 }         # per player p at +0x10+p*0x1a4: +0x8 direction, +0xc timer (s), +0x1a0 handler state (0 idle, 2 waiting, 3 release) [*(main+0x3484060)]
+"PlayArea.nearest_out_counter" = { offset = 0x6a4, size = 4 }    # counter capped at 99, with +0x6ac = 1.0 set when the out-of-bounds handler fires (fade state) [*(main+0x3484060)]
+"PlayArea.edge_bitmap" = { offset = 0x6b4, size = 2048 }         # edge bitmap of the play area; same 128x128 bit layout (size assumed) [*(0x3484060)]
+"PlayArea.in_out_bitmap" = { offset = 0xeb4, size = 2048 }       # 128x128 bits, 1 = out; bit for cell (x,z): u32 at +0xeb4+4*((x*128+z)>>5), bit z&31 (row x = 16 bytes*x) [*(main+0x3484060)]
+"PlayArea.rebuild_request" = { offset = 0x16b4, size = 1 }       # rebuild request byte; setting 1 rebuilds the in/out bitmap next frame (also set by 0x11a100 for unlock bits 0x95/0x96, and by the island go/leave machines) [*(0x3484060)]
+"RayResult.hit_position" = { offset = 0x0, size = 16 }           # world-space hit position vec4 (w = 1) = start + t*delta [64-byte result of 0x20080]
+"RayResult.face_plane" = { offset = 0x10, size = 32 }            # outward cell-face plane vec4 (normal xyz, plane d) written to both +0x10 and +0x20; normals are the six axis directions [64-byte result of 0x20080]
+"RayResult.t_in_subsegment" = { offset = 0x30, size = 4 }        # float t within the current 200-unit subsegment, not the whole ray; use the hit point for distance [64-byte result of 0x20080]
+"RayResult.hit_cell" = { offset = 0x38, size = 6 }               # int16 hit cell x,y,z (+0x38, +0x3a, +0x3c); placement cell = hit cell + axis normal [64-byte result of 0x20080]
+"RayResult.has_hit" = { offset = 0x3f, size = 1 }                # u8 has-hit: cleared by 0x20080, set to 1 by 0xa2940; callers 0x2dba14 and 0x2dba60 check it; other bytes unmapped [64-byte result of 0x20080]
+"Save.building_move_save_data" = { offset = 0x6bece0, size = 64 } # m_buildingMoveSaveData: two 0x20-byte records (CMNDAT)
+"Save.center_built_state" = { offset = 0x73ce82, size = 1 }      # per-stage Center-built flag, bit 0 (the Center state field); only writer 0x4a3c10
+"Save.dream_trip_return_stage" = { offset = 0x7416da, size = 1 } # saved stage byte used as the temporary trip island return/home stage (0x11 -> 0xc)
+"Save.moving_building_id" = { offset = 0x7416ea, size = 1 }      # m_movingBuildingId (u8); +0x7416eb m_nowStageMovingBuilding; _v2 variants at +0x7416ec / +0x7416ed
+"Save.cabinet_records" = { offset = 0xa0ee28, size = 6208 }      # placed-block cabinet records: 0x610 records x 0x10 (u16 +8 x, +0xa y, +0xc z, u8 +0xe bit0 occupied, u8 +0xf type)
+"Save.town_records_40" = { offset = 0xa2bb28, size = 2880 }      # 40 x 0x48 stage-save records; byte +0xe bit 0 flagged ones are reset locally by a visitor on stage 0xc/0x11 in the temporary trip island request tail; meaning unknown
+"Save.build_records" = { offset = 0xa316a8, size = 768 }         # 16 build records of 0x30 bytes, index = building +0x59
+"Save.build_records_a316b0" = { offset = 0xa316b0, size = 768 }  # 16 active build records x 0x30: u16 cell x,y,z at +0, +6 bit 0 active, +0x17 type enum, +0x18 build state (BUILDING-RE base +0xa316a8 puts state at +0x20)
+"Save.building_records" = { offset = 0xa4eac0, size = 3520 }     # m_buildingSaveData 0x6e records x 0x20 B; BuildState read by 0x85fe9c; layout and state values not determined
+"Save.house_save_data" = { offset = 0xa4f880, size = 8 }         # m_houseSaveData stage array; per-object build records written by 0x865da4
+"Save.cloud_random_island_history" = { offset = 0xfe9702, size = 6 } # m_CloudRandomIslandHistory (own R+0x7410c0, visitor R+0x17184bc)
+"Save.cloud_treasure_island_flag" = { offset = 0xfe9748, size = 1 } # m_isCloudTreasureIslandCreateAfterSeason3Update (own R+0x6cfddc bit 24)
+"Save.zone_cells" = { offset = 0x12332f8, size = 1703936 }       # 128x128 zone cell records of 0x68 bytes: root+0x12332f8 + x*0x3400 + z*0x68; kind byte at +0x64 (root+0x123335c...)
+"Save.zone_cell_kind_slot0" = { offset = 0x123335c, size = 1 }   # kind byte of cell (0,0): root+0x123335c + x*0x3400 + z*0x68 (= zone grid base + 0x64)
+"TravelPollStatus.countdown" = { offset = 0x10, size = 4 }       # vote countdown, decremented by 0x2fbe78; phase 2 sets it from the tuning block [actor +0x5218 (0x417c48)]
+"TravelPollStatus.requester" = { offset = 0x16, size = 1 }       # requester slot (+0x14/+0x15 hold the kind) [actor +0x5218]
+"TravelPollStatus.phase" = { offset = 0x17, size = 1 }           # poll phase: 1 asked, 2 voting, 3 voted/timeout, 4, 5, 6 closing [actor +0x5218 (0x417c48)]
+"TravelPollStatus.requester_flag" = { offset = 0x18, size = 1 }  # requester flag; set when the requester auto-votes [actor +0x5218]
+"TravelPollStatus.vote" = { offset = 0x19, size = 1 }            # vote byte: 1 yes, 0 both explicit No and no answer; carried by the chara serializer (0x5231) [actor +0x5218]
+"WorldItem.transform" = { offset = 0x10, size = 16 }             # transform (0x3bd3b8) [WI pool + 0x8020 + idx*0xa0 (vtable 0x3282a40)]
+"WorldItem.position" = { offset = 0x20, size = 16 }              # position (passed to 0x940200 by 0x93f7c0; read by the position getter vt+0x28) [WI pool + 0x8020 + idx*0xa0]
+"WorldItem.rotation" = { offset = 0x30, size = 16 }              # rotation [WI pool entity]
+"WorldItem.object_id" = { offset = 0x60, size = 2 }              # u16 object id (item comes from the object's table row via 0x940480 when the item id is invalid) [WI pool entity]
+"WorldItem.index" = { offset = 0x80, size = 4 }                  # index in the pool [WI pool entity]
+"WorldItem.touch_radius" = { offset = 0x88, size = 4 }           # f32 touch radius (read through vt+0x50) [WI pool entity]
+"WorldItem.flags" = { offset = 0x92, size = 2 }                  # bit 1 fallen, bit 2 in touch grid, bit 3 taken / pick under way, bit 4 no touch (no writer found), bit 5 (set at 0x93f32c), bit 11 replicated create; init 0x501 or 0x701 (+0x1000/0x2000 by args) [W...
+"WorldItem.claim" = { offset = 0x94, size = 1 }                  # claim byte, 0xff = free; the host claims before a take [WI pool entity]
+"WorldItem.walkover_latch" = { offset = 0x95, size = 1 }         # walk-over latch: set to 1 by 0x93f348 before the take; on a visitor only the host's answer 0x227b08 (refused, walk kind) or a refused send / full bag clears it; every early return leaves it set [WI...
+"WorldItem.distance_flag" = { offset = 0x97, size = 1 }          # a distance flag used by 0x93e89c [WI pool entity]
+"WorldItemPool.entities" = { offset = 0x8020, size = 655360 }    # 0x1000 world item entities of 0xa0 B [*(main+0x3561900) + 0xb5760 (pool object), +0x8020]
+"WorldItemPool.alive_markers" = { offset = 0xa8020, size = 32768 } # u64 per index, nonzero while the entity is alive [pool object +0xa8020]
+"ZoneCell.height_like" = { offset = 0x48, size = 1 }             # +0x48 is 1 outside and 50..103 inside (a height?); +0x4a..+0x54 small counts on island cells; +0x59,+0x5a (4 almost everywhere),+0x5d (0 or 5),+0x5e (0..6) [Save+0x12332f8 + x*0x3400 + z*0x68]
+"ZoneCell.kind" = { offset = 0x64, size = 1 }                    # cell kind byte; in: 1,2,3,7..15 (10 with a rule), 4 and 5 only with unlock bits 0x95/0x96; out: 0, 6, >=16 [Save+0x12332f8 + x*0x3400 + z*0x68]
+
+# Terrain and cells (existing research notes)
+"World.cell_base_ptr" = { offset = 0x6000018, size = 8 }         # packed 3-byte cell base: cell = base + chunk*0x60000 + ((x&31)|((z&31)<<5)|(y<<10))*3; unaligned LE u16 & 0x7ff = block id; chunks are 32x128x32 [*(main+0x34efc98)]
+"World.chunk_map_ptr" = { offset = 0x6000030, size = 8 }         # pointer to a 64x64 u16 chunk map; chunk = map[(x>>5)+(z>>5)*64], valid when < 256 [*(main+0x34efc98)]
+"World.chunk_flag_table" = { offset = 0x6001038, size = 8 }      # array of per-chunk pointers (stride 0xc040) to packed 3-byte records whose byte 2 bit 4 is returned by 0x17f560 [*(main+0x34efc98)]
+
+# Environment, weather and time (existing research notes)
+"Save.time_zone_override" = { offset = 0x4a4403, size = 1 }      # m_eTimeZone (story byte, m_advanceSaveData +0x1d63); +0x4a4402 is m_eTimeZoneDirectionPhase (+0x1d62)
+"Save.fast_forward_state" = { offset = 0x4a4404, size = 1 }      # u8: 1 run until rollover then 2, 2 run until target then 3 frozen; target f32 seconds at +0x4a4408, rate f32 at +0x4a440c
+"Save.development_level" = { offset = 0x741494, size = 32 }      # m_developmentLevel (environment rank): u8[32] indexed by stage id (CMNDAT); max level array m_maxDevelopmentLevel at +0x7414b4
+"Save.cloud_offering_effect" = { offset = 0xfd8496, size = 1 }   # Cloud offering effect type (own R+0x7416db, visitor R+0x17184b0)
+"Save.cloud_environment_level" = { offset = 0xfd84a7, size = 1 } # m_CloudDevelopmentLevel: one byte for the whole island (own R+0x741494 is u8[32] by stage)
+"Save.last_rollover_year" = { offset = 0x13d3640, size = 2 }     # u16 year of the last day rollover; month byte at +0x13d3642, day byte at +0x13d3643
 
 [areas]
 "12" = "Palette Town"
