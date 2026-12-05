@@ -502,3 +502,219 @@ instruction there, for the hook's `word`.
 | main+0x7226d4 | 0xf94027f3 | `Targeting::BuildSwingPreviewShape` +0x894 | verified | return address of the 0x9db4c call in the predicted preview (saved x22 = player, w28 = ability id, x23 = outShape, metadata pointer at sp+72) (static code reading caller scan) |
 | main+0x7226e0 | 0x51000509 | `Targeting::BuildSwingPreviewShape` +0x8a0 | verified | end of the swing preview function (bound of a disassembly dump) (function end) |
 | main+0x7317bc | 0xf9400660 | `Targeting::SecondLiveAttackShapePath` +0xe0 | verified | caller return address of the second live attack shape path (call relation) |
+
+
+### Functions: The player and the player manager
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Player::LocalSlotCount` | main+0x1149c | verified | shared helper at 0x1149c..0x114bc |
+| `Player::IsGuestSlot` | main+0x168e4 | verified | read at 0x168e4..0x16914 |
+| `Player::GetActorCell` | main+0x84f64 | likely | call at 0x78b7f4..0x78b804 |
+| `Player::IsTwoSlotOrEnding` | main+0xbf14c | verified | 0xbf14c..0xbf21c |
+| `Player::IsGuestSlotOrEnding` | main+0xbf1bc | verified | 0xbf14c..0xbf21c |
+| `Ability::CheckAbility` | main+0x113f10 | verified | listing 0x113f10..0x113fb8, 0x113fc0..0x114104 |
+| `Ability::IsSpecialtyKindUnlocked` | main+0x1143a8 | verified | branches read |
+| `Ability::CheckAbility79Or132` | main+0x1143f0 | verified | listing; callers in UI and shop code |
+| `Ability::CheckAbility149Or150` | main+0x1620e0 | verified | listing partly read |
+| `Player::SmallPlayerHelperB` | main+0x330614 | verified | call graph |
+| `Player::BuildLookCandidates` | main+0x3c6c20 | verified | 0x3c6c20..0x3c7488 |
+| `Player::CompareRecordUserIdB` | main+0x4ea500 | guess | compare seen in the listing |
+| `Player::PlaceBuildTool` | main+0x593120 | verified | read |
+| `Action::FieldAbility1Execute` | main+0x59d4c0 | verified | call lists: neither it nor 0x59dd78 calls 0x214974 or 0x2159c0 |
+| `Player::GetWantedForm` | main+0x6671b0 | verified | entry hooks on it held a form in runs |
+| `Player::SetWantedForm` | main+0x6671bc | verified | forcing the form here held it in runs |
+| `Player::GetNetSlot` | main+0x66725c | verified | three-instruction body |
+| `Player::IdleCheck` | main+0x6d5374 | verified | hooked answer changed idle behaviour in a run |
+| `Player::IsLocalHandle` | main+0x6f7aa0 | verified | 0x6f7aa0 |
+| `Player::RequestLocalPlayerCount` | main+0x8c9cfc | verified | callers: GameShare state 3/5/end and loader step 0x244a80 |
+| `Player::ApplyLocalPlayerCount` | main+0x8c9d08 | verified | 0x8c9cfc..0x8c9d74 |
+
+### Globals: The player and the player manager
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `AbilityUpgradeCallbackTable` | main+0x322d6d8 | verified | pointer-table row |
+| `PlayerVtable` | main+0x322fda8 | verified | read from the actor constructor and the virtual tests |
+| `PlayerListPtr` | main+0x3483b90 | likely | read in the talk condition terms |
+| `ActorMgrPtr` | main+0x3483bd0 | verified | used by 0x281360 lookups |
+| `TwoPlayerSwitchPtr` | main+0x3561880 | verified | about 111 direct reads in 95 functions; object made by 0xba3b80 (ctor 0x8cb468) |
+| `PlayerMgr` | main+0x3561928 | verified | probe plus readers 0x2765b0, 0x2e3e1c, 0x27da60 and the net-create path |
+
+### Fields: The player and the player manager
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `ActionComponent.start_cleared` | +0x980 (4 bytes) | verified | 0x27d9a4 |
+| `ActionComponent.start_params` | +0x988 (60 bytes) | verified | 0x27da60 |
+| `ActionComponent.item_info_copy` | +0x9c8 (16 bytes) | likely | read in the code |
+| `ActionComponent.flags` | +0x9df (2 bytes) | likely | read in the code |
+| `ActionComponent.command_done` | +0x9e1 (3 bytes) | likely | read in the code |
+| `Player.other_player_item_records` | +0x1a8 (24 bytes) | verified | user scan |
+| `Player.slot_mask` | +0x204 (1 bytes) | verified | user scan |
+| `Player.action_lock_timer` | +0x1914 (4 bytes) | verified | read in 0x27da60 |
+| `Player.action_1c_cooldown` | +0x1934 (4 bytes) | verified | read in 0x27da60 |
+| `Player.mode_state` | +0x1eb0 (16 bytes) | verified | change 0x276d10 -> 0x3ee8fc; per frame 0x26a81c -> 0x3ee1a8 |
+| `Player.transform_block` | +0x20b0 (208 bytes) | verified | 0x2fc918 copies 12 qword pairs |
+| `Player.position` | +0x20c0 (16 bytes) | verified | read as the player's position by many users |
+| `Player.heading` | +0x2404 (4 bytes) | verified | matched the movement direction in a scripted run |
+| `Player.form_request` | +0x3778 (24 bytes) | verified | writing motion, go, form in that order changes the form |
+| `Player.pending_action_id` | +0x3860 (2 bytes) | likely | 0x298b20 |
+| `Player.local_mode_byte` | +0x5a34 (1 bytes) | verified | vtable 0x322fda8 |
+| `Player.form` | +0x5a44 (2 bytes) | verified | peeked 1 for the human form and 2 for another form |
+| `Player.form_wanted` | +0x5a46 (2 bytes) | verified | second half of the same peek |
+| `Player.last_item_action_ids` | +0x5a6a (8 bytes) | likely | static code reading |
+| `PlayerMgr.player_pool` | +0x10 (8 bytes) | verified | slot*0xab10 arithmetic in the player creator and pool size in init |
+| `PlayerMgr.kind3_pool` | +0x20 (8 bytes) | verified | pool size and creator |
+| `PlayerMgr.kind4_pool` | +0x28 (8 bytes) | verified | pool size and creator |
+| `PlayerMgr.player_actors` | +0x30 (32 bytes) | verified | 1,203 functions read it |
+| `PlayerMgr.second_player` | +0x38 (8 bytes) | verified | creator 0x28b5e0 (static) and two game processes in a session of two (live) |
+| `PlayerMgr.handle_array_a` | +0x2d0 (2 bytes) | verified | init descriptors |
+| `PlayerMgr.player_handle_array` | +0x366 (2 bytes) | verified | init stores at 0x287e48/0x287e54 |
+| `Save.guest_look_slot1` | +0x250c08 (8 bytes) | likely | read by the look generator |
+| `TwoPlayerSwitch.local_players_minus_one` | +0x232 (1 bytes) | verified | ~111 direct reads |
+
+### Hook sites: The player and the player manager
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0xae640 | 0x528cdd01 | main+0xae380 +0x2c0 | verified | PM allocation: heap alloc of 0x66e8 bytes, ctor 0x287b40, result stored to 0x3561928 at 0xae65c (allocation and store read) |
+| main+0x1140e8 | 0x3617fb08 | `Ability::CheckAbility` +0x1d8 | verified | tbz w8,#2 (word 0x3617fb08), w8 = GM+0x90: the single gate to the host-record read for member 0xff; w8 is reloaded at 0x114048 and read by nothing else (listing) |
+| main+0x24e488 | 0xb00191a9 |  | likely | (0/1) returns the local actor handle (0x1001/0x1002) (compared by 0x6f7aa0) |
+| main+0x261f24 | 0xd503237f |  | verified | player constructor; zeroes +0x1fb0..+0x2190, +0x18a8, +0x18b8 (read in the code) |
+| main+0x263160 | 0xd503237f |  | verified | player init: allocates the body from the pool (read in the code) |
+| main+0x2645e0 | 0xd503237f |  | likely | player teardown (frees the body) (read in the code) |
+| main+0x2743a8 | 0xd503237f |  | verified | SetHeading variant in another actor-class vtable (same code as 0x2e4314) |
+| main+0x2765b0 | 0xd503237f |  | verified | (player, vec4* pos, bool body) sets position through the manager entry; a visitor's old position returns within 1 s, so use 0x275760 (live observation plus code) |
+| main+0x276818 | 0x7100103f |  | verified | (ch, bit < 5, w2): w2 == 0 sets ch+0x2426 bit, else clears; the stage play start 0xb4240 clears bit 0 together with input lock 4 on PM+0x30 / PM+0x38; callers 0x549d4 0xb29a0 0xb44f4 0xb454c 0xb4580 0xb45fc 0x8076e4 (listing) |
+| main+0x276d10 | 0x39404808 |  | verified | changes the player play mode (state at player+0x1ec1 / +0x1ec2); mode ids up to 0x3c, not walk/run/air (state machine at player+0x1eb0 read in the code) |
+| main+0x278c90 | 0xd503237f |  | verified | 0x84-byte function with 2 callers (appears in the immediates search about sprint) (call graph) |
+| main+0x27d9a4 | 0x5100042a |  | verified | vtable slot 103 (+0x338): (player, id, params, item, ...) validates id 1..1098 then calls 0x27da60 on the action component (read in the code) |
+| main+0x27da60 | 0xd503237f |  | verified | player vtable +0x338: starts an action; calls the command handler vf+0x10 with params, item and the action's command work at action+0x48 (handler call with action+0x48 as the work argument; reads the owner at action+0x978) |
+| main+0x27e804 | 0x2a0103e8 |  | likely | second action stop/cleanup path next to 0x584ae0 (callers only) |
+| main+0x281360 | 0x79400028 |  | verified | (u16 id) actor lookup: kind 1 players only if id low byte <= 4 (PM+0x30..+0x48, slot match vf+0x4a8); kind 2 PM+0x50+i*8 (64); kind 3 PM+0x250 (2); kind 4 PM+0x260 (5) (function body read; bound compare at 0x2813ac) |
+| main+0x2813ac | 0x7100113f | main+0x281360 +0x4c | verified | compare of the id low byte with 4: rejects player ids above 4 (the only wall in the lookup for ids) |
+| main+0x2814c8 | 0xd503237f |  | verified | returns a local player by member index (online) (getter scan) |
+| main+0x2815c4 | 0x11000428 |  | guess | count of players walked by 0x267c4 (called by 0x267c4) |
+| main+0x2816b0 | 0x90019708 |  | verified | returns a local player by local slot index; 0x2814c8 by member index (online); the only two returning a local player (getter scan) |
+| main+0x2817c4 | 0xd503237f |  | guess | returns a player entry whose +0x10 is read by 0x267c4 (called by 0x267c4) |
+| main+0x287b40 | 0xd503237f |  | verified | player-manager constructor; called right after the 0x66e8-byte allocation in 0xae640 (allocation site read) |
+| main+0x287d60 | 0xd503237f |  | verified | allocates PM pools and u16 handle arrays (see PlayerMgr notes); memset +0x3f0 (0x6160 B) and +0x6658 (allocation sizes (0xac40\|2<<16 at 0x287d88/0x287d90) read; listing checked in a second tool) |
+| main+0x287d88 | 0x52958801 | main+0x287d60 +0x28 | verified | low half of the player pool size 0x2ac40 (4 x 0xab10) (mov w1,#0xac40 then movk #2 lsl 16 at 0x287d90) |
+| main+0x287e48 | 0x910d9a69 | main+0x287d60 +0xe8 | verified | address of the 4-entry player handle array PM+0x366 (descriptor cap set at 0x287e54 = 4) (add x9,x19,#0x366) |
+| main+0x2887e0 | 0xd503237f |  | verified | per-frame actor update (PM+0x6600 index, round robin mod 0x44: 4 players + 64 creatures); updates kind 4, players PM+0x30..+0x48, kind 3 via 0x26b0f0 (loop read in the static code reading) |
+| main+0x289b40 | 0x71000c3f |  | verified | (PM, slot, netIdx, f, local) creates a player from pool *(PM+0x10)+slot*0xab10, id 0x1000\|(netIdx+1); slot >= 4 returns 0 (slot test is a compare with 3; callers 0xb2920 and 0x289700) |
+| main+0x28b5e0 | 0xd503237f |  | verified | (PM) creates the second local player (id 0x1002) in PM+0x38 from pool slot 1; requires PM+0x30 set and PM+0x38 empty (only direct caller is GameShare state 4 at 0x11332d0) |
+| main+0x28b734 | 0xf9401c08 |  | verified | (PM) -> 0x28b760(PM,1): removes the handle from PM lists, destroys the actor, zeroes PM+0x38 (0x28b8d4..0x28ba08) |
+| main+0x28b760 | 0xd503237f |  | verified | (PM, slot) removes the actor handle from PM lists, runs cleanup and zeroes the pointer (0x28b8d4..0x28ba08) |
+| main+0x28bcb4 | 0xd503237f |  | verified | (actor,slot,...) stores slot at actor+0x5a39, binds input via 0x2d8508, builds generated look for guest slot, inits per-slot UI (0x28bd1c..0x28bd68; 0x28c314..0x28c350) |
+| main+0x28daac | 0xd503237f |  | verified | creates a kind-3 actor from pool PM+0x20 (0x2920 bytes each, 2) (pool arithmetic read) |
+| main+0x28dbe4 | 0xd503237f |  | verified | creates a kind-4 actor from pool PM+0x28 (0x2bb0 bytes each, 5) (pool arithmetic read) |
+| main+0x28de14 | 0xd503237f |  | verified | 0x52c-byte function that calls the warp helper 0x275760 (caller 0xb3480); virtual calls through slots 0x10, 0x18, 0x150, 0x4a8 (call graph) |
+| main+0x29e230 | 0xd503237f |  | verified | SetHeading variant in a third actor-class vtable (same code as 0x2e4314) |
+| main+0x2cf4d4 | 0xd503237f |  | verified | (?, ?, x2 = 16-byte user id) walks the players, returns the first whose user id matches (compare loop at 0x2cf578..0x2cf5c8; reached via 0x2cf490 from 0x9c1df8) |
+| main+0x2cfc88 | 0xd503237f |  | verified | (actor, out x8): offline or own slot -> copy R+0x13d3a89, else member record R+0x14c2a48 + slot*0xb8 + 0x11; 13 callers (listing: compares the actor's net index with the own member index) |
+| main+0x2d6ee0 | 0xd503237f |  | verified | player constructor part: copies tuning0+0x218/+0x21c screen ranges to player+0x5a9c/+0x5aa0 (int to float) (static code reading constructor read) |
+| main+0x2d7fcc | 0xd503237f |  | verified | (appearance, true) generates a look from game tables and host-save unlocks; false path loads stored bytes at R+0x250c10 (0x2d7fe4..0x2d8098) |
+| main+0x2d81f4 | 0xd503237f |  | verified | applies the chosen look to the actor model (0x28c314..) |
+| main+0x2d8d60 | 0xd503237f |  | guess | vtable slot 10: per-frame helper (camera/party links) (read in the code only) |
+| main+0x2d9b20 | 0xd503237f |  | likely | local player update; also hosts an is-moving test and calls the optional screen picker 0x2db474 (called out in the body velocity scan and the picker call chain) |
+| main+0x2e0700 | 0x39400c48 |  | guess | contains a 16-byte compare with the own UUID (at 0x2e0e04); purpose not read (compare seen in the listing) |
+| main+0x2e3e1c | 0xd503237f |  | likely | per-frame position write seen with lr 0x2e3fe4 (it calls 0x281360 which calls the net slot getter) (return-address analysis of a write trap) |
+| main+0x2e4084 | 0xd503237f |  | verified | vtable slot 2: returns player+0x20c0, or save alt position when vf 0x1f8 is nonzero (read in the code, one probe) |
+| main+0x2e4314 | 0xd503237f |  | verified | vtable slot 42 (+0x150): (player, float); wraps to [-pi,pi], writes +0x2404; same code as 0x2743a8 (read in the code) |
+| main+0x2e4420 | 0xd503237f |  | verified | vtable slot 3: returns heading (+0x2404 or save alt heading) (probe) |
+| main+0x2f14e0 | 0xd503237f |  | verified | (block, form, go, ..., w5 = motion): the game's writer of the form request block at player+0x3778; takes forms 1..1000 (dropping its form-1 requests in a run kept the form) |
+| main+0x2f2058 | 0xd503237f |  | likely | slot 11 helper: compares actor+0x3788 with vt+0x1d0, copies the 0x4b0-byte block at actor+0xad8 aside, re-runs setup 0x28bcb4; 0x2fc918 restores it (static code reading read; only caller slot 11 0x2faca0 (ret 0x2fae9c)) |
+| main+0x2f50e8 | 0xd503237f |  | likely | (player, delta, 0, 1, 1) effect + SE; 0x2f9aa0 adds delta to a capped player gauge at R+0x250c50 + player*0x3e0 (+8 or +0xa), cap from abilities 0x66..0x69 (read in the code; gauge meaning guess) |
+| main+0x2faca0 | 0xd503237f |  | verified | a player virtual that runs every frame; its call to virtual +0x200 at 0x2face0 (x0 = player) is an every-frame point (inline hook point in runs) |
+| main+0x2face0 | 0xd63f0100 | main+0x2faca0 +0x40 | verified | right before the virtual +0x200 call (x0 = player): a per-frame point on the player (used as an every-frame point in runs) |
+| main+0x2fbbc8 | 0xd503237f |  | likely | reader of the Waterfall ability (ability 58) (data) |
+| main+0x2fc230 | 0xd503237f |  | verified | player vt+0x3a8: warp with facing (0.25 s) used by the arrival placer (vtable slot target) |
+| main+0x2fc918 | 0xd503237f |  | likely | memcpy of the saved 0x4b0 block back + mode 0x276d10; only caller 0x2f2058 (ret 0x2f2858) (static code reading read) |
+| main+0x593d5c | 0x97ea8e5a | `Player::PlaceBuildTool` +0xc3c | verified | return of the placed notice 0x13596c in the ordinary build placement (callers of 0x13596c: exactly two) |
+| main+0x59dba0 | 0xd10093a1 | `Action::FieldAbility1Execute` +0x6e0 | verified | return of the placed notice 0x13596c in field-ability-1 execute; args: scheduler = [[GOT 0x3483000+2904]]+216 (GM+0xd8), w1 object id (u16 at fp-0x24), w2..w4 x y z (s16 fp-8/-6/-4), w5 direction (read) |
+| main+0x6f232c | 0x97ff8c12 |  | verified | call of the idle check 0x6d5374 (return 0x6f2330) inside the idle motion (return address of the check) |
+
+
+### Functions: Movement and bodies
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Body::ControllerSpeedStepOuter` | main+0x6cad44 | verified | call chain from the write watch |
+| `Action::JumpAirMotion` | main+0x6daf30 | verified | callers of 0x70bc44 captured at runtime |
+| `Action::BuildActionMoveVector` | main+0x6dcc20 | verified | called from the jump motion before the controller add |
+| `Action::JumpKeepYResult` | main+0x6dcdf0 | likely | read in the jump motion |
+| `Body::ControllerSpeedStep` | main+0x6dfdcc | verified | call chain from the write watch |
+| `Body::ZeroControllerSpeed` | main+0x6e0bc0 | verified | gdb write watch |
+| `Body::ControllerAddMove` | main+0x70bc44 | verified | found by a write trap on controller+0xf0; scaling x1.x/z here changed run-jump distance in runs |
+| `Movement::ControllerSync` | main+0x713d4c | verified | write trap plus static code reading code |
+| `Movement::PlayerMovementUpdate` | main+0x714628 | verified | caller of the step setter seen in a runtime write trap |
+| `Body::MovementTickCaller` | main+0x718680 | verified | call chain from the write watch |
+| `Player::RequestMotionPack` | main+0x8d20a0 | verified | live |
+| `Body::CopyPositionToController` | main+0x9df7c8 | verified | found by a write trap on controller+0xf0 |
+| `Body::WriteControllerAirPositionC` | main+0x9df7dc | likely | seen as a link register in the write trap |
+| `Body::WriteControllerAirPositionB` | main+0x9df820 | likely | seen as a link register in the write trap |
+| `Body::GetControllerAirPosition` | main+0x9df830 | verified | read path used by the air motion |
+
+### Globals: Movement and bodies
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `BodyVtable` | main+0x322ef78 | verified | vtable dump and ctor 0x248640 |
+| `MovementComponentVtable` | main+0x3287178 | likely | seen at the component in the movement update |
+| `BodyPool` | main+0x3561770 | verified | ctor 0x2488c0 builds bodies with 0x248640; seen in 0x263160 and 0x997860 |
+| `MovementComponents` | main+0x356a778 | verified | all peeks in the creature-form runs |
+
+### Fields: Movement and bodies
+
+| Name | At | Sure | Evidence |
+|---|---|---|---|
+| `Body.impulse` | +0x10 (16 bytes) | verified | static code reading scan of every body writer |
+| `Body.movement_step` | +0x30 (16 bytes) | verified | 4221 write hits in a capture; 9 jumps |
+| `Body.velocity` | +0x40 (16 bytes) | likely | readers 0x277424, 0x2ed280, 0x31347c, 0x2d9b20; write trace |
+| `Body.position` | +0x70 (16 bytes) | verified | static code reading scan |
+| `Body.prev_position` | +0x80 (16 bytes) | verified | SetPosition writes both |
+| `Body.flags` | +0xb8 (2 bytes) | verified | per-frame capture of 9 jumps |
+| `Body.owner_actor` | +0xc0 (8 bytes) | verified | 0x263160 |
+| `Body.pool_index` | +0xc8 (1 bytes) | verified | 0x263160 |
+| `MoveController.ground_speed` | +0x8 (4 bytes) | verified | peeks in runs and a write watch |
+| `MoveController.rise_speed` | +0xc (4 bytes) | verified | set to 7/-7 to fly in a creature form |
+| `MoveController.target_position` | +0x20 (16 bytes) | verified | movement update read in the code and dumps |
+| `MoveController.air_position` | +0xf0 (16 bytes) | verified | write trap |
+| `MovementController.position` | +0x20 (16 bytes) | verified | write trap and static code reading getter |
+| `MovementController.air_move_accum` | +0xf0 (16 bytes) | verified | runtime plus static code reading code |
+| `Player.body` | +0x18a8 (8 bytes) | verified | loaded by every function touching body fields |
+| `Player.impulse_lock_timer` | +0x190c (4 bytes) | verified | read in 0x2f6dbc |
+| `Player.physics_push_active` | +0x2431 (1 bytes) | likely | 0x2f6dbc, 0x265780 |
+
+### Hook sites: Movement and bodies
+
+| At | Word | In | Sure | What |
+|---|---|---|---|---|
+| main+0x233bc0 | 0x1e202008 |  | verified | sin/cos of an angle; used to turn the jump move vector by the facing (angle from [x20+0x50 or +0x18]+100) (call in the jump motion) |
+| main+0x248640 | 0x900191e8 |  | verified | body pool entry constructor (0xd0-byte entries of the pool at 0x3561770) (constructor of the pool object) |
+| main+0x2488c0 | 0xd503237f |  | verified | body pool manager ctor; builds 75 bodies via 0x248640 (read in the code) |
+| main+0x24a540 | 0xd503237f |  | likely | register a body in the pool list (read in the code) |
+| main+0x24a880 | 0x79401028 |  | likely | unregister a body from the pool list (read in the code) |
+| main+0x24bdd8 | 0xb4008bc0 |  | likely | body pool push solver: separates actors; does not look like terrain collision (read statically) |
+| main+0x275760 | 0xd503237f |  | verified | warp helper (character, &position, 0, 1, 1, 1, 0, 0, stack 0); the supported way to move a character (writing position fields directly is unreliable) (used on a visitor in six of six live runs after the game re-places the character) |
+| main+0x2764f8 | 0xf94c5408 |  | verified | reset helper that uses 0x276520 to zero the step (read in the code) |
+| main+0x276520 | 0xf94c5408 |  | verified | zeroes the movement step from the zero vector at 0x28bc6d0; 0x2764f8 resets with it; called from 0x714628 when movement is suspended (read in the code) |
+| main+0x277424 | 0xd503237f |  | likely | one of the 'is moving' tests: body velocity x*x + z*z >= 0.01 (reads body+0x40/+0x48) |
+| main+0x2778cc | 0xf94c5408 |  | verified | (character, step): stores the per-frame displacement into body+0x30; the movement update calls it, the character then moves by it (seen in scripted jump captures; the step is rebuilt from the movement controller each frame) |
+| main+0x2f0d4c | 0xd503237f |  | verified | body reset (teleport): zeroes the velocity at body+0x40 (reset path of the body fields) |
+| main+0x2f6dbc | 0xd503237f |  | verified | vtable slot 98 (+0x310): (player, vec4*) if timer +0x190c <= 0 and +0x2431 != 0 writes body +0x10 and sets +0x245e bit2 (read in the code; callers 0xb50a0 and 0x12dbb8 found by a virtual-call scan) |
+| main+0x308d40 | 0x39535028 |  | likely | vehicle/ride speed update: multi-seat, 6 riders, speeds from tuning +0x568..+0x58c (read in the code) |
+| main+0x6db9c4 | 0x910083e1 | `Action::JumpAirMotion` +0xa94 | verified | just before the steering call: only the steering move is visible here; scaling it did not change jump distance (no effect in runs) |
+| main+0x6db9d0 | 0xd63f0100 | `Action::JumpAirMotion` +0xaa0 | verified | steering call of controller vf+0x40 (return 0x6db9d4); about 0 when going straight (x0 = action id, x1 = sp+32 from 0x6dcc20) |
+| main+0x6dbb78 | 0x79406b68 | `Action::JumpAirMotion` +0xc48 | verified | vertical move call of the jump: 13.62, 12.72, ... -0.90 per frame (logged at runtime) |
+| main+0x6dbbb8 | 0xf9400a80 | `Action::JumpAirMotion` +0xc88 | likely | third move call: 0 for a standing jump, probably the horizontal 5.83 per frame in moving jumps (caller of the scaled call not logged) |
+| main+0x707f78 | 0xd503237f |  | verified | air motion (airborne only): x19 = controller, x20 = air move object; vector scaled by per-player factor, rotated by controller angles, added to controller pos (runtime write trap, static code reading and static code reading code; the notes call it a function start but it is mid-function in the image) |
+| main+0x708008 | 0xa9402009 |  | verified | air motion flag-bit2 branch: controller+0x20 = controller+0xf0 (runtime captures) |
+| main+0x7080e0 | 0xf0016bc8 |  | verified | scales the local move vector at sp+16 of the air motion; no effect on the player's air speed (tried at runtime) |
+| main+0x70b440 | 0xb900e67f |  | likely | another rare writer of controller+0xf0 (seen in the write trap) |
+| main+0x713ee4 | 0xf9400268 | `Movement::ControllerSync` +0x198 | verified | call that copies the character position into controller+0xf0 via 0x9df7c8 (every frame) (seen as the per-frame writer of controller+0xf0) |
+| main+0x714024 | 0xd63f0100 | `Movement::ControllerSync` +0x2d8 | verified | ground branch of the controller sync only; not reached in the air (scaling here had no effect on jump distance) |
+| main+0x714094 | 0xf9400268 | `Movement::ControllerSync` +0x348 | verified | air branch: also sets controller+0x20 = GetPosition, no local move vector (read in the code of the air branch) |
+| main+0x714aac | 0x14000003 | `Movement::PlayerMovementUpdate` +0x484 | verified | call of SetMovementStep (new position minus current position becomes the step) (return address of the step writes in a capture) |
