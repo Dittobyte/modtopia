@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-05T00:45:47Z",
+ "generated": "2026-12-05T00:55:26Z",
  "mods": {
   "Dittobyte__modtopia__bigger-stacks-v": {
    "up": 1,
@@ -11,7 +11,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__community-achievements-v": {
-   "up": 4,
+   "up": 5,
    "down": 0
   },
   "Dittobyte__modtopia__discord-status-v": {
@@ -19,7 +19,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__instant-text-v": {
-   "up": 1,
+   "up": 2,
    "down": 0
   },
   "Dittobyte__modtopia__play-stats-v": {
