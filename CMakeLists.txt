@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(modtopia VERSION 0.12.1 LANGUAGES C)
+project(modtopia VERSION 0.12.2 LANGUAGES C)
 
 # Modtopia: the loader core (a static library a host links), the SDK headers, the command-line tool, the tests and the example mods.
 set(CMAKE_C_STANDARD 11)
