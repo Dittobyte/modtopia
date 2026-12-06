@@ -474,3 +474,8 @@ a click from the game.
 such entry never posts them.
 
 Hosts: none yet for the pointer and the questions. The rest is the core's own and works on every host that has this core.
+
+## 26. Selected save identity and per-account settings (API 0.12)
+
+- `save_identity(mod, &out)` returns `MT_OK` with the selected local `MtSaveIdentity` (`title_id` and opaque 16-byte `account_id`), `MT_ERR_STATE` if no account is selected, or `MT_ERR_VERSION` if unsupported. Failure zeroes `out`.
+- Hosts or launchers may select a 32-hex account profile with `mt_loader_set_config_account(L, key)` before `mt_loader_scan` (`mt_loader_new` defaults to `be.save_identity` when available). Profile overrides live sparsely under `config/accounts/<hex32>/<id>.toml` and `.enabled.toml`, inheriting global settings and enabled states unless explicitly overridden.

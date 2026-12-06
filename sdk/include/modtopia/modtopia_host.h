@@ -38,7 +38,7 @@
 extern "C" {
 #endif
 
-#define MT_CORE_VERSION "0.9.0"
+#define MT_CORE_VERSION "0.12.0"
 
 typedef struct MtLoader MtLoader;
 
@@ -173,6 +173,9 @@ typedef struct MtBackend {
        anything else when not (then it must not be). The core lets each mod have one question open. NULL: this host cannot ask */
     int (*ask)(void *user, const char *mod_id, int kind, const char *title, const char *initial, int max_bytes,
                void (*done)(void *token, int ok, const char *text), void *token);
+
+    /* API 0.12: selected local title/account for save_dir(); NULL: no support (MT_ERR_VERSION); MT_ERR_STATE when none is selected */
+    int (*save_identity)(void *user, MtSaveIdentity *out);
 } MtBackend;
 enum { MT_ASK_TEXT = 1, MT_ASK_CONFIRM = 2 };
 #define MT_AUDIO_VOICES 8
@@ -194,6 +197,10 @@ typedef struct MtOptions {
 /* A loader for one game. opt and be are copied (their strings must outlive the loader). One loader per process: the MtHost calls mods make
    without a mod (mem_read, call_guest, frame) reach the loader that was started last */
 MtLoader *mt_loader_new(const MtOptions *opt, const MtBackend *be);
+/* Before scan: select a profile using the SDK account-id bytes encoded as 32 hex digits; NULL/empty selects global editing.
+   The runtime defaults to be.save_identity. Profiles inherit global settings and enabled states unless explicitly overridden.
+   Copies the key. MT_ERR: invalid/zero key; MT_ERR_STATE: already scanned/started. data_dir and load order stay global. */
+int mt_loader_set_config_account(MtLoader *L, const char *key);
 /* Frees the loader's lists. Unloads nothing: code mods stay mapped and their hooks stay registered until the process ends */
 void mt_loader_free(MtLoader *L);
 /* Reads mods/modtopia.toml and the mappings, finds every mod in mods_dir (.pkmod / .zip packages, mod folders, LayeredFS folders and zips),
@@ -319,6 +326,9 @@ int mt_loader_find(MtLoader *L, const char *id);                     /* its inde
 /* The player's choices, saved at once to mods/modtopia.toml (0, or -1 when it cannot be written); they take effect at the next start.
    A mod with enabled = false in its mod.toml is off until the player switches it on, only while it is not in the player's order */
 int mt_loader_set_enabled(MtLoader *L, const char *id, int on);
+int mt_loader_global_enabled(MtLoader *L, const char *id);         /* global preference (respects disabled and default_off) */
+int mt_loader_enabled_override(MtLoader *L, const char *id);       /* -1: inherited/global context; 0/1: profile override */
+int mt_loader_clear_enabled_override(MtLoader *L, const char *id); /* profile only; restores global preference */
 int mt_loader_move(MtLoader *L, const char *id, int delta);           /* earlier (-1) or later (+1) in the player's order; MT_ERR_STATE at an end */
 int mt_loader_save_list(MtLoader *L);
 /* A LayeredFS mod (no mod.toml) counts as scope = "all" for Link Play unless every one of its files is a visual-only kind (textures, movies,
@@ -350,11 +360,13 @@ int mt_setting_count(MtLoader *L, int mod);
 const MtSettingInfo *mt_setting_info(MtLoader *L, int mod, int i);
 int mt_setting_get_text(MtLoader *L, int mod, int i, char *out, size_t n);   /* the value as shown: On / Off, a number, the choice, the text */
 double mt_setting_get_number(MtLoader *L, int mod, int i);                   /* bool 0/1, number, choice index */
-/* A new value: clamped to min..max and the step (numbers), wrapped into range (choices), 0/1 (bools); saved to config/<id>.toml; then the mod's
-   on_config_changed callback runs on the calling thread unless the setting is restart. An action (MT_SET_ACTION) keeps nothing: set_number
-   only runs the callback. MT_OK, MT_ERR_UNKNOWN (no such setting), MT_ERR_STATE (text through set_number, or the reverse) */
+/* A new value: clamped to min..max and the step (numbers), wrapped into range (choices), 0/1 (bools); saved in the selected context; then
+   the mod's on_config_changed callback runs on the calling thread unless the setting is restart. An action (MT_SET_ACTION) keeps nothing:
+   set_number only runs the callback. MT_OK, MT_ERR_UNKNOWN (no such setting), MT_ERR_STATE (text through set_number, or the reverse) */
 int mt_setting_set_number(MtLoader *L, int mod, int i, double v);
 int mt_setting_set_text(MtLoader *L, int mod, int i, const char *v);         /* text, key, or a choice by its name */
+int mt_setting_is_overridden(MtLoader *L, int mod, int i);                 /* 0/1; global context always 0 */
+int mt_setting_clear_override(MtLoader *L, int mod, int i);                /* profile only; restores global value and notifies */
 
 /* Link Play (SPEC §12): calls fn with "id@version" of every mod with scope = "all" that is on (code mods only when they started), in load
    order; returns how many. A host sorts them and adds each to the session's mods fingerprint after its own features, so two hosts refuse

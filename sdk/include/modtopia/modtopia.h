@@ -31,7 +31,7 @@ extern "C" {
 #endif
 
 #define MT_API_VERSION_MAJOR 0
-#define MT_API_VERSION_MINOR 11
+#define MT_API_VERSION_MINOR 12
 #define MT_API_VERSION ((uint32_t)(MT_API_VERSION_MAJOR << 16 | MT_API_VERSION_MINOR))
 
 #if defined(_WIN32)
@@ -100,6 +100,11 @@ typedef int (*MtEventFn)(MtMod *mod, const MtEvent *ev, void *user);
 typedef struct MtFrameData { uint64_t frame; } MtFrameData;                               /* FrameStart */
 typedef struct MtAreaData { int32_t area; int32_t previous; const char *name; } MtAreaData; /* AreaEntered: the game's area (stage) id; name or NULL */
 typedef struct MtSaveData { uint32_t count; } MtSaveData;                                  /* SaveLoaded / SaveWritten: how many so far this run */
+/* The selected local account's save namespace. account_id is opaque, in guest byte order; not a player name or network identity. */
+typedef struct MtSaveIdentity {
+    uint64_t title_id;
+    uint8_t account_id[16];
+} MtSaveIdentity;
 /* PointerClick (API 0.9): the player pressed or let go of a pointer button (a mouse; a touch counts as the left button) over the game's
    picture. x and y are in the game's own 2D space, 1920 by 1080 whatever the window's size (the space Ui::WorldToScreen answers in), y down.
    A handler that returns MT_CANCEL takes the click: the game and the mods after it do not see it. On a host without a pointer the event
@@ -303,6 +308,12 @@ struct MtHost {
     int (*ask_text)(MtMod *mod, const char *title, const char *initial, int max_bytes, MtAnswerFn done, void *user);
     /* Asks the player a yes or no question the same way, before a mod does what cannot be undone */
     int (*ask_confirm)(MtMod *mod, const char *question, MtAnswerFn done, void *user);
+
+    /* ---- API 0.12 */
+    /* Selected local title/account, scoped to save_dir(); not proof a save exists or is loaded. A deleted/recreated save can have the
+       same identity: mods must track their own binding and wait for SaveLoaded before using gameplay data. Call on a game thread.
+       MT_OK fills out; MT_ERR_STATE means no selected account, MT_ERR_VERSION no host support. Failure clears out; NULL out: MT_ERR. */
+    int (*save_identity)(MtMod *mod, MtSaveIdentity *out);
 };
 
 #define MT_HOST_HAS(host, field) ((host)->size >= offsetof(MtHost, field) + sizeof((host)->field))

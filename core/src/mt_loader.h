@@ -43,6 +43,9 @@ struct MtMod {
     MtPoint *pts;
     int npts;
     MtCfgVal *cfg;
+    MtCfgVal *global_cfg;
+    uint8_t *cfg_overrides;
+    int cfg_error;
     MtConfigFn cfg_fn;
     void *cfg_user;
     uint64_t draw_frame; /* the frame its drawn shapes are counted for, + 1 (API 0.10) */
@@ -83,6 +86,9 @@ struct MtLoader {
     Mod **order;
     int norder;
     MtStrs player_order, disabled, affects_ids, affects_vals;   /* mods/modtopia.toml: order, disabled, [affects] */
+    MtStrs profile_on, profile_off;
+    int profile_error;
+    char config_account[33];
     MtStrs known_ids, known_shas;   /* code the player has already allowed (.modtopia/known-code.toml) */
     MtPlanPoint *plan;
     int nplan;
@@ -115,11 +121,17 @@ struct MtLoader {
 };
 
 /* mt_loader.c */
+Mod *mt_mod_at(MtLoader *L, int i);
 int mt_mod_is_ok(const Mod *m);
 const char *mt_mapping_area_name(MtLoader *L, int32_t area);
 uint64_t mt_resolve_name(MtLoader *L, const char *name, uint32_t *word, char module[16], uint64_t *offset);
 void mt_mod_message(Mod *m, int state, const char *fmt, ...);
 void mt_info_refresh(Mod *m);
+
+/* mt_config.c */
+void mt_profile_load(MtLoader *L);
+int mt_profile_set_enabled(MtLoader *L, const char *id, int value);
+void mt_config_load(MtLoader *L, Mod *m);
 int mt_config_set(MtLoader *L, Mod *m, const char *key, const char *value);
 int mt_config_set_choices(MtLoader *L, Mod *m, const char *key, const char *const *names, int n);
 

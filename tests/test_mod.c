@@ -129,6 +129,21 @@ MT_EXPORT int test_counts(int what) {
     case 100: return !strcmp(g_answer, "berry");
     case 101: return H->ask_text(M, "", NULL, 32, on_answer, 0) == MT_ERR && H->ask_text(M, "Search", NULL, 5000, on_answer, 0) == MT_ERR;
     case 102: return g_link_on * 10 + g_link_off;
+    /* API 0.12 */
+    case 103: {
+        MtSaveIdentity id;
+        memset(&id, 0xaa, sizeof id);
+        int ok = MT_HOST_HAS(H, save_identity) && H->save_identity(M, NULL) == MT_ERR && H->save_identity(M, &id) == MT_OK;
+        return ok && id.title_id == 0x0100123456789abcull && id.account_id[0] == 0xde && id.account_id[15] == 0xef;
+    }
+    case 104: {
+        MtSaveIdentity id;
+        memset(&id, 0x55, sizeof id);
+        int r = H->save_identity(M, &id);
+        int zero = id.title_id == 0;
+        for (int k = 0; k < 16; k++) zero &= id.account_id[k] == 0;
+        return r == MT_ERR_STATE && zero;
+    }
     default: return -1;
     }
 }
