@@ -38,7 +38,7 @@
 extern "C" {
 #endif
 
-#define MT_CORE_VERSION "0.12.0"
+#define MT_CORE_VERSION "0.12.1"
 #define MT_HOST_ABI_VERSION 1u
 
 #if defined(MODTOPIA_SHARED_BUILD)
