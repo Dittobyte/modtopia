@@ -641,6 +641,14 @@ static int t_ask(void *u, const char *id, int kind, const char *title, const cha
     g_ask_kind = kind, g_ask_max = max, g_ask_done = done, g_ask_token = token;
     return MT_OK;
 }
+/* API 0.12: selected save identity */
+static int g_save_id_ok;
+static int t_save_identity(void *u, MtSaveIdentity *out) {
+    if (!g_save_id_ok) return MT_ERR_STATE;
+    out->title_id = 0x0100123456789abcull;
+    for (int i = 0; i < 16; i++) out->account_id[i] = (uint8_t)(i == 0 ? 0xde : i == 15 ? 0xef : i);
+    return MT_OK;
+}
 /* sound: what the mods wrote, by voice */
 static int g_snd_frames[MT_AUDIO_VOICES], g_snd_last = -1;
 static int t_snd_write(void *u, int voice, const int16_t *pcm, int frames) { g_snd_frames[voice] += frames, g_snd_last = pcm[2 * frames - 1]; return frames; }
@@ -734,6 +742,8 @@ static void test_runtime(void) {
     be.guest_alloc = t_guest_alloc, be.request_quit = t_quit;
     be.draw_line = t_draw_line, be.draw_rect = t_draw_rect, be.draw_text = t_draw_text;
     be.pointer_read = t_pointer_read, be.ask = t_ask;
+    g_save_id_ok = 0;
+    be.save_identity = t_save_identity;
     MtOptions o = {mods, NULL, NULL, maps, 0, 0};
     MtLoader *L = g_run = mt_loader_new(&o, &be);
     CHECK(!mt_loader_scan(L));
@@ -898,6 +908,11 @@ static void test_runtime(void) {
     g_main[0x40 + 0x90] = 3;
     for (int k = 0; k < 8; k++) mt_loader_frame(L);
     CHECK(counts(102) == 11);
+    /* API 0.12: selected save identity */
+    g_save_id_ok = 1;
+    CHECK(counts(103) == 1);
+    g_save_id_ok = 0;
+    CHECK(counts(104) == 1);
     /* API 0.5: the mod's sound goes to its voice (the first mod to play gets voice 0) */
     CHECK(counts(51) == 0 && counts(50) == 4 && g_snd_frames[0] == 4 && g_snd_last == 8);
     CHECK(counts(50) == 4 && counts(51) == 8 && counts(52) == MT_OK && counts(51) == 0);
@@ -1221,6 +1236,94 @@ static void test_patches(void) {
     free(src), free(dst), free(orig), free(changed), free(pp), free(out), free(patch), free(pmods);
 }
 
+static void test_account_config(void) {
+    put("acc/mods/mod_a/mod.toml", "id = \"mod_a\"\nversion = \"1.0.0\"\n"
+                                     "[[settings]]\nkey = \"flag\"\ntype = \"bool\"\ndefault = false\n"
+                                     "[[settings]]\nkey = \"speed\"\ntype = \"number\"\nmin = 1\nmax = 10\nstep = 0.5\ndefault = 2\n"
+                                     "[[settings]]\nkey = \"mode\"\ntype = \"choice\"\nchoices = [\"a\", \"b\"]\ndefault = \"a\"\n"
+                                     "[[settings]]\nkey = \"note\"\ntype = \"text\"\ndefault = \"def\"\n"
+                                     "[[settings]]\nkey = \"btn\"\ntype = \"action\"\nlabel = \"Act\"\n");
+    put("acc/mods/mod_b/mod.toml", "id = \"mod_b\"\nversion = \"1.0.0\"\nenabled = false\n");
+    put("acc/config/mod_a.toml", "speed = 5.0\nnote = \"global\"\n");
+    char *mods = wpath("acc/mods");
+    MtOptions o = {mods, NULL, NULL, NULL, 1, 0};
+    const char *acct = "000102030405060708090a0b0c0d0e0f";
+
+    MtLoader *L = mt_loader_new(&o, NULL);
+    CHECK(mt_loader_set_config_account(NULL, acct) == MT_ERR);
+    CHECK(mt_loader_set_config_account(L, "short") == MT_ERR);
+    CHECK(mt_loader_set_config_account(L, "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz") == MT_ERR);
+    CHECK(mt_loader_set_config_account(L, "00000000000000000000000000000000") == MT_ERR);
+    CHECK(mt_loader_set_config_account(L, "AABBCCDDEEFF00112233445566778899") == MT_OK);
+    CHECK(mt_loader_set_config_account(L, acct) == MT_OK);
+    CHECK(!mt_loader_scan(L));
+    CHECK(mt_loader_set_config_account(L, NULL) == MT_ERR_STATE);
+
+    int a = mt_loader_find(L, "mod_a"), b = mt_loader_find(L, "mod_b");
+    const MtModInfo *ib = mt_loader_info(L, b);
+    CHECK(a >= 0 && b >= 0 && ib && !ib->enabled && ib->state == MT_STATE_OFF);
+    CHECK(fabs(mt_setting_get_number(L, a, 1) - 5.0) < 1e-9);
+    CHECK(!mt_setting_is_overridden(L, a, 1));
+    char v[64];
+    CHECK(!mt_setting_get_text(L, a, 3, v, sizeof v));
+    CHECKS(v, "global");
+
+    /* sparse setting override and clear */
+    CHECK(!mt_setting_set_number(L, a, 1, 8.0));
+    CHECK(mt_setting_is_overridden(L, a, 1));
+    char *ap = wpath("acc/config/accounts/000102030405060708090a0b0c0d0e0f/mod_a.toml"), *raw = mt_read_file(ap, NULL);
+    CHECK(raw && strstr(raw, "speed = 8.0") && !strstr(raw, "note =") && !strstr(raw, "flag =") && !strstr(raw, "btn ="));
+    free(raw);
+    CHECK(!mt_setting_clear_override(L, a, 1));
+    CHECK(!mt_setting_is_overridden(L, a, 1) && fabs(mt_setting_get_number(L, a, 1) - 5.0) < 1e-9);
+    CHECK(!mt_setting_set_number(L, a, 0, 1));
+    CHECK(!mt_setting_set_text(L, a, 2, "b"));
+
+    /* per-account enabled override must not leak default_off globally */
+    CHECK(mt_loader_global_enabled(L, "mod_b") == 0 && mt_loader_enabled_override(L, "mod_b") == -1);
+    CHECK(!mt_loader_set_enabled(L, "mod_b", 1));
+    CHECK(mt_loader_enabled_override(L, "mod_b") == 1 && (ib = mt_loader_info(L, b)) && ib->enabled);
+    mt_loader_free(L);
+
+    /* auto-selected via be.save_identity */
+    g_save_id_ok = 1;
+    MtBackend be = {.size = sizeof be};
+    be.save_identity = t_save_identity;
+    L = mt_loader_new(&o, &be);
+    g_save_id_ok = 0;
+    CHECK(!mt_loader_scan(L));
+    a = mt_loader_find(L, "mod_a"), b = mt_loader_find(L, "mod_b");
+    CHECK(fabs(mt_setting_get_number(L, a, 1) - 5.0) < 1e-9);
+    mt_loader_free(L);
+
+    /* profile 1 persists both setting and enabled overrides across scan */
+    L = mt_loader_new(&o, NULL);
+    CHECK(!mt_loader_set_config_account(L, acct) && !mt_loader_scan(L));
+    a = mt_loader_find(L, "mod_a"), b = mt_loader_find(L, "mod_b");
+    CHECK(mt_setting_get_number(L, a, 0) == 1 && mt_setting_get_number(L, a, 2) == 1);
+    CHECK((ib = mt_loader_info(L, b)) && ib->enabled && ib->state == MT_STATE_OK);
+    CHECK(!mt_loader_clear_enabled_override(L, "mod_b"));
+    CHECK(mt_loader_enabled_override(L, "mod_b") == -1 && (ib = mt_loader_info(L, b)) && !ib->enabled);
+    mt_loader_free(L);
+
+    /* global context stayed clean */
+    L = mt_loader_new(&o, NULL);
+    CHECK(!mt_loader_scan(L));
+    a = mt_loader_find(L, "mod_a"), b = mt_loader_find(L, "mod_b");
+    CHECK(mt_setting_get_number(L, a, 0) == 0 && mt_setting_get_number(L, a, 2) == 0);
+    CHECK((ib = mt_loader_info(L, b)) && !ib->enabled && ib->state == MT_STATE_OFF);
+    mt_loader_free(L);
+
+    /* invalid profile .enabled.toml puts mods in error and refuses writes */
+    put("acc/config/accounts/000102030405060708090a0b0c0d0e0f/.enabled.toml", "[enabled]\nmod_a = \"bad\"\n");
+    L = mt_loader_new(&o, NULL);
+    CHECK(!mt_loader_set_config_account(L, acct) && !mt_loader_scan(L));
+    CHECK((ib = mt_loader_info(L, mt_loader_find(L, "mod_a"))) && ib->state == MT_STATE_ERROR);
+    CHECK(mt_loader_set_enabled(L, "mod_a", 0) == MT_ERR_STATE);
+    mt_loader_free(L);
+    free(ap), free(mods);
+}
+
 int main(void) {
     char *cwd = mt_path_abs(".");
     W = mt_path_join(cwd, "test-work");
@@ -1236,6 +1339,7 @@ int main(void) {
     test_resolve();
     test_default_off();
     test_config();
+    test_account_config();
     test_runtime();
     test_hold();
     test_patches();

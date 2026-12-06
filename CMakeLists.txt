@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(modtopia VERSION 0.11.0 LANGUAGES C)
+project(modtopia VERSION 0.12.0 LANGUAGES C)
 
 # Modtopia: the loader core (a static library a host links), the SDK headers, the command-line tool, the tests and the example mods.
 set(CMAKE_C_STANDARD 11)
@@ -18,7 +18,7 @@ endif()
 
 add_library(modtopia_core STATIC
   core/src/mt_util.c core/src/mt_toml.c core/src/mt_version.c core/src/mt_zip.c core/src/mt_manifest.c core/src/mt_loader.c
-  core/src/mt_runtime.c core/src/mt_patch.c core/src/mt_net.c core/src/mt_png.c core/src/mt_ask.c)
+  core/src/mt_config.c core/src/mt_runtime.c core/src/mt_patch.c core/src/mt_net.c core/src/mt_png.c core/src/mt_ask.c)
 target_include_directories(modtopia_core PUBLIC sdk/include)
 if(NOT WIN32)
   target_link_libraries(modtopia_core PUBLIC ${CMAKE_DL_LIBS} pthread m)

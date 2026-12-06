@@ -74,6 +74,7 @@ be.pointer_read = ...;                /* API 0.11: where the pointer is in the g
                                          call, and whether it is over the game's picture. NULL: no pointer */
 be.ask = ...;                         /* API 0.11: a question to the player in the host's own box, which names the mod: a line of text
                                          (MT_ASK_TEXT) or yes / no (MT_ASK_CONFIRM); answered once through done() from any thread. NULL: none */
+be.save_identity = ...;               /* API 0.12: selected local title/account (title_id and 16-byte account_id); NULL: none */
 be.audio_write = ...; be.audio_queued = ...; be.audio_clear = ...;
                                       /* API 0.5: PCM16 stereo at 48000 Hz a voice (MT_AUDIO_VOICES of them), mixed under the game's
                                          own output; any thread calls them. NULL: no sound for mods on this host */
@@ -88,6 +89,7 @@ layout (N, Z, C, V in bits 31..28).
    ```c
    MtOptions opt = {.mods_dir = "<game>/mods", .mappings_dir = "<where the mappings are>"};
    MtLoader *L = mt_loader_new(&opt, &be);
+   /* Optional (before scan): pick a profile with mt_loader_set_config_account(L, hex32), or leave be.save_identity as the default. */
    mt_loader_scan(L);                 /* discover, unpack, resolve; reads mods/modtopia.toml and config/ */
    ```
    Before the player has allowed a mod's code, the host keeps it from running (see "Code the player has not allowed" below). Set

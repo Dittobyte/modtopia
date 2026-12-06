@@ -9,7 +9,7 @@ Everything a mod sees is in [`modtopia.h`](https://github.com/Dittobyte/modtopia
 authority. This page lists every function and type with a short example. In the examples `host` is the `const MtHost *` and `mod` the
 `MtMod *` your entry point received.
 
-- `MT_API_VERSION` is `major << 16 | minor` (now 0.11). A host loads a mod built against the same major and a minor up to its own.
+- `MT_API_VERSION` is `major << 16 | minor` (now 0.12). A host loads a mod built against the same major and a minor up to its own.
 - A function marked with an API version (0.2 and later) may be missing on an older host. Check `MT_HOST_HAS(host, field)` before calling it.
   A host may also set a field to `NULL` when it cannot do that thing; then the mod does without.
 - Hooks run on the game's own threads, possibly several at once. Keep handlers short and never block.
@@ -187,6 +187,7 @@ host->request_quit(mod, 1);
 | Function | What |
 |---|---|
 | `save_dir(mod)` (0.2) | the player's save folder, to copy from only; never write in it |
+| `save_identity(mod, out)` (0.12) | the selected local `MtSaveIdentity` (`title_id`, `account_id[16]`), `MT_ERR_STATE` if none |
 | `data_dir(mod)` (0.2) | a folder this mod may keep its own files in |
 
 ```c

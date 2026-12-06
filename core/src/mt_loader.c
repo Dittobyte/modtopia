@@ -109,6 +109,12 @@ MtLoader *mt_loader_new(const MtOptions *opt, const MtBackend *be) {
     mt_net_init();
     mt_ask_init();
     mt_host_init(L);
+    MtSaveIdentity identity = {0};
+    if (L->be.save_identity && L->be.save_identity(L->be.user, &identity) == MT_OK) {
+        char key[33];
+        for (int i = 0; i < 16; ++i) snprintf(key + i * 2, 3, "%02x", identity.account_id[i]);
+        mt_loader_set_config_account(L, key);
+    }
     return L;
 }
 
@@ -118,10 +124,11 @@ static void mod_free(Mod *m) {
     free(m->patch_root), free(m->patched_root), free(m->data_dir), free(m->net_text), free(m->tags_text);
     for (int i = 0; i < m->npts; i++) free(m->pts[i].name);
     free(m->pts);
-    if (m->cfg) {
-        for (int i = 0; i < m->m.nsettings; i++) free(m->cfg[i].text);
-        free(m->cfg);
+    for (int i = 0; i < m->m.nsettings; i++) {
+        if (m->cfg) free(m->cfg[i].text);
+        if (m->global_cfg) free(m->global_cfg[i].text);
     }
+    free(m->cfg), free(m->global_cfg), free(m->cfg_overrides);
     free(m);
 }
 void mt_loader_free(MtLoader *L) {
@@ -132,6 +139,7 @@ void mt_loader_free(MtLoader *L) {
     for (int i = 0; i < L->nmods; i++) mod_free(L->mods[i]);
     free(L->mods), free(L->order), free(L->plan);
     mt_strs_free(&L->player_order), mt_strs_free(&L->disabled), mt_strs_free(&L->overlay), mt_strs_free(&L->overlay_ids);
+    mt_strs_free(&L->profile_on), mt_strs_free(&L->profile_off);
     mt_strs_free(&L->refused);
     mt_strs_free(&L->known_ids), mt_strs_free(&L->known_shas), mt_strs_free(&L->affects_ids), mt_strs_free(&L->affects_vals);
     mt_toml_free(L->mappings);
@@ -767,8 +775,14 @@ static void resolve(MtLoader *L) {
         m->order_pos = mt_strs_find(&L->player_order, m->m.id);
         /* enabled = false counts only for a mod the player never had: one in their order was on, or was switched on by them,
            so an update that adds enabled = false leaves it as it was */
-        m->info.enabled = mt_strs_find(&L->disabled, m->m.id) < 0 && (!m->m.default_off || m->order_pos >= 0);
+        int override = mt_loader_enabled_override(L, m->m.id);
+        int global_on = mt_strs_find(&L->disabled, m->m.id) < 0 && (!m->m.default_off || m->order_pos >= 0);
+        m->info.enabled = override < 0 ? global_on : override;
         if (m->order_pos < 0) m->order_pos = INT_MAX;
+        if (L->profile_error) {
+            mt_mod_message(m, MT_STATE_ERROR, "profile mod overrides could not be read");
+            continue;
+        }
         if (m->info.state != MT_STATE_OK) continue;
         for (int j = 0; j < i; j++) {
             Mod *o = L->mods[j];
@@ -781,7 +795,7 @@ static void resolve(MtLoader *L) {
         Mod *m = L->mods[i];
         if (m->info.state != MT_STATE_OK) continue;
         if (!m->info.enabled) {
-            int never = m->m.default_off && mt_strs_find(&L->disabled, m->m.id) < 0;   /* the player never had it on */
+            int never = mt_loader_enabled_override(L, m->m.id) < 0 && m->m.default_off && mt_strs_find(&L->disabled, m->m.id) < 0;   /* the player never had it on */
             mt_mod_message(m, MT_STATE_OFF, never ? "off until you switch it on" : "switched off");
             continue;
         }
@@ -814,210 +828,7 @@ static void resolve(MtLoader *L) {
     build_order(L);
 }
 
-/* ---------------------------------------------------------------- settings */
-static void config_load(MtLoader *L, Mod *m) {
-    if (!m->has_manifest || !m->m.nsettings) return;
-    m->cfg = mt_alloc(sizeof *m->cfg * (size_t)m->m.nsettings);
-    for (int i = 0; i < m->m.nsettings; i++) {
-        m->cfg[i].num = m->m.settings[i].def_num;
-        m->cfg[i].text = mt_strdup(m->m.settings[i].def_text ? m->m.settings[i].def_text : "");
-    }
-    char *f = mt_fmt("%s.toml", m->m.id), *p = mt_path_join(L->config_dir, f);
-    char *text = mt_read_file(p, NULL);
-    if (text) {
-        char err[300];
-        MtToml *t = mt_toml_parse(text, err, sizeof err);
-        if (!t) mt_log(L, MT_LOG_WARN, "%s: %s (its defaults are used)", p, err);
-        for (int i = 0; t && i < m->m.nsettings; i++) {
-            MtSetting *s = &m->m.settings[i];
-            MtToml *v = mt_toml_get(t, s->info.key);
-            if (!v || s->info.type == MT_SET_ACTION) continue;
-            int okv = 1;
-            switch (s->info.type) {
-            case MT_SET_BOOL: if (v->type == MT_T_BOOL) m->cfg[i].num = v->b; else okv = 0; break;
-            case MT_SET_NUMBER:
-                if (v->type == MT_T_INT || v->type == MT_T_FLOAT) {
-                    double d = v->type == MT_T_INT ? (double)v->i : v->f;
-                    m->cfg[i].num = d < s->info.min ? s->info.min : d > s->info.max ? s->info.max : d;
-                } else okv = 0;
-                break;
-            case MT_SET_CHOICE: {
-                int k = v->type == MT_T_STRING ? mt_strs_find(&s->choices, v->s) : -1;
-                if (k >= 0) m->cfg[i].num = k; else okv = 0;
-                break;
-            }
-            default:
-                if (v->type == MT_T_STRING) { free(m->cfg[i].text); m->cfg[i].text = mt_strdup(v->s); } else okv = 0;
-            }
-            if (!okv) mt_log(L, MT_LOG_WARN, "%s: '%s' is not a valid value for this setting (the default is used)", p, s->info.key);
-        }
-        mt_toml_free(t);
-    }
-    free(text);
-    free(p);
-    free(f);
-}
-static int config_save(MtLoader *L, Mod *m) {
-    MtBuf b = {0};
-    mt_buf_fmt(&b, "# %s %s: your settings (the game's F1 menu and the launchers change this file too)\n", m->m.name, m->m.version);
-    for (int i = 0; i < m->m.nsettings; i++) {
-        MtSetting *s = &m->m.settings[i];
-        if (s->info.type == MT_SET_ACTION) continue;   /* a button has no value */
-        mt_buf_str(&b, "\n# ");
-        mt_buf_str(&b, s->info.label);
-        if (s->info.type == MT_SET_NUMBER) {
-            char *lo = mt_num_c("%g", s->info.min), *hi = mt_num_c("%g", s->info.max);
-            mt_buf_fmt(&b, " (%s to %s)", lo, hi);
-            free(lo), free(hi);
-        }
-        if (s->info.type == MT_SET_CHOICE) {
-            mt_buf_str(&b, ":");
-            for (int k = 0; k < s->choices.n; k++) mt_buf_fmt(&b, " %s", s->choices.v[k]);
-        }
-        mt_buf_fmt(&b, "\n%s = ", s->info.key);
-        switch (s->info.type) {
-        case MT_SET_BOOL: mt_buf_str(&b, m->cfg[i].num ? "true" : "false"); break;
-        case MT_SET_NUMBER: {
-            double d = m->cfg[i].num;
-            char *t = mt_num_c(d == floor(d) && fabs(d) < 1e15 ? "%.1f" : "%.17g", d);
-            mt_buf_str(&b, t);
-            free(t);
-            break;
-        }
-        case MT_SET_CHOICE: mt_toml_quote(&b, s->choices.v[(int)m->cfg[i].num]); break;
-        default: mt_toml_quote(&b, m->cfg[i].text);
-        }
-        mt_buf_str(&b, "\n");
-    }
-    mt_mkdirs(L->config_dir);
-    char *f = mt_fmt("%s.toml", m->m.id), *p = mt_path_join(L->config_dir, f);
-    int rc = mt_write_file(p, b.p, b.n);
-    if (rc) mt_log(L, MT_LOG_ERROR, "cannot write %s", p);
-    free(p), free(f), free(b.p);
-    return rc;
-}
-int mt_setting_count(MtLoader *L, int mod) {
-    Mod *m = mod >= 0 && mod < L->nmods ? listed(L, mod) : NULL;
-    return m && m->has_manifest ? m->m.nsettings : 0;
-}
-const MtSettingInfo *mt_setting_info(MtLoader *L, int mod, int i) {
-    return i >= 0 && i < mt_setting_count(L, mod) ? &listed(L, mod)->m.settings[i].info : NULL;
-}
-double mt_setting_get_number(MtLoader *L, int mod, int i) {
-    if (i < 0 || i >= mt_setting_count(L, mod) || !listed(L, mod)->cfg) return 0;
-    return listed(L, mod)->cfg[i].num;
-}
-int mt_setting_get_text(MtLoader *L, int mod, int i, char *out, size_t n) {
-    if (i < 0 || i >= mt_setting_count(L, mod) || !listed(L, mod)->cfg) return MT_ERR_UNKNOWN;
-    Mod *m = listed(L, mod);
-    MtSetting *s = &m->m.settings[i];
-    switch (s->info.type) {
-    case MT_SET_BOOL: snprintf(out, n, "%s", m->cfg[i].num ? "On" : "Off"); break;
-    case MT_SET_NUMBER: { char *t = mt_num_c("%g", m->cfg[i].num); snprintf(out, n, "%s", t); free(t); break; }
-    case MT_SET_CHOICE: snprintf(out, n, "%s", s->choices.v[(int)m->cfg[i].num]); break;
-    default: snprintf(out, n, "%s", m->cfg[i].text);
-    }
-    return MT_OK;
-}
-/* quiet: the mod changed its own setting (API 0.10, config_set), so it is not told; only that one call is quiet */
-static int set_number(MtLoader *L, int mod, int i, double v, int quiet) {
-    if (i < 0 || i >= mt_setting_count(L, mod) || !listed(L, mod)->cfg) return MT_ERR_UNKNOWN;
-    Mod *m = listed(L, mod);
-    MtSetting *s = &m->m.settings[i];
-    if (s->info.type == MT_SET_BOOL) v = v ? 1 : 0;
-    else if (s->info.type == MT_SET_NUMBER) {
-        if (s->info.step > 0) v = s->info.min + floor((v - s->info.min) / s->info.step + 0.5) * s->info.step;
-        v = v < s->info.min ? s->info.min : v > s->info.max ? s->info.max : v;
-    } else if (s->info.type == MT_SET_CHOICE) {
-        int k = (int)v;
-        v = k < 0 ? 0 : k >= s->choices.n ? s->choices.n - 1 : k;
-    } else if (s->info.type == MT_SET_ACTION) {   /* pressed: the mod hears it, nothing is kept */
-        if (!quiet) mt_config_notify(m, s->info.key);
-        return MT_OK;
-    } else return MT_ERR_STATE;
-    mt_lock(&L->lock);
-    m->cfg[i].num = v;
-    mt_unlock(&L->lock);
-    config_save(L, m);
-    if (!quiet) mt_config_notify(m, s->info.key);
-    return MT_OK;
-}
-static int set_text(MtLoader *L, int mod, int i, const char *v, int quiet) {
-    if (i < 0 || i >= mt_setting_count(L, mod) || !listed(L, mod)->cfg) return MT_ERR_UNKNOWN;
-    Mod *m = listed(L, mod);
-    MtSetting *s = &m->m.settings[i];
-    if (s->info.type == MT_SET_CHOICE) {
-        int k = mt_strs_find(&s->choices, v);
-        return k < 0 ? MT_ERR_UNKNOWN : set_number(L, mod, i, k, quiet);
-    }
-    if (s->info.type != MT_SET_TEXT && s->info.type != MT_SET_KEY) return MT_ERR_STATE;
-    mt_lock(&L->lock);
-    char *old = m->cfg[i].text;   /* kept: a handler may still hold it */
-    m->cfg[i].text = mt_strdup(v);
-    mt_unlock(&L->lock);
-    (void)old;
-    config_save(L, m);
-    if (!quiet) mt_config_notify(m, s->info.key);
-    return MT_OK;
-}
-int mt_setting_set_number(MtLoader *L, int mod, int i, double v) { return set_number(L, mod, i, v, 0); }
-int mt_setting_set_text(MtLoader *L, int mod, int i, const char *v) { return set_text(L, mod, i, v, 0); }
-
-/* API 0.10: a mod changes its own setting (as the menu would, but the mod is not told what it did itself), or a choice setting's list */
-static int listed_index(MtLoader *L, Mod *m) {
-    for (int k = 0; k < L->nmods; k++)
-        if (listed(L, k) == m) return k;
-    return -1;
-}
-static int setting_at(Mod *m, const char *key) {
-    for (int i = 0; m->cfg && key && i < m->m.nsettings; i++)
-        if (!strcmp(m->m.settings[i].info.key, key)) return i;
-    return -1;
-}
-int mt_config_set(MtLoader *L, Mod *m, const char *key, const char *value) {
-    int i = setting_at(m, key), mod = listed_index(L, m), rc;
-    if (i < 0 || mod < 0 || !value) return MT_ERR_UNKNOWN;
-    MtSetting *s = &m->m.settings[i];
-    if (s->info.type == MT_SET_BOOL) {
-        int on = !strcmp(value, "true") || !strcmp(value, "1"), off = !strcmp(value, "false") || !strcmp(value, "0");
-        rc = on || off ? set_number(L, mod, i, on, 1) : MT_ERR_UNKNOWN;
-    } else if (s->info.type == MT_SET_NUMBER) {
-        char *end = NULL;
-        double d = mt_strtod_c(value, &end);
-        rc = end != value && !*end && d == d ? set_number(L, mod, i, d, 1) : MT_ERR_UNKNOWN;
-    } else if (s->info.type == MT_SET_ACTION) {
-        rc = MT_ERR_STATE;
-    } else {
-        rc = set_text(L, mod, i, value, 1);
-    }
-    return rc;
-}
-int mt_config_set_choices(MtLoader *L, Mod *m, const char *key, const char *const *names, int n) {
-    int i = setting_at(m, key);
-    if (i < 0 || m->m.settings[i].info.type != MT_SET_CHOICE) return MT_ERR_UNKNOWN;
-    if (!names || n < 1 || n > 256) return MT_ERR;
-    for (int k = 0; k < n; k++) {
-        size_t len = names[k] ? strlen(names[k]) : 0;
-        if (!len || len > 127) return MT_ERR;
-        for (int j = 0; j < k; j++)
-            if (!strcmp(names[j], names[k])) return MT_ERR;   /* a choice is known by its name */
-    }
-    MtSetting *s = &m->m.settings[i];
-    MtStrs nl = {0};
-    for (int k = 0; k < n; k++) mt_strs_add(&nl, names[k]);
-    mt_lock(&L->lock);
-    int at = mt_strs_find(&nl, s->choices.v[(int)m->cfg[i].num]);
-    /* the old list is not freed: a menu on another thread, or the mod itself (config_string), may still be reading it. The value goes to 0
-       first, so a reader between the two sees a place both lists have */
-    m->cfg[i].num = 0;
-    s->choices = nl;
-    s->info.choices = (const char *const *)nl.v;
-    s->info.nchoices = nl.n;
-    m->cfg[i].num = at < 0 ? 0 : at;
-    mt_unlock(&L->lock);
-    config_save(L, m);
-    return MT_OK;
-}
+/* ---------------------------------------------------------------- settings (in mt_config.c) */
 
 /* ---------------------------------------------------------------- the plan */
 static int plan_cmp(const void *a, const void *b) {
@@ -1127,6 +938,7 @@ static void overlay_build(MtLoader *L) {
 
 int mt_loader_scan(MtLoader *L) {
     read_list(L);
+    mt_profile_load(L);
     load_mappings(L);
     {   /* patches refused earlier (mt_loader_apply_patches): their mods stay off */
         char *p = mt_path_join(L->cache_dir, "patched/refused.txt"), *t = mt_read_file(p, NULL);
@@ -1155,14 +967,18 @@ int mt_loader_scan(MtLoader *L) {
     if (mt_is_dir(L->cache_dir)) mt_list_dir(L->cache_dir, clean_entry, &c);
     mt_strs_free(&d.used);
     resolve(L);
-    for (int i = 0; i < L->nmods; i++) config_load(L, L->mods[i]);
+    for (int i = 0; i < L->nmods; i++) mt_config_load(L, L->mods[i]);
     build_plan(L);
     overlay_build(L);
     for (int i = 0; i < L->nmods; i++) mt_info_refresh(L->mods[i]);
     /* new mods that load join the player's order at its end, saved at once: a later enabled = false reads the order to know the player has the mod */
     int added = 0;
-    for (int i = 0; i < L->norder; i++)
-        if (mt_strs_find(&L->player_order, L->order[i]->m.id) < 0) mt_strs_add(&L->player_order, L->order[i]->m.id), added = 1;
+    for (int i = 0; i < L->norder; i++) {
+        Mod *m = L->order[i];
+        if (m->m.default_off && mt_loader_enabled_override(L, m->m.id) == 1 && mt_strs_find(&L->player_order, m->m.id) < 0)
+            continue;   /* switched on only in this profile: keep it off globally for other profiles */
+        if (mt_strs_find(&L->player_order, m->m.id) < 0) mt_strs_add(&L->player_order, m->m.id), added = 1;
+    }
     if (added && !L->allowed_code_only) mt_loader_save_list(L);   /* a held run writes nothing; the next full run saves them */
     if (L->allowed_code_only) {   /* after the plan and the player's order, which a held mod stays in */
         for (int i = 0; i < L->nmods; i++)
@@ -1184,8 +1000,9 @@ static Mod *listed(MtLoader *L, int i) {   /* the load order first, then the res
     }
     return NULL;
 }
+Mod *mt_mod_at(MtLoader *L, int i) { return i >= 0 && i < L->nmods ? listed(L, i) : NULL; }
 const MtModInfo *mt_loader_info(MtLoader *L, int i) {
-    Mod *m = i >= 0 && i < L->nmods ? listed(L, i) : NULL;
+    Mod *m = mt_mod_at(L, i);
     return m ? &m->info : NULL;
 }
 int mt_loader_find(MtLoader *L, const char *id) {
@@ -1194,6 +1011,7 @@ int mt_loader_find(MtLoader *L, const char *id) {
     return -1;
 }
 int mt_loader_set_enabled(MtLoader *L, const char *id, int on) {
+    if (L->config_account[0]) return mt_profile_set_enabled(L, id, !!on);
     int k = mt_strs_find(&L->disabled, id);
     if (on && k >= 0) mt_strs_remove(&L->disabled, k);
     if (!on && k < 0) mt_strs_add(&L->disabled, id);
