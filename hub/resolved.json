@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-05T20:30:52Z",
+  "generated": "2026-12-06T20:33:35Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
@@ -17,6 +17,10 @@
         "2.0.1"
       ],
       "needs": ">=0.6.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "gameplay"
+      ],
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
@@ -55,6 +59,10 @@
         "2.0.1"
       ],
       "needs": ">=0.6.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "gameplay"
+      ],
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
@@ -94,6 +102,10 @@
         "1.0.5"
       ],
       "needs": ">=0.3.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -132,6 +144,10 @@
         "2.0.1"
       ],
       "needs": ">=0.1.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "gameplay"
+      ],
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
@@ -171,6 +187,10 @@
         "2.0.1"
       ],
       "needs": ">=0.2.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -210,6 +230,10 @@
         "2.0.1"
       ],
       "needs": ">=0.2.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -250,6 +274,10 @@
         "1.0.5"
       ],
       "needs": ">=0.2.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -289,6 +317,10 @@
         "1.0.5"
       ],
       "needs": ">=0.2.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -327,6 +359,10 @@
         "2.0.1"
       ],
       "needs": ">=0.6.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -368,6 +404,10 @@
         "2.0.1"
       ],
       "needs": ">=0.3.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "gameplay"
+      ],
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
@@ -407,6 +447,10 @@
         "2.0.1"
       ],
       "needs": ">=0.3.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "gameplay"
+      ],
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
@@ -447,6 +491,10 @@
         "1.0.5"
       ],
       "needs": ">=0.2.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -485,6 +533,10 @@
         "2.0.1"
       ],
       "needs": ">=0.1.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "gameplay"
+      ],
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
@@ -525,6 +577,10 @@
         "1.0.5"
       ],
       "needs": ">=0.3.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -563,6 +619,10 @@
         "2.0.1"
       ],
       "needs": ">=0.1.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -602,6 +662,10 @@
         "2.0.1"
       ],
       "needs": ">=0.3.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -642,6 +706,10 @@
         "1.0.5"
       ],
       "needs": ">=0.2.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -680,6 +748,10 @@
         "2.0.1"
       ],
       "needs": ">=0.2.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "gameplay"
+      ],
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
@@ -720,6 +792,10 @@
         "1.0.5"
       ],
       "needs": ">=0.2.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -759,6 +835,10 @@
         "1.0.5"
       ],
       "needs": ">=0.1.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -797,6 +877,10 @@
         "2.0.1"
       ],
       "needs": ">=0.2.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "gameplay"
+      ],
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
@@ -836,6 +920,10 @@
         "1.0.5"
       ],
       "needs": ">=0.5.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -872,6 +960,10 @@
         "2.0.1"
       ],
       "needs": ">=0.7.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "visual"
+      ],
       "affects": "visual",
       "platforms": [
         "windows-x64",
@@ -910,6 +1002,10 @@
         "2.0.1"
       ],
       "needs": ">=0.7.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "gameplay"
+      ],
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
@@ -949,6 +1045,10 @@
         "2.0.1"
       ],
       "needs": ">=0.6.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "cheat"
+      ],
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
@@ -988,6 +1088,10 @@
         "2.0.1"
       ],
       "needs": ">=0.1.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "gameplay"
+      ],
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
@@ -1027,6 +1131,10 @@
         "2.0.1"
       ],
       "needs": ">=0.2.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "gameplay"
+      ],
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
