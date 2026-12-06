@@ -13,14 +13,55 @@ import tomllib
 import zipfile
 
 
+KNOWN_TAGS = {
+    'gameplay': 'all',
+    'camera': 'client',
+    'visual': 'client',
+    'texture': 'client',
+    'model': 'client',
+    'audio': 'client',
+    'ui': 'client',
+    'hud': 'client',
+    'time': 'all',
+    'weather': 'all',
+    'inventory': 'all',
+    'economy': 'all',
+    'map': 'all',
+    'dialogue': 'client',
+    'data': 'all',
+    'save': 'client',
+    'progress': 'client',
+    'net': 'client',
+    'integration': 'client',
+}
+
+
+def _tag_list(manifest, key, errors):
+    if key not in manifest:
+        return []
+    val = manifest[key]
+    if isinstance(val, str):
+        items = [val]
+    elif isinstance(val, list) and all(isinstance(x, str) for x in val):
+        items = val
+    else:
+        errors.append(f'{key}: must be a string or a list of strings')
+        return []
+    if any(not x for x in items):
+        errors.append(f'{key}: cannot contain an empty tag')
+    return items
+
+
 def check(manifest):
     errors = []
     if not re.fullmatch(r'[a-z][a-z0-9_-]{1,63}', manifest.get('id', '')):
         errors.append('id: 2-64 lowercase letters, digits, _ or -, starting with a letter')
     if not re.fullmatch(r'\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?', manifest.get('version', '')):
         errors.append('version: a semantic version like 1.0.0')
-    if manifest.get('affects', 'gameplay') not in ('gameplay', 'visual'):
-        errors.append('affects: "gameplay" or "visual"')
+    if 'scope' in manifest and manifest['scope'] not in ('all', 'host', 'client'):
+        errors.append('scope: "all", "host" or "client"')
+    _tag_list(manifest, 'affects', errors)
+    _tag_list(manifest, 'tags', errors)
     for game, points in manifest.get('hooks', {}).items():
         for p in points:
             if '+' in p.get('target', '') and 'word' not in p:
@@ -28,6 +69,23 @@ def check(manifest):
             if p.get('kind') not in ('observe', 'take_over', 'replace'):
                 errors.append(f'hooks.{game}.{p.get("name")}: kind is observe, take_over or replace')
     return errors
+
+
+def tag_warnings(manifest):
+    aff = _tag_list(manifest, 'affects', [])
+    raw_tags = _tag_list(manifest, 'tags', [])
+    merged = []
+    if len(aff) == 1 and aff[0] in ('gameplay', 'visual', 'local'):
+        if not raw_tags:
+            merged.append('visual' if aff[0] == 'visual' else 'gameplay')
+    else:
+        for t in aff:
+            if t and t not in merged:
+                merged.append(t)
+    for t in raw_tags:
+        if t and t not in merged:
+            merged.append(t)
+    return [f"unknown tag '{t}' (kept; update Modtopia for newer tags)" for t in merged if t not in KNOWN_TAGS]
 
 
 def main():
@@ -39,6 +97,8 @@ def main():
     errors = check(manifest)
     if errors:
         sys.exit('mod.toml:\n  ' + '\n  '.join(errors))
+    for w in tag_warnings(manifest):
+        print(f'warning: {w}', file=sys.stderr)
     files = {}
     for stage in a.stages:
         for f in sorted(stage.rglob('*')):

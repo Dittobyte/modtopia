@@ -16,7 +16,7 @@ A list of mods made by the community, for players to browse in the Recompia laun
   - `tag_prefix`, for a repository that releases several mods (only the newest release whose tag starts with it counts);
   - `asset`, a pattern such as `my_mod-*.pkmod`, for a release with several files.
 
-`resolved.json` is generated. Never edit it by hand.
+`resolved.json` is generated. Never edit it by hand. `tags.json` holds the shared category taxonomy (synced with the loader core) used by `resolved.json`, the site, and launchers.
 
 ## Submit a mod
 

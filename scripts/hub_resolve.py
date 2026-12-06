@@ -25,6 +25,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODS = os.path.join(ROOT, "hub", "mods.json")
 RESOLVED = os.path.join(ROOT, "hub", "resolved.json")
+TAGS_PATH = os.path.join(ROOT, "hub", "tags.json")
 API = "https://api.github.com"
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 ALL_PLATFORMS = ["windows-x64", "linux-x64", "macos-arm64"]
@@ -148,6 +149,83 @@ def find_manifest(names):
     return None
 
 
+def load_tag_defaults(path=TAGS_PATH):
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    return {t["id"]: t["default_scope"] for t in data.get("tags", [])}
+
+
+def _str_list(man, key):
+    if key not in man:
+        return []
+    val = man[key]
+    if isinstance(val, str):
+        items = [val]
+    elif isinstance(val, list) and all(isinstance(x, str) for x in val):
+        items = val
+    else:
+        raise ValueError("'%s' must be a list of strings" % key)
+    if any(not x for x in items):
+        raise ValueError("'%s' cannot contain an empty tag" % key)
+    return items
+
+
+def resolve_scope_tags(man, tag_defaults=None):
+    """Resolve (scope, tags, unknown_tags) using the same rules as core/src/mt_manifest.c."""
+    if tag_defaults is None:
+        tag_defaults = load_tag_defaults()
+    has_scope = "scope" in man
+    scope = None
+    if has_scope:
+        scope = man["scope"]
+        if not isinstance(scope, str) or scope not in ("all", "host", "client"):
+            raise ValueError('scope must be "all", "host" or "client"')
+    aff = _str_list(man, "affects")
+    raw_tags = _str_list(man, "tags")
+    tags = []
+    def add_unique(tag):
+        if tag and tag not in tags:
+            tags.append(tag)
+    has_legacy = False
+    legacy_scope = "all"
+    if len(aff) == 1 and aff[0] in ("gameplay", "visual", "local"):
+        has_legacy = True
+        if aff[0] == "local":
+            legacy_scope = "client"
+            if not raw_tags:
+                add_unique("gameplay")
+        elif aff[0] == "visual":
+            legacy_scope = "client"
+            if not raw_tags:
+                add_unique("visual")
+        else:
+            legacy_scope = "all"
+            if not raw_tags:
+                add_unique("gameplay")
+    else:
+        for t in aff:
+            add_unique(t)
+    for t in raw_tags:
+        add_unique(t)
+    if not aff and not raw_tags:
+        add_unique("gameplay")
+    unknown = []
+    all_client = bool(tags)
+    for t in tags:
+        if t not in tag_defaults:
+            if t not in unknown:
+                unknown.append(t)
+            all_client = False
+        elif tag_defaults[t] != "client":
+            all_client = False
+    if not has_scope:
+        if has_legacy:
+            scope = legacy_scope
+        else:
+            scope = "client" if all_client else "all"
+    return scope, tags, unknown
+
+
 def read_package(blob):
     """(manifest, names under the package folder) or raises ValueError."""
     try:
@@ -170,6 +248,11 @@ def read_package(blob):
     game = man.get("game")
     if not isinstance(game, list) or not game or not all(isinstance(g, str) for g in game):
         raise ValueError("mod.toml has no `game` list")
+    scope, tags, unknown = resolve_scope_tags(man)
+    for u in unknown:
+        print("warning: %s: unknown tag '%s' (kept)" % (man["id"], u), file=sys.stderr)
+    man["_scope"] = scope
+    man["_tags"] = tags
     return man, inside
 
 
@@ -255,7 +338,7 @@ def placeholder(entry, info, status):
 def resolve_legacy(entry, info, prev):
     """A project mod still served from the old server: a normal ok record from entry["legacy"]."""
     lg, repo, prefix = entry["legacy"], entry["repo"], entry.get("tag_prefix", "")
-    if prev and prev.get("legacy") and prev.get("status") == "ok" and prev["download"]["sha256"] == lg["sha256"]:
+    if prev and prev.get("legacy") and prev.get("status") == "ok" and prev["download"]["sha256"] == lg["sha256"] and "scope" in prev and "tags" in prev:
         return prev
     try:
         blob = http(lg["url"], "application/octet-stream")
@@ -274,7 +357,9 @@ def resolve_legacy(entry, info, prev):
         "description": man.get("description") or lg.get("description") or lg.get("summary", ""),
         "authors": man.get("authors", []), "license": man.get("license", ""),
         "game": man["game"], "needs": man.get("loader", ""),
-        "affects": man.get("affects", "gameplay"),
+        "scope": man["_scope"],
+        "tags": man["_tags"],
+        "affects": "gameplay" if man["_scope"] == "all" else "visual",
         "platforms": man.get("platforms", ALL_PLATFORMS),
         "network": man.get("network", []),
         "tag": "", "published": "",
@@ -316,7 +401,9 @@ def resolve_entry(entry, prev=None):
         "description": man.get("description", ""),
         "authors": man.get("authors", []), "license": man.get("license", ""),
         "game": man["game"], "needs": man.get("loader", ""),
-        "affects": man.get("affects", "gameplay"),
+        "scope": man["_scope"],
+        "tags": man["_tags"],
+        "affects": "gameplay" if man["_scope"] == "all" else "visual",
         "platforms": man.get("platforms", ALL_PLATFORMS),
         "network": man.get("network", []),
         "tag": latest["tag_name"], "published": latest.get("published_at") or "",

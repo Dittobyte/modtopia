@@ -13,8 +13,9 @@ Before a release:
    - `game` lists the versions you tested;
    - `loader` is the range you built against (`">=0.1.0 <1.0.0"` for SDK 0.1);
    - every game version in `game` has its hook points.
-3. **affects:** `"gameplay"` if it changes what happens in the game, so Link Play makes everyone use it together; `"local"` if it changes the game
-   only for the player who has it (their own movement, their own menus), so others don't need it; `"visual"` otherwise.
+3. **scope & tags:**
+   - `scope`: `"all"` if every player in Link Play needs it; `"host"` if only the Link Play host needs it (e.g. clock or weather mods); `"client"` if it only changes things for you (looks, camera, UI, local movement).
+   - `tags` (and legacy `affects`): one or more category tags from `hub/tags.json` (e.g. `tags = ["time"]` or `tags = ["camera", "hud"]`), plus `affects = "gameplay"` or `"visual"` if you also want older loaders to recognise the Link Play requirement.
 4. **Legal:** only your own work in `assets/` ([legal-line.md](legal-line.md)).
 5. **Build all platforms:** the template's GitHub workflow builds Windows, Linux and macOS and packs one `.pkmod`.
 6. **Check it:** `modtopia check my_mod-1.0.0.pkmod` says what a game would say about it.

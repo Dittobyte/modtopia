@@ -78,9 +78,8 @@ icon.png, README.md, LICENSE
 `mod.toml` fields:
 - **Identity:** `id` (lowercase, unique), `name`, `version` (semver), `authors`, `description`, `license`, `homepage`, `icon`.
 - **Fit:** `loader` (version range of the loader API), `game` (game versions supported, e.g. `["2.0.1", "1.0.5"]`), `platforms` (if not all).
-- **Kind:** `affects = "gameplay"`, `"visual"` or `"local"`. Gameplay mods count for Link Play (§12); visual-only ones, such as textures or UI, don't.
-  A **local** mod changes the game only for the player who has it (their own movement, their own menus), so it doesn't count either.
-  **v0:** a mod that leaves it out counts as gameplay, the safe side for Link Play.
+- **Kind & scope:** `scope = "all"`, `"host"` or `"client"` says who must install the mod in Link Play (§12); `tags` / `affects` says what the mod changes from the shared `hub/tags.json` taxonomy (unknown tags warn rather than rejecting). Legacy `affects = "gameplay"`, `"visual"`, or `"local"` remain valid aliases (`"gameplay"` → `scope = "all"`, `"visual"` → `scope = "client"`, `"local"` → `scope = "client"` + tag `"gameplay"`).
+  **v0:** when `scope` is omitted and no client-only tag says otherwise, it defaults to `"all"`, the safe side for Link Play.
 - **Switch:** `enabled = false` makes a mod off until the player switches it on (default `true`). The player's choice, on or off, wins and is
   kept in `mods/modtopia.toml` (`disabled = [...]`). It counts only for a mod the player does not have yet (not in `order`).
 - **Dependencies:** `[[dependencies]]` with `id`, `version` range, `required` (true or false), and `order` (`before` or `after`).
@@ -225,11 +224,11 @@ Each mod declares its options (bool, number with range, choice, text, key) with 
 ## 12. Link Play
 
 Like Forge's network version check:
-- Every **gameplay** mod's `id@version` goes into the session's mods fingerprint. **v0:**
+- Every mod with `scope = "all"` has its `id@version` added to the session's mods fingerprint. **v0:**
   - sorted, so the players' load orders don't matter;
   - each added with the co-op module's `coop_mods_add`, after the host's own features (Interact everywhere, Story co-op). Pokopia Native already has one, used for Interact
-  everywhere. Players with different gameplay mods are refused, with a message naming what differs.
-- **Visual** and **local** mods never block a session.
+  everywhere. Players with different required mods are refused, with a message naming what differs.
+- Mods with `scope = "host"` (host-only, e.g. clock or weather) or `scope = "client"` (client-only / looks / local) never block a session on the guest side.
 - Mods can open a **mod channel** over Link Play, to send their own messages between players' games.
 
 ## 13. The mod template (MDK)

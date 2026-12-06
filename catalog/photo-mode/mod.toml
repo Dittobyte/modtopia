@@ -7,6 +7,8 @@ license = "MIT"
 loader = ">=0.3.0 <1.0.0"
 game = ["2.0.1"]
 affects = "visual"
+scope = "client"
+tags = ["camera"]
 
 [[settings]]
 key = "key"

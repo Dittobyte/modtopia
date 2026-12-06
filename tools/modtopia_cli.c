@@ -6,7 +6,7 @@
  *                    the hook points the recompiler builds in, and their hash (printed: "hash <hex>", empty when there are none)
  *   modtopia enable  <mods dir> <id>        modtopia disable <mods dir> <id>
  *   modtopia move    <mods dir> <id> up|down
- *   modtopia affects <mods dir> <id> gameplay|visual|auto   what a LayeredFS mod counts as for Link Play
+ *   modtopia affects <mods dir> <id> all|host|client|gameplay|visual|auto   what a LayeredFS mod counts as for Link Play
  *   modtopia trust   <mods dir> [--game V] [--only <id>]  every code mod found now counts as allowed; --only: that one mod alone
  *   modtopia version                        "modtopia <the loader's version>" (0.6.1 is the first with it and with trust --only)
  *   modtopia check   <package or folder>    is it a valid mod? (what a host would say about it)
@@ -43,6 +43,27 @@ static void json_str(MtBuf *b, const char *s) {
 }
 static const char *state_name(int s) { return s == MT_STATE_OK ? "ok" : s == MT_STATE_OFF ? "off" : "error"; }
 
+static const char *scope_name(int s) { return s == MT_SCOPE_HOST ? "host" : s == MT_SCOPE_CLIENT ? "client" : "all"; }
+
+static void json_tags(MtBuf *b, const char *tags) {
+    mt_buf_str(b, "[");
+    int first = 1;
+    for (const char *p = tags; p && *p;) {
+        while (*p == ' ' || *p == ',') p++;
+        if (!*p) break;
+        const char *q = strchr(p, ',');
+        size_t n = q ? (size_t)(q - p) : strlen(p);
+        while (n && p[n - 1] == ' ') n--;
+        char *tag = mt_strndup(p, n);
+        mt_buf_str(b, first ? "" : ", ");
+        json_str(b, tag);
+        free(tag);
+        first = 0;
+        p = q ? q + 1 : p + strlen(p);
+    }
+    mt_buf_str(b, "]");
+}
+
 static char *plan_json(MtLoader *L, const char *game) {
     MtBuf b = {0};
     mt_buf_str(&b, "{\n  \"loader\": \"" MT_CORE_VERSION "\",\n  \"game\": ");
@@ -58,10 +79,12 @@ static char *plan_json(MtLoader *L, const char *game) {
         mt_buf_str(&b, ", \"source\": "), json_str(&b, m->source);
         mt_buf_fmt(&b, ", \"state\": \"%s\", \"enabled\": %s, \"order\": %d", state_name(m->state), m->enabled ? "true" : "false", m->load_index);
         mt_buf_fmt(&b, ", \"kind_guessed\": %s", m->flags & MT_MOD_KIND_GUESSED ? "true" : "false");
-        mt_buf_fmt(&b, ", \"code\": %s, \"data\": %s, \"layeredfs\": %s, \"gameplay\": %s, \"local\": %s, \"new_code\": %s, \"held\": %s, \"hook_points\": %d",
+        mt_buf_fmt(&b, ", \"scope\": \"%s\"", scope_name(m->scope));
+        mt_buf_str(&b, ", \"tags\": "), json_tags(&b, m->tags);
+        mt_buf_fmt(&b, ", \"code\": %s, \"data\": %s, \"layeredfs\": %s, \"gameplay\": %s, \"host_only\": %s, \"local\": %s, \"new_code\": %s, \"held\": %s, \"hook_points\": %d",
                    m->flags & MT_MOD_HAS_CODE ? "true" : "false", m->flags & MT_MOD_HAS_DATA ? "true" : "false", m->flags & MT_MOD_LAYEREDFS ? "true" : "false",
-                   m->flags & MT_MOD_GAMEPLAY ? "true" : "false", m->flags & MT_MOD_LOCAL ? "true" : "false", m->flags & MT_MOD_NEW_CODE ? "true" : "false",
-                   m->flags & MT_MOD_HELD ? "true" : "false", m->hook_points);
+                   m->flags & MT_MOD_GAMEPLAY ? "true" : "false", m->flags & MT_MOD_HOST_ONLY ? "true" : "false", m->flags & MT_MOD_LOCAL ? "true" : "false",
+                   m->flags & MT_MOD_NEW_CODE ? "true" : "false", m->flags & MT_MOD_HELD ? "true" : "false", m->hook_points);
         mt_buf_str(&b, ", \"sha256\": "), json_str(&b, m->sha256);
         mt_buf_str(&b, ", \"message\": "), json_str(&b, m->message);
         mt_buf_str(&b, "}");
@@ -80,6 +103,15 @@ static char *plan_json(MtLoader *L, const char *game) {
         json_str(&b, s);
         free(s);
     }
+    mt_buf_str(&b, "],\n  \"host_only\": [");
+    for (int i = 0, k = 0; i < mt_loader_count(L); i++) {
+        const MtModInfo *m = mt_loader_info(L, i);
+        if (m->state != MT_STATE_OK || !(m->flags & MT_MOD_HOST_ONLY)) continue;
+        char *s = mt_fmt("%s@%s", m->id, m->version);
+        mt_buf_str(&b, k++ ? ", " : "");
+        json_str(&b, s);
+        free(s);
+    }
     mt_buf_str(&b, "]\n}\n");
     return mt_buf_take(&b);
 }
@@ -89,9 +121,11 @@ static void print_list(MtLoader *L) {
     if (!n) { puts("no mods"); return; }
     for (int i = 0; i < n; i++) {
         const MtModInfo *m = mt_loader_info(L, i);
-        printf("%-6s %-24s %-10s %s%s%s%s%s%s%s\n", state_name(m->state), m->id, m->version, m->flags & MT_MOD_HAS_CODE ? "[code] " : "",
-               m->flags & MT_MOD_HAS_DATA ? "[data] " : "", m->flags & MT_MOD_LAYEREDFS ? "[LayeredFS] " : "", m->flags & MT_MOD_GAMEPLAY ? "[gameplay] " : m->flags & MT_MOD_LOCAL ? "[local] " : "[visual] ",
-               m->flags & MT_MOD_KIND_GUESSED ? "(guessed) " : "", m->flags & MT_MOD_NEW_CODE ? "[new code] " : "", m->flags & MT_MOD_HELD ? "[held] " : "");
+        const char *sc = m->flags & MT_MOD_GAMEPLAY ? "[gameplay] " : m->flags & MT_MOD_HOST_ONLY ? "[host] " : m->flags & MT_MOD_LOCAL ? "[local] " : "[visual] ";
+        printf("%-6s %-24s %-10s %s%s%s%s%s%s%s%s%s\n", state_name(m->state), m->id, m->version, m->flags & MT_MOD_HAS_CODE ? "[code] " : "",
+               m->flags & MT_MOD_HAS_DATA ? "[data] " : "", m->flags & MT_MOD_LAYEREDFS ? "[LayeredFS] " : "", sc,
+               m->flags & MT_MOD_KIND_GUESSED ? "(guessed) " : "", m->flags & MT_MOD_NEW_CODE ? "[new code] " : "", m->flags & MT_MOD_HELD ? "[held] " : "",
+               m->tags && m->tags[0] ? "tags: " : "", m->tags ? m->tags : "");
         if (m->message[0]) printf("       %s\n", m->message);
     }
 }
@@ -228,8 +262,15 @@ static int cmd_check(const char *path) {
         if (!text) printf("%s: no mod.toml: a host treats it as a folder of game files (LayeredFS)\n", path), rc = 0;
         else if (mt_manifest_parse(text, &m, err, sizeof err)) printf("%s: %s\n", path, err);
         else {
-            printf("%s %s (%s): mod.toml is valid; affects %s; %d dependencies, %d settings, hook points for %d game versions\n", m.id, m.version, m.name,
-                   m.gameplay ? "gameplay" : m.local ? "local (only for the player who has it)" : "visuals only", m.ndeps, m.nsettings, m.nhooks);
+            printf("%s %s (%s): mod.toml is valid; affects %s; scope %s; %d dependencies, %d settings, hook points for %d game versions\n", m.id, m.version, m.name,
+                   m.host_only ? "host only" : m.gameplay ? "gameplay" : m.local ? "local (only for the player who has it)" : "visuals only",
+                   scope_name(m.scope), m.ndeps, m.nsettings, m.nhooks);
+            if (m.tags.n) {
+                printf("  tags:");
+                for (int i = 0; i < m.tags.n; i++) printf("%s %s", i ? "," : "", m.tags.v[i]);
+                putchar('\n');
+            }
+            for (int i = 0; i < m.unknown_tags.n; i++) printf("  warning: unknown tag '%s' (kept; update Modtopia for newer tags)\n", m.unknown_tags.v[i]);
             if (m.default_off) puts("  off until the player switches it on (enabled = false)");
             for (int i = 0; i < m.nsettings; i++)
                 if (m.settings[i].info.hidden) printf("  setting %s is hidden from menus\n", m.settings[i].info.key);
@@ -342,7 +383,7 @@ int main(int argc, char **argv) {
         if (!id || !dir || (strcmp(dir, "up") && strcmp(dir, "down"))) { usage(); rc = 2; }
         else rc = mt_loader_move(L, id, !strcmp(dir, "up") ? -1 : 1) ? 1 : 0;
     } else if (!strcmp(cmd, "affects")) {
-        if (!id || !dir || (strcmp(dir, "gameplay") && strcmp(dir, "visual") && strcmp(dir, "auto"))) { usage(); rc = 2; }
+        if (!id || !dir || (strcmp(dir, "all") && strcmp(dir, "host") && strcmp(dir, "client") && strcmp(dir, "gameplay") && strcmp(dir, "visual") && strcmp(dir, "auto"))) { usage(); rc = 2; }
         else rc = mt_loader_set_affects(L, id, strcmp(dir, "auto") ? dir : NULL) ? 1 : 0;
     } else if (!strcmp(cmd, "trust")) {
         int r = only ? mt_loader_trust_mod(L, only) : mt_loader_trust_code(L);
