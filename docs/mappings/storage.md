@@ -37,6 +37,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Storage::ApplyContainerSnapshot` | `main+0x765f00`; word `0xd503237f` | — | verified | online container snapshot apply (vt+0x2f8 of classes 0x3268000, 0x326d7e0, 0x32762f8, 0x3278b08 and 0x327cf68 family tail here): returns 0 on many exits (not a visitor... |
 | `Storage::CommitTempToContainer` | `main+0xe709c0`; word `0xd503237f` | — | verified | commits the temp container copy to the container (all slots) |
 | `Storage::ContainerPageSelectorCallback` | `main+0xff19bc`; word `0x14001e78` | — | verified | selector callback (+0x18) that calls 0xff939c: panel page, grid rebuild, repaint, indicator |
+| `Storage::ContainerSliceMath` | `main+0x2ee4bc`; word `0xd503237f` | — | verified | container slice calculation using Storage::PickCharacterContainer (0x2876a4) |
 | `Storage::ContainerTypeOfCharacter` | `main+0x5b35f4`; word `0xd503237f` | — | verified | (actor id&#42;) 0 unless bit 11 clear and id&gt;&gt;12 in 1..4; flag 6 -&gt; 5 (stage 0x11: 7), flag 7 -&gt; 8 (10), flag 0x1d -&gt; 0x18 (0x19), flags via 0x28586c(actor, flag) |
 | `Storage::FindOpenScreenById` | `main+0x7b5aa0`; word `0xd503237f` | — | verified | find open container screens by id; re-derives the id from the entity cell |
 | `Storage::GetContainerSliceAndStore` | `main+0x5b1c84`; word `0xd503237f` | — | verified | (_, type, id, online, &amp;first, &amp;count): count = u16 0x280baf0&#91;type&#93;, first = u16 0x280bb2e&#91;type&#93; + count&#42;id (types 0x1b/0x1c no id term; type 4 via 0x2876a4); store com... |
@@ -45,14 +46,17 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Storage::GetSelectedSubrange` | `main+0xe6ecd0`; word `0xd503237f` | — | likely | computes first+page&#42;stride and end of the selected page; first is zero when staging |
 | `Storage::GetSlotByIndex` | `main+0xe6d930`; word `0xd503237f` | — | verified | (player, kind, index, type, id) -&gt; slot pointer; staged: local index into the vector; live: absolute index checked against 1509/30633 |
 | `Storage::MatchOpenContainerScreen` | `main+0xff08c0`; word `0x12001c29` | — | verified | leaf (screen x0, type w1, id w2) -&gt; w0: 1&lt;=type&lt;=30, screen+0x168 != 0, +0x148 == type, +0x154 == (id &amp; 0xffff), u32 +0x90 - 1 &lt; 2 |
+| `Storage::MoveContainerStack` | `main+0x2ee1e4`; word `0xd503237f` | — | verified | stack move path using Storage::PickCharacterContainer (0x2876a4) |
 | `Storage::MoveHeldToDescriptorSlot` | `main+0xe6f280`; word `0xd503237f` | — | likely | move/swap the held item with a descriptor slot (staged path indexes the staged store by descriptor +0xc) |
 | `Storage::NormalContainerStore` | `main+0x5bc41c`; word `0xd503237f` | — | likely | (0, 1, type, 0) the normal (host/offline) store of a container type |
+| `Storage::PickCharacterContainer` | `main+0x2876a4`; word `0xd503237f` | — | verified | (actor_id&#42;, &amp;first, &amp;count) picks container store for character keeper types (5/8/0x18 common, 7/10/0x19 stage): host/offline -&gt; 0x5bc41c, other members -&gt; Save.member_containers |
 | `Storage::RemoveStorageBoxDropContents` | `main+0x7b4fc0`; word `0xd503237f` | — | verified | removal handler: drops the box's own slice stacks into the world (0x74f7a0) and clears them (0x5b2f34) |
 | `Storage::ResolveDescriptorBacking` | `main+0x5b32a4`; word `0xd503237f` | — | verified | resolves a move descriptor's backing: store-kind 1 forwards type/id/temp to 0x5b1c84 and returns its first/count; bag path uses the native bag |
 | `Storage::SetStagedSlot` | `main+0xe6df5c`; word `0xd503237f` | — | likely | writes a packed item/count into the staged vector; adds first unless staging; validates index against count |
 | `Storage::StageContainer` | `main+0xff359c`; word `0xd503237f` | — | verified | staging of a container screen using the screen's current type/id |
 | `Storage::StorageBoxRemoveHandler` | `main+0x7bca60`; word `0x79401408` | — | verified | gimmick 0x1a (item 0x7fd) removal: drops the box's stacks into the world (0x74f7a0 at 0x7bd384) and releases the record (0x5da088); a non-empty box is not refused |
 | `Storage::SwapTwoDescriptorSlots` | `main+0xe6f464`; word `0xd503237f` | — | likely | move/swap two descriptor slots; non-staged path tail-calls 0x2edf14 |
+| `Storage::SyncCharacterContainerOwnership` | `main+0x287a20`; word `0xd503237f` | — | verified | resolves character container via 0x2876a4 on the Session::HandleSyncCharacterOwnership (0x54c954) path |
 | `Storage::TakeOutAll` | `main+0xe8d6a0`; word `0xd503237f` | — | verified | (player, which, &amp;res) take all from container kind 0x14 / 0x1a: slots read from the own store (w3 = 0), each moved by 0x2ee774(player, slot ptr, slot index, w3 = 0, w4... |
 | `Storage::TakeOutListHoldsItems` | `main+0xe8d4a0`; word `0xd503237f` | — | verified | (which) list-holds-items test: container kind 0x14 (which 0) / 0x1a (which 1); scans 0x5b1c84(R+0x13d4920, kind, .., w3 = 0) = the own store; no role test |
 | `Storage::TransferBetweenDescriptors` | `main+0xe6f984`; word `0xd503237f` | — | likely | transfer between two descriptor slots; native path tail-calls 0x2ee1e4 |
@@ -82,8 +86,12 @@ Offsets and sizes are relative to the named object. `resolve` does not resolve f
 |---|---|---|---|---|
 | `ContainerPanel.cached_id` | `+0xd4`; 2 bytes | — | verified | container id cached at open; changing what a box shows needs both screen +0x154 and panel +0xd4 &#91;the open container panel&#93; |
 | `ContainerPanel.cached_type` | `+0xc1`; 1 bytes | — | verified | container type cached when the kind-1 container panel (class 0x9c) opens; id at +0xd4 (u16), aux at +0xde &#91;the open container panel; cached by 0xfeded8..0xfedef4&#93; |
-| `Save.member_containers` | `+0x1717528`; 3840 bytes | — | guess | 4 x 0x3c0: authority-only per-member item containers (60 slots x 0x10) for characters befriended by that member; meaning of the contents is a guess |
+| `Save.common_container_store` | `+0x13d5970`; 8 bytes | — | verified | common (CMNDAT) normal container store returned by Storage::NormalContainerStore (0x5bc41c, flag 0, non-temp) |
+| `Save.member_containers` | `+0x1717528`; 3840 bytes | — | verified | 4 x 0x3c0: authority-only per-member item containers (60 slots x 0x10) for characters befriended by that member; types 5/8/0x18 common, 7/10/0x19 stage |
 | `Save.member_containers_saved` | `+0x6ceed0`; 3840 bytes | — | verified | CMNDAT copy of the member containers keyed by member index (stage 0x11: Save+0xfe87f8, STGDAT); packed by 0x5afd20, read back by 0x5c3400 |
+| `Save.member_containers_saved_cloud` | `+0xfe87f8`; 3840 bytes | — | verified | stage 0x11 (STGDAT) saved copy of per-member character containers packed by Bag::PreSavePackContainers (0x5afd20) |
+| `Save.stage_container_store` | `+0x13ea9a8`; 8 bytes | — | verified | stage (STGDAT) normal container store returned by Storage::NormalContainerStore (0x5bc41c, flag 1) |
 | `Save.storage_root` | `+0x14c2a40`; 8 bytes | — | likely | storage root passed to the move-bag-to-PC helpers (0x5b0e5c, 0x5bb4e0, 0x5bb45c) |
+| `Save.visitor_temp_container_store` | `+0x170f658`; 8 bytes | — | verified | unsaved visitor temporary container list returned by Storage::NormalContainerStore (0x5bc41c, flag 0, temp=1) |
 
 [Back to all topics](../mappings-reference.html)

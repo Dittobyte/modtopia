@@ -18,7 +18,7 @@ and contribution rules. Internal hook sites and additional evidence are in
 
 | Version | Functions | Globals | Fields |
 |---|---:|---:|---:|
-| 2.0.1 | 2086 | 294 | 613 |
+| 2.0.1 | 2180 | 301 | 629 |
 | 1.0.5 | 4 | 1 | 6 |
 
 ## Topics
@@ -39,18 +39,18 @@ Counts below are distinct names across the supported game versions.
 |---|---:|---:|---:|
 | [Players](mappings/players.html) | 23 | 6 | 28 |
 | [Movement and bodies](mappings/movement.html) | 15 | 4 | 17 |
-| [Creatures and forms](mappings/creatures.html) | 93 | 5 | 26 |
-| [Residents](mappings/residents.html) | 41 | 3 | 10 |
-| [Followers](mappings/followers.html) | 39 | 1 | 7 |
+| [Creatures and forms](mappings/creatures.html) | 105 | 7 | 26 |
+| [Residents](mappings/residents.html) | 44 | 3 | 10 |
+| [Followers](mappings/followers.html) | 40 | 2 | 7 |
 
 ### Items and inventory
 
 | Topic | Functions | Globals | Fields |
 |---|---:|---:|---:|
 | [Items and drops](mappings/items.html) | 33 | 3 | 17 |
-| [Bag and inventory](mappings/bag.html) | 41 | 6 | 26 |
+| [Bag and inventory](mappings/bag.html) | 45 | 6 | 26 |
 | [Crafting and recipes](mappings/crafting.html) | 27 | 3 | 14 |
-| [Storage boxes](mappings/storage.html) | 35 | 6 | 5 |
+| [Storage boxes](mappings/storage.html) | 39 | 6 | 9 |
 | [Shop and money](mappings/shop.html) | 61 | 6 | 20 |
 | [Photos](mappings/photos.html) | 10 | 1 | 4 |
 
@@ -59,7 +59,7 @@ Counts below are distinct names across the supported game versions.
 | Topic | Functions | Globals | Fields |
 |---|---:|---:|---:|
 | [Stages and travel](mappings/stages.html) | 64 | 5 | 18 |
-| [World objects and placement](mappings/world.html) | 127 | 18 | 70 |
+| [World objects and placement](mappings/world.html) | 134 | 18 | 71 |
 | [Terrain and cells](mappings/terrain.html) | 18 | 5 | 3 |
 | [Environment and time](mappings/environment.html) | 12 | 1 | 9 |
 
@@ -67,7 +67,7 @@ Counts below are distinct names across the supported game versions.
 
 | Topic | Functions | Globals | Fields |
 |---|---:|---:|---:|
-| [Link Play](mappings/link-play.html) | 250 | 14 | 57 |
+| [Link Play](mappings/link-play.html) | 264 | 14 | 57 |
 | [Online and replication](mappings/online.html) | 158 | 20 | 7 |
 | [Shared islands](mappings/shared-islands.html) | 31 | 0 | 13 |
 
@@ -75,10 +75,10 @@ Counts below are distinct names across the supported game versions.
 
 | Topic | Functions | Globals | Fields |
 |---|---:|---:|---:|
-| [Quests and story](mappings/quests.html) | 191 | 6 | 19 |
-| [Events](mappings/events.html) | 138 | 10 | 29 |
-| [Event scripts](mappings/scripts.html) | 131 | 5 | 12 |
-| [Messages and talk](mappings/messages.html) | 72 | 45 | 2 |
+| [Quests and story](mappings/quests.html) | 197 | 7 | 24 |
+| [Events](mappings/events.html) | 143 | 12 | 32 |
+| [Event scripts](mappings/scripts.html) | 146 | 6 | 12 |
+| [Messages and talk](mappings/messages.html) | 93 | 45 | 2 |
 | [UI and menus](mappings/ui.html) | 124 | 41 | 13 |
 | [Title screen](mappings/title.html) | 4 | 4 | 0 |
 | [Settings](mappings/settings.html) | 36 | 6 | 11 |
@@ -93,7 +93,7 @@ Counts below are distinct names across the supported game versions.
 
 | Topic | Functions | Globals | Fields |
 |---|---:|---:|---:|
-| [Audio](mappings/audio.html) | 16 | 3 | 1 |
+| [Audio](mappings/audio.html) | 18 | 3 | 4 |
 | [Rendering](mappings/rendering.html) | 25 | 4 | 15 |
 | [Data tables](mappings/tables.html) | 8 | 24 | 1 |
 | [Other systems](mappings/other.html) | 40 | 5 | 6 |

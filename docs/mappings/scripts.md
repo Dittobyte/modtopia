@@ -77,14 +77,18 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Script::ActionWarpCell` | `main+0x12af00`; word `0xb9400409` | — | verified | content action 0x4a6: warp the local player to a cell (+4 x, +8 y, +0xc z, +0x10 yaw degrees); takes a pointer to the 5-word command |
 | `Script::ActionWarpPoint` | `main+0x12b108`; word `0xd503237f` | — | verified | content action 0x4ab: warp the local player to a stage point (x0 point id 1..0x7ff, x1 second arg, x2 yaw) |
 | `Script::BuildContentTriggerMask` | `main+0x130cc4`; word `0xd503237f` | — | verified | builds a script record's trigger mask +0x30: one bit per event condition id found in condition +0x38 via 0x12a7fc; bits 0..3, 5..8, 10..15, 18, 19, 21..23, 25..28, 31,... |
+| `Script::BuildEventGroupList` | `main+0x45cbc0`; word `0xd503237f` | — | verified | indexes event IDs by load group byte (LINKDATA #1164 row +0x21, read via 0xa592c0) |
 | `Script::CallbackSlot174SetFriendFlag` | `main+0x4aae54`; word `0xd503237f` | — | verified | script callback slot 174: if record +0x177 == 0: 0x3e9354 / 0x3e947c on player +0x3478, 0x3a89fc(comp, w22, 1), +0x177 = 1 (copy on a visitor, 0x4ab1a0..0x4ab1dc); the... |
 | `Script::CallbackSlot175SetFriendFlag` | `main+0x4ab268`; word `0xd503237f` | — | verified | script callback slot 175: R+0x7416d2 += 1 (capped at 8, own save), then record +0x17a = 1 (copy on a visitor); at 0x4ab358 w0 = Cloud, w19 = chara |
+| `Script::CbConfirmBuildingTalkEnd` | `main+0x4a3b60`; word `0x79400008` | — | verified | talk-end callback 0x78 (callback slot 0x85): resolves building via 0x7716c0 and calls 0x463f00 |
+| `Script::CbLoadWorkerBuildingKey` | `main+0x48e0f4`; word `0xd503237f` | — | verified | callback table slot 5 (cmd 0x58 0): copies talked worker's work row key to script work +0x15dc/+0x15e0/+0x15e4 and type to +0x16e0 |
 | `Script::CmdActorMotion` | `main+0x433880`; word `0xd503237f` | — | verified | script command 0xb: on a non-visitor compares actor character number (vt+0x1d0) then vt+0x1d8/0x410; motion/presentation only |
 | `Script::CmdBalloonCreatureCall` | `main+0x44e1c0`; word `0xd503237f` | — | verified | event command 0xba: on a visitor sends a reserve-call request, locks input (0x243ce0), sets runner+0x2002 bit 8 and waits while it is set; host checks actor 0x7b and a... |
 | `Script::CmdBuildingState` | `main+0x44a724`; word `0xd503237f` | — | verified | event command 0x9f: building state (vt+0x2b0) and stage bit R+0x4a2bcc + stage&#42;8 bit0 |
 | `Script::CmdCallBuildingVirtual` | `main+0x43e7d8`; word `0xd503237f` | — | verified | script command 0x4e (78): looks up a building by the key at work+0x15dc..0x15e4 (0x7716c0) and calls its vtable +0x6b8; returns 0 |
 | `Script::CmdMovePlayer` | `main+0x444a48`; word `0xf0018548` | — | verified | event-script command 0x78 (120): moves a player by script (player id u16 at work+0x1a86, warp 0x275760); 0x444a58 is inside it |
 | `Script::CmdOpenBuilding` | `main+0x447dec`; word `0xd503237f` | — | verified | event command 0x8a: opens the building at R+0x73b258 when R+0x73b264 != 0 (0x7e7e20) |
+| `Script::CmdSlotHold` | `main+0x43b0e0`; word `0xd503237f` | — | verified | script command setting (0xc8b68) or releasing (0xca1e8, negative float arg) a kind-6 slot hold |
 | `Script::CmdSpawnAndWait` | `main+0x444180`; word `0xd503237f` | — | verified | event command 0x72: spawns character 0x7b via 0x2c2480 then waits (returns 1) until an actor of data id 0x7b exists (PlayerMgr+0x4550 + 0x7b&#42;8) |
 | `Script::CmdTalkLine` | `main+0x431940`; word `0xd503237f` | — | verified | script command 0x4: plays a line with motion; its two IsOnline tests (0x431e90, 0x432024) only pick which actor plays it; no save writer, no host send |
 | `Script::CmdTipPopup` | `main+0x43253c`; word `0xd503237f` | — | verified | event script command 5: tip popup, id from the script (&lt;500); calls both tip displays |
@@ -114,6 +118,12 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Script::ContentsRunStep` | `main+0x134b80`; word `0xd503237f` | — | verified | walks the run-queue ring and calls 0x131200 per node; reads a node's next pointer BEFORE running it; called by tick 0xb50a0 step 4 |
 | `Script::ContentsTick` | `main+0xb50a0`; word `0xd503237f` | — | verified | per-frame contents tick: step 2 entry load (0x131b40), step 3 the three pollers, step 4 the run step 0x134b80 (call at 0xb5214) |
 | `Script::EvalCondB63` | `main+0x128e64`; word `0xd503237f` | — | verified | condition 0xb63 (object placed inside a box near a character): +8 data id, +0xc/+0x10/+0x14 min x/y/z, +0x18/+0x1c/+0x20 max x/y/z, +0x24 object id; y range 0..0 means... |
+| `Script::EventGroupPackCallback` | `main+0x45d020`; word `0x52860128` | — | verified | loader callback for compiled event script packs LINKDATA #(12074 + g) (fileid &lt;= 0x3009) |
+| `Script::GetEventLoadGroup` | `main+0xa592c0`; word `0xf942e80a` | — | verified | reads load group byte +0x21 from event table LINKDATA #1164 |
+| `Script::Getter51_BuildingType` | `main+0x486a2c`; word `0xf9401c08` | — | verified | script getter 0x51: returns (u8 work+0x16e0) - 0x30 when 0..2, else 0x80000000 |
+| `Script::HoldTableInsert` | `main+0x10a45c`; word `0xd503237f` | — | verified | inserts entry (id, kind, ...) into a slot hold row (row+0x10) |
+| `Script::HoldTablePickTop` | `main+0x10a2c4`; word `0xd503237f` | — | verified | scans the six hold flags in a slot hold row and updates top index byte at row+0x48 |
+| `Script::LoadEventScriptBlob` | `main+0x45b980`; word `0xd503237f` | — | verified | parses a compiled event script LE u32 blob into &#42;(main+0x35650f0) + id&#42;32 |
 | `Script::MoveAndJumpWithCharacterController` | `main+0x2621988`; word `0xd503237f` | — | verified | script node kids::placeable::level::MoveAndJumpWithCharacterController, signature iidddddd_d; engine CC via obj vf 0x3e8 |
 | `Script::MoveWithCharacterController` | `main+0x2621740`; word `0xd503237f` | — | verified | script node kids::placeable::level::MoveWithCharacterController, signature iidddd_ |
 | `Script::NotifyGimmickTouch` | `main+0x135c5c`; word `0xd503237f` | — | verified | notice kind 12 (gimmick touch, nine classes); ten call sites (returns 0x7563b0 0x7649b8 0x769758 0x79b3a4 0x7d6f80 0x7dc2b8 0x7eca1c 0x820d64 0x820f34 0x841124) |
@@ -121,6 +131,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Script::NotifyGimmickUsedMode` | `main+0x135cf4`; word `0xd503237f` | — | verified | (SC, a, b, w3 mode 1..3) notice kind 14 with mode at +0x11aad8, list SC+0xb2328 (ret 0x135d64); callers 0x765b54 (ret 0x765ca0) and 0x74b3d0 (ret 0x74b540, mode 3) |
 | `Script::OrderMoverA` | `main+0x11690c`; word `0xd503237f` | — | likely | order mover reached from actions 0x4b1, 0xdb4, 0xdd4 (ends in the sink) |
 | `Script::OrderPointMover` | `main+0x137320`; word `0xd503237f` | — | likely | (chara, point) mover reached from 0x11690c for action 0x4b1 |
+| `Script::PickConfirmBuildingEvent` | `main+0x463f00`; word `0x13001c48` | — | verified | selects building confirmation event by state/type (queues 0xe1f for any building at state 9) |
 | `Script::PostNoticeKind11` | `main+0x135bec`; word `0xd503237f` | — | verified | notice poster kind 11 (item u16 +0xaad0); list 0xf85b0; leaf 0x4b5; ret 0x135c38 |
 | `Script::PostNoticeKind15` | `main+0x135e00`; word `0x12003c28` | — | verified | notice poster kind 15 (n u16 &lt; 299 at +0xab12); list 0xba738; leaf 0x528; ret 0x135e48 |
 | `Script::PostNoticeKind18` | `main+0x135e6c`; word `0x12001c28` | — | verified | notice poster kind 18 (move u8 &lt; 0x3c at +0xab0c); list 0xc6d50; leaf 0x578; ret 0x135eb4 |
@@ -138,6 +149,8 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Script::PostNoticeMoveHitsObject` | `main+0x135fe8`; word `0x12001c28` | — | verified | notice poster kind 19 (move, obj); list 0xcaf58; leaf 0x57b; ret 0x136044 |
 | `Script::PostNoticeObjectBreak` | `main+0x135b00`; word `0xd503237f` | — | verified | notice poster kind 7 (object at pos); list 0xa1b08; leaf 0x582; ret 0x135b54 |
 | `Script::PostNoticePlaceBlock` | `main+0x1358dc`; word `0x12003c28` | — | verified | notice poster kind 5 (block, x, y, z); list 0x996f8; leaves 0x46a/0x46c; ret 0x135934; p3,p4 = 0,1 |
+| `Script::ReleaseSlotHold` | `main+0xca1e8`; word `0x12001c08` | — | verified | (slot, s0) clears every kind-6 hold in the slot's row and re-picks top hold via 0x10a2c4 |
+| `Script::ResolveActorCode` | `main+0x452220`; word `0xd503237f` | — | likely | resolves event script actor codes (0x400 = runner's slot player, 0x401 = talked creature) |
 | `Script::RunScriptCommand` | `main+0x44f6e8`; word `0xd503237f` | — | verified | (ctx, cmd) dispatcher: id = u32 &#91;cmd&#93;; id &lt; 0xd1 calls table&#91;id&#93;(ctx, cmd) from 0x34c1230; result 1 returns at once (wait), else clears ctx+0x54 |
 | `Script::SchedulerReset` | `main+0xb0bc0`; word `0xd503237f` | — | verified | scheduler reset: calls the run-queue flush 0x134580 and clears all 39 trigger lists; called from 0xafd80 and 0xb6320 |
 | `Script::ScriptCallback195SetTalkArmed` | `main+0x4ae68c`; word `0xd503237f` | — | verified | script callback 195: sets +0x10=1 in the select-chosen talk record (Cloud R+0xae5138 / visitor copy R+0x15567a8 / own R+0x93ba0); on stage 0x11 also marks actor dirty... |
@@ -145,6 +158,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Script::ScriptCmd130` | `main+0x445fa0`; word `0xb940680a` | — | verified | script command 130: session reset 0xe80140 |
 | `Script::ScriptCmd131` | `main+0x446fe4`; word `0xd503237f` | — | verified | script command 131: shared island search with a code / go online / reset (0xe80f7c, 0xe81148, 0xe80140) |
 | `Script::ScriptCmd44_PlayerNameEntry` | `main+0x43d3e0`; word `0xd503237f` | — | verified | event-script command 0x44, no arguments: opens the blocking name keyboard and writes the current-language name slots; returns 0 stored, 1 cancelled/empty |
+| `Script::ScriptCmd58_BuildingCallback` | `main+0x43f350`; word `0xf9400428` | — | verified | script command 0x58 (n): for n &lt;= 2, calls EventScriptCmd58Table&#91;n&#93; (0x34c2060&#91;n&#93;; slot 0 = 0x48e0f4) |
 | `Script::ScriptCmd76_TownNameEntry` | `main+0x4447c0`; word `0xd503237f` | — | verified | event-script command 0x76: town name keyboard, header text type 0x25 id 1, buffer 0x29, max 10/20 by language, initial text Save+0x6d79e8; stores Save+0x6d79e8 and lan... |
 | `Script::ScriptCmdDoesNotWait` | `main+0x44f7ec`; word `0x2a0003e8` | — | verified | (command id) returns 0 for commands that do not wait, 1 otherwise; used by 0x47af20 to add up track time |
 | `Script::ScriptCommand122` | `main+0x444fd8`; word `0xd503237f` | — | verified | script command 122 handler; selects active local actors or a host event route via 0xbf14c/0xbf1bc |
@@ -153,6 +167,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Script::ScriptFastForwardTime` | `main+0x12bc64`; word `0xd001a1a8` | — | verified | event script command case: args +4 hour, +8 minute, +0xc seconds; clears zone override, sets fast forward target, state (1 or 2), rate max(delta/seconds, 1) |
 | `Script::ScriptGetter0F_NameReaction` | `main+0x4846b4`; word `0xf9401c08` | — | verified | script command 0x1 sub-function 0xf (table 0x34c18b8&#91;15&#93;): 0 when the own name equals the name 0xa34cc8(0x4a), else 1 + (hash 0x6aad40(name) % 5, capped 5) |
 | `Script::SetGlobalEventBusy` | `main+0x12ba1c`; word `0xd503237f` | — | verified | script helper that sets the global event busy byte after opening its UI path |
+| `Script::SetSlotHold` | `main+0xc8b68`; word `0xb001a4c8` | — | verified | (slot, id 1..63, ...) sets a kind-6 script hold in SlotHoldTablePtr (&#42;(main+0x35618e0) + slot&#42;0x40) via 0x10a45c |
 | `Script::StartPoll` | `main+0x444dac`; word `0xf9400428` | — | verified | script start-poll command with states in script object +0x68 (0 start, 1 wait done byte, 2 go on) |
 | `Script::TalkCmdFade` | `main+0x435c04`; word `0xd503237f` | — | verified | talk-script command 0x1b: fades out at once (fade seen from 0x435d6c) |
 | `Talk::TalkListQueryCond31` | `main+0x3b0ba8`; word `0xd503237f` | — | verified | talk-list query for condition 31: same as 29 plus mask bit 4 (0xbb808) and stage != 5 |
@@ -163,6 +178,7 @@ A global can hold a pointer or the data itself. Follow the description to choose
 
 | Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
 |---|---|---|---|---|
+| `EventScriptCmd58Table` | `main+0x34c2060` | — | verified | slice of EventScriptCallbackTable at slot 5 (0x34c2038 + 5&#42;8), indexed 0..2 by Script::ScriptCmd58_BuildingCallback (0x43f350) |
 | `InvalidActorHandleU16` | `main+0x34d1c68` | — | likely | bss u16 whose value is stored as the actor in a queued scene by contents action 2000; likely the invalid-handle constant (value not read at runtime) |
 | `ScriptArgResolverTable` | `main+0x34c1c58` | — | likely | 87 argument resolvers (slots 325..411) used by 0x456814 / 0x452334 and four command handlers: which actor/player an argument names |
 | `ScriptCallbackPointerTable` | `main+0x34c1998` | — | likely | pointer table that holds the address of 0x4851dc (likely a script / condition callback table) |

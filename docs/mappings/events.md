@@ -105,12 +105,14 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Event::EventTripSlot180` | `main+0x4ac680`; word `0xd503237f` | — | likely | event command slot 180: a stage trip |
 | `Event::EventTripSlot182` | `main+0x4acb14`; word `0x1432066f` | — | likely | event command slot 182: a stage trip (continues at 0x4acb4c) |
 | `Event::EventTripToCloudIsland` | `main+0x4aca80`; word `0xf0017ea8` | — | verified | event slot 181: trip request to stage 0x11 with +0x70 = 1 and +0x6c = 0 (special flag, mask bits 26 and 35); only writer of the special flag found |
+| `Event::FadeInScreen` | `main+0xa9fa34`; word `0x12001c08` | — | verified | (slot, seconds, ...) triggers screen fade-in (called at tail of Event::EventCleanupState7 0x47f360) |
 | `Event::FinishRecordScript` | `main+0x1311d4`; word `0xf9400008` | — | verified | at a record's script end sets rec+0x2c bit 0 and progress +0xe bit 0; edge-mode records reset progress to state 0, run-once records get state 2 (done) |
 | `Event::HandleSkitForceComplete` | `main+0x55c398`; word `0xd503237f` | — | verified | SkitForceComplete handler; tests the visitor bit |
 | `Event::HandleSkitPlay` | `main+0x55c0b8`; word `0xd503237f` | — | verified | SkitPlay receiver (either role): checks area, queues the skit as an event via 0x2400e0 |
 | `Event::HasValidName` | `main+0x581da0`; word `0xb0017f28` | — | verified | (&amp;uid) null -&gt; false; own -&gt; own name non-empty and lang word &lt; 9; else session name block / saved list lookup |
 | `Event::IsBusPhaseNonZero` | `main+0x117624`; word `0xd001a248` | — | verified | true while the event-bus phase byte (event bus object +0x688) is non-zero; runner state 5 waits while it is |
 | `Event::IsEventPendingOrRunning` | `main+0x47a140`; word `0x12003c48` | — | verified | (Q, slot, id) true when a record with that id (rec+0x706 bit 1 clear) is among the slot's 0x40 records or the runner +0x10 equals it |
+| `Event::IsScreenBlack` | `main+0xaa01c8`; word `0x12001c08` | — | verified | returns whether the screen fader is currently black |
 | `Event::LoadEventScript` | `main+0x476100`; word `0xd503237f` | — | verified | event load at 0x4763e8: kind +0x664 &lt;= 0xd0 -&gt; one-command script whose command id is the kind (args from record +0x66c.., count +0x6e8); else script of event id from... |
 | `Event::OnBuildingBuilt` | `main+0x4a3c10`; word `0xb956e028` | — | verified | event callback table slot 134: building id at work+0x16e0; when building row +0x40 == 3 sets the Center-built bit, tutorials, and Save+0x13d3a58 = id |
 | `Event::PlaySceneCommand` | `main+0x12b544`; word `0xb9400408` | — | verified | content command 2000: scene u16 at cmd+4 (1..2999), event = scene table row +0x1a; queues it and returns at once (the record never waits for the scene end) |
@@ -129,7 +131,10 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Event::QueueSlotEvent` | `main+0x4676c0`; word `0xd503237f` | — | verified | (slot, id) queues a scripted event for the slot via 0x45d5a0 (the got-an-item path); shop items 0xf88..0xf94 queue events from table 0x283e9d4, placed kits queue 0x108f |
 | `Event::QueueTalkLineEvent` | `main+0x467980`; word `0xd503237f` | — | verified | queues event 0xe5f: a single talk line, no choice (follower refusal) |
 | `Event::ReceivePollState` | `main+0x57ecf0`; word `0x39400068` | — | verified | on every process: poll state from the host; with own participant set runs 0x5815bc and replies |
+| `Event::ReleaseEventCamera` | `main+0xfdec0`; word `0x12001c28` | — | verified | (&#42;(main+0x3483fc0), slot, 1) releases event camera/objects at Event::EventChainEnd (0x47bd00) |
+| `Event::ReleaseSlotQueueRecords` | `main+0x47a580`; word `0xd503237f` | — | verified | releases per-slot event queue records at the end of Event::EventCleanupState7 (0x47f360) |
 | `Event::ResetPoll` | `main+0x582264`; word `0x52a01fe8` | — | verified | (poll) clears poll &#91;0..8&#93; and own status; called by trip act 0xbcbb0 at 0xbcd28 |
+| `Event::ResetSlotQueueBlock` | `main+0x47a1e0`; word `0xd503237f` | — | verified | resets a slot's record block in SlotEventQueuePtr during Event::EventCleanupState7 (0x47f360) |
 | `Event::RunSceneEndActions` | `main+0x481b40`; word `0xd503237f` | — | verified | (runner, s): per-scene end actions from table slot 0x60 row s (kinds 1..7); then a tip and event 0xe06 on the slot when runner+0x1808 == 0xd2 |
 | `Event::SceneEndPartnerScene` | `main+0x4b2ca8`; word `0xd503237f` | — | verified | scene end kind 7 entry: +6 scene 1..2998; row +0x1a event id &lt; 0x18ff; calls 0x4688c0 |
 | `Event::SceneEndQueueEvent` | `main+0x4b23a0`; word `0x12003c68` | — | verified | scene end kind 1: +4 in 1..0x3ff queues event 0xe87 (params +4, +6) on the slot via 0x45d5a0 |
@@ -172,11 +177,13 @@ A global can hold a pointer or the data itself. Follow the description to choose
 |---|---|---|---|---|
 | `EventCallbackTable` | `main+0x3484e08` | — | likely | pointer to an event callback table; index 22 is the creature-log scene callback |
 | `EventCallbackTable_34c20a0` | `main+0x34c20a0` | — | verified | event-record callback table: +0x70 = 0x34c2110 (talk callback slot 27), +0x78 = 0x34c2118 (slot 28); also indexed by kind &lt;= 0xd0 for QueueTalkLine |
+| `EventCameraReleaseObjGot` | `main+0x3483fc0` | — | verified | GOT pointer passed to Event::ReleaseEventCamera (0xfdec0) from Event::EventChainEnd (0x47bd00) |
 | `EventQueuePtr` | `main+0x3483eb0` | — | verified | pointer to the event queue Q passed to 0x45d5a0 |
 | `EventRunnerArray` | `main+0x35650f8` | — | verified | pointer ER to the runners: runner = ER + slot&#42;0x2010 (slot 0/1); +8 state this frame, +0xc state, +0x10 event id, +0x14 command idx, +0x1a86 subject actor id, +0x2000... |
 | `EventScriptCallbackTable` | `main+0x34c2038` | — | verified | event-script callback pointer table; slots 27, 64, 100, 114, 117, 194, 196 are the item-taking callbacks 0x49101c, 0x496aa0, 0x49c4c0, 0x49f9a0, 0x4a0c00, 0x4ae284, 0x... |
 | `PostTalkActionTable` | `main+0x34c2818` | — | likely | 40 post-talk actions (second half of table 0x34c2770) |
 | `SceneEndActionTable` | `main+0x34c2728` | — | verified | 8-byte slots indexed by scene-end row kind 1..7: fn(slot, &amp;partner handle, +2, +4, +6); kind 3 null |
+| `SlotHoldTablePtr` | `main+0x35618e0` | — | verified | pointer to the per-slot script hold table (row = T + slot &#42; 0x40, six 8-byte entries at row+0x10, top index at row+0x48) |
 | `TalkCallbackTable` | `main+0x34c3060` | — | verified | callback table; 31 entries call the guest-slot predicate 0x168e4 before their own checks |
 | `TalkMenuAndPostTalkTable` | `main+0x34c2770` | — | likely | 61 slots: slots 0..20 talk-menu option-list builders ((runner, list, &amp;lastIdx)), slots 21..60 are the post-talk action table 0x34c2818 (40 actions); the code indexing... |
 | `TalkStatePtrSlot` | `main+0x34842a0` | — | likely | pointer slot to the talk-state object T: T+0x10 byte, u16 +0x18 NPC id, u16 +0x1a talking actor; readers include 0x3180e0 and script command 0x87 |
@@ -201,7 +208,10 @@ Offsets and sizes are relative to the named object. `resolve` does not resolve f
 | `EventRunner.state` | `+0xc`; 4 bytes | — | verified | runner state (0 wait grants, 1..5, 6 abort, 7); +0x10 event id, +0x14 cmd index, +0x1a86 subject, +0x1a88 actors, +0x1ab0 limit &lt;4, +0x1b10 grants &#91;runner of slot 0 via 0x2946d0(0)&#93; |
 | `EventRunnerSlot.actor_count` | `+0x1a90`; 2 bytes | — | verified | count of the actor id list &#91;&#42;(0x35650f8) + slot&#42;0x2010&#93; |
 | `EventRunnerSlot.actor_ids` | `+0x1a88`; 16 bytes | — | verified | actor id list (u16s) &#91;&#42;(0x35650f8) + slot&#42;0x2010&#93; |
+| `EventRunnerSlot.building_type` | `+0x16e0`; 1 bytes | — | verified | u8 building type (vt+0x5a8) written by Script::CbLoadWorkerBuildingKey (0x48e0f4) and read by Script::Getter51_BuildingType (0x486a2c) &#91;runner work block&#93; |
+| `EventRunnerSlot.camera_controller` | `+0x1f50`; 8 bytes | — | verified | event camera/controller object released (vt+0x50) during EventChainEnd (0x47bd00) and EventCleanupState7 (0x47f360) &#91;&#42;(0x35650f8) + slot&#42;0x2010&#93; |
 | `EventRunnerSlot.event_id` | `+0x10`; 2 bytes | — | verified | u16 event id &#91;&#42;(0x35650f8) + slot&#42;0x2010&#93; |
+| `EventRunnerSlot.fade_flags` | `+0x2006`; 1 bytes | — | verified | bit 1 gates fade-in tail in EventCleanupState7 (0x47f360); bit 2 toggled by script commands 0x73/0x74 &#91;&#42;(0x35650f8) + slot&#42;0x2010&#93; |
 | `EventRunnerSlot.hold_count` | `+0x1ab0`; 4 bytes | — | likely | count tested &lt; 4 by the setup (meaning likely) &#91;&#42;(0x35650f8) + slot&#42;0x2010&#93; |
 | `EventRunnerSlot.ownership_wait` | `+0x1b10`; 1 bytes | — | verified | non-zero while waiting for ownership grants of free characters &#91;&#42;(0x35650f8) + slot&#42;0x2010&#93; |
 | `EventRunnerSlot.scene` | `+0x1468`; 2 bytes | — | verified | scene id &#91;&#42;(0x35650f8) + slot&#42;0x2010&#93; |

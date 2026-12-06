@@ -54,22 +54,42 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Message::UpdateSpeed` | `main+0xe954c4`; word `0xd503237f` | — | — | x0 = a message: its characters per frame, stored at +0x200 by the instruction at +0x150 (from s0) |
 | `Message::WriteUtf8ToPane` | `main+0xa81f80`; word `0xd503237f` | — | verified | (pane, utf8, flag): final write of expanded UTF-8 text into a UI pane |
 | `Message::YesNoDialog` | `main+0xaa1600`; word `0xd503237f` | — | guess | yes / no dialog used from the per-frame of class 0xe3 together with 0xaa1f44 / 0xaa21cc / 0xaa2b04 |
+| `Talk::AddSceneBalloonWrapper` | `main+0x11530`; word `0xd503237f` | — | verified | forwards host AI balloon additions to Talk::AddSceneBalloon (0x3a0180) with kind 0 and callback 0x78 |
 | `Talk::AddToStoryTalkSet` | `main+0x11b0e0`; word `0xd503237f` | — | verified | adds a data id to the marker set |
+| `Talk::AppendBalloonEntry` | `main+0x2c4894`; word `0xd503237f` | — | verified | appends a 0x14-byte balloon entry (+0 u16 0, +2 u16 scene, +4 u32 callback, +8 u32 kind) to a talk component list |
+| `Talk::ApplyServiceJobTake` | `main+0x3b47d0`; word `0xd503237f` | — | verified | applies a service job item take on the host request path (0x2197a0) |
 | `Talk::BuildTalkEndDelta` | `main+0x480b60`; word `0xd503237f` | — | verified | talk-end walk: member entry (0x50 bytes): +0xe handle, +0x8 flags from actor +0x248, +0x10 actor +0x1ac (points stash), +0x12 +0x1b0 (meter stash), +0x14 +0x1a2, +0x16... |
+| `Talk::CheckJournalTalk` | `main+0x4c7ff8`; word `0xd503237f` | — | verified | entry to journal talk checker (0x4c8120) |
+| `Talk::CheckJournalTalkInner` | `main+0x4c8120`; word `0xd503237f` | — | verified | checks talk kind 0x1c6 job user (0x332474) inline at 0x4c8aac |
+| `Talk::ClearSceneBalloon` | `main+0x3ace20`; word `0xd503237f` | — | verified | clears a scene balloon entry from a talk component |
 | `Talk::DisarmWalkUps` | `main+0x4ec6c0`; word `0xd503237f` | — | verified | GameReplication-applied (0x548e60) walk: on the host (not visitor) for each resident 0x3afafc(comp, 0) and +0x2cf = +0x2dd = +0x2de = 0 (disarms every armed walk-up talk) |
 | `Talk::EventSlot44GiveHeldItem` | `main+0x4b7540`; word `0xd503237f` | — | verified | event slot 44 (table 0x34c2770): reads actor +0x1a2 (item 1..0x11f6), then 0x333be0 + 0x46e308(w3 = 1): a gift with friendship; call at 0x4b774c |
+| `Talk::FindTalkComponent` | `main+0x4073f8`; word `0xd503237f` | — | verified | looks up a character's talk component |
+| `Talk::GetBalloonTargetActor` | `main+0x3c2cd0`; word `0xd503237f` | — | verified | resolves target actor/talk component for balloon operations |
+| `Talk::GetJobMadeCount` | `main+0x4cad78`; word `0xd503237f` | — | verified | reads made count for a resident's service job record |
+| `Talk::GetJobTakenCount` | `main+0x4cae18`; word `0xd503237f` | — | verified | reads taken count (+0x20) for a resident's service job record |
+| `Talk::GetJobUser` | `main+0x332474`; word `0xd503237f` | — | verified | reads 16-byte job/service owner user id at record +0x23 (Cloud R+0xab3db8, visitor copy R+0x1525428, own R+0x62820, stride 0x40) |
 | `Talk::GetOfferedSkit` | `main+0x3ad37c`; word `0xd503237f` | — | verified | the story skit an NPC offers: first 0x3b2814, then 0x10f0c8 story gate, then the record / professor block |
 | `Talk::GetStoryStarterScene` | `main+0x3b2814`; word `0xd503237f` | — | verified | gated by 0x117578; special case for data id 0x232 only; not the story starters |
 | `Talk::GiftReceiveCallbackSlot28` | `main+0x491510`; word `0xd503237f` | — | verified | script callback slot 28: reads species reward bits from tables own R+0x73b1ca / visitor copy R+0x17184b2 / Cloud R+0xfd8564 (&#123;u16 species, s8 at +2/+4/+6/+8&#125;); a visit... |
 | `Talk::GiftReplyCallbackSlot119` | `main+0x4a17fc`; word `0x79400008` | — | verified | script callback slot 119: gift (rare item) reply; lines 436 accept + exchange, 437 refuse (player is the creature's parent), 438 refuse (not now); w24 = row term &#124; par... |
 | `Talk::GiftTakeCallbackSlot27` | `main+0x49101c`; word `0x79400008` | — | verified | script callback slot 27: bag take (0x2e8220 / 0x2e8754) runs before the role split: the gift leaves the member's own bag |
+| `Talk::HostAddBuildConfirmBalloon` | `main+0x356d9c`; word `0xd503237f` | — | verified | host AI helper adding building-confirm balloon (0xe20 or 0xf7d, callback 0x78) via 0x11530 -&gt; 0x3a0180 |
+| `Talk::OnServiceJobFinish` | `main+0x3b37c4`; word `0xd503237f` | — | verified | called from Talk::ServiceJobTick (0x3b38f0); adds take-item balloon 0x1c6 via Talk::AddEventBalloon (0x329440) |
 | `Talk::QueuePlayerGivesItemEvent` | `main+0x45f580`; word `0xb9400848` | — | verified | (slot, &amp;actor, &amp;item obj, w3..w7, stack u8, stack u8) 'player gives item to the creature': queues event 0xe94 (0x1091 with w7, 0xea6 with w3) via 0x45d5a0 with callbac... |
 | `Talk::QueueTalkLine` | `main+0x339580`; word `0xd503237f` | — | verified | (slot, line, &amp;actor id, w3 callback, ...) queues a talk LINE not a scripted event: record id +0 = 0, kind +0x664 = 3, line at +0x1b4 and +0x674, callback +0x658 = tabl... |
 | `Talk::RemoveTalkBalloons` | `main+0x3b1800`; word `0xd503237f` | — | verified | (talk, kind) takes the creature's balloons of that kind off; the request bubble is the kind 1 balloon (shown at 0x618420); owner + 0x29c0 = the creature's talk compone... |
+| `Talk::ReplicateBalloonsRead` | `main+0x2ad820`; word `0xd503237f` | — | verified | deserializes replicated talk balloons (0x1c6, 0xe20, etc.) on a member |
+| `Talk::ReplicateBalloonsWrite` | `main+0x2ac320`; word `0xd503237f` | — | verified | serializes talk component balloons for replication |
 | `Talk::RunPostTalkAction` | `main+0x4b0b50`; word `0x71009c1f` | — | likely | (n) post-talk action dispatcher (reward list, action 4 = 0x4b6258) |
 | `Talk::ScriptCond29` | `main+0x3b09c4`; word `0xd503237f` | — | verified | script condition 29: eligibility + byte bit 1 / 2 + selected talk record +0x10; visitor and not Cloud -&gt; 0 (role sites 0x3b0b88, word 0x36000060) |
+| `Talk::SelectChitChatFallback` | `main+0x4c8ba0`; word `0xd503237f` | — | verified | final fallback stage of talk selection (chit-chat when no special talk or confirm balloon matched) |
+| `Talk::SelectTalkOption` | `main+0x4c5554`; word `0xd503237f` | — | verified | main talk selector; checks job/service user (0x332474) for kind 0x1c6 take-item balloons (0x4c5fe4) and partial take 0x29e |
+| `Talk::ServiceJobTick` | `main+0x3b38f0`; word `0xd503237f` | — | verified | per-tick service job updater; calls Talk::OnServiceJobFinish (0x3b37c4) on completion |
 | `Talk::SetStorySkit` | `main+0x3ad540`; word `0xd503237f` | — | verified | (data id w0, scene w1, content w2) sets a character story talk; content forced 0 unless scene in 1..0xbb7; professor (0x2c) writes the R+0x95bbe0 block and refreshes h... |
 | `Talk::SetStorySkitByComponent` | `main+0x3b2570`; word `0xd503237f` | — | verified | (component, scene, content) contents action 0x7da via 0x12b634; component form of 0x3ad540 (+8 actor handle, +0xc record index) |
+| `Talk::StampServiceJobSlot` | `main+0x31d3a0`; word `0xf9400408` | — | verified | stamps service talk user by slot id (&lt; 4) |
+| `Talk::StampServiceJobUser` | `main+0x34dc64`; word `0xd503237f` | — | verified | stamps the requesting user's id onto a resident's service job record |
 | `Talk::StartTalk` | `main+0x3180e0`; word `0xd503237f` | — | verified | (obj, slot, &amp;u16 target actor id, w3) the one real talk start; refuses (text 0xf1, returns 0) when the busy-NPC object matches; w3 = 1 from the A-button path, 0 from e... |
 | `Talk::StartTalkScript` | `main+0x4bf7c0`; word `0xd503237f` | — | verified | calls 0x339580(slot, id, &amp;actor, req+8, ..) after checking the id (1..0x3e7) with 0x23fce0 (a data-table row by id, table unmapped); the id is stored at event record +... |
 | `Talk::TalkCallback45BlockNearby` | `main+0x4deb24`; word `0xd503237f` | — | verified | talk callback 45: 0x1f0f40(.., 0) true -&gt; talk script 316 (w3 0x3e) else 321 (0x339580); pure read |
@@ -96,6 +116,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Talk::TalkWalkUpProbe` | `main+0x4be0a4`; word `0xd503237f` | — | likely | walk-up probe; the +0x2de branch (0x4be37c..0x4be590) picks at random (hash of comp +0x2d8) another-category resident with parents (0x285100) and idx &lt; 0x400 or 0x400.... |
 | `Talk::TalkWalkUpTimerSet` | `main+0x3afafc`; word `0xd503237f` | — | verified | (comp, t) returns at once on a visitor; host writes record float +8 (selected) and marks 0x282dc4(.., 0xe) when its int changes; t &lt;= 0 also clears comp +0x2de (0x3afc64) |
 | `Talk::UpdateHasStoryTalkSet` | `main+0x11dbc0`; word `0xd503237f` | — | verified | (obj, data id, scene) valid scene -&gt; 0x11b0e0 adds the data id to the set at obj+0x218, else removes; the has-a-story-talk marker set |
+| `Talk::UpdateTalkComponent` | `main+0x3aba1c`; word `0xd503237f` | — | verified | talk component update; checks acquaintance (0x332c80) for entries 0x1037/0x1038/0x1044/0x353 and notice 0xb6 |
 | `Ui::ComfortLevelNotice` | `main+0x988fe0`; word `0xd503237f` | — | verified | (obj, level) +0x28c the shown level; a level change with the entry owner id &#91;+0x22&#93; == own id (0x2fc0bc) posts message 0xec (0xa8ec90); stage 0xc and visitor skip the... |
 
 ## Globals

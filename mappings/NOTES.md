@@ -635,6 +635,7 @@ instruction there, for the hook's `word`.
 | main+0x593d5c | 0x97ea8e5a | `Player::PlaceBuildTool` +0xc3c | verified | return of the placed notice 0x13596c in the ordinary build placement (callers of 0x13596c: exactly two) |
 | main+0x59dba0 | 0xd10093a1 | `Action::FieldAbility1Execute` +0x6e0 | verified | return of the placed notice 0x13596c in field-ability-1 execute; args: scheduler = [[GOT 0x3483000+2904]]+216 (GM+0xd8), w1 object id (u16 at fp-0x24), w2..w4 x y z (s16 fp-8/-6/-4), w5 direction (read) |
 | main+0x6f232c | 0x97ff8c12 |  | verified | call of the idle check 0x6d5374 (return 0x6f2330) inside the idle motion (return address of the check) |
+| main+0x4ea630 | 0xeb08015f | `Player::CompareRecordUserIdB` +0x130 | verified | inline compare (`cmp x11, x8`) of friend record parents against own user id in ring-only creature list builder |
 
 
 ### Functions: Movement and bodies
@@ -860,6 +861,10 @@ instruction there, for the hook's `word`.
 | `Bag::RefreshBagScreenPanels` | main+0xff12e8 | verified | calling it from a per-frame hook showed a new order the same frame |
 | `Bag::CommitBagScreenEdits` | main+0xff3be8 | verified | stack seen: 0xff3cc0 <- 0xff37d8 <- 0xff4968 <- 0xff9014 |
 | `Bag::CanMergeStacks` | main+0xff41cc | verified | read statically |
+| `Bag::HostBagTableLookup` | main+0x5728ac | verified | static listing; own-bag table lookup |
+| `Bag::FlushMemberContainersOffline` | main+0x5c33b8 | verified | static disassembly from 0xb4240 @0xb48dc |
+| `Bag::RestoreMemberContainersSession` | main+0x5c377c | verified | static disassembly from 0xb4240 @0xb48dc |
+| `Bag::RestoreMemberContainers` | main+0x5c37c0 | verified | static disassembly; restores present members or moves items to host PC box |
 
 ### Globals: The bag (inventory)
 
@@ -1201,6 +1206,10 @@ instruction there, for the hook's `word`.
 | `Storage::MatchOpenContainerScreen` | main+0xff08c0 | verified | world removal of a box closes its open screen through it (0x7bce98 / 0x7bd074 / 0x83da80); 0x7b5aa0 re-derives the id from the entity cell and compares |
 | `Storage::ContainerPageSelectorCallback` | main+0xff19bc | verified | observed through writing ids and index in a live run |
 | `Storage::StageContainer` | main+0xff359c | verified | read at 0xff35d0 |
+| `Storage::PickCharacterContainer` | main+0x2876a4 | verified | static disassembly and callers scan |
+| `Storage::SyncCharacterContainerOwnership` | main+0x287a20 | verified | cross-reference caller of 0x2876a4 |
+| `Storage::MoveContainerStack` | main+0x2ee1e4 | verified | static listing |
+| `Storage::ContainerSliceMath` | main+0x2ee4bc | verified | static listing |
 
 ### Globals: Storage boxes
 
@@ -1221,7 +1230,11 @@ instruction there, for the hook's `word`.
 | `ContainerPanel.cached_id` | +0xd4 (2 bytes) | verified | read by the cell painter 0xfe4894 |
 | `Save.member_containers_saved` | +0x6ceed0 (3840 bytes) | verified | capstone |
 | `Save.storage_root` | +0x14c2a40 (8 bytes) | likely | call args |
-| `Save.member_containers` | +0x1717528 (3840 bytes) | guess | selection in 0x2876a4 via 0x2a18e4; flushed through 0x5bbe20 on leave |
+| `Save.member_containers` | +0x1717528 (3840 bytes) | verified | static read of 0x2876a4, 0x5afd20, 0x5c37c0, 0x535c80 |
+| `Save.member_containers_saved_cloud` | +0xfe87f8 (3840 bytes) | verified | static read of 0x5afd20 pack target on stage 0x11 |
+| `Save.common_container_store` | +0x13d5970 (8 bytes) | verified | static disassembly of 0x5bc41c flag 0 non-temp branch |
+| `Save.stage_container_store` | +0x13ea9a8 (8 bytes) | verified | static disassembly of 0x5bc41c flag 1 branch |
+| `Save.visitor_temp_container_store` | +0x170f658 (8 bytes) | verified | static disassembly of 0x5bc41c flag 0 temp branch |
 
 ### Hook sites: Storage boxes
 
@@ -1241,6 +1254,7 @@ instruction there, for the hook's `word`.
 | main+0x2eea74 | 0x12000003 | main+0x2ee774 +0x300 | verified | after 'bl IsVisitor' at 0x2eea70, 'and w3, w0, #1' (word 0x12000003) makes w3 the use-temp flag of 0x5b1c84, so a visitor's removal goes to the temp list R+0x170f658; x23 (item pointer) is overwritten at 0x2eea2c before it, so callers are told apart only by the frame-record LR [x29+8] (disassembly) |
 | main+0x2ef480 | 0xd503237f |  | likely | sort/compact one container: passes store+first and count to 0x5b3420 then re-resolves for 0x5b25e0 (caller audit) |
 | main+0xff939c | 0xd503237f |  | verified | sets the container panel page (+0xd9), rebuilds the grid, repaints and updates the dots (called by the selector callback 0xff19bc) |
+| main+0x287940 | 0x12001e89 | `Storage::PickCharacterContainer` +0x29c | verified | `and w9, w20, #0xff` joining town and Cloud paths inside character container selection |
 
 
 ### Functions: Link Play: sessions and players
@@ -1495,6 +1509,20 @@ instruction there, for the hook's `word`.
 | `Session::KtglHostChange` | main+0x1b9c420 | verified | read the static code reading; host id at session+0xe88 |
 | `Session::KtglGhostMemberUpdate` | main+0x1b9c960 | likely | role from event names and call shape |
 | `Session::KtglGhostPacketReceive` | main+0x1ba0420 | likely | role from call shape |
+| `Session::GetMinigameState` | main+0xd7818 | verified | static read of minigame state reader |
+| `Session::SetMinigameEndState` | main+0xd8360 | verified | static read; called from 0x5820bc |
+| `Session::HostHandleActorRequest` | main+0x2197a0 | verified | lifted listing read; job start/take and container request paths |
+| `Session::GetOwnMemberIndex` | main+0x25a480 | verified | static disassembly |
+| `Session::GetSlotUserId` | main+0x25adec | verified | static image scan (234 call sites) |
+| `Session::MemberIndexFromUserId` | main+0x2a18e4 | verified | static disassembly (33 callers) |
+| `Gimmick::SendSyncGimmickParam` | main+0x2cb584 | verified | static listing |
+| `Session::PlayerFromUserId` | main+0x2cf4d4 | verified | static scan |
+| `Session::GetActorUserId` | main+0x2cfc88 | verified | static image scan (16 call sites) |
+| `Session::GetOwnUserId` | main+0x2fc0bc | verified | static image scan (128 call sites) |
+| `Session::GetMemberPiaState` | main+0x533924 | verified | static disassembly |
+| `Session::IsMemberPiaState` | main+0x533c14 | verified | static disassembly |
+| `Session::IsMemberPresent` | main+0x5342d4 | verified | static disassembly |
+| `Session::GetSneakingScriptParam` | main+0x1136d5c | likely | static string/table refs |
 
 ### Globals: Link Play: sessions and players
 
@@ -2533,6 +2561,13 @@ instruction there, for the hook's `word`.
 | `Build::GetStepDivisor` | main+0x9e4c6c | verified | vtable slot; used in the advance rule |
 | `Travel::TravelPollPrompt` | main+0xa891f8 | verified | static code reading code read |
 | `World::ShapeOverlapTest` | main+0x111c4c4 | verified | called from 0x7e820 |
+| `World::LookupBuildingType` | main+0x85922c | verified | static listing |
+| `Gimmick::SendSyncBuildState` | main+0x85d708 | verified | vt+0x4f8 disassembly |
+| `Build::KitPressConfirm` | main+0x85e600 | verified | static listing from 0x85e29c |
+| `Gimmick::BuildingCompleteReward` | main+0x863f08 | verified | static code reading; vt+0x6c0 |
+| `Gimmick::BuildingCompleteStepA` | main+0x8739f8 | verified | static code reading; vt+0x4b8 |
+| `Gimmick::BuildingFinishedB` | main+0x875a40 | verified | static code reading; vt+0x790 |
+| `Gimmick::BuildingFinishedC` | main+0x878340 | verified | static code reading; vt+0x790 |
 
 ### Globals: The world: parts, placement, gimmicks
 
@@ -2587,6 +2622,7 @@ instruction there, for the hook's `word`.
 | `BuildingObject.scaffold_step` | +0x57 (1 bytes) | verified | advanced by 0x86adb0 |
 | `BuildingObject.facility_slot` | +0x59 (1 bytes) | verified | 0x865e38 |
 | `BuildingObject.presser_index` | +0x5e (1 bytes) | likely | 0x85b624 / 0x86313c |
+| `BuildingObject.completed_notice_sent` | +0x61 (1 bytes) | verified | host arm of 0x863d48 sets +0x61 = 1 after 0x136308 |
 | `GameMgr.flags10` | +0x10 (2 bytes) | verified | 0xb80c0 and writers; 45 readers unchecked |
 | `PlayArea.player_blocks` | +0x10 (420 bytes) | verified | state and timer seen live |
 | `PlayArea.nearest_out_counter` | +0x6a4 (4 bytes) | likely | read in the handler |
@@ -3063,6 +3099,27 @@ instruction there, for the hook's `word`.
 | `Message::CopyBoundedString` | main+0x1122b50 | verified | called with 0x19 capacity by the name writers |
 | `Message::MessageBaseCtor` | main+0x1af4118 | likely | callers |
 | `Message::MessageAlloc` | main+0x1b7bc70 | likely | callers and callees |
+| `Talk::AddSceneBalloonWrapper` | main+0x11530 | verified | lifted listing 0x356d9c -> 0x11530 -> 0x3a0180 |
+| `Talk::ReplicateBalloonsWrite` | main+0x2ac320 | verified | balloon replication writer listing |
+| `Talk::ReplicateBalloonsRead` | main+0x2ad820 | verified | balloon replication reader listing |
+| `Talk::AppendBalloonEntry` | main+0x2c4894 | verified | 0x14-byte balloon entry layout read |
+| `Talk::StampServiceJobSlot` | main+0x31d3a0 | verified | static identity scan |
+| `Talk::GetJobUser` | main+0x332474 | verified | static disassembly; +0x23 user id getter |
+| `Talk::StampServiceJobUser` | main+0x34dc64 | verified | static listing from 0x21c514 |
+| `Talk::HostAddBuildConfirmBalloon` | main+0x356d9c | verified | host AI confirm balloon path |
+| `Talk::UpdateTalkComponent` | main+0x3aba1c | verified | static disassembly |
+| `Talk::ClearSceneBalloon` | main+0x3ace20 | verified | static listing |
+| `Talk::OnServiceJobFinish` | main+0x3b37c4 | verified | static disassembly + logs |
+| `Talk::ServiceJobTick` | main+0x3b38f0 | verified | static listing |
+| `Talk::ApplyServiceJobTake` | main+0x3b47d0 | verified | static listing at 0x21c76c |
+| `Talk::GetBalloonTargetActor` | main+0x3c2cd0 | verified | static listing |
+| `Talk::FindTalkComponent` | main+0x4073f8 | verified | static listing |
+| `Talk::SelectTalkOption` | main+0x4c5554 | verified | static disassembly of kind 0x1c6 and confirm gates |
+| `Talk::CheckJournalTalk` | main+0x4c7ff8 | verified | static disassembly |
+| `Talk::CheckJournalTalkInner` | main+0x4c8120 | verified | static disassembly |
+| `Talk::SelectChitChatFallback` | main+0x4c8ba0 | verified | static listing and logs |
+| `Talk::GetJobMadeCount` | main+0x4cad78 | verified | static disassembly |
+| `Talk::GetJobTakenCount` | main+0x4cae18 | verified | static disassembly |
 
 ### Globals: Messages and talk
 
@@ -3140,6 +3197,8 @@ instruction there, for the hook's `word`.
 | main+0xf2c3a0 | 0xf940042e |  | verified | (choices, {u16 ids, n}, a, b, flag): up to 6 entries of 0x358 bytes; entry +8 = 0x1c, +0x10 text id < 4000; count +0x1430, a/b +0x1438/+0x1434, flag +0x1442 (read in the code; init is 0x451500, clear 0x4518e0; a/b likely default/cancel) |
 | main+0xf35f20 | 0xd503237f |  | likely | text formatter used to put a string argument into text 0xa8 (used with 0xa8 for the key-guide prompt) |
 | main+0x1af7954 | 0xd503237f |  | likely | 0x34-byte tail-called helper run by about 100 static initializers at the start of text (one per message type) (callers; address is not a function entry in the image) |
+| main+0x4c5fe4 | 0xeb08015f | `Talk::SelectTalkOption` +0xa90 | verified | inline compare of job/service user +0x23 (`Talk::GetJobUser`) against own id (`SaveRoot+0x13d3a89`); mismatch sets talk +0x28 on kind `0x1c6` |
+| main+0x4c8aac | 0xeb08015f | `Talk::CheckJournalTalkInner` +0x98c | verified | inline compare of job/service user +0x23 (`Talk::GetJobUser`) against own id (`SaveRoot+0x13d3a89`) in journal talk checker |
 
 
 ### Functions: Events and the event queue
@@ -3284,6 +3343,11 @@ instruction there, for the hook's `word`.
 | `Event::TargetIdToPlayer` | main+0x8e1650 | verified | data-side enum with four players per group |
 | `Event::ConversationRowReaderC` | main+0x955f20 | likely | scan |
 | `Travel::RequestIslandTrip` | main+0x9a50ac | likely | named in the trip notes |
+| `Event::ReleaseEventCamera` | main+0xfdec0 | verified | static code reading in `Event::EventChainEnd` |
+| `Event::ResetSlotQueueBlock` | main+0x47a1e0 | verified | full cleanup read of 0x47f360 |
+| `Event::ReleaseSlotQueueRecords` | main+0x47a580 | verified | full cleanup read of 0x47f360 |
+| `Event::FadeInScreen` | main+0xa9fa34 | verified | fade-in tail read of 0x47f360 |
+| `Event::IsScreenBlack` | main+0xaa01c8 | verified | fade-in tail read of 0x47f360 |
 
 ### Globals: Events and the event queue
 
@@ -3299,6 +3363,8 @@ instruction there, for the hook's `word`.
 | `PostTalkActionTable` | main+0x34c2818 | likely | base arithmetic |
 | `TalkCallbackTable` | main+0x34c3060 | verified | callee join on the predicate |
 | `EventRunnerArray` | main+0x35650f8 | verified | static code reading fields and writers |
+| `EventCameraReleaseObjGot` | main+0x3483fc0 | verified | passed to `Event::ReleaseEventCamera` (0xfdec0) from 0x47bd00 |
+| `SlotHoldTablePtr` | main+0x35618e0 | verified | full read of 0x47f360, 0xca1e8, 0xc8b68 |
 
 ### Fields: Events and the event queue
 
@@ -3326,6 +3392,9 @@ instruction there, for the hook's `word`.
 | `EventRunnerSlot.hold_count` | +0x1ab0 (4 bytes) | likely | read in the setup and start functions |
 | `EventRunnerSlot.ownership_wait` | +0x1b10 (1 bytes) | verified | read in the setup and start functions |
 | `EventRunnerSlot.slot_byte` | +0x2000 (1 bytes) | verified | read in the setup and start functions |
+| `EventRunnerSlot.building_type` | +0x16e0 (1 bytes) | verified | written only by 0x48e0f4; read by getter 0x51 (0x486a2c) |
+| `EventRunnerSlot.camera_controller` | +0x1f50 (8 bytes) | verified | released via vt+0x50 in 0x47bd00 and 0x47f360 |
+| `EventRunnerSlot.fade_flags` | +0x2006 (1 bytes) | verified | bit 1 gated in 0x47f360 tail; bit 2 in script ops 0x73/0x74 |
 | `GameMgr.notice_gate_object` | +0x98 (8 bytes) | likely | loaded in 0xb530c with cbz |
 | `GameMgr.event_bus` | +0xd0 (8 bytes) | verified | all literal writers searched in the static code reading |
 | `GameMgr.event_queue_ptr` | +0x3bb620 (8 bytes) | likely | 0xb0d74, 0x548dd4 |
@@ -3507,6 +3576,21 @@ instruction there, for the hook's `word`.
 | `Message::MessageWindowPreStepA` | main+0xaa2bdc | likely | dispatcher listing 0x44f71c..0x44f790 |
 | `Script::MoveWithCharacterController` | main+0x2621740 | verified | binding read in the code |
 | `Script::MoveAndJumpWithCharacterController` | main+0x2621988 | verified | binding read in the code; CC calls (vf20 sweep with 7, vf28 set, vf78 commit) likely |
+| `Script::SetSlotHold` | main+0xc8b68 | verified | static code reading |
+| `Script::ReleaseSlotHold` | main+0xca1e8 | verified | static code reading; callers 0x43b0e0 and 0x47f360 |
+| `Script::HoldTablePickTop` | main+0x10a2c4 | verified | static code reading |
+| `Script::HoldTableInsert` | main+0x10a45c | verified | static code reading from 0xc8b68 |
+| `Script::CmdSlotHold` | main+0x43b0e0 | verified | static code reading (set and negative-arg release) |
+| `Script::ScriptCmd58_BuildingCallback` | main+0x43f350 | verified | static disassembly; cmd 0x58 dispatch |
+| `Script::ResolveActorCode` | main+0x452220 | likely | actor codes 0x400/0x401 read |
+| `Script::LoadEventScriptBlob` | main+0x45b980 | verified | all event script packs parsed against reader |
+| `Script::BuildEventGroupList` | main+0x45cbc0 | verified | static read + group table data check |
+| `Script::EventGroupPackCallback` | main+0x45d020 | verified | static read + LINKDATA #(12074 + g) parse |
+| `Script::PickConfirmBuildingEvent` | main+0x463f00 | verified | lifted read; queues 0xe1f at state 9 |
+| `Script::Getter51_BuildingType` | main+0x486a2c | verified | static disassembly of getter 0x51 |
+| `Script::CbLoadWorkerBuildingKey` | main+0x48e0f4 | verified | static disassembly of callback slot 5 |
+| `Script::CbConfirmBuildingTalkEnd` | main+0x4a3b60 | verified | lifted read; callback slot 0x85 (0x78) |
+| `Script::GetEventLoadGroup` | main+0xa592c0 | verified | static read of LINKDATA #1164 +0x21 reader |
 
 ### Globals: Event scripts
 
@@ -3517,6 +3601,7 @@ instruction there, for the hook's `word`.
 | `ScriptCallbackPointerTable` | main+0x34c1998 | likely | address search found 0x4851dc only here |
 | `ScriptArgResolverTable` | main+0x34c1c58 | likely | table walked; purpose likely |
 | `InvalidActorHandleU16` | main+0x34d1c68 | likely | address used by 0x12b5dc..0x12b610; meaning from other notes |
+| `EventScriptCmd58Table` | main+0x34c2060 | verified | static disassembly of 0x43f350 |
 
 ### Fields: Event scripts
 
@@ -3766,6 +3851,12 @@ instruction there, for the hook's `word`.
 | `Challenge::ClaimWhatOthersClaimed` | main+0xe55d40 | likely | asm and call list |
 | `Quest::PlayReportKind` | main+0x1136580 | likely | called with those kinds by effects 0x1e, 0x03, 0x02 |
 | `Quest::PlayReportFunctionFlag` | main+0x1137158 | verified | static code reading; 0x1227fc passes the command id, 0x121bb8 each id it sets (an earlier note said no argument: wrong) |
+| `Contents::CondFollowerInList` | main+0x1273a0 | verified | static code reading |
+| `Contents::CondCreatureCellDistance` | main+0x129f6c | verified | dispatched at 0x124bd8 for condition 0xcb2 |
+| `Quest::GetHoneyHistorySpecies` | main+0x5bf294 | verified | static disassembly; reads R+0x73b1ca |
+| `Quest::WriteHoneyHistoryOption` | main+0x5bf3cc | verified | lifted read; writes m_honeyItemHistory |
+| `Quest::ResetHoneyHistory` | main+0x5bf4c4 | verified | lifted read from 0x9a8fc8 |
+| `Quest::RecordHoneyGift` | main+0x9a8fc8 | verified | lifted read of m_honeyItemHistory writer |
 
 ### Globals: Quests, requests and story
 
@@ -3777,6 +3868,7 @@ instruction there, for the hook's `word`.
 | `QuestListPtr` | main+0x34efd60 | likely | refs list: readers 0x115580 0x115994 0x1226e4 0x1fba54 0x2f9898 0x3ad75c 0x3ad818 0x3b26a0 0x3b27ec 0x47e1e0 0x7d5068 0x86a700 |
 | `RequestMgr` | main+0x3565160 | verified | handlers take M6 = MU+0x32d8; walk in 0x62b3e0 |
 | `ChallengeMgr` | main+0x3565170 | verified | habitat-count step and shop reads |
+| `CellDistanceCompareOpTable` | main+0x28062cf | verified | static read from condition 0xcb2 (0x129f6c) |
 
 ### Fields: Quests, requests and story
 
@@ -3801,6 +3893,11 @@ instruction there, for the hook's `word`.
 | `Save.effect_command_flags` | +0x972ba8 (8 bytes) | verified | read by 0x1145ac |
 | `Save.cloud_challenge_progress` | +0xf9757c (259416 bytes) | verified | 0x5af540 and 0x5bdfe0 twins |
 | `Save.cloud_challenge_progress_v67` | +0xfd6ad4 (1032 bytes) | verified | baseline pick 0x63f428 |
+| `Save.sneaking_param` | +0x6bec06 (8 bytes) | verified | static disassembly and watcher reads (m_SneakingSaveParam) |
+| `Save.sneaking_fes_param` | +0x6cedf4 (200 bytes) | verified | static read (m_SneakingFesParam) |
+| `Save.honey_item_history` | +0x73b1ca (10 bytes) | verified | lifted read of 0x9a8fc8 / 0x5bf294 / 0x5bf3cc |
+| `Save.honey_item_history_visitor` | +0x17184b2 (10 bytes) | verified | lifted read (m_honeyItemHistory visitor mirror) |
+| `Save.sneaking_param_visitor` | +0x1718602 (8 bytes) | verified | static read (m_SneakingSaveParam visitor mirror) |
 
 ### Hook sites: Quests, requests and story
 
@@ -3860,6 +3957,7 @@ instruction there, for the hook's `word`.
 | main+0x62e0fc | 0x97ffcdf9 | `Resident::HostApplyGeneralStep` +0x58 | verified | host replay call of 0x6218e0 with w3 = 1 (disassembly) |
 | main+0x63f428 | 0x97e7e0a7 | `Quest::StepHabitatCountChallenges` +0x488 | verified | baseline select: Cloud R+0xfd6ad4+k*6, own R+0x73c878+k*6, visitor CM+k*6+0x1549e (k=0x634ec4(CM,id)); a select, not a skip (body read; positive delta goes to 0x54fd60) |
 | main+0x643934 | 0x97e7cf64 | `Quest::BuyItemsChallengeHandler` +0x74 | verified | visitor-and-not-Cloud skip (tbnz on the IsVisitor answer): return without counting a buy (Shape A skip read at this site) |
+| main+0x613d94 | 0xeb0b01bf | `Quest::UniqueRequestState3Checker` +0xf8 | verified | inline owner compare (`R + owner*0x180 + 0x728` vs own id `SaveRoot+0x13d3a89`); never passes on a non-host member for owner-bound requests |
 
 
 ### Functions: Residents (town creatures)
@@ -3907,6 +4005,9 @@ instruction there, for the hook's `word`.
 | `Resident::RosterKindCaller` | main+0x9a3840 | verified | call graph |
 | `Home::ArriveAtHomeFromActor` | main+0x9bde50 | verified | read the static code reading |
 | `Home::HomeGuardedAccess` | main+0x9bdf50 | verified | corrected read |
+| `Resident::IsOwnCreature` | main+0x284ef4 | verified | static identity scan (47 call sites) |
+| `Resident::IsOwnCreatureAlt` | main+0x2ce3b4 | verified | static disassembly; parents == own compare |
+| `Resident::IsOwnCreatureCond52` | main+0x3b7948 | verified | static disassembly; sole caller talk cond 0x52 |
 
 ### Globals: Residents (town creatures)
 
@@ -3981,6 +4082,7 @@ instruction there, for the hook's `word`.
 | main+0x2d0200 | 0x36005462 |  | verified | population reader that uses the roster flag constant 0x7b26f3 (only 0x57fc10, 0x57e3d4 and this use it) (constant scan) |
 | main+0x3b7ccc | 0x940f1bf9 | `Resident::IsFriendLevelForNameTag` +0xf4 | verified | progress display Cloud test: Cloud shows the real tier from the own friend record, elsewhere 0 (town-vs-story site table) |
 | main+0x4ab354 | 0x940b4e57 | `Script::CallbackSlot175SetFriendFlag` +0xec | verified | callback 174 (friend flag) Cloud test: on 0x11 the Cloud record R+0xa516b8 is used, else the host copy (town-vs-story site table) |
+| main+0x2ce468 | 0xeb08017f | `Resident::IsOwnCreatureAlt` +0xb4 | verified | inline compare (`cmp x11, x8`) of friend record parents against own user id |
 
 
 ### Functions: Creatures and forms
@@ -4080,6 +4182,18 @@ instruction there, for the hook's `word`.
 | `Creature::SetDexBit2` | main+0xa984e4 | verified | callers 0x480868, 0x4a9920, 0x620f84, 0x654080 |
 | `Creature::SetDexBit3` | main+0xa985c8 | verified | callers 0x1c1e60 (trace investigate), 0x480868, 0x9c1df8 (obtain) |
 | `Creature::SendCreatureLogReport` | main+0x1136720 | verified | read |
+| `Creature::GetActorCell` | main+0x24dd18 | verified | condition 0xcb2 (0x129f6c) call |
+| `Creature::NotifyActorEvent` | main+0x25dab8 | verified | static disassembly; posts notice kind 0x1f for CD updates |
+| `Creature::GetDataId` | main+0x27d848 | verified | static read across callers |
+| `Creature::LookupActorByHandle` | main+0x281360 | verified | static read; actor pool handle lookup |
+| `Creature::MarkReplicatedDirty` | main+0x282dc4 | verified | static disassembly (0x1b work row, 0xd talk balloons) |
+| `Creature::HasSpeciesFlag` | main+0x28586c | verified | static read from 0x5b35f4; table 0x11a |
+| `Creature::IsResidentActor` | main+0x286de4 | verified | condition 0x87a and 70 callers |
+| `Creature::FindActorByDataId` | main+0x28cc60 | verified | static read across event and condition callers |
+| `Creature::CraftBuildReplicateWrite` | main+0x2aca78 | verified | CraftBuild replication serializer |
+| `Creature::CraftBuildReplicateRead` | main+0x2ae3ec | verified | CraftBuild replication deserializer writes work row on member |
+| `Creature::AiTickPlayerMatchA` | main+0x31e2a0 | verified | static disassembly from 0x31bc10 |
+| `Creature::AiTickPlayerMatchB` | main+0x31ee80 | verified | static disassembly from 0x31bc10 |
 
 ### Globals: Creatures and forms
 
@@ -4090,6 +4204,8 @@ instruction there, for the hook's `word`.
 | `MotionSetList` | main+0x35619e8 | verified | list walk as in 0x8d11c0 |
 | `DefaultParentBytes` | main+0x3561b40 | likely | compare at 0xbd2e0..0xbd2f0 |
 | `AiCommandSlotStandIn` | main+0x3568a50 | likely | static code reading read |
+| `CraftBuildReplicateWriteSlot` | main+0x32508f8 | verified | CraftBuild vtable write slot |
+| `CraftBuildReplicateReadSlot` | main+0x3250900 | verified | CraftBuild vtable read slot |
 
 ### Fields: Creatures and forms
 
@@ -4177,6 +4293,10 @@ instruction there, for the hook's `word`.
 | main+0x4dbaf8 | 0x97f6a4ff | main+0x4db9f4 +0x104 | verified | bl 0x284ef4 in the talk option 'move in here' (slot 9); return 0x4dbafc (classification) |
 | main+0x958418 | 0xaa1903e0 | `Creature::HabitatDetectionRecord` +0x20c | verified | member-side habitat detection reached in a member's own run (seen in a member's run) |
 | main+0x959968 | 0x340005b3 | `Creature::ShowHabitatFromRecordList` +0xa8 | verified | return address after the 0x45f2a0 call in the record-list habitat path (call site read in the static code reading code) |
+| main+0x31e7a0 | 0xca090149 | `Creature::AiTickPlayerMatchA` +0x500 | verified | inline compare (`eor x9, x10, x9`) of creature parents against player slot user id inside AI tick |
+| main+0x31ea14 | 0xca080148 | `Creature::AiTickPlayerMatchA` +0x774 | verified | inline compare (`eor x8, x10, x8`) of creature parents against player slot user id inside AI tick |
+| main+0x31f210 | 0xeb08015f | `Creature::AiTickPlayerMatchB` +0x390 | verified | inline compare (`cmp x10, x8`) of creature parents against player slot user id inside AI tick |
+| main+0x31f240 | 0xeb08015f | `Creature::AiTickPlayerMatchB` +0x3c0 | verified | second inline compare (`cmp x10, x8`) of creature parents against player slot user id inside AI tick |
 
 
 ### Functions: Followers
@@ -4222,12 +4342,14 @@ instruction there, for the hook's `word`.
 | `Follow::PartyReleaseLocal` | main+0x659bf8 | verified | instructions 0x659d08..0x659f2c |
 | `Follow::RemoveFromStoryLists` | main+0x659d80 | verified | static code reading code read |
 | `Follow::IsInAnySlotList` | main+0x659f40 | verified | static code reading code read |
+| `Follow::GetFollowerList` | main+0x373f58 | verified | static code reading; `[[main+0x3484170]] + 0x198` |
 
 ### Globals: Followers
 
 | Name | At | Sure | Evidence |
 |---|---|---|---|
 | `TalkGlobalFlags` | main+0x3565138 | guess | read in the 0x4e terms |
+| `PartyFollowerMgrGot` | main+0x3484170 | verified | static code reading |
 
 ### Fields: Followers
 
@@ -4292,6 +4414,8 @@ instruction there, for the hook's `word`.
 | `Audio::GetEngineSystemRoot` | main+0x69ed60 | verified | called at the start of each sound access; static read |
 | `Audio::PathHash` | main+0x6aad40 | verified | listing |
 | `Audio::GuestAudioCallback` | main+0x1133f00 | verified | 0x1133f28..0x1134000 |
+| `Audio::RebuildCdPlaylist` | main+0x2aefe0 | verified | static disassembly; rebuilds CDPlayList via 0x2876a4 |
+| `Audio::UpdateCdPlaylistUi` | main+0x3f9844 | verified | static disassembly; writes CD slots and posts notice 0x1f |
 
 ### Globals: Audio
 
@@ -4306,6 +4430,9 @@ instruction there, for the hook's `word`.
 | Name | At | Sure | Evidence |
 |---|---|---|---|
 | `Save.contents_bgm` | +0x4a36e0 (1 bytes) | verified | serializer field read statically |
+| `Save.cd_playlist_cmn` | +0x240570 (32 bytes) | verified | CMNDAT CDPlayList (+ chara*0x20) read by 0x3f96a0 |
+| `Save.cd_playlist_cloud` | +0xc91b08 (32 bytes) | verified | Cloud CDPlayList (+ chara*0x20) read by 0x3f96a0 |
+| `Save.cd_playlist_visitor` | +0x1703178 (32 bytes) | verified | visitor CDPlayList mirror (+ chara*0x20) |
 
 ### Hook sites: Audio
 
@@ -7724,7 +7851,45 @@ instruction there, for the hook's `word`.
   The story grows the play area: a quest completes, 0x11a100 sets unlock bit 0x95 or 0x96 and PA+0x16b4, the next frame rebuilds, and the kind 4/5 cells become inside.
   Early note corrected: the grid is not in the save file in its 0x68-byte memory form (exact searches of CMNDAT, SCSHDAT, SYDAT, STGDAT 01/02/12 found nothing; its memory offset m_saveStage+0xaf1948 falls in the unnamed gap between m_photoSlotSaveData +0xaf1190 and m_randomIslandHistory +0xc91948), but it is in the island file as 37-byte records (below).
 
+#### Building state 9 and completion flow
+
+- State 9 (`BuildingObject.build_state`) is built and waiting for confirmation (progress full, build record `+0x20 == 1`). `Build::KitPressConfirm` (`0x85e600`) returns without effect at state 9; only `Gimmick::CompleteBuildingStep` (`0x863d48`, `vt+0x6b8`) moves state `9 -> 0xc` (reachable from script command `0x4e` at `0x43e7d8`).
+- Confirmation flow: host AI (`0x356d9c` -> `0x11530` -> `Talk::AddSceneBalloon` `0x3a0180`) attaches scene `0xe20` (or `0xf7d`) with callback `w2 = 0x78` and kind `w3 = 0`. Talking triggers `0xe20` (`58: 0`, message `0x249`) which calls callback `0x48e0f4` to copy the worker's `CraftBuild` row key (`SaveRoot+0x741a38 + chara*0x48`) into script work `+0x15dc/+0x15e0/+0x15e4` and building type (`vt+0x5a8`) into `EventRunnerSlot.building_type` (`+0x16e0`); callback `0x78` (`0x4a3b60`) then calls `0x463f00`, which queues `0xe1f` for any building at state 9 and executes command `0x4e` (`0x43e7d8`, returns `0`).
+- `0x863d48` takes only the building object `x0`, checks `vt+0x5a8` and its type definition, runs `vt+0x6c0` (`0x863f08`) when `facility_slot <= 15` and build record `+0x17 == 8`, and does not itself check `+0x51 == 9`. On the host it calls `Home::SetBuildState(obj, 0xc, 0xff, 0)`, posts kind-23 notice (`0x136308`), and sets `BuildingObject.completed_notice_sent` (`+0x61 = 1`); on a visitor it sets `0xb` and sends `SyncGimmickParam` `0xc` (`0x2cb584`).
+- The worker's `SaveRoot+0x741a38` row is replicated to members via `Creature::CraftBuildReplicateRead` (`0x2ae3ec`, vtable `0x3250900`), writing `+8/+a/+c` and `+0x18..+0x1e`.
+
+#### Compiled event script packs (LINKDATA)
+
+- `LINKDATA #1164` (`40`-byte rows from `+0x40 + id*40`) stores each event's load group byte at `+0x21` (`0` = no script, `1..90` hold `30` events each, `101..176` larger; indexed via `0x45cbc0` / `0xa592c0`).
+- Group `g` packs sit in `LINKDATA #(12074 + g)` (`loader cb 0x45d020`): `u32 n` (`1000`), followed by `n` `{u32 offset, u32 size}` entries indexed by event ordinal inside the group.
+- `Script::LoadEventScriptBlob` (`0x45b980`) parses the LE `u32` command stream into `*(main+0x35650f0) + id*32`: header `[8, cmd_end_byte, track_count]`, per track `{cmd_count, commands...}`, per command `{id, argc, args...}` where arg tags `1` (int) and `2` (float) carry an inline payload word and tags `5`/`6` stand alone. Actor codes `0x400` and `0x401` resolve the runner slot's player and talked creature via `0x452220`.
+- Script command `0x4e` (`0x43e7d8`) appears in 14 events (`0xe1f`, `0xe21`, `0xe2b..0xe2e`, `0xe53..0xe55`, `0xe64`, `0xe65`, `0xe69`, `0xe6a`, `0xf7d`); `0xe20` contains only `0x58 0` and message `0x03`. Script command `0x01` (`0x43108c`) calls getter table `0x34c18b8`; getter `0x51` (`0x486a2c`) reads `work+0x16e0`.
+
+#### Character keeper containers and DJ Rotom playlists
+
+- `Storage::ContainerTypeOfCharacter` (`0x5b35f4`) maps character species flags (`0x28586c`, table `0x11a`): flags `6`/`7`/`0x1d` -> types `5`/`8`/`0x18` (common `CMNDAT` store `SaveRoot+0x13d5970`, slice counts/bases `20 @ 0`, `60 @ 20`, `5 @ 1290`); stage `0x11` -> types `7`/`10`/`0x19` (`STGDAT` store `SaveRoot+0x13ea9a8`, `20 @ 5760`, `60 @ 5840`, `5 @ 9050`). Type `0x18` holds DJ Rotom's 5 CD slots (`0..4`).
+- `Storage::PickCharacterContainer` (`0x2876a4`) selects the normal store (`0x5bc41c`) for the host or offline play, and `Save.member_containers` (`SaveRoot+0x1717528 + idx*0x3c0`, 60 slots of `0x10` starting at `first = 0`) for other members (`0..3`). `Bag::PreSavePackContainers` (`0x5afd20`) packs them on the host into `SaveRoot+0x6ceed0` (`SaveRoot+0xfe87f8` on stage `0x11`); `Bag::RestoreMemberContainers` (`0x5c37c0`) and `Bag::LoadMemberContainers` (`0x5c3400`) restore present members or flush absent items into the host PC box (`0x5bbe20`).
+- `Audio::RebuildCdPlaylist` (`0x2aefe0`) rebuilds `Save.cd_playlist_cmn` (`SaveRoot+0x240570 + chara*0x20`, visitor `+0x1703178`, Cloud `+0xc91b08`) from type `0x18` via `Audio::WriteCdPlaylistSlot` (`0x3f96a0`: `{dummy, nowTrack, eCD, bPlaying}` at `+8 + slot*4`), notified via `Creature::NotifyActorEvent(..., 0x1f)`.
+
+#### Owner-bound requests, Pokédex derivation, and minigame params
+
+- Request table `#1081` maps species (`#2261 - 10`) to unique requests; `#1557` (`+0x40 + id*100`) stores the request's owner character `u16` at `+0x2c` (e.g. request `95` -> character `130`). `Quest::UniqueRequestState3Checker` (`0x613c9c`, check at `0x613d94`) requires `SaveRoot + owner*0x180 + 0x728 == own user id`.
+- Content condition `0xcb2` (`Contents::CondCreatureCellDistance` `0x129f6c`) compares squared cell distance (`0x24dd18`) between live actors (`0x28cc60`) against op table `CellDistanceCompareOpTable` (`0x28062cf`, ops `1..5`).
+- `Save.honey_item_history` (`+0x73b1ca`) stores `{u16 species, u16 option[4]}`; `Save.sneaking_param` (`+0x6bec06`) and `Save.sneaking_fes_param` (`+0x6cedf4`/`+0x6cee58`/`+0x6ceebc`) store Zorua hide-and-seek ("Sneaking", data id `195`, slot `199`) parameters read via `0x1136d5c`.
+- Table `#469` (`1024 x 48`, ver 3) row `i` `+0x12` (`u16`) indexes `#1066` (`1024 x 104`, ver 3), whose `+0x28` (`u16`) gives the Pokédex slot (`1..999`) for resident slot `i + 4`.
+
+#### Content record run slot and event slot hold table
+
+- `Script::ContentsRunRecord` (`0x131200`) walks a slot `{+0 record, +8 pc, +0xc count, +0x10 cmd_ptr}`, advancing `pc` and `progress+0xd` per action (`0x12f690`); entering with `pc != 0` and `pc >= count` (when `count > 0`) jumps directly to completion writes (`rec+0x22 += 1`, mode 0 `progress+0xc = 2`, mode 1 `rec+0x2c |= 1`, `progress+0xe |= 1`, `progress+0xc = +0xd = 0`).
+- `SlotHoldTablePtr` (`*(main+0x35618e0) + slot*0x40`) holds six 8-byte script hold entries at `row+0x10` (`{u8 flag, u32 kind}` from `+0x18`) with top index at `row+0x48`. `Script::CmdSlotHold` (`0x43b0e0`) sets (`0xc8b68`) or releases (`0xca1e8`) kind-6 holds, and `Event::EventCleanupState7` (`0x47f360`) clears any remaining kind-6 holds for the slot while releasing `EventRunnerSlot.camera_controller` (`+0x1f50`, `vt+0x50`) and slot queue records (`0x47a580`).
+
 ### Where the notes disagreed
+
+- Superseded (C61): Creature data id `215` is Tinkaton, not Mewtwo; the legendary referenced in quest content `694` is data id `80` (Mewtwo).
+- Superseded (C62): `Home::SetBuildState` (`0x865da4`) on the host broadcasts kind-4 messages (`0x3f4344`) for every build state **except** `2`, `3`, `11`, `14` (those four take the alternate `0x25af7c`/`0x25b050` path), reversing the earlier summary in the building notes.
+- Superseded (C63): The worker's `SaveRoot+0x741a38` row is replicated to members via `Creature::CraftBuildReplicateRead` (`0x2ae3ec`); missing member confirm talks come from the `0xe20` balloon/ownership path (`0x554a60`), not an empty work row.
+- Superseded (C64–C66): Compiled event scripts reside in `LINKDATA #(12074 + group)` (`#1164` row `+0x21`); `0xe20` contains only `0x58 0` + message line `0x249`, and its `0x78` callback (`0x4a3b60` -> `0x463f00`) queues `0xe1f` (which holds `cmd 0x4e`) at build state `9`.
+- Superseded (C67): `main+0x71ce30` is a table getter without a `SetBuildState` call; the `0xd` state transition comes from `Gimmick::BuildingUpdate` (`0x859540`, calling `vt+0x778` and `vt+0x790`).
 
 - ï»¿Superseded: the visitor getter at 0x376c4 reads GameMgr+0x90 bit 2. The online getter at 0x207b0 reads bit 0.
 - Superseded: 0x2f2058 and 0x2fc918 rebuild and restore the character on model change (likely). The network receive path goes through 0x289700.

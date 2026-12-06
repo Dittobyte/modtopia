@@ -32,6 +32,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `GameShare::CreateIndividualDisplays` | `main+0x11320f4`; word `0xd503237f` | — | verified | GameShare setup: CreateIndividualDisplays(1) with guest native window at +0xc0 |
 | `GameShare::EndGameShare` | `main+0xbdd28`; word `0xd503237f` | — | verified | (rec) GameShare end: kind 0xf with a delay from tuning +0x38; needs a second local player and phase &gt;= 5 |
 | `GameShare::HasSecondLocalPlayer` | `main+0x207d4`; word `0xb001aa08` | — | verified | true when byte +0x232 of &#42;(main+0x3561880) is non-zero (a second local player / share) |
+| `Gimmick::SendSyncGimmickParam` | `main+0x2cb584`; word `0xd503237f` | — | verified | visitor helper sending SyncGimmickParam (e.g. build completion state 0xc) to host |
 | `LinkPlay::AdhocDeviceUp` | `main+0x1ac3f54`; word `0xd503237f` | — | likely | ad-hoc device-up: copies a 0x154-byte params block and queues the LDN task |
 | `LinkPlay::BeginFreeCommunication` | `main+0x53783c`; word `0x52800020` | — | likely | begins free communication (menu calls it when Link Play opens); not proven needed for the online path |
 | `LinkPlay::BroadcastCharacterOwnership` | `main+0x5345a0`; word `0xd503237f` | — | verified | broadcasts SyncCharacterOwnership (called from resident set owner on the host) |
@@ -132,10 +133,17 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Session::GameShareState7` | `main+0x113349c`; word `0xd503237f` | — | verified | state 7: waits for the guest interaction record, UI/camera and guest event markers before advancing to 8 |
 | `Session::GameShareState8` | `main+0x1133a10`; word `0xd503237f` | — | verified | state 8: clears pad/name cache, finalizes streamplay, removes actor (0x28b734), resets runtime record (0x5bb45c), transfers the bag (0x5b0d60) |
 | `Session::GameShareStop` | `main+0x1132f04`; word `0xd503237f` | — | verified | (G) explicit stop: requests one local slot, calls 0x477d80, sets next state 6 |
+| `Session::GetActorUserId` | `main+0x2cfc88`; word `0xd503237f` | — | verified | (actor) produces a player actor's 16-byte user id (16 call sites) |
 | `Session::GetMemberAreaInfo` | `main+0x537674`; word `0x12001c08` | — | verified | reads per-member state int and loaded-area count / area flag bitset; guards slot &lt; 4 |
 | `Session::GetMemberCount` | `main+0x534224`; word `0xd503237f` | — | verified | current member count: session handle at NM+0xb3298 -&gt; session+0x5dc under the NM+0xb3340 mutex; 0 when not in a session |
+| `Session::GetMemberPiaState` | `main+0x533924`; word `0xd503237f` | — | verified | (NM, index) returns a member's Pia session state (-1 if index &gt; 3 or no session) |
 | `Session::GetMemberRecord` | `main+0xb19d8`; word `0xf0019e88` | — | verified | (records, m): returns records + m&#42;0xb8 + 8; a zeroed default record for m &gt;= 4 |
+| `Session::GetMinigameState` | `main+0xd7818`; word `0x39488008` | — | verified | reads minigame state fields (+0x510/+0x511) from &#42;&#42;(main+0x3483b90) |
+| `Session::GetOwnMemberIndex` | `main+0x25a480`; word `0xd0019148` | — | verified | returns the local player's network member index |
+| `Session::GetOwnUserId` | `main+0x2fc0bc`; word `0xf0018c29` | — | verified | produces the local player's 16-byte user id (SaveRoot+0x13d3a89; 128 call sites) |
 | `Session::GetSessionVersion` | `main+0x534c6c`; word `0x528025a0` | — | verified | returns 301 (0x12d): this build's session version |
+| `Session::GetSlotUserId` | `main+0x25adec`; word `0xd503237f` | — | verified | (slot) produces a player slot's 16-byte user id (own id if ours, else member record SaveRoot+0x14c2a59 + i&#42;0xb8; 234 call sites) |
+| `Session::GetSneakingScriptParam` | `main+0x1136d5c`; word `0xd503237f` | — | likely | reads Sneaking (hide-and-seek) minigame script parameters |
 | `Session::GoBackHome` | `main+0xe800ac`; word `0xd503237f` | — | verified | (member, flag): visitor member 0xff -&gt; 0xbd45c reason 4 (kind 0xb); host 0xff -&gt; reason 0 (kind 7, disband); host member m -&gt; reason 2 (kind 9) |
 | `Session::HandleAccessRoomRequest` | `main+0x54dde4`; word `0xd503237f` | — | verified | host: room enter/leave/query by kind 0/1/2 (room manager 0x3577da0; calls 0x966320/0x966660/0x9667c0) and replies |
 | `Session::HandleAccessRoomResponse` | `main+0x54e0ac`; word `0xd503237f` | — | verified | member: applies the room answer |
@@ -193,12 +201,15 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Session::HasSmErrorBits` | `main+0xe7fc14`; word `0xd0013708` | — | verified | tests whether SM+0x1a80 is non-zero |
 | `Session::HostDefaultsWriter` | `main+0x541640`; word `0xd503237f` | — | verified | one of the paths writing the default player count 4 (with 0x53a310, 0x53ae58, 0x53d46c case 0xd) |
 | `Session::HostDefaultsWriterB` | `main+0x53ae58`; word `0xd503237f` | — | verified | writes the default player count 4 into NM+0xb3304 |
+| `Session::HostHandleActorRequest` | `main+0x2197a0`; word `0xd503237f` | — | verified | host actor request handler (service job start 0x34dc64, job take 0x3b47d0, talk end, container events 0x15/0x17/0x21) |
 | `Session::HostHandoverA` | `main+0x53c204`; word `0xd503237f` | — | verified | 0x4d0-byte mutex-guarded function called by 0x53be50 -&gt; 0x53e4e0 (host handover family) |
 | `Session::HostHandoverB` | `main+0x53c8f0`; word `0xd503237f` | — | verified | 0x170-byte mutex-guarded function called by 0x53be50 |
 | `Session::HostHandoverC` | `main+0x53d370`; word `0xd503237f` | — | verified | 0xfc-byte mutex-guarded function called by 0x53be50 -&gt; 0x5618a0 / 0x565720 |
 | `Session::HostHandoverD` | `main+0x53e4e0`; word `0xd503237f` | — | verified | target of 0x53c204 in the host handover family (mutex-guarded) |
 | `Session::HostRequestJoinSyncHandler` | `main+0x542600`; word `0xd503237f` | — | verified | host: per-member join state at param+8+idx&#42;0x10c (idx = req+0x122); req+0x24 kind 0/2/3/5 -&gt; state 3/4/5/6; enter 3: 0x575540(idx) (0x1ec000-byte snapshot buffer, tag... |
 | `Session::IsHostMember` | `main+0x533f94`; word `0xd503237f` | — | likely | am-I-host check used by authority tests across the game; follows the KTGL host |
+| `Session::IsMemberPiaState` | `main+0x533c14`; word `0xd503237f` | — | verified | (index, state) checks whether Session::GetMemberPiaState equals state |
+| `Session::IsMemberPresent` | `main+0x5342d4`; word `0xd503237f` | — | verified | (NM, index) returns whether session member 0..3 is present |
 | `Session::IsNmPhaseBelow19` | `main+0x53876c`; word `0x90017a68` | — | verified | NM+0xb33c4 &lt; 0x13 (an NM phase); gates the drop check |
 | `Session::IsOnline_Alt` | `main+0x52440`; word `0xf001a868` | — | verified | same GM+0x90 bit 0 getter as 0x207b0, reached only through the pointer at 0x34c0320 |
 | `Session::IsSessionConnected` | `main+0x53e400`; word `0xd503237f` | — | verified | network manager: session state byte is 2 or 4 |
@@ -221,11 +232,13 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Session::MapEngineStatus` | `main+0x53d46c`; word `0xd503237f` | — | verified | maps session engine command results to status NM+0xb33c8; case 0xd also writes default player count 4 |
 | `Session::MapEngineStatusToSmState` | `main+0xe7db24`; word `0xd503237f` | — | verified | maps engine status NM+0xb33c8 to an SM state (table 0x283b3dc, base 0xe7db68); always acknowledges via 0x2437f0 |
 | `Session::MemberDataPump` | `main+0x565720`; word `0xd503237f` | — | verified | called at 0x53d450 in the resend pump 0x53d370 which 0x53be50 calls at 0x53bef0; keeps running while the simulation is skipped |
+| `Session::MemberIndexFromUserId` | `main+0x2a18e4`; word `0xb0019628` | — | verified | maps a 16-byte user id to its session member index (0..3; 33 callers) |
 | `Session::NetTick` | `main+0x53be50`; word `0xd503237f` | — | verified | NM tick: 0x1bbfa28 (KTGL online update, raises MemberAdd/MemberDelete/error 3103), start-up FSM 0x53bfe4, handover 0x53c204, 0x53c6d4, self-disconnect FSM 0x53c8f0; fr... |
 | `Session::NetUpdate` | `main+0x531aa4`; word `0x90018188` | — | verified | (dt) NM update, game thread: locks NM+0xb3340, runs 0x53bc9c then the NM tick 0x53be50; called first in the game frame 0x230b00 every frame, in or out of a session |
 | `Session::OnlineTeardownStep` | `main+0xbcbb0`; word `0xd503237f` | — | verified | second caller of the mask builder (at 0xbcd78); online teardown that clears GM+0x90; called from 0xbb060 (fn 0xbaf54) and 0xbd030 (fn 0xbcde0) |
 | `Session::OpenSessionWithCode` | `main+0xe7d644`; word `0xd503237f` | — | verified | (SM) opens a session with the code at SM+4 (empty = no password); the menu's local connection without password |
 | `Session::PickErrorText` | `main+0x53b210`; word `0xd503237f` | — | verified | maps a session error code (FULL_MEMBER 0x8040100b -&gt; message 2) to a message |
+| `Session::PlayerFromUserId` | `main+0x2cf4d4`; word `0xd503237f` | — | verified | maps a 16-byte user id to a player object |
 | `Session::PollSessionUsable` | `main+0x53cf04`; word `0xd503237f` | — | likely | polls the session state; wraps 0x1b92208 |
 | `Session::PreJoinCheck` | `main+0xe80a4c`; word `0xd503237f` | — | verified | (index) pre-join check of a search result: bit 6 daily list full without host, bit 5 entry +0xd8 == +0xdc, bit 7 version below own; else 1 |
 | `Session::RaiseFailedToGetUserId` | `main+0x536cf0`; word `0xd503237f` | — | verified | raises FAILED_TO_GET_NPLN_USER_ID (0x87f7f018); also raised by 0x5386a0, 0x575948, 0x575df4 |
@@ -264,6 +277,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Session::SetGameMgrSlotMask` | `main+0x55a6f4`; word `0xd503237f` | — | verified | GM+0x3b9eb &#124;= 1 &lt;&lt; slot (u8 slot mask on the game manager) |
 | `Session::SetMemberAreaFlag` | `main+0x537700`; word `0x90017dc8` | — | verified | sets area flags / counts for a member slot; NOT guarded: slot 4 writes NM+0x2e00 (next table) |
 | `Session::SetMemberId` | `main+0x1b9405c`; word `0xd503237f` | — | verified | writes member+0x360 (u16) and member+0x362 (member id), links the member into two session lists (+0x160/+0x168, +0x170/+0x178) |
+| `Session::SetMinigameEndState` | `main+0xd8360`; word `0x12001c28` | — | verified | called from Travel::PollEnd (0x5820bc); writes minigame state +0x510/+0x511 |
 | `Session::ShowMemberTripNotice` | `main+0xbe200`; word `0xd503237f` | — | verified | notice for stage-move kinds 5 and 9 that names the member (name from 0x3bb2cc) |
 | `Session::ShowOnlineError` | `main+0x547278`; word `0xd503237f` | — | verified | online error display: logs, reports (0x1138c04), handles codes f001/f002/804012ff/f004 itself, else opens the error viewer 0x1bba7a0 |
 | `Session::ShowStageMoveNotice` | `main+0xbde60`; word `0xd503237f` | — | verified | notice for stage-move kinds 3,6,7,8,12,13 (from the stage name via 0xa91434) |

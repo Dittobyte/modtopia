@@ -34,10 +34,12 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Audio::PathHash` | `main+0x6aad40`; word `0xd503237f` | — | verified | generic string hash: also names sound cues, faders and RTPC parameters (0xebd7c hashes the BGM fader name with it) |
 | `Audio::PlaySfxById` | `main+0xe4268`; word `0xd503237f` | — | likely | sound effect backend reached from 0x8f870 |
 | `Audio::PushBgmRequest` | `main+0xf9100`; word `0xd503237f` | — | likely | pushes a request into the BGM manager ring (kind 0, BGM id at +0x14); also sets BGMSleepRTPC |
+| `Audio::RebuildCdPlaylist` | `main+0x2aefe0`; word `0xd503237f` | — | verified | rebuilds a character's CDPlayList from its type 0x18 character container (0x2876a4) via Audio::WriteCdPlaylistSlot (0x3f96a0) |
 | `Audio::SetBgmVolume` | `main+0xebd7c`; word `0xd503237f` | — | verified | (v 0..10): sound manager vt&#91;+0x120&#93;(hash of Fader_ConfigBGM, v/10, 0) |
 | `Audio::SetSfxVolume` | `main+0xebdfc`; word `0xd503237f` | — | verified | (v 0..10): same call with fader Fader_ConfigSFX |
 | `Audio::SetTrolleySpeedRtpc` | `main+0xe9528`; word `0xd503237f` | — | likely | sets the TrolleySpeedRTPC game parameter on an emitter via sound interface vt+0x498 |
 | `Audio::SetVoiceVolume` | `main+0xebe7c`; word `0xd503237f` | — | verified | (v 0..10): same call with fader Fader_ConfigVoice |
+| `Audio::UpdateCdPlaylistUi` | `main+0x3f9844`; word `0xd503237f` | — | verified | UI helper updating CDPlayList slots and triggering CD actor notice (kind 0x1f) |
 | `Audio::WriteCdPlaylistSlot` | `main+0x3f96a0`; word `0xd503237f` | — | verified | writes a resident's CDPlayList disc slots (component at save root +0x240570 + chara&#42;0x20) |
 | `Contents::ActBgm8ca` | `main+0x12bb44`; word `0xb9400401` | — | verified | contents action 0x8ca: BGM play / stop (0xf9774 / 0xf99e0) on &#42;(0x3483fc0)+0x10, same as quest effect 07 |
 | `Script::EffectPlayBgm` | `main+0x1222d4`; word `0xf001a1e8` | — | verified | effect command 0x07 handler: calls 0xf9774(player, track, 0) which writes the contents BGM |
@@ -58,6 +60,9 @@ Offsets and sizes are relative to the named object. `resolve` does not resolve f
 
 | Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
 |---|---|---|---|---|
+| `Save.cd_playlist_cloud` | `+0xc91b08`; 32 bytes | — | verified | Cloud Island CDPlayList base (+ chara &#42; 0x20) |
+| `Save.cd_playlist_cmn` | `+0x240570`; 32 bytes | — | verified | CDPlayList base in CMNDAT (+ chara &#42; 0x20); 5 slots of 4 bytes &#123;dummy, nowTrack, eCD, bPlaying&#125; at +8 + slot&#42;4 |
+| `Save.cd_playlist_visitor` | `+0x1703178`; 32 bytes | — | verified | visitor mirror CDPlayList base (+ chara &#42; 0x20) |
 | `Save.contents_bgm` | `+0x4a36e0`; 1 bytes | — | verified | m_contentsBGM: u8 per stage (index = stage); row of table slot 0x91 (table 537) -&gt; u16 BGM id; lives in m_advanceSaveData +0x1040 |
 
 [Back to all topics](../mappings-reference.html)

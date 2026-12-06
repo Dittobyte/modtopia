@@ -26,10 +26,14 @@ Addresses are function entries. The host checks the entry instruction word.
 | Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
 |---|---|---|---|---|
 | `Creature::AddMotionSetUser` | `main+0x8d11c0`; word `0x12003c28` | — | verified | (-, number): add a user to the character number's motion set; the first user binds the motions when the set is loaded |
+| `Creature::AiTickPlayerMatchA` | `main+0x31e2a0`; word `0xd503237f` | — | verified | called from Creature::CreatureAiStateTick (0x31bc10); compares creature parents against each player's slot user id |
+| `Creature::AiTickPlayerMatchB` | `main+0x31ee80`; word `0xd503237f` | — | verified | second Creature::CreatureAiStateTick (0x31bc10) helper comparing creature parents against each player's slot user id |
 | `Creature::ApplyTalkArmedFlag` | `main+0x3ad29c`; word `0xd503237f` | — | verified | (comp, v) host apply: same record select, +0x10 = v &amp; 1, dirty mark 0x282dc4(.., 0x10) only on stage 0x11 |
 | `Creature::ClearPlacedObjectPopFlag` | `main+0x9597c0`; word `0xb9400008` | — | likely | clears the pop flag of placed objects whose +0x1c equals the entry id |
 | `Creature::ClearWorkRow` | `main+0x33aa9c`; word `0xd503237f` | — | likely | clears the character's row in the per-character table (root +0x741a38) and marks 0x282dc4(..., 0x1a) |
 | `Creature::CopyOrderToAiState` | `main+0x336214`; word `0xb0018a69` | — | verified | (slot, order): copies order +8..+0x2c into AIState rec +0x50..+0x74 and flags at +0x74 |
+| `Creature::CraftBuildReplicateRead` | `main+0x2ae3ec`; word `0xd503237f` | — | verified | CraftBuild replication deserializer (0x3250900), writes worker row +8/+a/+c and +0x18..+0x1e on a member |
+| `Creature::CraftBuildReplicateWrite` | `main+0x2aca78`; word `0xd503237f` | — | verified | CraftBuild replication serializer (0x32508f8) for worker row SaveRoot+0x741a38 |
 | `Creature::CreatureActionReport9` | `main+0x36f2bc`; word `0xd503237f` | — | verified | creature action class 0x32392b8 slot 5 (entry 65 of the action-class pointer table starting at 0x34c0410); reports type 9 to 0x62b72c / 0x61b838 with w2 = byte +0x19c... |
 | `Creature::CreatureAiStateTick` | `main+0x31bc10`; word `0xd503237f` | — | verified | AI state tick: returns at once on a visitor (0x376c4) and, online, when the actor's vt+0x478 IsMine is false; reads the AIState order via 0x31d05c |
 | `Creature::CreatureEatReaction` | `main+0x333fa0`; word `0xd503237f` | — | verified | (obj, item, w2&amp;1, w3&amp;1, w4&amp;1) eat reaction: 0x33503c first; picks a creature action (0x22, 0x2f4, 0x2f7, 0x113/0x2fb, 0x1bd/0x2fe) and builds it through 0x330614; eat... |
@@ -37,8 +41,11 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Creature::CreatureToDexNumber` | `main+0x4acc20`; word `0xd503237f` | — | likely | creature id -&gt; creature-log number via the creature table row u16 +0x28 |
 | `Creature::DexSetterGate` | `main+0x11672c`; word `0xd503237f` | — | likely | gate checked by the creature log bit-0/1 setters before they add hints |
 | `Creature::EditEventWildPop` | `main+0x1240dc`; word `0xd503237f` | — | verified | (timer s0, id w0, chara w1, add w2): add or remove an entry of the event wild-pop table and clear the pop flag of placed objects with +0x1c == id |
+| `Creature::FindActorByDataId` | `main+0x28cc60`; word `0x12003c28` | — | verified | (PlayerMgr, data_id) returns first live character actor matching data_id |
+| `Creature::GetActorCell` | `main+0x24dd18`; word `0xd0019508` | — | verified | reads a character actor's grid cell coordinates |
 | `Creature::GetCreatureComponent` | `main+0x333f10`; word `0xd503237f` | — | verified | (&amp;u16 handle) creature component (actor vt+0x408 obj +0x2ca0) or the static stand-in main+0x3567db0 when the actor is not found |
 | `Creature::GetCreatureName` | `main+0xa34cc8`; word `0xd503237f` | — | verified | (id 1..1023) -&gt; UTF-8 name of the creature in the game's language |
+| `Creature::GetDataId` | `main+0x27d848`; word `0xd503237f` | — | verified | returns a character's species/data id (1..0x3ff) |
 | `Creature::GetDexBitsByCreatureA` | `main+0xa9767c`; word `0xd503237f` | — | likely | reader of the creature-log byte by creature id |
 | `Creature::GetDexBitsByCreatureB` | `main+0xa97730`; word `0xd503237f` | — | likely | reader of the creature-log byte by creature id |
 | `Creature::GetDexBitsByCreatureC` | `main+0xa98148`; word `0xd503237f` | — | likely | reader of the creature-log byte by creature id |
@@ -56,6 +63,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Creature::HabitatTallyAdd` | `main+0x652dc0`; word `0xd503237f` | — | verified | adds to the habitat group tally; reached via 0x652d94 from the placed-object state tick 0x839d84 when an object's state byte +0x58 changes (0x652fd4 is the remove) |
 | `Creature::HabitatTipCondition` | `main+0x9533c0`; word `0xd503237f` | — | guess | extra condition of the first-time habitat tip |
 | `Creature::HasHabitatHint` | `main+0xa96fe8`; word `0xd503237f` | — | verified | (creature, hab) reads the hint bitmap bit; callers 0x9c2134 0xf889b0 0xf8ac80 0xf8dd08 0xf91f90 (Habitat creature log creature cells) |
+| `Creature::HasSpeciesFlag` | `main+0x28586c`; word `0xd503237f` | — | verified | checks a character species flag from data table 0x11a (flags 6/7/0x1d -&gt; container keeper types) |
 | `Creature::IsCreatureCanEat` | `main+0x3a6e0`; word `0xd503237f` | — | verified | (&amp;actor id): 0x281e94 -&gt; 0x3a9f40 record byte +0xa in &#123;1, 3, 5&#125;; no role test |
 | `Creature::IsCreatureNearPlayer` | `main+0x1106f0`; word `0x51000408` | — | verified | (data id, radius): a creature of that data id is within radius of the player; exactly 3 callers |
 | `Creature::IsCreaturePresentInArea` | `main+0x3327d4`; word `0xd503237f` | — | verified | creature present-in-area test; row (+0xd) bits 5/2 in towns, 4/1 on Cloud, 6/3 in story (site 0x332afc) |
@@ -63,8 +71,12 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Creature::IsHabitatListOn` | `main+0xbba2c`; word `0xd001a528` | — | verified | -&gt; GM+0x8f bit 1 (habitat list enabled, permission mask bit 25) |
 | `Creature::IsHabitatShown` | `main+0x5c03d8`; word `0x12003c08` | — | verified | habitat shown bit 1 (counting 0xab82c0 etc.) |
 | `Creature::IsMotionPackLoaded` | `main+0x8d1130`; word `0xd503237f` | — | verified | (packs, id): is the pack requested and loaded |
+| `Creature::IsResidentActor` | `main+0x286de4`; word `0xb0018fe8` | — | verified | tests whether an actor is a resident creature |
 | `Creature::IsResidentInBox` | `main+0x121690`; word `0xd503237f` | — | verified | (creature data id, box) takes the first live resident of the data id (0x28cc60), its position (vt+0x10) -&gt; cell ((x+102400)/100, y/100, (z+102400)/100) compared with t... |
+| `Creature::LookupActorByHandle` | `main+0x281360`; word `0x79400028` | — | verified | resolves a u16 actor handle to an actor pointer |
 | `Creature::MarkHabitatFound` | `main+0xa96f5c`; word `0xd503237f` | — | verified | (hab) found: if bit 0 clear -&gt; 0x5d11e4, 0xa97360, clear bit 2, 0x1108e8 first-time tip |
+| `Creature::MarkReplicatedDirty` | `main+0x282dc4`; word `0xd503237f` | — | verified | (&amp;actor, kind) marks an actor replication component dirty (0x1b CraftBuild work row, 0xd talk balloons) |
+| `Creature::NotifyActorEvent` | `main+0x25dab8`; word `0xd503237f` | — | verified | (&amp;handle, kind) posts an actor notice (kind = 0x1f for CD playlist update) |
 | `Creature::QueueDexScene` | `main+0x3b9060`; word `0xd503237f` | — | verified | (slot, &amp;actor id): queues the 'registered in the creature log' event 0xe7e; only caller 0x3b88b4 |
 | `Creature::QueueNewHabitatOffer` | `main+0x45f2a0`; word `0x12003c28` | — | verified | (slot, hab, placed, flag): builds the new-habitat event record and queues it via 0x45d5a0; event 0xe7b, or 0x106a when the box is outside the map limits |
 | `Creature::ReadAiStateOrder` | `main+0x31d05c`; word `0xd503237f` | — | verified | reads the AIState order kind at rec +0x40 |
@@ -126,6 +138,8 @@ A global can hold a pointer or the data itself. Follow the description to choose
 | Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
 |---|---|---|---|---|
 | `AiCommandSlotStandIn` | `main+0x3568a50` | — | likely | stand-in AI command slot returned by 0x291fcc when the actor has none |
+| `CraftBuildReplicateReadSlot` | `main+0x3250900` | — | verified | vtable slot pointing to Creature::CraftBuildReplicateRead (0x2ae3ec) |
+| `CraftBuildReplicateWriteSlot` | `main+0x32508f8` | — | verified | vtable slot pointing to Creature::CraftBuildReplicateWrite (0x2aca78) |
 | `DefaultParentBytes` | `main+0x3561b40` | — | likely | 16-byte default value; a creature whose parent bytes equal it is skipped by the follower carry write |
 | `MotionPackMgr` | `main+0x3561738` | — | verified | pointer to the motion pack manager: +0x8c830 = 6-byte record per pack id 1..1023 (requests u16 at +8, loads u16 at +10) |
 | `MotionSetList` | `main+0x35619e8` | — | verified | pointer to the list of motion sets: entry pointers at &#42;(list+0x18), slots u16 at +0x20, in use u16 at +0x22 |

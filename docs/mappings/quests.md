@@ -46,6 +46,8 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Contents::AdvanceContentTimers` | `main+0x132420`; word `0xb9400008` | — | verified | adds dt to the saved record's floats (record +0x3fc..) |
 | `Contents::ArmContent` | `main+0x11c4a0`; word `0xd503237f` | — | verified | (sched, content id 1..0x4b0, force) force 0 takes the first slot 5..44 whose status &gt;= 3; force 1 reuses the slot whose saved u16 +8 == id; writes id, status 0, flag;... |
 | `Contents::CancelContent` | `main+0x11ca60`; word `0xb001a228` | — | verified | (sched, id) for active entries with status &lt; 3 and that id calls 0x1319c0; removes status-3 entries (0x134740) and releases matching nodes of the 600-entry table (0x13... |
+| `Contents::CondCreatureCellDistance` | `main+0x129f6c`; word `0xd503237f` | — | verified | content condition 0xcb2(data_a, data_b, dist, op): compares squared cell distance (0x24dd18) of first live actors (0x28cc60) via 0x28062cf |
+| `Contents::CondFollowerInList` | `main+0x1273a0`; word `0xd503237f` | — | verified | content condition 0x87a(data_id): checks whether a live resident with data_id is in this process's follower list (0x373f58) |
 | `Contents::RequestContentResource` | `main+0x132758`; word `0xd503237f` | — | verified | (sched, id) requests the content resource keyed id + 0x1bba (ranges remapped +0x1b95, +0x1b48, +0x1ae4, +0x1a80, +0x1a39) through &#42;(main+0x3561720) (0x113a5a8); handle... |
 | `Contents::ResetContentSlot` | `main+0x1319c0`; word `0xd503237f` | — | verified | clears the slot's saved record (via 0x5c9e80) and resets the entry |
 | `Contents::SetupContent` | `main+0x131da0`; word `0xd503237f` | — | verified | loads up to 600 nodes of 0x50 B at sched+0x6cb38 (count sched+0x6cb30), runs 0x130cc4, 0x132940, 0x132a40 per node (switch over node kinds 0xdac..0xe10); on resume reg... |
@@ -107,6 +109,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Quest::GeneralRequestTick` | `main+0x61f220`; word `0xd503237f` | — | verified | (M6 = MU+0x32d8, s0) general request tick: 0x61f340, mask bit 16 (0xbb8e4), 0x61f5a0, checker 0x61f800 (every process), then on a non-visitor (0x61f260) the loop over... |
 | `Quest::GetChallengeBaselineIndex` | `main+0x634ec4`; word `0xd503237f` | — | verified | (CM, goal id) -&gt; k index of the goal's baseline slot (6-byte baseline rows) |
 | `Quest::GetHabitatGroupCount` | `main+0x6166d8`; word `0xd503237f` | — | verified | (group = table 1054 row +0x11) -&gt; kept tally R&#91;0x3565860&#93; u32&#91;group&#93; + sum over list 0x35651f0 entries of that group; a kept per-group tally, not a scan of placed obje... |
+| `Quest::GetHoneyHistorySpecies` | `main+0x5bf294`; word `0xd503237f` | — | verified | reads species u16 from m_honeyItemHistory (SaveRoot+0x73b1ca) |
 | `Quest::GetQuestEffectSet` | `main+0x11f064`; word `0xb4003180` | — | verified | (id, which) which 0 = effect set A (run at close), 1 = effect set B (run at completion) |
 | `Quest::GetQuestFlag` | `main+0x5d86e4`; word `0x51000428` | — | verified | (id) reads bit0 of the quest's second byte (condition met, pump should step it) |
 | `Quest::GetQuestPrerequisite` | `main+0x114e40`; word `0xd503237f` | — | verified | (id, index 0..4) the u16 prerequisite quest id at row +0x4e + 2&#42;index |
@@ -147,6 +150,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Quest::ReadQuestCondition` | `main+0x11e1bc`; word `0xd503237f` | — | verified | (id, slot, set, out) quest id -&gt; row reader (zone table by id range), then 0x11e89c; set 0 close / 1 start |
 | `Quest::ReadQuestCondition_11e89c` | `main+0x11e89c`; word `0xb4000a40` | — | verified | condition 0: type byte row+0xa8, u16 args row+0x0..+0xc; condition 1: type byte row+0xb0, args row+0x5a..+0x66; prerequisites are 5 u16 at row+0x4e |
 | `Quest::RebuildQuestListsForStage` | `main+0x119640`; word `0xd503237f` | — | verified | (QL, stage) appends ids 1..1000 of this stage whose prerequisites hold by state (1 -&gt; C, 2 -&gt; A &#123;id,0&#125;, 3 -&gt; B), no duplicate check; then list D via 0x11b0e0 when &#91;0x3... |
+| `Quest::RecordHoneyGift` | `main+0x9a8fc8`; word `0xd503237f` | — | verified | (w1 species, w2 option) records a honey item gift in m_honeyItemHistory (SaveRoot+0x73b1ca) |
 | `Quest::RemoveFromListA` | `main+0x11be60`; word `0xd503237f` | — | likely | (QL+0x60, index) removes an entry from list A; body not read |
 | `Quest::RemoveFromListD` | `main+0x11cb80`; word `0xd503237f` | — | likely | (QL+0x218, index) removes a list-D entry; body not read |
 | `Quest::RemoveFromUShortList` | `main+0x11b800`; word `0xd503237f` | — | likely | (list, index) removes an entry from the u16 quest lists (C at QL, B at QL+0x1b8); body not read |
@@ -156,6 +160,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Quest::RequestAcceptHandIn` | `main+0x62a1a0`; word `0xd503237f` | — | verified | accept / hand-in, online: state 2 sets bit 0 of the creature actor (+0x20 object) +0x248 word when +0x264 is set (0x62a368) then 0x620f84(M6, &amp;h, 1, 0, 0) at 0x62a620;... |
 | `Quest::RequestManagerFrame` | `main+0x62dddc`; word `0xd503237f` | — | verified | request manager frame: 0x6125c0(MU) at 0x62de30 (the unique tick), then tail 0x61f220(MU + 0x32d8) at 0x62de5c |
 | `Quest::RequestOfCreatureIndex` | `main+0x3b2190`; word `0xd503237f` | — | likely | (i 1..0x3ff) returns the request id r (1..0x4b0) linked to creature index i; used to build list D |
+| `Quest::ResetHoneyHistory` | `main+0x5bf4c4`; word `0xd503237f` | — | verified | fallback/reset path when honey gift species is out of range |
 | `Quest::RunHabitatChallengeStep` | `main+0x63ec80`; word `0xd503237f` | — | verified | the one direct caller of 0x63efa0 |
 | `Quest::RunQuestEffectSet` | `main+0x11c0a4`; word `0x51000428` | — | verified | (QL unused, quest id, which): which=1 runs set A (on close, state 4), 0 runs set B (on complete, state 3); builds commands via 0x11e520 slots 0..3 then 0x11b214 |
 | `Quest::SetQuestFlag` | `main+0x5d8774`; word `0x51000428` | — | verified | (m_story x0, id w1, value w2) setter of a quest's goal flag; with 0x5d865c the only setters of quest state/flag |
@@ -174,6 +179,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Quest::UniqueRequestWaitingLine` | `main+0x61dad8`; word `0xd503237f` | — | verified | requester's waiting line: flags &amp; 2 picks the u16 at row +0x34 or +0x36 (talk/scene id 1..2999), then requires state == 3; bit 1 starts nothing |
 | `Quest::UnlockFollowUpQuests` | `main+0x11c220`; word `0xd503237f` | — | verified | (QL, id) adds ready follow-ups to list C (QL+0 count, mutex QL+0x58) with a duplicate check; filters: id 1..1000, stage == GM+0x18, prerequisites state 4, own state al... |
 | `Quest::WriteChallengeState` | `main+0x63732c`; word `0x51000428` | — | likely | challenge state writer; writes the own record only when not a visitor |
+| `Quest::WriteHoneyHistoryOption` | `main+0x5bf3cc`; word `0xd503237f` | — | verified | writes option entry into m_honeyItemHistory (R+0x73b1ca, visitor R+0x17184b2, Cloud R+0xfd8564) |
 | `Resident::AddChallengeProgress` | `main+0x54fd60`; word `0xd503237f` | — | verified | (CM, id, amount, flag, x) gates (ids 1..0x4b0; types 0x29/0x2a/0x38 skip the GM+0x12 test; 0x3d special), adds amount to the node keyed by id in tree CM+0x18020 / +0x1... |
 | `Resident::BindUniqueRequests` | `main+0x61ccc0`; word `0xd503237f` | — | verified | (MU, &amp;handle) from resident init 0x295600: binds every listed id of the chara whose 0x615b90 passes (town match), re-applies saved states 2 / 3 / 4 |
 | `Resident::CanBindUniqueRequest` | `main+0x11435c`; word `0xd503237f` | — | verified | (&amp;u16 handle) the bind gate: resident, and not visitor, and not shared island; only caller 0x61d068 |
@@ -223,6 +229,7 @@ A global can hold a pointer or the data itself. Follow the description to choose
 
 | Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
 |---|---|---|---|---|
+| `CellDistanceCompareOpTable` | `main+0x28062cf` | — | verified | byte table mapping compare op 1..5 (more, at least, exactly, at most, fewer) for condition 0xcb2 (0x129f6c) |
 | `ChallengeMgr` | `main+0x3565170` | — | verified | pointer to the challenge manager (CM): visitor mirror of goal state at CM+id&#42;0x12+0xc, baselines CM+k&#42;6+0x1549e, goal id list CM+0x18114 with counts CM+0x18600, shop c... |
 | `QuestConditionJumpTable` | `main+0x2805ca8` | — | verified | jump table for quest condition types 1..0x1b (handlers 1 0x11cd04, 3 0x11cd40, 4 0x11cd7c, 5 0x11cdc4, 6 0x11ce44, 7 0x11ce64, 8 0x11ce9c, 9 0x11cebc, 0xa 0x11cf00, 0x... |
 | `QuestEffectSwitchTable` | `main+0x2805c68` | — | verified | quest effect type switch table (u8 index = type-1, target 0x11b23c + 4&#42;entry) used by 0x11b214 |
@@ -244,11 +251,16 @@ Offsets and sizes are relative to the named object. `resolve` does not resolve f
 | `Save.cloud_challenge_progress` | `+0xf9757c`; 259416 bytes | — | verified | m_CloudChallengeProgress (0x3f558); per-entry state byte at R+0xf97650 + i&#42;0xd8 (i &lt; 0x4b1) |
 | `Save.cloud_challenge_progress_v67` | `+0xfd6ad4`; 1032 bytes | — | verified | m_CloudChallengeProgressV67 (0x408); baseline table k&#42;6 (own twin R+0x73c878) |
 | `Save.effect_command_flags` | `+0x972ba8`; 8 bytes | — | verified | m_effectCommandSaveData m_flags; bit 2 is set by quest effect 0x2a |
+| `Save.honey_item_history` | `+0x73b1ca`; 10 bytes | — | verified | m_honeyItemHistory in CMNDAT (&#123;u16 species, u16 option&#91;4&#93;&#125;; Cloud copy is Save.cloud_honey_item_history at +0xfd8564) |
+| `Save.honey_item_history_visitor` | `+0x17184b2`; 10 bytes | — | verified | visitor mirror of m_honeyItemHistory |
 | `Save.memory_piece_history` | `+0x73a552`; 1 bytes | — | verified | memory piece history bit 0 per id (1..299) (effect 1e) |
 | `Save.quest_dlc_history` | `+0x4a3f00`; 512 bytes | — | verified | m_storyQuestDLC1History: DLC quest n (801..1000) at +(n-800)&#42;2, same &#123;state, flags&#125; pair |
 | `Save.quest_open_history` | `+0x6faa09`; 1 bytes | — | verified | quest-open history bit 0 per quest id (effect 04) |
 | `Save.quest_state_words` | `+0x4a3700`; 2000 bytes | — | verified | quest words: u16 per quest at +0x4a3700 + id&#42;2 (not id-1): low byte = state, 0x100 = flag |
 | `Save.quest_ui_state` | `+0x4a4100`; 256 bytes | — | verified | mission UI byte per row b (1..200): 5 or 3 written by 0x118be0 / 0x1188c0; never moves back (likely) |
+| `Save.sneaking_fes_param` | `+0x6cedf4`; 200 bytes | — | verified | m_SneakingFesParam blocks (+0x6cedf4, +0x6cee58, +0x6ceebc) in CMNDAT |
+| `Save.sneaking_param` | `+0x6bec06`; 8 bytes | — | verified | m_SneakingSaveParam: Zorua hide-and-seek minigame state in CMNDAT |
+| `Save.sneaking_param_visitor` | `+0x1718602`; 8 bytes | — | verified | visitor mirror of m_SneakingSaveParam |
 | `Save.story_ctrl_flag` | `+0x4a26c8`; 4 bytes | — | verified | story control flag bits (m_storyCtrlFlag); content condition 0x32 tests bit n; action 0xbbd sets or clears |
 | `Save.story_line_entry` | `+0x4a4410`; 16 bytes | — | verified | story-line entry, stride 0x10, index b 1..0xfe: +8 u8 id, +0xa s16 step, +0xc u16 condition bits (first 8 bytes not in the save directory) |
 | `Save.story_stage_flags` | `+0x4a26cc`; 8 bytes | — | verified | per-stage flag word, stride 8 (32 stages): bit 0 stage flag, bit 1, bit 2 set by effect 0x2d, bit 3 set by effect 0x38 |

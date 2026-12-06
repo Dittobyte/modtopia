@@ -42,6 +42,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Follow::FollowerRefusalCallback54` | `main+0x49bb60`; word `0xd503237f` | — | verified | callback 0x54 of event 0xe5f: releases the follower and tail-enters the gate 0x7b0d80 at 0x49be44 |
 | `Follow::GateCallback4E` | `main+0x49a380`; word `0xd503237f` | — | verified | event callback slot 0x4e (table 0x34c20a0): online rule - any town-creature follower (the story follower with data id 0x2c excepted) stops the passage and offers event... |
 | `Follow::GateCallback50` | `main+0x49b060`; word `0xd503237f` | — | verified | twin of 0x49a380 over the leaving player's slot list; online rule at 0x49b584; pick -&gt; event 0xe59, no pick -&gt; event 0x107b |
+| `Follow::GetFollowerList` | `main+0x373f58`; word `0xb0018888` | — | verified | returns &#91;&#91;main+0x3484170&#93;&#93; + 0x198 (or fallback main+0x3567cc0), process-wide follower list read by Contents::CondFollowerInList (0x1273a0) |
 | `Follow::HostHandleRequestPartyNpc` | `main+0x5519bc`; word `0xd503237f` | — | verified | host handler of RequestPartyNPC: +0x3a set -&gt; 0x551b40; +0x38 set -&gt; 0x657a20 attach to +0x34; else detach the npc from its current leader on the host (+0x34 unused) |
 | `Follow::InviteFollower` | `main+0x657a20`; word `0xd503237f` | — | verified | (PM, &amp;leader, &amp;npc, w3, w4) invite a creature to follow: returns if already in a slot list (0x659f40) or the story list (+0x170); leader cap via 0x4e4500; attach via 0... |
 | `Follow::IsInAnySlotList` | `main+0x659f40`; word `0xd503237f` | — | verified | scans party lists 0..3 online (+0x148 offline) and returns 1 if the creature is in one |
@@ -71,6 +72,7 @@ A global can hold a pointer or the data itself. Follow the description to choose
 
 | Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
 |---|---|---|---|---|
+| `PartyFollowerMgrGot` | `main+0x3484170` | — | verified | GOT pointer whose &#91;&#91;+0&#93;&#93; + 0x198 is the process-wide follower list returned by Follow::GetFollowerList (0x373f58) |
 | `TalkGlobalFlags` | `main+0x3565138` | — | guess | pointer to a flags object; talk condition 0x4e requires &#91;&#91;ptr&#93;&#93; bit 2 clear (not named) |
 
 ## Fields

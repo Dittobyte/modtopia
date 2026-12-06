@@ -41,6 +41,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Build::GetTotalBuildTime` | `main+0x8605f0`; word `0xd503237f` | — | verified | vt+0x5b0: total build time (float, s0) |
 | `Build::IsBuildWorkerAtWork` | `main+0x86e704`; word `0xd503237f` | — | verified | (obj) -&gt; bool: worker id from rec+0x10 -&gt; 0x4cd90 handle; kind 1..4 -&gt; byte +0x10 of the actor's work part (+0x2cc8) |
 | `Build::IsUnderConstruction` | `main+0x9e4aec`; word `0xf9400008` | — | likely | vt+0x528 test used by 0x859540 before it writes rec+0x28 |
+| `Build::KitPressConfirm` | `main+0x85e600`; word `0xd503237f` | — | verified | called by Build::BuildKitPressHandler (0x85e29c); returns without action at build state 9 |
 | `Build::ReadBuildStartTime` | `main+0x858bc4`; word `0xd503237f` | — | likely | reads the record's start time (+0x18), like 0x86adb0 |
 | `Build::ReadBuildingStream` | `main+0x8637a0`; word `0x39400048` | — | verified | vt+0x450 stream reader: reads +0x57,+0x5b,+0x5a,+0x5c,+0x55,+0x54 then rec +0x1f,+0x10, vt+0x938, +0x28 and flag bits 1/2 |
 | `Build::ShouldAdvanceAnyway` | `main+0x86793c`; word `0xd503237f` | — | likely | vt+0x798: 'advance anyway' test in the step rule |
@@ -55,8 +56,12 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Gimmick::BaseRelease` | `main+0x76792c`; word `0xd503237f` | — | verified | base gimmick release; with w3=1 on a visitor builds record 0x1a (memset 0x264, +0x258 packed cell, +0x2be kind, +0x3b8 type, +0x3bc 0xf0) sent at 0x767b84 |
 | `Gimmick::BaseTakeOwnership` | `main+0x767700`; word `0xd503237f` | — | verified | base vt+0x478 (vt+0x488 0x768644 tails to it): online: vt+0x2d0(g,0xff,1,1) free -&gt; host 0x538f60(own, take 1, quiet 0, slot 0xff) returns its answer; member: w1 -&gt; vt... |
 | `Gimmick::BindCompanionToPart` | `main+0x74d5e0`; word `0x12001c48` | — | verified | (part, on, idx) idx &gt; 3 -&gt; ret; tail 0x2c7d44(&#91;GOT 0x3483b30&#93;+0x10, vt+0x58(part) (category), on &amp; 1, vt+0x268(part) &amp; 0xffffffffffff (cell), idx) |
+| `Gimmick::BuildingCompleteReward` | `main+0x863f08`; word `0xd503237f` | — | verified | building vt+0x6c0; called by Gimmick::CompleteBuildingStep (0x863d48) when build record +0x17 == 8 |
+| `Gimmick::BuildingCompleteStepA` | `main+0x8739f8`; word `0xd503237f` | — | verified | building vt+0x4b8 of classes 0x327cf68 / 0x327e248; sets state 0xa (host) or sends via vt+0x4f8 (visitor) |
 | `Gimmick::BuildingFinished` | `main+0x866924`; word `0xd503237f` | — | likely | vt+0x790: building finished: 0x62e048 at 0x866ab8 -&gt; 0x61c460 (unique) + tail 0x62bbc0 (general type 0x2e); only icalls site with slot 0x790 is 0x859a24 |
-| `Gimmick::BuildingUpdate` | `main+0x859540`; word `0xd503237f` | — | verified | building update (slot 22, +0xb0, of classes 0x327cf68 / 0x327d8d8 / 0x327e248); a visitor (0x376c4 at 0x859818) calls vt+0x4e8 and returns; the state switch at 0x8598d... |
+| `Gimmick::BuildingFinishedB` | `main+0x875a40`; word `0xd503237f` | — | verified | building vt+0x790 completion handler; calls Home::SetBuildState(..., 0xe, ...) |
+| `Gimmick::BuildingFinishedC` | `main+0x878340`; word `0xd503237f` | — | verified | building vt+0x790 third-class handler called from Gimmick::BuildingUpdate (0x859540) at state 0xc/0xd |
+| `Gimmick::BuildingUpdate` | `main+0x859540`; word `0xd503237f` | — | verified | building update (slot 22, +0xb0, of classes 0x327cf68 / 0x327d8d8 / 0x327e248); visitor calls vt+0x4e8; sets state 0xd itself and calls vt+0x790 at state 0xc/0xd |
 | `Gimmick::BuildingUpdateVisitor` | `main+0x85cc48`; word `0xd503237f` | — | verified | vt+0x4e8: the visitor's building step: switch on +0x51 calling slots 0x6f8, 0x8c8, 0x848, 0x850, 0x858, 0x8f8; never 0x790 |
 | `Gimmick::ChestClose` | `main+0x7b8960`; word `0xd503237f` | — | verified | class 0x3268000 close, from slot 22 0x7b7860; builds release record 0x19/0x1a (or 0xf for kind 0x1c) when 0x313418 is true |
 | `Gimmick::Class32688e0Release` | `main+0x7c1690`; word `0x12001c28` | — | verified | (g, slot) +0x5d = 0xff; host 0x538f60(own idx, take 0, quiet 0, slot); member SyncGimmickOwnership (+0xa6 idx, +0xa7 slot, +0xa8 take 0) via 0x30c69c when 0x25af7c els... |
@@ -91,6 +96,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Gimmick::PcObjectInteract` | `main+0x7d4d80`; word `0xd503237f` | — | verified | PC object class (vtable 0x326b918) slot 5 interaction handler; ability checks 0x377cc(128) / 0x377cc(7) decide opening the PC (0x7d5418) or the refusal message (0x7d4560) |
 | `Gimmick::ReleaseStateMachine` | `main+0x841c40`; word `0xd503237f` | — | verified | class 0x32794c0 slot 22 per-frame state machine; 0x313418 gate at ret 0x842274 (tbz w0 -&gt; 0x842354 exit); true: 0x84271c(g), vt+0x490(g,0,6,1), +0x52 = 0, notice 0xe;... |
 | `Gimmick::ScriptStartGimmickByCategory` | `main+0x78f4a0`; word `0x90016b09` | — | verified | script-driven (callers 0x45596c, 0x95a608): finds the gimmick by stage row category (+0x11) 0xc / 0x18 and starts 0x79d948 (class 0x3265b20) / 0x7c1838 (class 0x32688e... |
+| `Gimmick::SendSyncBuildState` | `main+0x85d708`; word `0xd503237f` | — | verified | building vt+0x4f8; sends SyncGimmick&#42; state update |
 | `Gimmick::SetGimmickOwner` | `main+0x768a60`; word `0xd503237f` | — | verified | vt+0x2e0 (g, &amp;owner, quiet, slot): sets the owner, activates/deactivates (0x767ce0 / 0x77c620 / 0x776a60); host with quiet clear reports the cell via 0x3f4344(&amp;cell, 3... |
 | `Gimmick::SetSavedSpotInFrontOfObject` | `main+0x8700e0`; word `0xd503237f` | — | likely | gimmick slot 278: writes R+0x13d3644 = cell in front of the object, R+0x13d3648 = object facing +0x53 |
 | `Gimmick::SetSeatCreatureId` | `main+0x7599d8`; word `0xd503237f` | — | verified | (obj, &amp;id, idx) online (0x207b0) and idx in -1..3: u16 obj+0x4c+idx&#42;2 = id (offline: slot 0) |
@@ -105,7 +111,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Home::CheckBuildRequirements` | `main+0x86bc20`; word `0xd503237f` | — | verified | r = vt+0x820(obj,1,sender,1,sender) (0x873e20 requirement check); stores r into +0x55; posts a 'missing' notice on the presser's process; returns r == 0 |
 | `Home::ReadBuildingProperties` | `main+0x85fe9c`; word `0xd503237f` | — | verified | building vt+0x2f8: reads buildingId, frontBuildingId, BuildState, BuildProgressTime, BuildStartTime/Day, BuildType, previous (fence) error types, IsNPCConditionUnderWa... |
 | `Home::ResumePendingBuildingMove` | `main+0x95fae0`; word `0xd503237f` | — | likely | called from the stage start (0xb2920): resumes a pending building move on arrival; calls SetMovingBuildingId |
-| `Home::SetBuildState` | `main+0x865da4`; word `0xd503237f` | — | verified | (obj, state, from, leave_screen): returns when +0x51 == 3 and leave_screen clear; writes +0x51 and the facility record byte (main+0x3483b60 root + slot&#42;0x30 + 0xa316c8... |
+| `Home::SetBuildState` | `main+0x865da4`; word `0xd503237f` | — | verified | (obj, state, from, leave_screen): returns when +0x51 == 3 and leave_screen clear; writes +0x51 and record +0x18; host broadcasts kind 4 for every state except 2/3/11/14 (alternate send for 2/3/11/14) |
 | `Home::WriteBuildingProperties` | `main+0x8600dc`; word `0xd503237f` | — | likely | building vt+0x300: the writer counterpart of 0x85fe9c |
 | `LinkPlay::HostApplySyncOwnershipTail` | `main+0x54cba4`; word `0xd503237f` | — | verified | tail of the host SyncGimmickOwnership handler with take 0: 0x538f60 release (quiet from +0xa1), then vt+0x348 data when +0xa2, kinds 0x43 / 0xd7 / 0xd1 special; kinds... |
 | `Player::IsLocalPlayerBusy` | `main+0xb530c`; word `0xf9404c08` | — | likely | (GM) -&gt; bool: the local player's busy answer (reaches 0x274194); non-authority building update returns when it holds |
@@ -140,6 +146,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `World::GetGridRecord` | `main+0x14ebb8`; word `0xaa1f03e8` | — | likely | grid record lookup at an anchor cell (+4 &amp; 0xfff == object id) |
 | `World::InitBuildingObject` | `main+0x858760`; word `0xd503237f` | — | verified | building init shared by the three classes: +0x50 cabinet type, +0x59 = build record found by cell (not allocated here), then vt+0x718 |
 | `World::LockAndFadePlayer` | `main+0x4074e4`; word `0xb00183e8` | — | verified | (player, 5): locks the player and starts the fade used by the out-of-bounds handler |
+| `World::LookupBuildingType` | `main+0x85922c`; word `0x39416408` | — | verified | reads building type byte for a placed building object |
 | `World::LookupPlacedObject` | `main+0x7716c0`; word `0xd503237f` | — | verified | (&amp;key) -&gt; placed object: walks the placed-object map for the packed cell key, then filters on the object kind row (+0x11 in 0xf, 0x10, 0x77); no stores |
 | `World::ObjectIdToBuildingRow` | `main+0x788340`; word `0xd503237f` | — | likely | maps an object id (from vt+0x260) to a row of building table 51 |
 | `World::PlacedBuildingCellBox` | `main+0x9512d8`; word `0xd503237f` | — | verified | placed building's cell box; IsVisitor test at 0x95137c: the host arm reads effect-command record 1 (via 0x5f91b4 / 0x5f915c) and widens the box; callers 0x15190, 0x12a... |
@@ -201,8 +208,9 @@ Offsets and sizes are relative to the named object. `resolve` does not resolve f
 | `Building.front_building_id` | `+0x5b`; 1 bytes | — | verified | frontBuildingId &#91;a building object&#93; |
 | `Building.previous_error_type` | `+0x55`; 1 bytes | — | verified | previousErrorType &#91;a building object&#93; |
 | `Building.previous_fence_error_type` | `+0x54`; 1 bytes | — | verified | previousFenceErrorType &#91;a building object&#93; |
-| `BuildingObject.build_state` | `+0x51`; 1 bytes | — | verified | build state (3 = kit screen open, 6 = start, 2/3/11/14 are the replicated-by-kind-4 states); SetBuildState never writes +0x52 &#91;placed object of the building kit class (vtable 0x327cf68)&#93; |
+| `BuildingObject.build_state` | `+0x51`; 1 bytes | — | verified | build state (3 = kit screen open, 6 = start, 9 = built waiting for completion, 0xc = completed; host broadcasts kind 4 except 2/3/11/14); SetBuildState never writes +0x52 &#91;placed object of the building kit class (vtable 0x327cf68)&#93; |
 | `BuildingObject.cancel_state` | `+0x52`; 1 bytes | — | verified | state the kit screen's cancel goes to; start state when the screen did not choose one &#91;placed object of the building kit class&#93; |
+| `BuildingObject.completed_notice_sent` | `+0x61`; 1 bytes | — | verified | set to 1 by Gimmick::CompleteBuildingStep (0x863d48) on host after posting kind-23 notice &#91;placed building object&#93; |
 | `BuildingObject.facility_slot` | `+0x59`; 1 bytes | — | verified | facility record slot (&lt; 0x10); record byte at root + 0xa316c8 + slot&#42;0x30 &#91;placed object of the building kit class&#93; |
 | `BuildingObject.object_id` | `+0x1e`; 2 bytes | — | likely | u16 object id (164 for the area-3 kit); +0xa &amp; 0x3ff the kind; +0x50 cabinet type; +0x51 build state; +0x59 build record index; +0x61 completion flag &#91;object found by 0x7716c0&#93; |
 | `BuildingObject.presser_index` | `+0x5e`; 1 bytes | — | likely | slot index of the player who started it &#91;placed object of the building kit class&#93; |

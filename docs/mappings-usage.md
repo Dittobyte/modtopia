@@ -101,6 +101,76 @@ Register a callback under `shop_area_check`, just as for the entry hook above. A
 the function's entry word. Read the site's register context in the notes; entry arguments may already have changed. `replace` hooks belong
 at function entries. A prologue instruction inside a function is not a separate function entry.
 
+## Observe a building reaching completion
+
+`Home::SetBuildState` takes `(building_obj, state, sender, leave_screen)`. State `9` means construction is finished and waiting for confirmation; `0xc` is completed (entered via `Gimmick::CompleteBuildingStep`). Read arguments with `host->reg_get` and fields like `BuildingObject.build_state` (`+0x51`) and `BuildingObject.facility_slot` (`+0x59`) with `host->mem_read`:
+
+```toml
+[[hooks."2.0.1"]]
+name = "set_build_state"
+target = "Home::SetBuildState"
+kind = "observe"
+```
+
+```c
+static const MtHost *g_host;
+static MtMod *g_mod;
+
+static int on_set_build_state(MtHookCtx *ctx, void *user) {
+    (void)user;
+    uint64_t obj = g_host->reg_get(ctx, 0);
+    uint8_t next_state = (uint8_t)g_host->reg_get(ctx, 1);
+    uint8_t prev_state = 0, slot = 0xff;
+    if (!obj) return MT_CONTINUE;
+    if (g_host->mem_read(obj + 0x51, &prev_state, 1) != MT_OK) return MT_CONTINUE;
+    g_host->mem_read(obj + 0x59, &slot, 1);
+    if (prev_state != next_state && (next_state == 9 || next_state == 0xc)) {
+        g_host->log(g_mod, MT_LOG_INFO,
+                    next_state == 9 ? "building ready to confirm" : "building completed");
+    }
+    return MT_CONTINUE;
+}
+```
+
+## Watch resident service job completions
+
+`Talk::OnServiceJobFinish` runs when a resident finishes a service job and posts the `0x1c6` take-item balloon:
+
+```toml
+[[hooks."2.0.1"]]
+name = "service_job_finish"
+target = "Talk::OnServiceJobFinish"
+kind = "observe"
+```
+
+```c
+static int on_service_job_finish(MtHookCtx *ctx, void *user) {
+    (void)ctx;
+    (void)user;
+    atomic_fetch_add(&jobs_finished, 1);
+    return MT_CONTINUE;
+}
+```
+
+Pair this with `Talk::GetJobMadeCount` / `Talk::GetJobTakenCount` or read the job owner user id (`+0x23` in the service record resolved by `Talk::GetJobUser`) when checking per-resident job progress.
+
+## Read character save tables through `SaveRoot`
+
+`SaveRoot` resolves to the address holding the save root pointer. From that pointer, offsets such as `Save.cd_playlist_cmn` (`+0x240570 + chara * 0x20`, with 5 track slots `{u8 dummy, nowTrack, eCD, bPlaying}` at `+8 + slot * 4`) and `Save.honey_item_history` (`+0x73b1ca`, `{uint16_t species, uint16_t option[4]}`) can be read with `host->mem_read`:
+
+```c
+static int read_honey_history(const MtHost *host, MtMod *mod, uint16_t out[5]) {
+    uint64_t slot = host->resolve(mod, "SaveRoot");
+    uint64_t save_root = 0;
+    if (!slot) return MT_ERR_UNKNOWN;
+    if (host->mem_read(slot, &save_root, sizeof save_root) != MT_OK || !save_root)
+        return MT_ERR_STATE;
+    return host->mem_read(save_root + 0x73b1ca, out, 5 * sizeof(uint16_t));
+}
+```
+
+`SaveRoot` is null before a save is loaded (at the title screen or during transitions), so always check `save_root != 0` before reading a field offset.
+
 ## Confidence, versions and corrections
 
 | Tag | How to read it |

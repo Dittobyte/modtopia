@@ -283,6 +283,10 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Bag::ReplacePerUserBag" = { at = "main+0x5c2fc0", word = 0xb4001fa2 }               # replaces a per-user bag table entry
 "Bag::LoadMemberContainers" = { at = "main+0x5c3400", word = 0xd503237f }            # reads Save+0x6ceed0 + idx*0x3c0 back (not visitor; offline or GM+0x28 == 2)
 "Bag::StoreLeavingMemberBag" = { at = "main+0x6027c0", word = 0xd503237f }           # (S, idx) authority: on member leave (0x535c80 <- KTGL delegate 0x66aa9c) and teardown (0x602cec <- 0xbcbb0): if Save+0x1718428+idx is set and +0x171842c+idx clear, sto...
+"Bag::HostBagTableLookup" = { at = "main+0x5728ac", word = 0x52800028 }             # host bag table lookup by user id
+"Bag::FlushMemberContainersOffline" = { at = "main+0x5c33b8", word = 0xd503237f }  # called from Stage::PlayStart (0xb4240) on non-session loads; delegates to Bag::LoadMemberContainers (0x5c3400)
+"Bag::RestoreMemberContainersSession" = { at = "main+0x5c377c", word = 0xd503237f } # called from Stage::PlayStart (0xb4240) on session loads (+0x3e set); delegates to Bag::RestoreMemberContainers (0x5c37c0)
+"Bag::RestoreMemberContainers" = { at = "main+0x5c37c0", word = 0xd503237f }       # (saved_base) on host: restores saved member containers for present members (0x5342d4) and flushes absent ones to PC via 0x5bbe20
 "Bag::CountBagItemsByPredicate" = { at = "main+0x6161e0", word = 0xd503237f }        # (player, callback, arg) sums the count byte of every bag slot whose item id (low 13 bits) satisfies the callback; bag chosen by [player+0x5a39]
 "Bag::IsTransferAllAvailable" = { at = "main+0xa8e284", word = 0x52800d60 }          # predicate: bag browse registers action 0x97 (Y, move the complete stack) in 0xfef76c when true
 "Bag::GetInventoryArray" = { at = "main+0xe6dc2c", word = 0xd503237f }               # (player, kind, type, id, use_temp): kind 0 = bag via 0x2ecc04, kind 4 = bag+0x780, kind 9 = special (0x2ef3c0), other = whole store (0x5bc618); returns temp copies whe...
@@ -407,6 +411,10 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Storage::GetContainerSliceAndStore" = { at = "main+0x5b1c84", word = 0xd503237f }   # (_, type, id, online, &first, &count): count = u16 0x280baf0[type], first = u16 0x280bb2e[type] + count*id (types 0x1b/0x1c no id term; type 4 via 0x2876a4); store com...
 "Storage::ResolveDescriptorBacking" = { at = "main+0x5b32a4", word = 0xd503237f }    # resolves a move descriptor's backing: store-kind 1 forwards type/id/temp to 0x5b1c84 and returns its first/count; bag path uses the native bag
 "Storage::ContainerTypeOfCharacter" = { at = "main+0x5b35f4", word = 0xd503237f }    # (actor id*) 0 unless bit 11 clear and id>>12 in 1..4; flag 6 -> 5 (stage 0x11: 7), flag 7 -> 8 (10), flag 0x1d -> 0x18 (0x19), flags via 0x28586c(actor, flag)
+"Storage::PickCharacterContainer" = { at = "main+0x2876a4", word = 0xd503237f }      # (actor_id*, &first, &count) picks container store for character keeper types (5/8/0x18 common, 7/10/0x19 stage): host/offline -> 0x5bc41c, other members -> Save.member_containers
+"Storage::SyncCharacterContainerOwnership" = { at = "main+0x287a20", word = 0xd503237f } # resolves character container via 0x2876a4 on the Session::HandleSyncCharacterOwnership (0x54c954) path
+"Storage::MoveContainerStack" = { at = "main+0x2ee1e4", word = 0xd503237f }          # stack move path using Storage::PickCharacterContainer (0x2876a4)
+"Storage::ContainerSliceMath" = { at = "main+0x2ee4bc", word = 0xd503237f }          # container slice calculation using Storage::PickCharacterContainer (0x2876a4)
 "Storage::NormalContainerStore" = { at = "main+0x5bc41c", word = 0xd503237f }        # (0, 1, type, 0) the normal (host/offline) store of a container type
 "Storage::GetContainerSlotBaseForScreen" = { at = "main+0x5bc618", word = 0xd503237f } # (type, id, temp, &first, &count) thin wrapper of 0x5b1c84; only caller 0xe6dc2c (screen slot arrays, temp = IsVisitor)
 "Gimmick::FindCabinetRecordForCell" = { at = "main+0x753420", word = 0x72001c1f }    # (kind, x, y, z, &idx, &n) scans the cabinet records R+0xa0ee28 (0x610 x 0x10: +0xe bit 0 used, +0xc/+0x8/+0xa the cell) for the cell; found -> idx and 0x34255c count
@@ -687,6 +695,20 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Session::KtglHostChange" = { at = "main+0x1b9c420", word = 0xd503237f }             # takes the next host from the granted-candidate list (count session+0xfb8, list +0xfd8) and raises ChangeHost; with none ends the session (0x80401101, reason 0xb)
 "Session::KtglGhostMemberUpdate" = { at = "main+0x1b9c960", word = 0xd503237f }      # ghost member handling (a member that dropped, kept waiting to recover)
 "Session::KtglGhostPacketReceive" = { at = "main+0x1ba0420", word = 0xd503237f }     # system-packet receive path for ghost members (from 0x1ba3d74); also calls 0x1b99edc
+"Session::GetMinigameState" = { at = "main+0xd7818", word = 0x39488008 }             # reads minigame state fields (+0x510/+0x511) from **(main+0x3483b90)
+"Session::SetMinigameEndState" = { at = "main+0xd8360", word = 0x12001c28 }          # called from Travel::PollEnd (0x5820bc); writes minigame state +0x510/+0x511
+"Session::HostHandleActorRequest" = { at = "main+0x2197a0", word = 0xd503237f }      # host actor request handler (service job start 0x34dc64, job take 0x3b47d0, talk end, container events 0x15/0x17/0x21)
+"Session::GetOwnMemberIndex" = { at = "main+0x25a480", word = 0xd0019148 }           # returns the local player's network member index
+"Session::GetSlotUserId" = { at = "main+0x25adec", word = 0xd503237f }               # (slot) produces a player slot's 16-byte user id (own id if ours, else member record SaveRoot+0x14c2a59 + i*0xb8; 234 call sites)
+"Session::MemberIndexFromUserId" = { at = "main+0x2a18e4", word = 0xb0019628 }     # maps a 16-byte user id to its session member index (0..3; 33 callers)
+"Gimmick::SendSyncGimmickParam" = { at = "main+0x2cb584", word = 0xd503237f }        # visitor helper sending SyncGimmickParam (e.g. build completion state 0xc) to host
+"Session::PlayerFromUserId" = { at = "main+0x2cf4d4", word = 0xd503237f }            # maps a 16-byte user id to a player object
+"Session::GetActorUserId" = { at = "main+0x2cfc88", word = 0xd503237f }              # (actor) produces a player actor's 16-byte user id (16 call sites)
+"Session::GetOwnUserId" = { at = "main+0x2fc0bc", word = 0xf0018c29 }                # produces the local player's 16-byte user id (SaveRoot+0x13d3a89; 128 call sites)
+"Session::GetMemberPiaState" = { at = "main+0x533924", word = 0xd503237f }          # (NM, index) returns a member's Pia session state (-1 if index > 3 or no session)
+"Session::IsMemberPiaState" = { at = "main+0x533c14", word = 0xd503237f }           # (index, state) checks whether Session::GetMemberPiaState equals state
+"Session::IsMemberPresent" = { at = "main+0x5342d4", word = 0xd503237f }            # (NM, index) returns whether session member 0..3 is present
+"Session::GetSneakingScriptParam" = { at = "main+0x1136d5c", word = 0xd503237f }   # reads Sneaking (hide-and-seek) minigame script parameters
 
 # Online layer and replication (existing research notes)
 "Online::JoinWithCode" = { at = "main+0x536cd4", word = 0xd0017a68 }                 # (index, link code) join step: leads to 0x536cf0, engine command 2, result 4
@@ -1140,7 +1162,14 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Gimmick::ReleaseStateMachine" = { at = "main+0x841c40", word = 0xd503237f }         # class 0x32794c0 slot 22 per-frame state machine; 0x313418 gate at ret 0x842274 (tbz w0 -> 0x842354 exit); true: 0x84271c(g), vt+0x490(g,0,6,1), +0x52 = 0, notice 0xe;...
 "World::InitBuildingObject" = { at = "main+0x858760", word = 0xd503237f }            # building init shared by the three classes: +0x50 cabinet type, +0x59 = build record found by cell (not allocated here), then vt+0x718
 "Build::ReadBuildStartTime" = { at = "main+0x858bc4", word = 0xd503237f }            # reads the record's start time (+0x18), like 0x86adb0
-"Gimmick::BuildingUpdate" = { at = "main+0x859540", word = 0xd503237f }              # building update (slot 22, +0xb0, of classes 0x327cf68 / 0x327d8d8 / 0x327e248); a visitor (0x376c4 at 0x859818) calls vt+0x4e8 and returns; the state switch at 0x8598d...
+"Gimmick::BuildingUpdate" = { at = "main+0x859540", word = 0xd503237f }              # building update (slot 22, +0xb0, of classes 0x327cf68 / 0x327d8d8 / 0x327e248); visitor calls vt+0x4e8; sets state 0xd itself and calls vt+0x790 at state 0xc/0xd
+"World::LookupBuildingType" = { at = "main+0x85922c", word = 0x39416408 }            # reads building type byte for a placed building object
+"Gimmick::SendSyncBuildState" = { at = "main+0x85d708", word = 0xd503237f }          # building vt+0x4f8; sends SyncGimmick* state update
+"Build::KitPressConfirm" = { at = "main+0x85e600", word = 0xd503237f }               # called by Build::BuildKitPressHandler (0x85e29c); returns without action at build state 9
+"Gimmick::BuildingCompleteReward" = { at = "main+0x863f08", word = 0xd503237f }      # building vt+0x6c0; called by Gimmick::CompleteBuildingStep (0x863d48) when build record +0x17 == 8
+"Gimmick::BuildingCompleteStepA" = { at = "main+0x8739f8", word = 0xd503237f }       # building vt+0x4b8 of classes 0x327cf68 / 0x327e248; sets state 0xa (host) or sends via vt+0x4f8 (visitor)
+"Gimmick::BuildingFinishedB" = { at = "main+0x875a40", word = 0xd503237f }           # building vt+0x790 completion handler; calls Home::SetBuildState(..., 0xe, ...)
+"Gimmick::BuildingFinishedC" = { at = "main+0x878340", word = 0xd503237f }           # building vt+0x790 third-class handler called from Gimmick::BuildingUpdate (0x859540) at state 0xc/0xd
 "Build::BuildHasWorkerAtWork" = { at = "main+0x859b78", word = 0x39416408 }          # returns rec+0x28 != 0; called by the creature work AI 0x34f100 and 0x350710
 "Home::BuildingKitScreenOpen" = { at = "main+0x85b160", word = 0xd503237f }          # vt slot 266: deposit-screen open; SetBuildState(obj, 3, 0xff, 0) (state 3 = kit screen open)
 "Home::BuildingKitStart" = { at = "main+0x85b430", word = 0xd503237f }               # (obj) kit start (deposit): start state 6 when 0xa93d78() (screen start chosen) else obj+0x52; vt+0x928, event 4230, vt+0x900, SetBuildState(obj,state,0xff,1); host 0x5...
@@ -1152,7 +1181,7 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Build::GetTotalBuildTime" = { at = "main+0x8605f0", word = 0xd503237f }             # vt+0x5b0: total build time (float, s0)
 "Build::GetScaffoldStepCount" = { at = "main+0x861aa8", word = 0xd503237f }          # vt+0x658: number of scaffold steps
 "Build::ReadBuildingStream" = { at = "main+0x8637a0", word = 0x39400048 }            # vt+0x450 stream reader: reads +0x57,+0x5b,+0x5a,+0x5c,+0x55,+0x54 then rec +0x1f,+0x10, vt+0x938, +0x28 and flag bits 1/2
-"Home::SetBuildState" = { at = "main+0x865da4", word = 0xd503237f }                  # (obj, state, from, leave_screen): returns when +0x51 == 3 and leave_screen clear; writes +0x51 and the facility record byte (main+0x3483b60 root + slot*0x30 + 0xa316c8...
+"Home::SetBuildState" = { at = "main+0x865da4", word = 0xd503237f }                  # (obj, state, from, leave_screen): returns when +0x51 == 3 and leave_screen clear; writes +0x51 and record +0x18; host broadcasts kind 4 for every state except 2/3/11/14 (alternate send for 2/3/11/14)
 "Home::BuildStateNoticeNonHost" = { at = "main+0x8665e4", word = 0xd503237f }        # vt+0x788: the non-replicated side of SetBuildState; notices chosen by the facility record's type byte for states 9 / 0xc, display only
 "Gimmick::BuildingFinished" = { at = "main+0x866924", word = 0xd503237f }            # vt+0x790: building finished: 0x62e048 at 0x866ab8 -> 0x61c460 (unique) + tail 0x62bbc0 (general type 0x2e); only icalls site with slot 0x790 is 0x859a24
 "Build::ShouldAdvanceAnyway" = { at = "main+0x86793c", word = 0xd503237f }           # vt+0x798: 'advance anyway' test in the step rule
@@ -1421,6 +1450,27 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Message::CopyBoundedString" = { at = "main+0x1122b50", word = 0xb40003e1 }          # (dst, capacity, src) bounded copy with NUL, used for the name tables
 "Message::MessageBaseCtor" = { at = "main+0x1af4118", word = 0xd000cde8 }            # message base constructor: stores vtable 0x33c55a0 at this+0; object 0x40 bytes; 301 callers (every message class ctor)
 "Message::MessageAlloc" = { at = "main+0x1b7bc70", word = 0xd000c9a8 }               # allocator (size in x0, tail-calls 0x1b7aa20), 548 callers; used by the message receive factory
+"Talk::AddSceneBalloonWrapper" = { at = "main+0x11530", word = 0xd503237f }         # forwards host AI balloon additions to Talk::AddSceneBalloon (0x3a0180) with kind 0 and callback 0x78
+"Talk::ReplicateBalloonsWrite" = { at = "main+0x2ac320", word = 0xd503237f }        # serializes talk component balloons for replication
+"Talk::ReplicateBalloonsRead" = { at = "main+0x2ad820", word = 0xd503237f }         # deserializes replicated talk balloons (0x1c6, 0xe20, etc.) on a member
+"Talk::AppendBalloonEntry" = { at = "main+0x2c4894", word = 0xd503237f }            # appends a 0x14-byte balloon entry (+0 u16 0, +2 u16 scene, +4 u32 callback, +8 u32 kind) to a talk component list
+"Talk::StampServiceJobSlot" = { at = "main+0x31d3a0", word = 0xf9400408 }           # stamps service talk user by slot id (< 4)
+"Talk::GetJobUser" = { at = "main+0x332474", word = 0xd503237f }                    # reads 16-byte job/service owner user id at record +0x23 (Cloud R+0xab3db8, visitor copy R+0x1525428, own R+0x62820, stride 0x40)
+"Talk::StampServiceJobUser" = { at = "main+0x34dc64", word = 0xd503237f }           # stamps the requesting user's id onto a resident's service job record
+"Talk::HostAddBuildConfirmBalloon" = { at = "main+0x356d9c", word = 0xd503237f }    # host AI helper adding building-confirm balloon (0xe20 or 0xf7d, callback 0x78) via 0x11530 -> 0x3a0180
+"Talk::UpdateTalkComponent" = { at = "main+0x3aba1c", word = 0xd503237f }           # talk component update; checks acquaintance (0x332c80) for entries 0x1037/0x1038/0x1044/0x353 and notice 0xb6
+"Talk::ClearSceneBalloon" = { at = "main+0x3ace20", word = 0xd503237f }             # clears a scene balloon entry from a talk component
+"Talk::OnServiceJobFinish" = { at = "main+0x3b37c4", word = 0xd503237f }            # called from Talk::ServiceJobTick (0x3b38f0); adds take-item balloon 0x1c6 via Talk::AddEventBalloon (0x329440)
+"Talk::ServiceJobTick" = { at = "main+0x3b38f0", word = 0xd503237f }                # per-tick service job updater; calls Talk::OnServiceJobFinish (0x3b37c4) on completion
+"Talk::ApplyServiceJobTake" = { at = "main+0x3b47d0", word = 0xd503237f }           # applies a service job item take on the host request path (0x2197a0)
+"Talk::GetBalloonTargetActor" = { at = "main+0x3c2cd0", word = 0xd503237f }         # resolves target actor/talk component for balloon operations
+"Talk::FindTalkComponent" = { at = "main+0x4073f8", word = 0xd503237f }             # looks up a character's talk component
+"Talk::SelectTalkOption" = { at = "main+0x4c5554", word = 0xd503237f }              # main talk selector; checks job/service user (0x332474) for kind 0x1c6 take-item balloons (0x4c5fe4) and partial take 0x29e
+"Talk::CheckJournalTalk" = { at = "main+0x4c7ff8", word = 0xd503237f }              # entry to journal talk checker (0x4c8120)
+"Talk::CheckJournalTalkInner" = { at = "main+0x4c8120", word = 0xd503237f }         # checks talk kind 0x1c6 job user (0x332474) inline at 0x4c8aac
+"Talk::SelectChitChatFallback" = { at = "main+0x4c8ba0", word = 0xd503237f }        # final fallback stage of talk selection (chit-chat when no special talk or confirm balloon matched)
+"Talk::GetJobMadeCount" = { at = "main+0x4cad78", word = 0xd503237f }               # reads made count for a resident's service job record
+"Talk::GetJobTakenCount" = { at = "main+0x4cae18", word = 0xd503237f }              # reads taken count (+0x20) for a resident's service job record
 
 # Events and the event queue (existing research notes)
 "Gimmick::IsPlayerInMinigame" = { at = "main+0x16918", word = 0xd503237f }           # (minigame, slot) true when the slot's player is in the minigame (kind bytes +0x220/+0x221 > 0x16, +0x350/+0x351 > 0x18, user id compare)
@@ -1561,6 +1611,11 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Event::TargetIdToPlayer" = { at = "main+0x8e1650", word = 0x90016408 }              # object+0xbac u16 target id -> player actor: ids 0..3, 0x3b..0x3e, 0x3f..0x42, 0x43..0x46 map to PM[0..3]
 "Event::ConversationRowReaderC" = { at = "main+0x955f20", word = 0xd503237f }        # reader of the conversation-row byte (tbnz bit 0)
 "Travel::RequestIslandTrip" = { at = "main+0x9a50ac", word = 0xd503237f }            # island (trip) request entry; dropped when the talker is not allowed to go
+"Event::ReleaseEventCamera" = { at = "main+0xfdec0", word = 0x12001c28 }            # (*(main+0x3483fc0), slot, 1) releases event camera/objects at Event::EventChainEnd (0x47bd00)
+"Event::ResetSlotQueueBlock" = { at = "main+0x47a1e0", word = 0xd503237f }          # resets a slot's record block in SlotEventQueuePtr during Event::EventCleanupState7 (0x47f360)
+"Event::ReleaseSlotQueueRecords" = { at = "main+0x47a580", word = 0xd503237f }      # releases per-slot event queue records at the end of Event::EventCleanupState7 (0x47f360)
+"Event::FadeInScreen" = { at = "main+0xa9fa34", word = 0x12001c08 }                 # (slot, seconds, ...) triggers screen fade-in (called at tail of Event::EventCleanupState7 0x47f360)
+"Event::IsScreenBlack" = { at = "main+0xaa01c8", word = 0x12001c08 }                # returns whether the screen fader is currently black
 
 # Event scripts (existing research notes)
 "Script::SchedulerReset" = { at = "main+0xb0bc0", word = 0xd503237f }                # scheduler reset: calls the run-queue flush 0x134580 and clears all 39 trigger lists; called from 0xafd80 and 0xb6320
@@ -1694,6 +1749,21 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Message::MessageWindowPreStepA" = { at = "main+0xaa2bdc", word = 0x12001c08 }       # (work+0x2000 byte) called by the dispatcher before commands 0x0, 0x5, 0x1a, 0x1b, 0x25, 0x26, 0x29, 0x79, 0x7e, 0x81, 0x82
 "Script::MoveWithCharacterController" = { at = "main+0x2621740", word = 0xd503237f } # script node kids::placeable::level::MoveWithCharacterController, signature iidddd_
 "Script::MoveAndJumpWithCharacterController" = { at = "main+0x2621988", word = 0xd503237f } # script node kids::placeable::level::MoveAndJumpWithCharacterController, signature iidddddd_d; engine CC via obj vf 0x3e8
+"Script::SetSlotHold" = { at = "main+0xc8b68", word = 0xb001a4c8 }                  # (slot, id 1..63, ...) sets a kind-6 script hold in SlotHoldTablePtr (*(main+0x35618e0) + slot*0x40) via 0x10a45c
+"Script::ReleaseSlotHold" = { at = "main+0xca1e8", word = 0x12001c08 }              # (slot, s0) clears every kind-6 hold in the slot's row and re-picks top hold via 0x10a2c4
+"Script::HoldTablePickTop" = { at = "main+0x10a2c4", word = 0xd503237f }            # scans the six hold flags in a slot hold row and updates top index byte at row+0x48
+"Script::HoldTableInsert" = { at = "main+0x10a45c", word = 0xd503237f }             # inserts entry (id, kind, ...) into a slot hold row (row+0x10)
+"Script::CmdSlotHold" = { at = "main+0x43b0e0", word = 0xd503237f }                 # script command setting (0xc8b68) or releasing (0xca1e8, negative float arg) a kind-6 slot hold
+"Script::ScriptCmd58_BuildingCallback" = { at = "main+0x43f350", word = 0xf9400428 } # script command 0x58 (n): for n <= 2, calls EventScriptCmd58Table[n] (0x34c2060[n]; slot 0 = 0x48e0f4)
+"Script::ResolveActorCode" = { at = "main+0x452220", word = 0xd503237f }            # resolves event script actor codes (0x400 = runner's slot player, 0x401 = talked creature)
+"Script::LoadEventScriptBlob" = { at = "main+0x45b980", word = 0xd503237f }         # parses a compiled event script LE u32 blob into *(main+0x35650f0) + id*32
+"Script::BuildEventGroupList" = { at = "main+0x45cbc0", word = 0xd503237f }         # indexes event IDs by load group byte (LINKDATA #1164 row +0x21, read via 0xa592c0)
+"Script::EventGroupPackCallback" = { at = "main+0x45d020", word = 0x52860128 }      # loader callback for compiled event script packs LINKDATA #(12074 + g) (fileid <= 0x3009)
+"Script::PickConfirmBuildingEvent" = { at = "main+0x463f00", word = 0x13001c48 }    # selects building confirmation event by state/type (queues 0xe1f for any building at state 9)
+"Script::Getter51_BuildingType" = { at = "main+0x486a2c", word = 0xf9401c08 }       # script getter 0x51: returns (u8 work+0x16e0) - 0x30 when 0..2, else 0x80000000
+"Script::CbLoadWorkerBuildingKey" = { at = "main+0x48e0f4", word = 0xd503237f }     # callback table slot 5 (cmd 0x58 0): copies talked worker's work row key to script work +0x15dc/+0x15e0/+0x15e4 and type to +0x16e0
+"Script::CbConfirmBuildingTalkEnd" = { at = "main+0x4a3b60", word = 0x79400008 }    # talk-end callback 0x78 (callback slot 0x85): resolves building via 0x7716c0 and calls 0x463f00
+"Script::GetEventLoadGroup" = { at = "main+0xa592c0", word = 0xf942e80a }           # reads load group byte +0x21 from event table LINKDATA #1164
 
 # Quests, requests and story (existing research notes)
 "Quest::StageStartRerunEffects" = { at = "main+0xb4b60", word = 0xd503237f }         # called by stage play start 0xb4240 (from 0x241f00): re-runs single effect commands directly through 0x11b214 for quest 0x20b (slots 2 and 1, set 1, when a house box ma...
@@ -1886,6 +1956,12 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Challenge::ClaimWhatOthersClaimed" = { at = "main+0xe55d40", word = 0xd503237f }    # claims each id of 0x646520 through 0x645c90; caller 0xf00c90 (PC menu)
 "Quest::PlayReportKind" = { at = "main+0x1136580", word = 0xd503237f }               # (kind, id) builds a play report: kind 1 memory piece, 2 recipe, 6 skill
 "Quest::PlayReportFunctionFlag" = { at = "main+0x1137158", word = 0xd503237f }       # (w0 = ability id, sign-extended) builds the nn::prepo play report 'function_flag' with w0 as value; callers 0x10c0d0 0x10c33c 0x11a100 0x11a800 0x121bb8 0x1227fc 0x12c...
+"Contents::CondFollowerInList" = { at = "main+0x1273a0", word = 0xd503237f }        # content condition 0x87a(data_id): checks whether a live resident with data_id is in this process's follower list (0x373f58)
+"Contents::CondCreatureCellDistance" = { at = "main+0x129f6c", word = 0xd503237f }  # content condition 0xcb2(data_a, data_b, dist, op): compares squared cell distance (0x24dd18) of first live actors (0x28cc60) via 0x28062cf
+"Quest::GetHoneyHistorySpecies" = { at = "main+0x5bf294", word = 0xd503237f }       # reads species u16 from m_honeyItemHistory (SaveRoot+0x73b1ca)
+"Quest::WriteHoneyHistoryOption" = { at = "main+0x5bf3cc", word = 0xd503237f }      # writes option entry into m_honeyItemHistory (R+0x73b1ca, visitor R+0x17184b2, Cloud R+0xfd8564)
+"Quest::ResetHoneyHistory" = { at = "main+0x5bf4c4", word = 0xd503237f }            # fallback/reset path when honey gift species is out of range
+"Quest::RecordHoneyGift" = { at = "main+0x9a8fc8", word = 0xd503237f }              # (w1 species, w2 option) records a honey item gift in m_honeyItemHistory (SaveRoot+0x73b1ca)
 
 # Residents (town creatures) (existing research notes)
 "Resident::PairCrossTalk" = { at = "main+0x30fa0", word = 0xd503237f }               # pair cross-talk of two residents via 0x31e00(data id A, B); runs only when GM+0x90 bit 0 is clear (offline); reads the conversation-row byte
@@ -1929,6 +2005,9 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Resident::RosterKindCaller" = { at = "main+0x9a3840", word = 0xd503237f }           # calls 0x298758; called from 0xbcde0
 "Home::ArriveAtHomeFromActor" = { at = "main+0x9bde50", word = 0x79400008 }          # (actor id*): same as 0x9bdf50 starting from a spawned actor (via 0x25c538)
 "Home::HomeGuardedAccess" = { at = "main+0x9bdf50", word = 0x7110641f }              # guards: chara < 0x41a, not a visitor (0x376c4()==0); also passes for the host
+"Resident::IsOwnCreature" = { at = "main+0x284ef4", word = 0xd503237f }             # own-creature predicate (47 call sites): compares friend record parents (+8) against own user id SaveRoot+0x13d3a89 (Cloud/copy/own)
+"Resident::IsOwnCreatureAlt" = { at = "main+0x2ce3b4", word = 0xd503237f }          # (chara) third own-creature predicate (parents == own; callers 0x2cd120, 0xac3acc)
+"Resident::IsOwnCreatureCond52" = { at = "main+0x3b7948", word = 0xd10043ff }       # own-creature predicate for talk condition 0x52 (own save record parents == own)
 
 # Creatures and forms (existing research notes)
 "Creature::IsCreatureCanEat" = { at = "main+0x3a6e0", word = 0xd503237f }            # (&actor id): 0x281e94 -> 0x3a9f40 record byte +0xa in {1, 3, 5}; no role test
@@ -2024,6 +2103,18 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Creature::SetDexBit2" = { at = "main+0xa984e4", word = 0xd503237f }                 # (creature) sets bit 2 (via 0x5bd5e0) and reports
 "Creature::SetDexBit3" = { at = "main+0xa985c8", word = 0xd503237f }                 # (creature) sets bit 3 (via 0x5bd668) and reports
 "Creature::SendCreatureLogReport" = { at = "main+0x1136720", word = 0xd503237f }     # platform play report only (strings: creature-log, flag, habitat info); no UI
+"Creature::GetActorCell" = { at = "main+0x24dd18", word = 0xd0019508 }             # reads a character actor's grid cell coordinates
+"Creature::NotifyActorEvent" = { at = "main+0x25dab8", word = 0xd503237f }         # (&handle, kind) posts an actor notice (kind = 0x1f for CD playlist update)
+"Creature::GetDataId" = { at = "main+0x27d848", word = 0xd503237f }                # returns a character's species/data id (1..0x3ff)
+"Creature::LookupActorByHandle" = { at = "main+0x281360", word = 0x79400028 }      # resolves a u16 actor handle to an actor pointer
+"Creature::MarkReplicatedDirty" = { at = "main+0x282dc4", word = 0xd503237f }      # (&actor, kind) marks an actor replication component dirty (0x1b CraftBuild work row, 0xd talk balloons)
+"Creature::HasSpeciesFlag" = { at = "main+0x28586c", word = 0xd503237f }           # checks a character species flag from data table 0x11a (flags 6/7/0x1d -> container keeper types)
+"Creature::IsResidentActor" = { at = "main+0x286de4", word = 0xb0018fe8 }          # tests whether an actor is a resident creature
+"Creature::FindActorByDataId" = { at = "main+0x28cc60", word = 0x12003c28 }        # (PlayerMgr, data_id) returns first live character actor matching data_id
+"Creature::CraftBuildReplicateWrite" = { at = "main+0x2aca78", word = 0xd503237f } # CraftBuild replication serializer (0x32508f8) for worker row SaveRoot+0x741a38
+"Creature::CraftBuildReplicateRead" = { at = "main+0x2ae3ec", word = 0xd503237f }  # CraftBuild replication deserializer (0x3250900), writes worker row +8/+a/+c and +0x18..+0x1e on a member
+"Creature::AiTickPlayerMatchA" = { at = "main+0x31e2a0", word = 0xd503237f }       # called from Creature::CreatureAiStateTick (0x31bc10); compares creature parents against each player's slot user id
+"Creature::AiTickPlayerMatchB" = { at = "main+0x31ee80", word = 0xd503237f }       # second Creature::CreatureAiStateTick (0x31bc10) helper comparing creature parents against each player's slot user id
 
 # Followers (existing research notes)
 "Follow::CanCreatureJoinPlayer" = { at = "main+0x16570", word = 0xd503237f }         # (&player id, &npc, 0, &msg, 1) will this creature come with this player: data table field +0x12 == 114/331 refuses, then AI-state legs; which leg refuses an escort is...
@@ -2065,6 +2156,7 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Follow::PartyReleaseLocal" = { at = "main+0x659bf8", word = 0xd503237f }            # requires the leader actor to be local; 0x659d80 writes the invalid constant over the creature id in lists +0x170 and +0x198, sets part +0x35e0+0x10 invalid and follow...
 "Follow::RemoveFromStoryLists" = { at = "main+0x659d80", word = 0xd503237f }         # story leave's list part: removes the npc from +0x170 then +0x198; returns 0 without touching +0x198 when not in +0x170
 "Follow::IsInAnySlotList" = { at = "main+0x659f40", word = 0xd503237f }              # scans party lists 0..3 online (+0x148 offline) and returns 1 if the creature is in one
+"Follow::GetFollowerList" = { at = "main+0x373f58", word = 0xb0018888 }            # returns [[main+0x3484170]] + 0x198 (or fallback main+0x3567cc0), process-wide follower list read by Contents::CondFollowerInList (0x1273a0)
 
 # Audio (existing research notes)
 "Audio::HandleBgmRequest" = { at = "main+0xe37e4", word = 0xb4000d62 }               # runs one BGM request-ring entry by kind 0..3: 0 starts the cue, others stop (fade), set or adjust the channel
@@ -2083,6 +2175,8 @@ online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayS
 "Audio::GetEngineSystemRoot" = { at = "main+0x69ed60", word = 0x90017888 }           # returns *(0x35aebf0), the engine system root used to reach the sound interface
 "Audio::PathHash" = { at = "main+0x6aad40", word = 0xd503237f }                      # generic string hash: also names sound cues, faders and RTPC parameters (0xebd7c hashes the BGM fader name with it)
 "Audio::GuestAudioCallback" = { at = "main+0x1133f00", word = 0xd503237f }           # guest audio callback for the BUS_MASTER_2P path: needs bus match, both states 5 and nonzero frames; remixes to stereo in chunks up to 480 frames and writes the guest a...
+"Audio::RebuildCdPlaylist" = { at = "main+0x2aefe0", word = 0xd503237f }           # rebuilds a character's CDPlayList from its type 0x18 character container (0x2876a4) via Audio::WriteCdPlaylistSlot (0x3f96a0)
+"Audio::UpdateCdPlaylistUi" = { at = "main+0x3f9844", word = 0xd503237f }          # UI helper updating CDPlayList slots and triggering CD actor notice (kind 0x1f)
 
 # Rendering (existing research notes)
 "Render::PushCharacterAnimParamsThenUpdate" = { at = "main+0x6a10b0", word = 0xd503237f } # calls 0x6a10e0 then 0x6a1538
@@ -2447,6 +2541,8 @@ TalkMenuAndPostTalkTable = "main+0x34c2770"      # 61 slots: slots 0..20 talk-me
 PostTalkActionTable = "main+0x34c2818"           # 40 post-talk actions (second half of table 0x34c2770)
 TalkCallbackTable = "main+0x34c3060"             # callback table; 31 entries call the guest-slot predicate 0x168e4 before their own checks
 EventRunnerArray = "main+0x35650f8"              # pointer ER to the runners: runner = ER + slot*0x2010 (slot 0/1); +8 state this frame, +0xc state, +0x10 event id, +0x14 command idx, +0x1a86 subject actor id, +0x2000...
+EventCameraReleaseObjGot = "main+0x3483fc0"      # GOT pointer passed to Event::ReleaseEventCamera (0xfdec0) from Event::EventChainEnd (0x47bd00)
+SlotHoldTablePtr = "main+0x35618e0"              # pointer to the per-slot script hold table (row = T + slot * 0x40, six 8-byte entries at row+0x10, top index at row+0x48)
 
 # Event scripts (existing research notes)
 ScriptCommandTable = "main+0x34c1230"            # event script command dispatch table used by 0x44f6e8 (command ids below 0xd1)
@@ -2454,6 +2550,7 @@ ScriptSubCommandTable = "main+0x34c18b8"         # sub-command table for script 
 ScriptCallbackPointerTable = "main+0x34c1998"    # pointer table that holds the address of 0x4851dc (likely a script / condition callback table)
 ScriptArgResolverTable = "main+0x34c1c58"        # 87 argument resolvers (slots 325..411) used by 0x456814 / 0x452334 and four command handlers: which actor/player an argument names
 InvalidActorHandleU16 = "main+0x34d1c68"         # bss u16 whose value is stored as the actor in a queued scene by contents action 2000; likely the invalid-handle constant (value not read at runtime)
+EventScriptCmd58Table = "main+0x34c2060"         # slice of EventScriptCallbackTable at slot 5 (0x34c2038 + 5*8), indexed 0..2 by Script::ScriptCmd58_BuildingCallback (0x43f350)
 
 # Quests, requests and story (existing research notes)
 QuestEffectSwitchTable = "main+0x2805c68"        # quest effect type switch table (u8 index = type-1, target 0x11b23c + 4*entry) used by 0x11b214
@@ -2462,6 +2559,7 @@ StoryStepActionTable = "main+0x322d658"          # table of 16-byte rows of stor
 QuestListPtr = "main+0x34efd60"                  # pointer to the quest-list object QL (lists, +0x1b8 count, +0x1bc ids, +0x210 mutex): set by 0x118d44 (init), cleared by 0x119010; gate of effect 0x15
 RequestMgr = "main+0x3565160"                    # pointer to the request manager MU: unique slots at MU + id*16; the general manager M6 = MU + 0x32d8 (the kind 6 replication owner); M6+0x2b38 / +0x2b40 = area list of...
 ChallengeMgr = "main+0x3565170"                  # pointer to the challenge manager (CM): visitor mirror of goal state at CM+id*0x12+0xc, baselines CM+k*6+0x1549e, goal id list CM+0x18114 with counts CM+0x18600, shop c...
+CellDistanceCompareOpTable = "main+0x28062cf"    # byte table mapping compare op 1..5 (more, at least, exactly, at most, fewer) for condition 0xcb2 (0x129f6c)
 
 # Residents (town creatures) (existing research notes)
 SpecialtyKindJumpTable = "main+0x2805c4d"        # jump table used by 0x11421c to pick the ability required per specialty kind
@@ -2474,9 +2572,12 @@ MotionPackMgr = "main+0x3561738"                 # pointer to the motion pack ma
 MotionSetList = "main+0x35619e8"                 # pointer to the list of motion sets: entry pointers at *(list+0x18), slots u16 at +0x20, in use u16 at +0x22
 DefaultParentBytes = "main+0x3561b40"            # 16-byte default value; a creature whose parent bytes equal it is skipped by the follower carry write
 AiCommandSlotStandIn = "main+0x3568a50"          # stand-in AI command slot returned by 0x291fcc when the actor has none
+CraftBuildReplicateWriteSlot = "main+0x32508f8"  # vtable slot pointing to Creature::CraftBuildReplicateWrite (0x2aca78)
+CraftBuildReplicateReadSlot = "main+0x3250900"   # vtable slot pointing to Creature::CraftBuildReplicateRead (0x2ae3ec)
 
 # Followers (existing research notes)
 TalkGlobalFlags = "main+0x3565138"               # pointer to a flags object; talk condition 0x4e requires [[ptr]] bit 2 clear (not named)
+PartyFollowerMgrGot = "main+0x3484170"           # GOT pointer whose [[+0]] + 0x198 is the process-wide follower list returned by Follow::GetFollowerList (0x373f58)
 
 # Audio (existing research notes)
 SoundEmitterTable = "main+0x35619a8"             # pointer to the emitter entry table: entries at +0x10, stride 0xe0, emitter handle at +0xd0 (used with RTPC set)
@@ -2798,7 +2899,11 @@ AddOnManager = "main+0x3561790"                  # pointer to the add-on content
 "ContainerPanel.cached_id" = { offset = 0xd4, size = 2 }         # container id cached at open; changing what a box shows needs both screen +0x154 and panel +0xd4 [the open container panel]
 "Save.member_containers_saved" = { offset = 0x6ceed0, size = 3840 } # CMNDAT copy of the member containers keyed by member index (stage 0x11: Save+0xfe87f8, STGDAT); packed by 0x5afd20, read back by 0x5c3400
 "Save.storage_root" = { offset = 0x14c2a40, size = 8 }           # storage root passed to the move-bag-to-PC helpers (0x5b0e5c, 0x5bb4e0, 0x5bb45c)
-"Save.member_containers" = { offset = 0x1717528, size = 3840 }   # 4 x 0x3c0: authority-only per-member item containers (60 slots x 0x10) for characters befriended by that member; meaning of the contents is a guess
+"Save.member_containers" = { offset = 0x1717528, size = 3840 }   # 4 x 0x3c0: authority-only per-member item containers (60 slots x 0x10) for characters befriended by that member; types 5/8/0x18 common, 7/10/0x19 stage
+"Save.member_containers_saved_cloud" = { offset = 0xfe87f8, size = 3840 } # stage 0x11 (STGDAT) saved copy of per-member character containers packed by Bag::PreSavePackContainers (0x5afd20)
+"Save.common_container_store" = { offset = 0x13d5970, size = 8 }   # common (CMNDAT) normal container store returned by Storage::NormalContainerStore (0x5bc41c, flag 0, non-temp)
+"Save.stage_container_store" = { offset = 0x13ea9a8, size = 8 }    # stage (STGDAT) normal container store returned by Storage::NormalContainerStore (0x5bc41c, flag 1)
+"Save.visitor_temp_container_store" = { offset = 0x170f658, size = 8 } # unsaved visitor temporary container list returned by Storage::NormalContainerStore (0x5bc41c, flag 0, temp=1)
 
 # Link Play: sessions and players (existing research notes)
 "GameMgr.game_share_flags" = { offset = 0x11, size = 1 }         # bit 0 = the 'use own bag / do not trust host' override seen in every bag selector and replication gate (meaning not read)
@@ -2971,12 +3076,13 @@ AddOnManager = "main+0x3561790"                  # pointer to the add-on content
 "BuildingObject.object_id" = { offset = 0x1e, size = 2 }         # u16 object id (164 for the area-3 kit); +0xa & 0x3ff the kind; +0x50 cabinet type; +0x51 build state; +0x59 build record index; +0x61 completion flag [object found by 0x7716c0]
 "BuildingObject.progress" = { offset = 0x38, size = 4 }          # f32 build progress (seconds on the stage clock), raised by the state-7 tick [building object (vtable 0x327cf68 / 0x327d8d8 / 0x327e248)]
 "BuildingObject.step_timer" = { offset = 0x40, size = 4 }        # f32 step-interval timer; reset to 0 on a step advance; must exceed 0.05 s (0.2 s when 0x257e44 holds, 0 when step divisor < 14) [building object]
-"BuildingObject.build_state" = { offset = 0x51, size = 1 }       # build state (3 = kit screen open, 6 = start, 2/3/11/14 are the replicated-by-kind-4 states); SetBuildState never writes +0x52 [placed object of the building kit class (vtable 0x327cf68)]
+"BuildingObject.build_state" = { offset = 0x51, size = 1 }       # build state (3 = kit screen open, 6 = start, 9 = built waiting for completion, 0xc = completed; host broadcasts kind 4 except 2/3/11/14); SetBuildState never writes +0x52 [placed object of the building kit class (vtable 0x327cf68)]
 "BuildingObject.cancel_state" = { offset = 0x52, size = 1 }      # state the kit screen's cancel goes to; start state when the screen did not choose one [placed object of the building kit class]
 "BuildingObject.requirement_result" = { offset = 0x55, size = 1 } # requirement check result (0x86bc20); 0 = met [placed object of the building kit class]
 "BuildingObject.scaffold_step" = { offset = 0x57, size = 1 }     # current scaffold step [building object]
 "BuildingObject.facility_slot" = { offset = 0x59, size = 1 }     # facility record slot (< 0x10); record byte at root + 0xa316c8 + slot*0x30 [placed object of the building kit class]
 "BuildingObject.presser_index" = { offset = 0x5e, size = 1 }     # slot index of the player who started it [placed object of the building kit class]
+"BuildingObject.completed_notice_sent" = { offset = 0x61, size = 1 } # set to 1 by Gimmick::CompleteBuildingStep (0x863d48) on host after posting kind-23 notice [placed building object]
 "GameMgr.flags10" = { offset = 0x10, size = 2 }                  # u16 flags: bit 2 = world not ready (GM frame early-out; set by 0xb2560 at 0xb2644, cleared by 0xb3378 at 0xb3428; stage-entry init sets the value 3), bit 0 and 0x80 tested by the drop check, bit 1...
 "PlayArea.player_blocks" = { offset = 0x10, size = 420 }         # per player p at +0x10+p*0x1a4: +0x8 direction, +0xc timer (s), +0x1a0 handler state (0 idle, 2 waiting, 3 release) [*(main+0x3484060)]
 "PlayArea.nearest_out_counter" = { offset = 0x6a4, size = 4 }    # counter capped at 99, with +0x6ac = 1.0 set when the out-of-bounds handler fires (fade state) [*(main+0x3484060)]
@@ -3077,6 +3183,9 @@ AddOnManager = "main+0x3561790"                  # pointer to the add-on content
 "EventRunnerSlot.hold_count" = { offset = 0x1ab0, size = 4 }     # count tested < 4 by the setup (meaning likely) [*(0x35650f8) + slot*0x2010]
 "EventRunnerSlot.ownership_wait" = { offset = 0x1b10, size = 1 } # non-zero while waiting for ownership grants of free characters [*(0x35650f8) + slot*0x2010]
 "EventRunnerSlot.slot_byte" = { offset = 0x2000, size = 1 }      # slot byte [*(0x35650f8) + slot*0x2010]
+"EventRunnerSlot.building_type" = { offset = 0x16e0, size = 1 }  # u8 building type (vt+0x5a8) written by Script::CbLoadWorkerBuildingKey (0x48e0f4) and read by Script::Getter51_BuildingType (0x486a2c) [runner work block]
+"EventRunnerSlot.camera_controller" = { offset = 0x1f50, size = 8 } # event camera/controller object released (vt+0x50) during EventChainEnd (0x47bd00) and EventCleanupState7 (0x47f360) [*(0x35650f8) + slot*0x2010]
+"EventRunnerSlot.fade_flags" = { offset = 0x2006, size = 1 }     # bit 1 gates fade-in tail in EventCleanupState7 (0x47f360); bit 2 toggled by script commands 0x73/0x74 [*(0x35650f8) + slot*0x2010]
 "GameMgr.notice_gate_object" = { offset = 0x98, size = 8 }       # non-zero makes 0xb530c test the slot-0 player's vt+0x148 (notices dropped while it is true); meaning not settled
 "GameMgr.event_bus" = { offset = 0xd0, size = 8 }                # pointer to the event-bus object: +0x688 phase byte (1 set by 0x11d920, 1->2->3 by 0xba660, 3->4 by 0xb50a0, 4->0 writer unknown), +0x6ea busy byte
 "GameMgr.event_queue_ptr" = { offset = 0x3bb620, size = 8 }      # event queue object cleared by the stage-entry init (0x546040); GameReplication receive 0x548e60 takes it
@@ -3119,6 +3228,11 @@ AddOnManager = "main+0x3561790"                  # pointer to the add-on content
 "Save.effect_command_flags" = { offset = 0x972ba8, size = 8 }    # m_effectCommandSaveData m_flags; bit 2 is set by quest effect 0x2a
 "Save.cloud_challenge_progress" = { offset = 0xf9757c, size = 259416 } # m_CloudChallengeProgress (0x3f558); per-entry state byte at R+0xf97650 + i*0xd8 (i < 0x4b1)
 "Save.cloud_challenge_progress_v67" = { offset = 0xfd6ad4, size = 1032 } # m_CloudChallengeProgressV67 (0x408); baseline table k*6 (own twin R+0x73c878)
+"Save.sneaking_param" = { offset = 0x6bec06, size = 8 }          # m_SneakingSaveParam: Zorua hide-and-seek minigame state in CMNDAT
+"Save.sneaking_fes_param" = { offset = 0x6cedf4, size = 200 }    # m_SneakingFesParam blocks (+0x6cedf4, +0x6cee58, +0x6ceebc) in CMNDAT
+"Save.honey_item_history" = { offset = 0x73b1ca, size = 10 }     # m_honeyItemHistory in CMNDAT ({u16 species, u16 option[4]}; Cloud copy is Save.cloud_honey_item_history at +0xfd8564)
+"Save.honey_item_history_visitor" = { offset = 0x17184b2, size = 10 } # visitor mirror of m_honeyItemHistory
+"Save.sneaking_param_visitor" = { offset = 0x1718602, size = 8 } # visitor mirror of m_SneakingSaveParam
 
 # Residents (town creatures) (existing research notes)
 "AIState.kind" = { offset = 0x8, size = 1 }                      # roster kind stored by 0x298758 / 0x2a6580 (1..0xdf valid) [Save+0x7b26e8 + chara*0x1e0 (AIState array of m_saveStage)]
@@ -3171,6 +3285,9 @@ AddOnManager = "main+0x3561790"                  # pointer to the add-on content
 
 # Audio (existing research notes)
 "Save.contents_bgm" = { offset = 0x4a36e0, size = 1 }            # m_contentsBGM: u8 per stage (index = stage); row of table slot 0x91 (table 537) -> u16 BGM id; lives in m_advanceSaveData +0x1040
+"Save.cd_playlist_cmn" = { offset = 0x240570, size = 32 }        # CDPlayList base in CMNDAT (+ chara * 0x20); 5 slots of 4 bytes {dummy, nowTrack, eCD, bPlaying} at +8 + slot*4
+"Save.cd_playlist_cloud" = { offset = 0xc91b08, size = 32 }      # Cloud Island CDPlayList base (+ chara * 0x20)
+"Save.cd_playlist_visitor" = { offset = 0x1703178, size = 32 }   # visitor mirror CDPlayList base (+ chara * 0x20)
 
 # Rendering (existing research notes)
 "GameShareState.native_handle" = { offset = 0xc0, size = 8 }     # guest native window handle passed to the window factory [*(main+0x3561898)]

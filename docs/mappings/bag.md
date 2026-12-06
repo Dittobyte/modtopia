@@ -40,6 +40,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Bag::CountBagItemsByPredicate` | `main+0x6161e0`; word `0xd503237f` | — | verified | (player, callback, arg) sums the count byte of every bag slot whose item id (low 13 bits) satisfies the callback; bag chosen by &#91;player+0x5a39&#93; |
 | `Bag::FillMemberBagMirrorFromTable` | `main+0x5bcf40`; word `0xd503237f` | — | verified | (S, idx) host only: sets Save+0x1718428+idx on the first call; if S holds idx's user id and idx is not the host, copies that entry into mirror&#91;idx&#93; (overflow via 0x5bb... |
 | `Bag::FindUserHistoryEntry` | `main+0x5c23ec`; word `0x90017d28` | — | verified | (S table, user id) -&gt; entry for that user in the per-user bag table S (own SYDAT R+0x13d3a89 / member record R+0x14c2a48+idx&#42;0xb8+0x11 supply the id) |
+| `Bag::FlushMemberContainersOffline` | `main+0x5c33b8`; word `0xd503237f` | — | verified | called from Stage::PlayStart (0xb4240) on non-session loads; delegates to Bag::LoadMemberContainers (0x5c3400) |
 | `Bag::GameShareGuestBagEnd` | `main+0x5b0d60`; word `0xd503237f` | — | verified | (holder) if commonFlags bit 1 set: selected bag items added to PC storage list 0x16 (0x17 on stage 0x11), clear ONLINE bag, clear bit 1 |
 | `Bag::GetBagRestoredFlag` | `main+0x4851dc`; word `0xd0017fe8` | — | likely | returns u8 R+0x1718430 (set when a stored bag was applied); no direct callers; address sits in a pointer table at main+0x34c1998 (likely a script condition table) |
 | `Bag::GetInventoryArray` | `main+0xe6dc2c`; word `0xd503237f` | — | verified | (player, kind, type, id, use_temp): kind 0 = bag via 0x2ecc04, kind 4 = bag+0x780, kind 9 = special (0x2ef3c0), other = whole store (0x5bc618); returns temp copies whe... |
@@ -48,6 +49,7 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Bag::GuestBagSource` | `main+0x5b0e5c`; word `0xd503237f` | — | verified | selects the guest bag source: online bag when GM present (constant-1 test 0xa9204), offline only when GM is null |
 | `Bag::GuestBagStart` | `main+0x5b0e00`; word `0x52980e88` | — | verified | (H) if H+0xc074 bit 1 is clear: clears bits 0-30 and the count of all 130 online slots, sets bit 1; else returns; selection indices untouched |
 | `Bag::HostAddItemToMemberCopy` | `main+0x5bc67c`; word `0xd503237f` | — | verified | (&amp;stack16, member idx, &amp;res, w3, w4): on the host with idx != own index works on Save+0x17154a8+idx&#42;0x820, else the local bag; pickup handler 0x222a20 calls it with w4... |
+| `Bag::HostBagTableLookup` | `main+0x5728ac`; word `0x52800028` | — | verified | host bag table lookup by user id |
 | `Bag::IsTransferAllAvailable` | `main+0xa8e284`; word `0x52800d60` | — | verified | predicate: bag browse registers action 0x97 (Y, move the complete stack) in 0xfef76c when true |
 | `Bag::LoadMemberContainers` | `main+0x5c3400`; word `0xd503237f` | — | likely | reads Save+0x6ceed0 + idx&#42;0x3c0 back (not visitor; offline or GM+0x28 == 2) |
 | `Bag::MirrorOpC960` | `main+0x5bc960`; word `0xd503237f` | — | likely | mirror per-request op (7 callers) |
@@ -59,6 +61,8 @@ Addresses are function entries. The host checks the entry instruction word.
 | `Bag::RecoverFlaggedBagEntry` | `main+0x5aff8c`; word `0xd503237f` | — | verified | loader chain 0x241f00 @0x24216c -&gt; 0xb1c78 -&gt; 0x5aff8c -&gt; 0x5affe0 |
 | `Bag::RefreshBagScreenPanels` | `main+0xff12e8`; word `0xd503237f` | — | verified | (screen) re-reads both panels (container vf+0xa0, bag vf+0xa0 at +0x180, sub-panel +0x188) then 0xff0d9c (detail pane); the game calls it after its own commit |
 | `Bag::ReplacePerUserBag` | `main+0x5c2fc0`; word `0xb4001fa2` | — | likely | replaces a per-user bag table entry |
+| `Bag::RestoreMemberContainers` | `main+0x5c37c0`; word `0xd503237f` | — | verified | (saved_base) on host: restores saved member containers for present members (0x5342d4) and flushes absent ones to PC via 0x5bbe20 |
+| `Bag::RestoreMemberContainersSession` | `main+0x5c377c`; word `0xd503237f` | — | verified | called from Stage::PlayStart (0xb4240) on session loads (+0x3e set); delegates to Bag::RestoreMemberContainers (0x5c37c0) |
 | `Bag::RestoreOwnStoredBag` | `main+0x5b0a60`; word `0xd503237f` | — | verified | (stored-bag table) returns at once unless stage 0x11 and host; copies own stored entry into the selected bag (cap by abilities), overflow to the PC |
 | `Bag::StageLoadBagRecovery` | `main+0x5affe0`; word `0xd503237f` | — | verified | (holder) every stage load: runs 0x5b0a60; with one local player and commonFlags bit 1 set moves the selected bag to the PC, clears online bag and bit 1 |
 | `Bag::StoreLeavingMemberBag` | `main+0x6027c0`; word `0xd503237f` | — | verified | (S, idx) authority: on member leave (0x535c80 &lt;- KTGL delegate 0x66aa9c) and teardown (0x602cec &lt;- 0xbcbb0): if Save+0x1718428+idx is set and +0x171842c+idx clear, sto... |
