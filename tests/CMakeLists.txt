@@ -3,6 +3,9 @@
 add_library(modtopia_test_mod MODULE test_mod.c)
 target_include_directories(modtopia_test_mod PRIVATE ${PROJECT_SOURCE_DIR}/sdk/include)
 set_target_properties(modtopia_test_mod PROPERTIES OUTPUT_NAME test_mod PREFIX "" C_VISIBILITY_PRESET hidden)
+if(APPLE)
+  set_target_properties(modtopia_test_mod PROPERTIES SUFFIX ".dylib")
+endif()
 
 add_executable(modtopia_tests test_core.c)
 target_link_libraries(modtopia_tests PRIVATE modtopia_core)
