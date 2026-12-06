@@ -1,10 +1,10 @@
 {
  "schema": 1,
- "generated": "2026-12-06T09:55:21Z",
+ "generated": "2026-12-06T10:49:38Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 3,
-   "down": 1
+   "down": 2
   },
   "Dittobyte__modtopia__bigger-stacks-v": {
    "up": 14,
