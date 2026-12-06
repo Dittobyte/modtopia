@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "generated": "2026-12-06T05:09:56Z",
+ "generated": "2026-12-06T05:11:22Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 2,
    "down": 1
   },
   "Dittobyte__modtopia__bigger-stacks-v": {
-   "up": 12,
+   "up": 13,
    "down": 0
   },
   "Dittobyte__modtopia__build-camera-v": {
@@ -22,12 +22,16 @@
    "up": 1,
    "down": 0
   },
+  "Dittobyte__modtopia__colorblind-assist-v": {
+   "up": 1,
+   "down": 0
+  },
   "Dittobyte__modtopia__community-achievements-v": {
-   "up": 21,
+   "up": 22,
    "down": 0
   },
   "Dittobyte__modtopia__date-time-v": {
-   "up": 2,
+   "up": 3,
    "down": 0
   },
   "Dittobyte__modtopia__discord-status-v": {
