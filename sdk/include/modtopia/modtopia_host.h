@@ -39,6 +39,17 @@ extern "C" {
 #endif
 
 #define MT_CORE_VERSION "0.12.0"
+#define MT_HOST_ABI_VERSION 1u
+
+#if defined(MODTOPIA_SHARED_BUILD)
+#  if defined(_WIN32)
+#    define MT_CORE_EXPORT __declspec(dllexport)
+#  else
+#    define MT_CORE_EXPORT __attribute__((visibility("default")))
+#  endif
+#else
+#  define MT_CORE_EXPORT
+#endif
 
 typedef struct MtLoader MtLoader;
 
@@ -188,26 +199,30 @@ typedef struct MtOptions {
     const char *config_dir;      /* the players' settings, config/<id>.toml (NULL: <mods_dir>/../config) */
     const char *cache_dir;       /* unpacked packages and known-code.toml (NULL: <mods_dir>/.modtopia) */
     const char *mappings_dir;    /* the folder of <game version>.toml mappings (NULL: none: mapped names do not resolve, no AreaEntered) */
-    int no_code;                 /* 1: no code is ever loaded (a launcher's plan, a safe mode); data mods still are */
+    int no_code;                 /* 1: never load code; 2: also hold untrusted code off in the plan/list without changing preferences */
     int allowed_code_only;       /* 1: a mod with code that the player has not allowed (MT_MOD_NEW_CODE) is held this run, see mt_loader_hold; the
                                     others run. 0: it runs, and mt_loader_start only logs a warning. Takes effect in mt_loader_scan */
 } MtOptions;
 
 /* ---------------------------------------------------------------- lifecycle */
+/* Shared-core ABI / version inspection for dynamic hosts. */
+MT_CORE_EXPORT uint32_t mt_host_abi_version(void);
+MT_CORE_EXPORT uint32_t mt_sdk_api_version(void);
+MT_CORE_EXPORT const char *mt_core_version(void);
 /* A loader for one game. opt and be are copied (their strings must outlive the loader). One loader per process: the MtHost calls mods make
    without a mod (mem_read, call_guest, frame) reach the loader that was started last */
-MtLoader *mt_loader_new(const MtOptions *opt, const MtBackend *be);
+MT_CORE_EXPORT MtLoader *mt_loader_new(const MtOptions *opt, const MtBackend *be);
 /* Before scan: select a profile using the SDK account-id bytes encoded as 32 hex digits; NULL/empty selects global editing.
    The runtime defaults to be.save_identity. Profiles inherit global settings and enabled states unless explicitly overridden.
    Copies the key. MT_ERR: invalid/zero key; MT_ERR_STATE: already scanned/started. data_dir and load order stay global. */
-int mt_loader_set_config_account(MtLoader *L, const char *key);
+MT_CORE_EXPORT int mt_loader_set_config_account(MtLoader *L, const char *key);
 /* Frees the loader's lists. Unloads nothing: code mods stay mapped and their hooks stay registered until the process ends */
-void mt_loader_free(MtLoader *L);
+MT_CORE_EXPORT void mt_loader_free(MtLoader *L);
 /* Reads mods/modtopia.toml and the mappings, finds every mod in mods_dir (.pkmod / .zip packages, mod folders, LayeredFS folders and zips),
    unpacks packages (once per checksum, into cache_dir; stale unpacked copies are removed), reads each manifest, resolves versions, dependencies,
    order and conflicts, loads each mod's settings, builds the hook plan and the overlay list, and (with module_base) the hook sites.
    Logs nothing for a healthy mod; each mod's state and message say what happened. 0, or -1 when mods_dir is not a folder (then nothing loads) */
-int mt_loader_scan(MtLoader *L);
+MT_CORE_EXPORT int mt_loader_scan(MtLoader *L);
 /* Holds a mod back for this run, for any reason the host has (code the player has not allowed yet, a safe mode for one mod): call it after
    mt_loader_scan and before mt_loader_start, once for each mod. MtOptions.allowed_code_only does the same for every mod with new code. A held mod:
    - is not started: its library is never loaded, its state is MT_STATE_OFF, its flags have MT_MOD_HELD, and its message is `why` (NULL: "its code
@@ -221,35 +236,35 @@ int mt_loader_scan(MtLoader *L);
    MtModInfo.enabled stay as the player left them, and the next run without the hold loads the mod. Returns MT_OK (also for a mod that is off or
    broken already: it stays as it was), MT_ERR_UNKNOWN when no mod has that id, MT_ERR_STATE after mt_loader_start. Rebuilds the load order and
    the overlay list, so index the mod list again */
-int mt_loader_hold(MtLoader *L, const char *id, const char *why);
+MT_CORE_EXPORT int mt_loader_hold(MtLoader *L, const char *id, const char *why);
 /* For each mod that is on, in load order: checks its points (the word at each address with mem_read; hook_built_in), then loads its library,
    checks its SDK version (same major, minor not above the core's) and calls its entry point with the MtHost table. A mod that fails any step
    is off or in error with a message; the others carry on. Call it before the game runs, after the overlay is applied. Returns how many code
    mods started */
-int mt_loader_start(MtLoader *L);
+MT_CORE_EXPORT int mt_loader_start(MtLoader *L);
 /* Once a game frame (at each present), on the game's thread: posts FrameStart, and every 8 frames reads the mappings' [core] area: AreaEntered
    when the area changes while the world is up, SaveLoaded each time the world comes up from the title (the ready field turns non-zero); and
    the mappings' [core] online: LinkPlayStarted and LinkPlayEnded when its bit changes (API 0.11). Before FrameStart it runs what waited for
    the game's thread: the network's answers, the mods' deferred calls, the player's answers */
-void mt_loader_frame(MtLoader *L);
+MT_CORE_EXPORT void mt_loader_frame(MtLoader *L);
 /* After the game commits its save: posts SaveWritten */
-void mt_loader_save_written(MtLoader *L);
+MT_CORE_EXPORT void mt_loader_save_written(MtLoader *L);
 /* API 0.9. The player pressed or let go of a pointer button over the game's picture: posts PointerClick (cancellable) with p, whose x and y
    are in the game's 2D space of 1920 by 1080 (the host maps its window to it, leaving out its own bars and menus). Returns 1 when a mod took
    the click: the host then keeps it from the game. 0 otherwise. The host calls it for a press and for its release alike, whoever took the
    press. On the game's thread, as mt_loader_frame is: a host whose window has a thread of its own keeps the clicks until the game's next
    frame. A host without a pointer never calls it */
-int mt_loader_pointer(MtLoader *L, const MtPointerData *p);
+MT_CORE_EXPORT int mt_loader_pointer(MtLoader *L, const MtPointerData *p);
 /* This build's platform tag: "windows-x64", "windows-arm64", "linux-x64", "linux-arm64", "macos-arm64", "android-arm64" */
-const char *mt_platform(void);
+MT_CORE_EXPORT const char *mt_platform(void);
 
 /* ---------------------------------------------------------------- hooks */
 /* The game reached the built-in point at site (its guest address). Runs the handlers registered there, in load order, each with a context whose
    registers are host_ctx's. MT_HANDLED when a take-over or replace handler said so (the host then returns from the game function at once with the
    registers as they are); MT_CONTINUE otherwise, including at an address no mod uses. No lock; safe on many threads */
-int mt_hook_dispatch(MtLoader *L, uint64_t site, void *host_ctx);
+MT_CORE_EXPORT int mt_hook_dispatch(MtLoader *L, uint64_t site, void *host_ctx);
 /* 1 when a handler is registered at site */
-int mt_hook_active(MtLoader *L, uint64_t site);
+MT_CORE_EXPORT int mt_hook_active(MtLoader *L, uint64_t site);
 
 /* The hook plan: every point the mods that are on declare for this game version, one entry per address (the strongest kind declared there:
    replace > take_over > observe), sorted by module then offset. The host builds a stop at each before running the game; the plan's hash goes
@@ -260,22 +275,22 @@ typedef struct MtPlanPoint {
     uint32_t word;      /* the instruction expected there: refuse to build the point when it differs */
     int kind;           /* MT_HOOK_*: replace is at a function's entry and stops once a call; the others stop before the instruction each time */
 } MtPlanPoint;
-int mt_plan_count(MtLoader *L);
-const MtPlanPoint *mt_plan_point(MtLoader *L, int i);                /* NULL out of range */
-const char *mt_plan_hash(MtLoader *L);                               /* SHA-256 hex of the canonical plan lines; "" when there are no points */
+MT_CORE_EXPORT int mt_plan_count(MtLoader *L);
+MT_CORE_EXPORT const MtPlanPoint *mt_plan_point(MtLoader *L, int i);                /* NULL out of range */
+MT_CORE_EXPORT const char *mt_plan_hash(MtLoader *L);                               /* SHA-256 hex of the canonical plan lines; "" when there are no points */
 /* The hooks file: "# modtopia hooks 1", "# game <v>", "# hash <h>", a header comment, then "module<TAB>offset<TAB>kind<TAB>word" a point
    (offset and word in 0x hex, kind observe / take_over / replace). 0, or -1 when it cannot be written */
-int mt_plan_write(MtLoader *L, const char *path);
+MT_CORE_EXPORT int mt_plan_write(MtLoader *L, const char *path);
 
 /* ---------------------------------------------------------------- the data overlay (LayeredFS) */
 /* The folders to lay over the game's RomFS, absolute: index 0 has the highest priority (the last mod loaded wins on the same path); folders
    merge, files only a mod has are added. Apply them before the game mounts its RomFS */
-int mt_loader_overlay_count(MtLoader *L);
-const char *mt_loader_overlay_root(MtLoader *L, int i);
-const char *mt_loader_overlay_mod(MtLoader *L, int i);               /* the id of the mod root i belongs to */
+MT_CORE_EXPORT int mt_loader_overlay_count(MtLoader *L);
+MT_CORE_EXPORT const char *mt_loader_overlay_root(MtLoader *L, int i);
+MT_CORE_EXPORT const char *mt_loader_overlay_mod(MtLoader *L, int i);               /* the id of the mod root i belongs to */
 /* Counts each data mod's files against the game's own (game_has_file) and logs a line per mod. A mod none of whose files is one of the game's
    gets a warning and a note (usually the wrong folder level); a file with a file_note gets that note. Call it once the game's files can be read */
-void mt_loader_check_data(MtLoader *L);
+MT_CORE_EXPORT void mt_loader_check_data(MtLoader *L);
 /* Applies the patches/ of every mod that is on, in load order, to the game's own files (game_file_size, game_read): each patch file
    patches/<RomFS path>.mtpatch checks the game file (size and sha256), then writes the patched file into cache_dir/patched/<id>-<key>/files/,
    once per patch and game build (afterwards it is reused). That folder joins the overlay list right after the mod's own data folder (its own
@@ -283,14 +298,14 @@ void mt_loader_check_data(MtLoader *L);
    every later start. A patch for another game version, or for a file the game lacks, is left out with a warning and a note. Returns how many
    game files are patched; when more than 0, lay the overlay again (mt_loader_overlay_count / _root). Call it once, when the game's files can be
    read and before the game reads them. A file of gigabytes is streamed; its first patching reads it twice and writes a full copy */
-int mt_loader_apply_patches(MtLoader *L);
+MT_CORE_EXPORT int mt_loader_apply_patches(MtLoader *L);
 
 /* The hook points of the mods that are on, with their guest addresses (0 when module_base had no such module), for a host that runs some game
    functions another way (an interpreter) and must tell which points that skips. mt_loader_point: MT_OK, or MT_ERR_UNKNOWN out of range */
-int mt_loader_point_count(MtLoader *L);
-int mt_loader_point(MtLoader *L, int i, uint64_t *addr, int *kind, const char **mod_id, const char **name);
+MT_CORE_EXPORT int mt_loader_point_count(MtLoader *L);
+MT_CORE_EXPORT int mt_loader_point(MtLoader *L, int i, uint64_t *addr, int *kind, const char **mod_id, const char **name);
 /* Adds a note to a mod's message (shown with it in a mod list and in MtModInfo.message), e.g. that a host feature skips one of its points */
-void mt_loader_note(MtLoader *L, const char *id, const char *text);
+MT_CORE_EXPORT void mt_loader_note(MtLoader *L, const char *id, const char *text);
 
 /* ---------------------------------------------------------------- the mods, for a mod list (F1, a launcher, the CLI) */
 enum { MT_STATE_OK = 0, MT_STATE_OFF = 1, MT_STATE_ERROR = 2 };
@@ -319,30 +334,30 @@ typedef struct MtModInfo {
     const char *tags;        /* comma-separated tags from mod.toml, e.g. "time, weather"; "" for LayeredFS */
 } MtModInfo;
 /* Every mod found: those that load, in load order, then the rest. Indexes are valid until the next scan */
-int mt_loader_count(MtLoader *L);
-const MtModInfo *mt_loader_info(MtLoader *L, int i);                 /* NULL out of range */
-int mt_loader_find(MtLoader *L, const char *id);                     /* its index, -1 when none */
+MT_CORE_EXPORT int mt_loader_count(MtLoader *L);
+MT_CORE_EXPORT const MtModInfo *mt_loader_info(MtLoader *L, int i);                 /* NULL out of range */
+MT_CORE_EXPORT int mt_loader_find(MtLoader *L, const char *id);                     /* its index, -1 when none */
 
 /* The player's choices, saved at once to mods/modtopia.toml (0, or -1 when it cannot be written); they take effect at the next start.
    A mod with enabled = false in its mod.toml is off until the player switches it on, only while it is not in the player's order */
-int mt_loader_set_enabled(MtLoader *L, const char *id, int on);
-int mt_loader_global_enabled(MtLoader *L, const char *id);         /* global preference (respects disabled and default_off) */
-int mt_loader_enabled_override(MtLoader *L, const char *id);       /* -1: inherited/global context; 0/1: profile override */
-int mt_loader_clear_enabled_override(MtLoader *L, const char *id); /* profile only; restores global preference */
-int mt_loader_move(MtLoader *L, const char *id, int delta);           /* earlier (-1) or later (+1) in the player's order; MT_ERR_STATE at an end */
-int mt_loader_save_list(MtLoader *L);
+MT_CORE_EXPORT int mt_loader_set_enabled(MtLoader *L, const char *id, int on);
+MT_CORE_EXPORT int mt_loader_global_enabled(MtLoader *L, const char *id);         /* global preference (respects disabled and default_off) */
+MT_CORE_EXPORT int mt_loader_enabled_override(MtLoader *L, const char *id);       /* -1: inherited/global context; 0/1: profile override */
+MT_CORE_EXPORT int mt_loader_clear_enabled_override(MtLoader *L, const char *id); /* profile only; restores global preference */
+MT_CORE_EXPORT int mt_loader_move(MtLoader *L, const char *id, int delta);           /* earlier (-1) or later (+1) in the player's order; MT_ERR_STATE at an end */
+MT_CORE_EXPORT int mt_loader_save_list(MtLoader *L);
 /* A LayeredFS mod (no mod.toml) counts as scope = "all" for Link Play unless every one of its files is a visual-only kind (textures, movies,
    fonts, sound, UI layouts): MT_MOD_KIND_GUESSED then marks the guess. The player can say otherwise: "all", "host", "client", "gameplay"
    (alias for "all"), "visual" (alias for "client"), or NULL for the loader's guess again ([affects] in mods/modtopia.toml). MT_ERR_UNKNOWN
    for any other word (the choice already saved stays) */
-int mt_loader_set_affects(MtLoader *L, const char *id, const char *affects);
+MT_CORE_EXPORT int mt_loader_set_affects(MtLoader *L, const char *id, const char *affects);
 /* Code mods are pointed out before they first run (MT_MOD_NEW_CODE: new, or changed since the player last allowed it). Once the player agrees,
    this records the checksum of every code mod found now (known-code.toml in cache_dir). A mod held this run (MT_MOD_HELD) stays held until the
    next start: the host tells the player so */
-int mt_loader_trust_code(MtLoader *L);
+MT_CORE_EXPORT int mt_loader_trust_code(MtLoader *L);
 /* The same for the one mod of that id: what an installer records after the player's yes for the file it just put in place, so other
    new code is still pointed out. MT_ERR_UNKNOWN when there is no mod of that id with code */
-int mt_loader_trust_mod(MtLoader *L, const char *id);
+MT_CORE_EXPORT int mt_loader_trust_mod(MtLoader *L, const char *id);
 
 /* ---------------------------------------------------------------- settings, for a settings screen (mod: the mod list's index) */
 enum { MT_SET_BOOL = 1, MT_SET_NUMBER = 2, MT_SET_CHOICE = 3, MT_SET_TEXT = 4, MT_SET_KEY = 5,
@@ -356,33 +371,33 @@ typedef struct MtSettingInfo {
                                    again each time the menu is drawn. An old list stays readable */
     int hidden;                 /* an advanced setting: a menu leaves it out; it is stored and read like any other */
 } MtSettingInfo;
-int mt_setting_count(MtLoader *L, int mod);
-const MtSettingInfo *mt_setting_info(MtLoader *L, int mod, int i);
-int mt_setting_get_text(MtLoader *L, int mod, int i, char *out, size_t n);   /* the value as shown: On / Off, a number, the choice, the text */
-double mt_setting_get_number(MtLoader *L, int mod, int i);                   /* bool 0/1, number, choice index */
+MT_CORE_EXPORT int mt_setting_count(MtLoader *L, int mod);
+MT_CORE_EXPORT const MtSettingInfo *mt_setting_info(MtLoader *L, int mod, int i);
+MT_CORE_EXPORT int mt_setting_get_text(MtLoader *L, int mod, int i, char *out, size_t n);   /* the value as shown: On / Off, a number, the choice, the text */
+MT_CORE_EXPORT double mt_setting_get_number(MtLoader *L, int mod, int i);                   /* bool 0/1, number, choice index */
 /* A new value: clamped to min..max and the step (numbers), wrapped into range (choices), 0/1 (bools); saved in the selected context; then
    the mod's on_config_changed callback runs on the calling thread unless the setting is restart. An action (MT_SET_ACTION) keeps nothing:
    set_number only runs the callback. MT_OK, MT_ERR_UNKNOWN (no such setting), MT_ERR_STATE (text through set_number, or the reverse) */
-int mt_setting_set_number(MtLoader *L, int mod, int i, double v);
-int mt_setting_set_text(MtLoader *L, int mod, int i, const char *v);         /* text, key, or a choice by its name */
-int mt_setting_is_overridden(MtLoader *L, int mod, int i);                 /* 0/1; global context always 0 */
-int mt_setting_clear_override(MtLoader *L, int mod, int i);                /* profile only; restores global value and notifies */
+MT_CORE_EXPORT int mt_setting_set_number(MtLoader *L, int mod, int i, double v);
+MT_CORE_EXPORT int mt_setting_set_text(MtLoader *L, int mod, int i, const char *v);         /* text, key, or a choice by its name */
+MT_CORE_EXPORT int mt_setting_is_overridden(MtLoader *L, int mod, int i);                 /* 0/1; global context always 0 */
+MT_CORE_EXPORT int mt_setting_clear_override(MtLoader *L, int mod, int i);                /* profile only; restores global value and notifies */
 
 /* Link Play (SPEC §12): calls fn with "id@version" of every mod with scope = "all" that is on (code mods only when they started), in load
    order; returns how many. A host sorts them and adds each to the session's mods fingerprint after its own features, so two hosts refuse
    the same mismatches */
-int mt_loader_gameplay_mods(MtLoader *L, void (*fn)(void *user, const char *id_at_version), void *user);
+MT_CORE_EXPORT int mt_loader_gameplay_mods(MtLoader *L, void (*fn)(void *user, const char *id_at_version), void *user);
 /* Calls fn with "id@version" of every mod with scope = "host" that is on (only the host needs these in Link Play; guests follow the host) */
-int mt_loader_host_mods(MtLoader *L, void (*fn)(void *user, const char *id_at_version), void *user);
+MT_CORE_EXPORT int mt_loader_host_mods(MtLoader *L, void (*fn)(void *user, const char *id_at_version), void *user);
 
 /* Shared tag taxonomy (hub/tags.json) */
-int mt_tag_count(void);
-const char *mt_tag_name(int i);
-int mt_tag_known(const char *tag);
+MT_CORE_EXPORT int mt_tag_count(void);
+MT_CORE_EXPORT const char *mt_tag_name(int i);
+MT_CORE_EXPORT int mt_tag_known(const char *tag);
 
 /* ---------------------------------------------------------------- utilities */
-int mt_version_satisfies(const char *version, const char *range);   /* 1 yes, 0 no, -1 a malformed version or range */
-int mt_version_compare(const char *a, const char *b);               /* <0, 0, >0 by semantic version precedence */
+MT_CORE_EXPORT int mt_version_satisfies(const char *version, const char *range);   /* 1 yes, 0 no, -1 a malformed version or range */
+MT_CORE_EXPORT int mt_version_compare(const char *a, const char *b);               /* <0, 0, >0 by semantic version precedence */
 
 #ifdef __cplusplus
 }

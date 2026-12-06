@@ -16,12 +16,22 @@ if(WIN32)
   add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
 endif()
 
-add_library(modtopia_core STATIC
+set(MODTOPIA_CORE_SOURCES
   core/src/mt_util.c core/src/mt_toml.c core/src/mt_version.c core/src/mt_zip.c core/src/mt_manifest.c core/src/mt_loader.c
   core/src/mt_config.c core/src/mt_runtime.c core/src/mt_patch.c core/src/mt_net.c core/src/mt_png.c core/src/mt_ask.c)
+
+add_library(modtopia_core STATIC ${MODTOPIA_CORE_SOURCES})
 target_include_directories(modtopia_core PUBLIC sdk/include)
 if(NOT WIN32)
   target_link_libraries(modtopia_core PUBLIC ${CMAKE_DL_LIBS} pthread m)
+endif()
+
+add_library(modtopia_shared SHARED ${MODTOPIA_CORE_SOURCES})
+set_target_properties(modtopia_shared PROPERTIES OUTPUT_NAME "modtopia" C_VISIBILITY_PRESET hidden)
+target_include_directories(modtopia_shared PUBLIC sdk/include)
+target_compile_definitions(modtopia_shared PRIVATE MODTOPIA_SHARED_BUILD)
+if(NOT WIN32)
+  target_link_libraries(modtopia_shared PUBLIC ${CMAKE_DL_LIBS} pthread m)
 endif()
 
 add_executable(modtopia tools/modtopia_cli.c)

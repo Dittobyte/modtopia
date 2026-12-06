@@ -84,6 +84,10 @@ void mt_info_refresh(Mod *m) {
     i->scope = m->m.scope;
 }
 
+uint32_t mt_host_abi_version(void) { return MT_HOST_ABI_VERSION; }
+uint32_t mt_sdk_api_version(void) { return MT_API_VERSION; }
+const char *mt_core_version(void) { return MT_CORE_VERSION; }
+
 /* ---------------------------------------------------------------- the loader */
 MtLoader *mt_loader_new(const MtOptions *opt, const MtBackend *be) {
     MtLoader *L = mt_alloc(sizeof *L);
@@ -800,6 +804,10 @@ static void resolve(MtLoader *L) {
             continue;
         }
         check_mod(L, m);
+        if (L->no_code == 2 && (m->info.flags & MT_MOD_NEW_CODE)) {
+            m->info.enabled = 0;
+            if (m->info.state == MT_STATE_OK) mt_mod_message(m, MT_STATE_OFF, "its code has not been allowed yet");
+        }
     }
     for (int changed = 1; changed;) {   /* a mod that fails can take its dependents with it */
         changed = 0;
@@ -966,8 +974,8 @@ int mt_loader_scan(MtLoader *L) {
     clean_t c = {L, &d.used};
     if (mt_is_dir(L->cache_dir)) mt_list_dir(L->cache_dir, clean_entry, &c);
     mt_strs_free(&d.used);
-    resolve(L);
     for (int i = 0; i < L->nmods; i++) mt_config_load(L, L->mods[i]);
+    resolve(L);   /* config errors also take dependents offline */
     build_plan(L);
     overlay_build(L);
     for (int i = 0; i < L->nmods; i++) mt_info_refresh(L->mods[i]);
