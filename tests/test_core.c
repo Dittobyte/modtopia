@@ -1314,13 +1314,27 @@ static void test_account_config(void) {
     CHECK((ib = mt_loader_info(L, b)) && !ib->enabled && ib->state == MT_STATE_OFF);
     mt_loader_free(L);
 
-    /* invalid profile .enabled.toml puts mods in error and refuses writes */
+    /* invalid profile config file puts both mod_a and a required dependent in error, while corrupt .enabled.toml refuses writes */
+    put("acc/mods/dep_a/mod.toml", "id = \"dep_a\"\nversion = \"1.0.0\"\n[[dependencies]]\nid = \"mod_a\"\nrequired = true\n");
+    put("acc/config/accounts/000102030405060708090a0b0c0d0e0f/mod_a.toml", "speed = [broken\n");
+    L = mt_loader_new(&o, NULL);
+    CHECK(!mt_loader_set_config_account(L, acct) && !mt_loader_scan(L));
+    CHECK((ib = mt_loader_info(L, mt_loader_find(L, "mod_a"))) && ib->state == MT_STATE_ERROR);
+    CHECK((ib = mt_loader_info(L, mt_loader_find(L, "dep_a"))) && ib->state == MT_STATE_ERROR);
+    CHECK(mt_setting_set_number(L, mt_loader_find(L, "mod_a"), 1, 3.0) == MT_ERR_STATE);
+    mt_loader_free(L);
+
+    put("acc/config/accounts/000102030405060708090a0b0c0d0e0f/mod_a.toml", "speed = 8.0\n");
     put("acc/config/accounts/000102030405060708090a0b0c0d0e0f/.enabled.toml", "[enabled]\nmod_a = \"bad\"\n");
     L = mt_loader_new(&o, NULL);
     CHECK(!mt_loader_set_config_account(L, acct) && !mt_loader_scan(L));
     CHECK((ib = mt_loader_info(L, mt_loader_find(L, "mod_a"))) && ib->state == MT_STATE_ERROR);
     CHECK(mt_loader_set_enabled(L, "mod_a", 0) == MT_ERR_STATE);
     mt_loader_free(L);
+
+    CHECK(mt_host_abi_version() == MT_HOST_ABI_VERSION);
+    CHECK(mt_sdk_api_version() == MT_API_VERSION);
+    CHECKS(mt_core_version(), MT_CORE_VERSION);
     free(ap), free(mods);
 }
 
