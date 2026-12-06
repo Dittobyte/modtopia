@@ -7,7 +7,9 @@ description = "Logs a hello every few hundred frames."
 license = "MIT"
 loader = ">=0.1.0 <1.0.0"      # the Modtopia versions it works with
 game = ["2.0.1", "1.0.5"]      # the game versions it works with
-affects = "visual"             # "gameplay" if it changes what happens in the game (it then counts for Link Play); "local" if only you are changed
+affects = "visual"             # legacy fallback for older loaders ("gameplay", "visual", "local"), or tags like ["camera"]
+scope = "client"               # who needs it in Link Play: "all", "host" (host only), or "client" (only you)
+tags = ["visual"]              # categories from hub/tags.json: e.g. ["camera", "hud", "time"]
 # enabled = false              # optional: off until the player switches it on
 
 [[settings]]

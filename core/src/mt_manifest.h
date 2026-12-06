@@ -36,8 +36,12 @@ typedef struct MtManifest {
     char *authors;   /* joined with ", " */
     MtStrs games, platforms;
     MtStrs network;  /* the hosts it may reach (API 0.4) */
-    int gameplay;    /* affects = "gameplay" */
-    int local;       /* affects = "local": only the player who has it is changed, so Link Play does not ask for it */
+    int gameplay;    /* scope == MT_SCOPE_ALL */
+    int host_only;   /* scope == MT_SCOPE_HOST */
+    int local;       /* scope == MT_SCOPE_CLIENT and affects/tags include "gameplay" (legacy affects = "local") */
+    int scope;       /* MT_SCOPE_CLIENT, MT_SCOPE_HOST, or MT_SCOPE_ALL */
+    MtStrs tags;     /* resolved tags from affects/tags (deduplicated, order preserved) */
+    MtStrs unknown_tags; /* tags in `tags` not in the known taxonomy (warn, never reject) */
     int default_off; /* enabled = false: off until the player switches it on */
     MtDep *deps;
     int ndeps;

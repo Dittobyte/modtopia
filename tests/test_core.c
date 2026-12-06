@@ -230,7 +230,22 @@ static void test_manifest(void) {
     CHECK(m.local && !m.gameplay && m.default_off && m.settings[0].info.hidden == 1 && m.settings[1].info.hidden == 0);
     mt_manifest_free(&m);
     CHECK(!mt_manifest_parse("id = \"on_ok\"\nversion = \"1.0.0\"\nenabled = true\n", &m, err, sizeof err) && !m.default_off);
+    CHECK(m.scope == MT_SCOPE_ALL && m.gameplay && !m.host_only && m.tags.n == 1 && !strcmp(m.tags.v[0], "gameplay"));
     mt_manifest_free(&m);
+    /* scope + multi-tag affects/tags + legacy compat + unknown tag warning (kept, never rejected) */
+    CHECK(!mt_manifest_parse("id = \"clock_mod\"\nversion = \"1.0.0\"\naffects = \"gameplay\"\nscope = \"host\"\ntags = [\"time\", \"weather\"]\n", &m, err, sizeof err));
+    CHECK(m.scope == MT_SCOPE_HOST && m.host_only && !m.gameplay && !m.local && m.tags.n == 2 && !strcmp(m.tags.v[0], "time") && !strcmp(m.tags.v[1], "weather") && m.unknown_tags.n == 0);
+    mt_manifest_free(&m);
+    CHECK(!mt_manifest_parse("id = \"snd_mod\"\nversion = \"1.0.0\"\naffects = \"audio\"\n", &m, err, sizeof err));
+    CHECK(m.scope == MT_SCOPE_CLIENT && !m.gameplay && !m.host_only && m.tags.n == 1 && !strcmp(m.tags.v[0], "audio"));
+    mt_manifest_free(&m);
+    CHECK(!mt_manifest_parse("id = \"map_mod\"\nversion = \"1.0.0\"\naffects = [\"map\", \"camera\"]\n", &m, err, sizeof err));
+    CHECK(m.scope == MT_SCOPE_ALL && m.gameplay && m.tags.n == 2);
+    mt_manifest_free(&m);
+    CHECK(!mt_manifest_parse("id = \"fut_mod\"\nversion = \"1.0.0\"\naffects = \"both\"\n", &m, err, sizeof err));
+    CHECK(m.scope == MT_SCOPE_ALL && m.gameplay && m.tags.n == 1 && !strcmp(m.tags.v[0], "both") && m.unknown_tags.n == 1 && !strcmp(m.unknown_tags.v[0], "both"));
+    mt_manifest_free(&m);
+    CHECK(mt_tag_count() >= 19 && mt_tag_known("time") && mt_tag_known("audio") && !mt_tag_known("both") && mt_tag_name(0) != NULL);
     {   /* the network's addresses: https to a named host only; http for localhost alone; no user@host tricks */
         MtStrs hosts = {0};
         mt_strs_add(&hosts, "stats.example.org"), mt_strs_add(&hosts, "localhost");
@@ -246,7 +261,10 @@ static void test_manifest(void) {
         {"version = \"1.0.0\"\n", "no id"},
         {"id = \"Bad\"\nversion = \"1.0.0\"\n", "lowercase"},
         {"id = \"ok\"\nversion = \"1.0\"\n", "semantic version"},
-        {"id = \"ok\"\nversion = \"1.0.0\"\naffects = \"both\"\n", "affects"},
+        {"id = \"ok\"\nversion = \"1.0.0\"\nscope = \"team\"\n", "scope must be"},
+        {"id = \"ok\"\nversion = \"1.0.0\"\nscope = 123\n", "scope must be"},
+        {"id = \"ok\"\nversion = \"1.0.0\"\naffects = 123\n", "'affects' must be"},
+        {"id = \"ok\"\nversion = \"1.0.0\"\ntags = [\"\"]\n", "empty tag"},
         {"id = \"ok\"\nversion = \"1.0.0\"\nenabled = \"no\"\n", "enabled"},
         {"id = \"ok\"\nversion = \"1.0.0\"\n[[hooks.\"2.0.1\"]]\nname = \"h\"\ntarget = \"main+0x10\"\nkind = \"observe\"\n", "instruction word"},
         {"id = \"ok\"\nversion = \"1.0.0\"\n[[hooks.\"2.0.1\"]]\nname = \"h\"\ntarget = \"F\"\nkind = \"maybe\"\n", "kind must be"},
@@ -273,16 +291,22 @@ static void gp_find(void *user, const char *id_at_version) { if (!strcmp(id_at_v
 
 static void test_default_off(void) {
     put("dflt/mods/loc_mod/mod.toml", "id = \"loc_mod\"\nversion = \"1.0.0\"\naffects = \"local\"\nenabled = false\n");
+    put("dflt/mods/host_mod/mod.toml", "id = \"host_mod\"\nversion = \"1.0.0\"\naffects = \"gameplay\"\nscope = \"host\"\ntags = [\"time\"]\n");
     put("dflt/mods/plain_mod/mod.toml", "id = \"plain_mod\"\nversion = \"1.0.0\"\n");
-    put("dflt/mods/modtopia.toml", "order = [\"plain_mod\"]\ndisabled = []\n");
+    put("dflt/mods/modtopia.toml", "order = [\"plain_mod\", \"host_mod\"]\ndisabled = []\n");
     char *mods = wpath("dflt/mods"), *list = wpath("dflt/mods/modtopia.toml");
     MtOptions o = {mods, NULL, NULL, NULL, 1, 0};
     MtLoader *L = mt_loader_new(&o, NULL);
     CHECK(!mt_loader_scan(L));
     const MtModInfo *i;
     CHECK((i = info(L, "loc_mod")) && i->state == MT_STATE_OFF && !i->enabled && strstr(i->message, "off until you switch it on"));
-    CHECK(i && (i->flags & MT_MOD_LOCAL) && !(i->flags & MT_MOD_GAMEPLAY));
-    CHECK((i = info(L, "plain_mod")) && i->state == MT_STATE_OK && i->enabled && (i->flags & MT_MOD_GAMEPLAY) && !(i->flags & MT_MOD_LOCAL));
+    CHECK(i && (i->flags & MT_MOD_LOCAL) && !(i->flags & MT_MOD_GAMEPLAY) && i->scope == MT_SCOPE_CLIENT);
+    CHECK((i = info(L, "host_mod")) && i->state == MT_STATE_OK && i->enabled && (i->flags & MT_MOD_HOST_ONLY) && !(i->flags & MT_MOD_GAMEPLAY) && i->scope == MT_SCOPE_HOST);
+    CHECKS(i->tags, "time");
+    CHECK((i = info(L, "plain_mod")) && i->state == MT_STATE_OK && i->enabled && (i->flags & MT_MOD_GAMEPLAY) && !(i->flags & MT_MOD_LOCAL) && i->scope == MT_SCOPE_ALL);
+    int nh = 0;
+    CHECK(mt_loader_host_mods(L, gp_count, &nh) == 1 && nh == 1);
+    CHECK(mt_loader_gameplay_mods(L, NULL, NULL) == 1);
     CHECK(!mt_loader_set_enabled(L, "plain_mod", 1));
     char *text = mt_read_file(list, NULL);
     CHECK(text && !strstr(text, "loc_mod"));   /* a mod that starts off joins the order only when the player switches it on */
@@ -459,9 +483,11 @@ static void test_resolve(void) {
         if (x->state == MT_STATE_OK && (x->flags & MT_MOD_GAMEPLAY)) ngp++;
     }
     CHECK(mt_loader_gameplay_mods(L, NULL, NULL) == ngp && ngp >= 3);
-    /* the player's word: plain data counts as visual, and that is saved in mods/modtopia.toml */
+    /* the player's word: plain data counts as visual/host/all, and that is saved in mods/modtopia.toml */
+    CHECK(!mt_loader_set_affects(L, "fs-plain-data", "host"));
+    CHECK((i = info(L, "fs-plain-data")) && (i->flags & MT_MOD_HOST_ONLY) && !(i->flags & MT_MOD_GAMEPLAY) && i->scope == MT_SCOPE_HOST && !(i->flags & MT_MOD_KIND_GUESSED));
     CHECK(!mt_loader_set_affects(L, "fs-plain-data", "visual"));
-    CHECK((i = info(L, "fs-plain-data")) && !(i->flags & MT_MOD_GAMEPLAY) && !(i->flags & MT_MOD_KIND_GUESSED));
+    CHECK((i = info(L, "fs-plain-data")) && !(i->flags & MT_MOD_GAMEPLAY) && !(i->flags & MT_MOD_HOST_ONLY) && i->scope == MT_SCOPE_CLIENT && !(i->flags & MT_MOD_KIND_GUESSED));
     CHECK(mt_loader_set_affects(L, "fs-plain-data", "sometimes") == MT_ERR_UNKNOWN);
     free(gp.p);
     /* switches: off, then on again, saved in mods/modtopia.toml */

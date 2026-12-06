@@ -15,12 +15,19 @@ rate a mod in the Recompia launcher.</p>
 </p>
 
 <p id="mods-status" class="text-grey-dk-000">Loading the list...</p>
+<div id="mods-filters" class="mb-4"></div>
 <div id="mods-list"></div>
 
 <script>
 (function () {
   var RAW = "https://raw.githubusercontent.com/Dittobyte/modtopia/main/hub/resolved.json";
   var RATINGS = "https://raw.githubusercontent.com/Dittobyte/modtopia/main/hub/ratings.json";
+  var TAGS = "https://raw.githubusercontent.com/Dittobyte/modtopia/main/hub/tags.json";
+  var SCOPE_TEXT = {
+    all: "Link Play: all players",
+    host: "Link Play: host only",
+    client: "Client only"
+  };
   var WARNINGS = {
     native_code: "It has code that runs on your PC with your user's rights and can do anything a program can.",
     network: "It talks to the internet.",
@@ -44,7 +51,15 @@ rate a mod in the Recompia launcher.</p>
     a.rel = "noopener";
     return a;
   }
-  function card(m, ratings) {
+  function modScope(m) {
+    if (m.scope && SCOPE_TEXT[m.scope]) return m.scope;
+    return m.affects === "visual" ? "client" : "all";
+  }
+  function modTags(m) {
+    if (Array.isArray(m.tags) && m.tags.length) return m.tags;
+    return m.affects ? [m.affects] : [];
+  }
+  function card(m, ratings, tagLabels, onTagClick) {
     var c = el("section", undefined, "mb-6");
     c.appendChild(el("h2", m.name || m.repo));
     if (m.status === "no_release") {
@@ -57,8 +72,19 @@ rate a mod in the Recompia launcher.</p>
       var meta = "Version " + m.version;
       if (m.authors && m.authors.length) meta += " by " + m.authors.join(", ");
       if (m.game && m.game.length) meta += " | game " + m.game.join(", ");
-      if (m.affects) meta += " | " + m.affects;
+      meta += " | " + SCOPE_TEXT[modScope(m)];
       c.appendChild(el("p", meta, "text-grey-dk-000 fs-3"));
+      var tags = modTags(m);
+      if (tags.length) {
+        var tagRow = el("p");
+        tags.forEach(function (tag) {
+          var btn = el("button", tagLabels[tag] || tag, "btn fs-2 mr-1 mb-1");
+          btn.type = "button";
+          btn.addEventListener("click", function () { onTagClick(tag); });
+          tagRow.appendChild(btn);
+        });
+        c.appendChild(tagRow);
+      }
       if (m.description) c.appendChild(el("p", m.description));
       var warns = (m.warnings || []).filter(function (w) { return WARNINGS[w]; });
       if (warns.length) {
@@ -92,14 +118,64 @@ rate a mod in the Recompia launcher.</p>
     });
   }
 
-  Promise.all([getJson(RAW), getJson(RATINGS).catch(function () { return null; })]).then(function (res) {
+  Promise.all([
+    getJson(RAW),
+    getJson(RATINGS).catch(function () { return null; }),
+    getJson(TAGS).catch(function () { return null; })
+  ]).then(function (res) {
     var mods = (res[0].mods || []).slice().sort(function (a, b) {
       var ra = a.status === "ok" ? 0 : 1, rb = b.status === "ok" ? 0 : 1;
       return ra - rb || (a.name || "").localeCompare(b.name || "");
     });
+    var tagLabels = {};
+    var knownOrder = [];
+    if (res[2] && Array.isArray(res[2].tags)) {
+      res[2].tags.forEach(function (t) {
+        if (t && t.id) {
+          knownOrder.push(t.id);
+          tagLabels[t.id] = t.label || t.id;
+        }
+      });
+    }
+    var presentSet = {};
+    mods.forEach(function (m) {
+      if (m.status !== "ok") return;
+      modTags(m).forEach(function (tag) { presentSet[tag] = true; });
+    });
+    var filterTags = knownOrder.filter(function (tag) { return presentSet[tag]; });
+    Object.keys(presentSet).sort().forEach(function (tag) {
+      if (knownOrder.indexOf(tag) < 0) filterTags.push(tag);
+    });
+
+    var activeTag = "";
+    var filtersEl = document.getElementById("mods-filters");
     var list = document.getElementById("mods-list");
-    mods.forEach(function (m) { list.appendChild(card(m, res[1])); });
-    document.getElementById("mods-status").textContent = mods.length + " mods listed.";
+    var statusEl = document.getElementById("mods-status");
+
+    function renderMods() {
+      filtersEl.innerHTML = "";
+      if (filterTags.length) {
+        var allBtn = el("button", "All", "btn mr-1 mb-1" + (activeTag === "" ? " btn-primary" : ""));
+        allBtn.type = "button";
+        allBtn.addEventListener("click", function () { activeTag = ""; renderMods(); });
+        filtersEl.appendChild(allBtn);
+        filterTags.forEach(function (tag) {
+          var b = el("button", tagLabels[tag] || tag, "btn mr-1 mb-1" + (activeTag === tag ? " btn-primary" : ""));
+          b.type = "button";
+          b.addEventListener("click", function () { activeTag = activeTag === tag ? "" : tag; renderMods(); });
+          filtersEl.appendChild(b);
+        });
+      }
+      var shown = activeTag ? mods.filter(function (m) { return m.status === "ok" && modTags(m).indexOf(activeTag) >= 0; }) : mods;
+      list.innerHTML = "";
+      shown.forEach(function (m) {
+        list.appendChild(card(m, res[1], tagLabels, function (tag) { activeTag = activeTag === tag ? "" : tag; renderMods(); }));
+      });
+      statusEl.textContent = activeTag
+        ? shown.length + " of " + mods.length + " mods tagged " + (tagLabels[activeTag] || activeTag) + "."
+        : mods.length + " mods listed.";
+    }
+    renderMods();
   }).catch(function () {
     document.getElementById("mods-status").textContent = "The list could not be loaded. Try again later.";
   });

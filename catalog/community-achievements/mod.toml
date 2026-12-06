@@ -7,6 +7,8 @@ license = "MIT"
 loader = ">=0.6.0 <1.0.0"
 game = ["2.0.1"]
 affects = "visual"
+scope = "client"
+tags = ["progress", "net"]
 network = ["achievements.pokopia-native.workers.dev"]
 
 [[settings]]

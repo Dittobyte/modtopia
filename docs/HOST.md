@@ -135,8 +135,9 @@ layout (N, Z, C, V in bits 31..28).
    - **When the player presses or lets go of a pointer button over the game's picture** (API 0.9; a host without a pointer skips this):
      `mt_loader_pointer(L, &p)`, on the game's thread, with the place in the game's 2D space of 1920 by 1080. When it returns 1 a mod took the
      click: keep it from the game. A host whose window has a thread of its own keeps the clicks until the game's next frame.
-8. **For Link Play:** `mt_loader_gameplay_mods(L, fn, user)` gives each gameplay mod's `id@version` (mods with `affects = "local"` or `"visual"` are left out). Sort them, then add each to the session's
+8. **For Link Play:** `mt_loader_gameplay_mods(L, fn, user)` gives each mod with `scope = "all"` as `id@version` (mods with `scope = "host"` or `"client"` — including legacy `affects = "local"` and `"visual"` — are left out). Sort them, then add each to the session's
    mods fingerprint with the co-op module's `coop_mods_add`, after the host's own features. Two hosts then refuse the same mismatches.
+   `mt_loader_host_mods(L, fn, user)` gives the mods with `scope = "host"` for logging or host-side notices.
 
 ## 4. Hook points: what the host must build
 

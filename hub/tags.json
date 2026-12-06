@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "tags": [
+    { "id": "gameplay", "label": "Gameplay", "description": "Rules, movement and mechanics", "default_scope": "all" },
+    { "id": "camera", "label": "Camera", "description": "Camera and photo mods", "default_scope": "client" },
+    { "id": "visual", "label": "Visual", "description": "Colour, lighting and looks-only tweaks", "default_scope": "client" },
+    { "id": "texture", "label": "Textures", "description": "Retextures", "default_scope": "client" },
+    { "id": "model", "label": "Models", "description": "New or replaced props and characters", "default_scope": "client" },
+    { "id": "audio", "label": "Audio", "description": "Own music, sound and mixtape mods", "default_scope": "client" },
+    { "id": "ui", "label": "UI", "description": "Menus and interface changes", "default_scope": "client" },
+    { "id": "hud", "label": "HUD", "description": "On-screen overlays and HUD toggles", "default_scope": "client" },
+    { "id": "time", "label": "Time", "description": "Clock and day length", "default_scope": "all" },
+    { "id": "weather", "label": "Weather", "description": "Weather control", "default_scope": "all" },
+    { "id": "inventory", "label": "Inventory", "description": "Stacks, bags and storage", "default_scope": "all" },
+    { "id": "economy", "label": "Economy", "description": "Crafting, shops and prices", "default_scope": "all" },
+    { "id": "map", "label": "Maps", "description": "Edited or brand-new maps", "default_scope": "all" },
+    { "id": "dialogue", "label": "Dialogue", "description": "Text and translations", "default_scope": "client" },
+    { "id": "data", "label": "Data", "description": "Tables and RomFS payloads", "default_scope": "all" },
+    { "id": "save", "label": "Saves", "description": "Save backups and save utilities", "default_scope": "client" },
+    { "id": "progress", "label": "Progress", "description": "Stats and achievements", "default_scope": "client" },
+    { "id": "net", "label": "Online", "description": "Networked features and external services", "default_scope": "client" },
+    { "id": "integration", "label": "Integrations", "description": "Discord status and external tools", "default_scope": "client" }
+  ]
+}
