@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "generated": "2026-12-07T15:45:59Z",
+ "generated": "2026-12-07T16:35:25Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 5,
    "down": 5
   },
   "Dittobyte__modtopia__bigger-stacks-v": {
-   "up": 18,
+   "up": 19,
    "down": 0
   },
   "Dittobyte__modtopia__build-camera-v": {
@@ -27,7 +27,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__community-achievements-v": {
-   "up": 26,
+   "up": 27,
    "down": 0
   },
   "Dittobyte__modtopia__date-time-v": {
@@ -35,7 +35,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__discord-status-v": {
-   "up": 6,
+   "up": 7,
    "down": 0
   },
   "Dittobyte__modtopia__gathering-boost-v": {
@@ -71,11 +71,11 @@
    "down": 0
   },
   "cycalo__Pokopia-Editor__recompia_play_as_pokemon": {
-   "up": 8,
+   "up": 9,
    "down": 0
   },
   "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range": {
-   "up": 12,
+   "up": 13,
    "down": 0
   },
   "imhlq__pokopia-block-lens": {
