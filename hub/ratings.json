@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "generated": "2026-12-07T13:17:45Z",
+ "generated": "2026-12-07T14:10:00Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 5,
    "down": 5
   },
   "Dittobyte__modtopia__bigger-stacks-v": {
-   "up": 16,
+   "up": 17,
    "down": 0
   },
   "Dittobyte__modtopia__build-camera-v": {
@@ -15,7 +15,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__camera-distance-v": {
-   "up": 2,
+   "up": 3,
    "down": 0
   },
   "Dittobyte__modtopia__color-presets-v": {
