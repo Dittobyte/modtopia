@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-07T14:10:00Z",
+ "generated": "2026-12-07T14:10:35Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 5,
@@ -43,7 +43,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__instant-text-v": {
-   "up": 10,
+   "up": 11,
    "down": 0
   },
   "Dittobyte__modtopia__photo-mode-v": {
@@ -63,7 +63,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__weather-control-v": {
-   "up": 1,
+   "up": 2,
    "down": 0
   },
   "MelianLuthien__pokocraft": {
