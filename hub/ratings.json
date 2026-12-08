@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-08T11:00:34Z",
+ "generated": "2026-12-08T11:01:03Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 6,
@@ -55,7 +55,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__run-speed-v": {
-   "up": 7,
+   "up": 8,
    "down": 1
   },
   "Dittobyte__modtopia__save-backups-v": {
@@ -63,7 +63,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__weather-control-v": {
-   "up": 2,
+   "up": 3,
    "down": 0
   },
   "MelianLuthien__pokocraft": {
@@ -79,6 +79,10 @@
    "down": 0
   },
   "imhlq__pokopia-block-lens": {
+   "up": 1,
+   "down": 0
+  },
+  "imhlq__pokopia-pace": {
    "up": 1,
    "down": 0
   },
