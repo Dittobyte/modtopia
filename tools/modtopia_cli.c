@@ -4,7 +4,8 @@
  *                    --allowed-code-only: shows what a host that holds code the player has not allowed would run (those mods: "held")
  *   modtopia plan    <mods dir> --game V [--build-id ID] [--mappings DIR] [--out hooks.tsv] [--json plan.json]
  *                    the hook points the recompiler builds in, and their hash (printed: "hash <hex>", empty when there are none)
- *   modtopia enable  <mods dir> <id>        modtopia disable <mods dir> <id>
+ *   modtopia enable  <mods dir> <id> [--instead]   modtopia disable <mods dir> <id>
+ *                    a mod that conflicts with one that is on is refused; --instead switches those off first
  *   modtopia move    <mods dir> <id> up|down
  *   modtopia affects <mods dir> <id> all|host|client|gameplay|visual|auto   what a LayeredFS mod counts as for Link Play
  *   modtopia trust   <mods dir> [--game V] [--only <id>]  every code mod found now counts as allowed; --only: that one mod alone
@@ -81,6 +82,13 @@ static char *plan_json(MtLoader *L, const char *game) {
         mt_buf_fmt(&b, ", \"kind_guessed\": %s", m->flags & MT_MOD_KIND_GUESSED ? "true" : "false");
         mt_buf_fmt(&b, ", \"scope\": \"%s\"", scope_name(m->scope));
         mt_buf_str(&b, ", \"tags\": "), json_tags(&b, m->tags);
+        mt_buf_str(&b, ", \"conflicts\": "), json_tags(&b, m->conflicts);
+        {
+            int k = (m->flags & MT_MOD_BLOCKED) ? mt_loader_blocker(L, m->id) : -1;
+            mt_buf_str(&b, ", \"blocked_by\": ");
+            if (k >= 0) json_str(&b, mt_loader_info(L, k)->id);
+            else mt_buf_str(&b, "null");
+        }
         mt_buf_fmt(&b, ", \"code\": %s, \"data\": %s, \"layeredfs\": %s, \"gameplay\": %s, \"host_only\": %s, \"local\": %s, \"new_code\": %s, \"held\": %s, \"hook_points\": %d",
                    m->flags & MT_MOD_HAS_CODE ? "true" : "false", m->flags & MT_MOD_HAS_DATA ? "true" : "false", m->flags & MT_MOD_LAYEREDFS ? "true" : "false",
                    m->flags & MT_MOD_GAMEPLAY ? "true" : "false", m->flags & MT_MOD_HOST_ONLY ? "true" : "false", m->flags & MT_MOD_LOCAL ? "true" : "false",
@@ -122,10 +130,10 @@ static void print_list(MtLoader *L) {
     for (int i = 0; i < n; i++) {
         const MtModInfo *m = mt_loader_info(L, i);
         const char *sc = m->flags & MT_MOD_GAMEPLAY ? "[gameplay] " : m->flags & MT_MOD_HOST_ONLY ? "[host] " : m->flags & MT_MOD_LOCAL ? "[local] " : "[visual] ";
-        printf("%-6s %-24s %-10s %s%s%s%s%s%s%s%s%s\n", state_name(m->state), m->id, m->version, m->flags & MT_MOD_HAS_CODE ? "[code] " : "",
+        printf("%-6s %-24s %-10s %s%s%s%s%s%s%s%s%s%s\n", state_name(m->state), m->id, m->version, m->flags & MT_MOD_HAS_CODE ? "[code] " : "",
                m->flags & MT_MOD_HAS_DATA ? "[data] " : "", m->flags & MT_MOD_LAYEREDFS ? "[LayeredFS] " : "", sc,
                m->flags & MT_MOD_KIND_GUESSED ? "(guessed) " : "", m->flags & MT_MOD_NEW_CODE ? "[new code] " : "", m->flags & MT_MOD_HELD ? "[held] " : "",
-               m->tags && m->tags[0] ? "tags: " : "", m->tags ? m->tags : "");
+               m->flags & MT_MOD_BLOCKED ? "[blocked] " : "", m->tags && m->tags[0] ? "tags: " : "", m->tags ? m->tags : "");
         if (m->message[0]) printf("       %s\n", m->message);
     }
 }
@@ -276,6 +284,7 @@ static int cmd_check(const char *path) {
                 if (m.settings[i].info.hidden) printf("  setting %s is hidden from menus\n", m.settings[i].info.key);
             for (int i = 0; i < m.nhooks; i++) printf("  %s: %d hook points\n", m.hooks[i].game, m.hooks[i].n);
             for (int i = 0; i < m.network.n; i++) printf("  may reach %s\n", m.network.v[i]);
+            for (int i = 0; i < m.conflicts.n; i++) printf("  cannot run with %s\n", m.conflicts.v[i]);
             mt_manifest_free(&m);
             rc = check_patches(path) ? 1 : 0;
         }
@@ -335,7 +344,7 @@ int main(int argc, char **argv) {
         return !strcmp(cmd, "diff") ? cmd_diff(argv[2], argv[3], argv[4]) : cmd_patch(argv[2], argv[3], argv[4]);
     }
     const char *mods = argv[2], *game = NULL, *build = NULL, *maps = NULL, *out = NULL, *json = NULL, *id = NULL, *dir = NULL;
-    int as_json = 0, held_only = 0;
+    int as_json = 0, held_only = 0, instead = 0;
     const char *only = NULL;
     for (int i = 3; i < argc; i++) {
         const char *a = argv[i];
@@ -347,6 +356,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(a, "--allowed-code-only") && !strcmp(cmd, "list")) held_only = 1;
         else if (!strcmp(a, "--json") && i + 1 < argc) json = argv[++i];
         else if (!strcmp(a, "--only") && i + 1 < argc && !strcmp(cmd, "trust")) only = argv[++i];
+        else if (!strcmp(a, "--instead") && !strcmp(cmd, "enable")) instead = 1;
         else if (!id) id = a;
         else if (!dir) dir = a;
         else { usage(); return 2; }
@@ -378,7 +388,11 @@ int main(int argc, char **argv) {
     } else if (!strcmp(cmd, "enable") || !strcmp(cmd, "disable")) {
         if (!id) { usage(); rc = 2; }
         else if (mt_loader_find(L, id) < 0) { fprintf(stderr, "modtopia: no mod %s in %s\n", id, mods); rc = 1; }
-        else rc = mt_loader_set_enabled(L, id, !strcmp(cmd, "enable")) ? 1 : 0;
+        else if (!strcmp(cmd, "enable") && !instead && mt_loader_blocker(L, id) >= 0) {
+            const MtModInfo *b = mt_loader_info(L, mt_loader_blocker(L, id));
+            fprintf(stderr, "modtopia: %s is incompatible with %s (%s), which is on; enable %s --instead switches %s off first\n", id, b->name, b->id, id, b->id);
+            rc = 1;
+        } else rc = (instead ? mt_loader_enable_instead(L, id) : mt_loader_set_enabled(L, id, !strcmp(cmd, "enable"))) ? 1 : 0;
     } else if (!strcmp(cmd, "move")) {
         if (!id || !dir || (strcmp(dir, "up") && strcmp(dir, "down"))) { usage(); rc = 2; }
         else rc = mt_loader_move(L, id, !strcmp(dir, "up") ? -1 : 1) ? 1 : 0;

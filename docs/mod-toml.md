@@ -52,6 +52,21 @@ order = "after"       # load after it (the default), "before" it, or "none"
 - A mod with `enabled = false` that the player has never switched on is off, and mod lists say "off until you switch it on".
 - Before/after loops are an error.
 
+## Conflicts
+
+```toml
+conflicts = ["date_time"]   # mod ids this mod cannot be on together with
+```
+
+- A dependency says "I need X on"; a conflict says "I need X off". It is a property of the pair: when **either** mod names the other, the
+  two cannot be on together, so a pair stays apart even when only one author knew about the other.
+- `conflicts` is not a `scope` question: two `scope = "host"` clock mods still conflict.
+- Mod lists (the launcher's Mods page, the game's menu) keep the other mod visible but unable to be switched on, with the reason
+  ("incompatible with Date and Time, which is on") and a way to switch that one off and this one on.
+- Both on anyway (`mods/modtopia.toml` edited by hand): the one earlier in the player's order runs and the other is off for that run.
+- The loader's hook check stays as a backstop for mods that declare nothing: two mods that `replace` the same point still cannot both run.
+- A mod cannot conflict with itself, nor with a required dependency.
+
 ## Code
 
 | Field | | |

@@ -315,7 +315,8 @@ enum { MT_MOD_HAS_CODE = 1, MT_MOD_HAS_DATA = 2, MT_MOD_LAYEREDFS = 4, MT_MOD_GA
        MT_MOD_NETWORK = 128,         /* its mod.toml names hosts it may reach (MtModInfo.network) */
        MT_MOD_LOCAL = 256,           /* affects = "local" (client-only gameplay): changes the game only for the player who has it */
        MT_MOD_HELD = 512,            /* held back for this run (mt_loader_hold, MtOptions.allowed_code_only): off now, and as the player left it */
-       MT_MOD_HOST_ONLY = 1024 };    /* scope = "host": in Link Play, only the host needs it (guests follow the host) */
+       MT_MOD_HOST_ONLY = 1024,      /* scope = "host": in Link Play, only the host needs it (guests follow the host) */
+       MT_MOD_BLOCKED = 2048 };      /* off, and cannot be switched on: a mod it conflicts with is on (mt_loader_blocker; message says which) */
 enum { MT_SCOPE_CLIENT = 0, MT_SCOPE_HOST = 1, MT_SCOPE_ALL = 2 };
 typedef struct MtModInfo {
     const char *id, *name, *version, *authors, *description, *license;
@@ -332,6 +333,7 @@ typedef struct MtModInfo {
     const char *network;     /* the hosts it may reach, joined with ", "; "" when none */
     int scope;               /* MT_SCOPE_CLIENT, MT_SCOPE_HOST, or MT_SCOPE_ALL */
     const char *tags;        /* comma-separated tags from mod.toml, e.g. "time, weather"; "" for LayeredFS */
+    const char *conflicts;   /* 0.13: ids its own mod.toml says it cannot run with, joined with ", "; "" when none (see mt_loader_conflicts) */
 } MtModInfo;
 /* Every mod found: those that load, in load order, then the rest. Indexes are valid until the next scan */
 MT_CORE_EXPORT int mt_loader_count(MtLoader *L);
@@ -345,6 +347,15 @@ MT_CORE_EXPORT int mt_loader_global_enabled(MtLoader *L, const char *id);       
 MT_CORE_EXPORT int mt_loader_enabled_override(MtLoader *L, const char *id);       /* -1: inherited/global context; 0/1: profile override */
 MT_CORE_EXPORT int mt_loader_clear_enabled_override(MtLoader *L, const char *id); /* profile only; restores global preference */
 MT_CORE_EXPORT int mt_loader_move(MtLoader *L, const char *id, int delta);           /* earlier (-1) or later (+1) in the player's order; MT_ERR_STATE at an end */
+/* Conflicts (mod.toml `conflicts`, 0.13). A pair conflicts when either mod names the other: neither author has to remember the other.
+   A mod list shows a mod that a switched-on mod conflicts with as MT_MOD_BLOCKED, with "incompatible with <name>" as its message, and
+   offers mt_loader_enable_instead. mt_loader_set_enabled(.., 1) on such a mod returns MT_ERR_STATE and changes nothing.
+   Both on anyway (mods/modtopia.toml edited by hand, a profile): the scan keeps the one earlier in the player's order and turns the other off */
+MT_CORE_EXPORT int mt_loader_conflicts(MtLoader *L, const char *a, const char *b);   /* 1 when the two mods conflict, 0 not (or either unknown) */
+MT_CORE_EXPORT int mt_loader_blocker(MtLoader *L, const char *id);                  /* the index of a switched-on mod it conflicts with, -1 none */
+/* Switches off every switched-on mod it conflicts with, then switches it on ("Disable <name> and switch this on"): MT_OK, MT_ERR_UNKNOWN
+   (no such mod), or -1 when the choices cannot be written */
+MT_CORE_EXPORT int mt_loader_enable_instead(MtLoader *L, const char *id);
 MT_CORE_EXPORT int mt_loader_save_list(MtLoader *L);
 /* A LayeredFS mod (no mod.toml) counts as scope = "all" for Link Play unless every one of its files is a visual-only kind (textures, movies,
    fonts, sound, UI layouts): MT_MOD_KIND_GUESSED then marks the guess. The player can say otherwise: "all", "host", "client", "gameplay"

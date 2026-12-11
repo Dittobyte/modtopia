@@ -81,6 +81,12 @@ void mt_info_refresh(Mod *m) {
         m->tags_text = m->m.tags.n ? mt_buf_take(&b) : mt_strdup("");
     }
     i->tags = m->tags_text;
+    if (!m->conflicts_text) {
+        MtBuf b = {0};
+        for (int k = 0; k < m->m.conflicts.n; k++) mt_buf_fmt(&b, "%s%s", k ? ", " : "", m->m.conflicts.v[k]);
+        m->conflicts_text = m->m.conflicts.n ? mt_buf_take(&b) : mt_strdup("");
+    }
+    i->conflicts = m->conflicts_text;
     i->scope = m->m.scope;
 }
 
@@ -125,7 +131,7 @@ MtLoader *mt_loader_new(const MtOptions *opt, const MtBackend *be) {
 static void mod_free(Mod *m) {
     mt_manifest_free(&m->m);
     free(m->source), free(m->dir), free(m->data_root), free(m->lib_path), free(m->sha), free(m->msg), free(m->layered_name);
-    free(m->patch_root), free(m->patched_root), free(m->data_dir), free(m->net_text), free(m->tags_text);
+    free(m->patch_root), free(m->patched_root), free(m->data_dir), free(m->net_text), free(m->tags_text), free(m->conflicts_text);
     for (int i = 0; i < m->npts; i++) free(m->pts[i].name);
     free(m->pts);
     for (int i = 0; i < m->m.nsettings; i++) {
@@ -772,6 +778,49 @@ static void build_order(MtLoader *L) {
     free(done), free(edge), free(indeg), free(ok);
 }
 
+/* conflicts: a property of the pair, read both ways */
+static int pair_conflicts(const Mod *a, const Mod *b) {
+    if (a == b || !strcmp(a->m.id, b->m.id)) return 0;
+    return mt_strs_find(&a->m.conflicts, b->m.id) >= 0 || mt_strs_find(&b->m.conflicts, a->m.id) >= 0;
+}
+static Mod *blocker_of(MtLoader *L, const Mod *m) {   /* a switched-on mod it conflicts with (the first found), NULL none */
+    for (int i = 0; i < L->nmods; i++)
+        if (L->mods[i]->info.enabled && pair_conflicts(m, L->mods[i])) return L->mods[i];
+    return NULL;
+}
+void mt_conflict_marks(MtLoader *L) {
+    for (int i = 0; i < L->nmods; i++) {
+        Mod *m = L->mods[i];
+        Mod *b = m->info.enabled ? NULL : blocker_of(L, m);
+        if (b) {
+            m->info.flags |= MT_MOD_BLOCKED;
+            if (m->info.state != MT_STATE_ERROR) mt_mod_message(m, -1, "incompatible with %s, which is on", b->m.name);
+        } else if (m->info.flags & MT_MOD_BLOCKED) {
+            m->info.flags &= ~MT_MOD_BLOCKED;
+            if (m->info.state != MT_STATE_ERROR) mt_mod_message(m, -1, "%s", m->info.enabled ? "on at the next start" : "switched off");
+        }
+    }
+}
+/* Both of a pair switched on (the launcher keeps them apart; this is the backstop): the one earlier in the player's order runs, the other
+   is off for this run as if switched off, so a mod list shows it as blocked. Nothing is written */
+static void settle_conflicts(MtLoader *L) {
+    int n = 0;
+    Mod **on = mt_alloc(sizeof *on * (size_t)(L->nmods + 1));
+    for (int i = 0; i < L->nmods; i++)
+        if (L->mods[i]->info.state == MT_STATE_OK && L->mods[i]->info.enabled) on[n++] = L->mods[i];
+    for (int i = 1; i < n; i++)   /* the player's order, then the id */
+        for (int j = i; j > 0 && order_less(on[j], on[j - 1]); j--) { Mod *t = on[j]; on[j] = on[j - 1]; on[j - 1] = t; }
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < i; j++)
+            if (on[j]->info.state == MT_STATE_OK && pair_conflicts(on[i], on[j])) {
+                on[i]->info.enabled = 0;
+                mt_mod_message(on[i], MT_STATE_OFF, "incompatible with %s, which is on", on[j]->m.name);
+                mt_log(L, MT_LOG_WARN, "%s and %s cannot run together (conflicts): %s runs, %s is off", on[j]->m.id, on[i]->m.id, on[j]->m.id, on[i]->m.id);
+                break;
+            }
+    free(on);
+}
+
 static void resolve(MtLoader *L) {
     /* the player's switches and order; the same id twice keeps the newer version */
     for (int i = 0; i < L->nmods; i++) {
@@ -809,6 +858,7 @@ static void resolve(MtLoader *L) {
             if (m->info.state == MT_STATE_OK) mt_mod_message(m, MT_STATE_OFF, "its code has not been allowed yet");
         }
     }
+    settle_conflicts(L);   /* before dependencies: a mod turned off here takes its dependents with it */
     for (int changed = 1; changed;) {   /* a mod that fails can take its dependents with it */
         changed = 0;
         for (int i = 0; i < L->nmods; i++)
@@ -834,6 +884,7 @@ static void resolve(MtLoader *L) {
     /* those errors change the order's members: build it again */
     for (int i = 0; i < L->nmods; i++) L->mods[i]->info.load_index = -1;
     build_order(L);
+    mt_conflict_marks(L);
 }
 
 /* ---------------------------------------------------------------- settings (in mt_config.c) */
@@ -1019,14 +1070,45 @@ int mt_loader_find(MtLoader *L, const char *id) {
     return -1;
 }
 int mt_loader_set_enabled(MtLoader *L, const char *id, int on) {
-    if (L->config_account[0]) return mt_profile_set_enabled(L, id, !!on);
-    int k = mt_strs_find(&L->disabled, id);
-    if (on && k >= 0) mt_strs_remove(&L->disabled, k);
-    if (!on && k < 0) mt_strs_add(&L->disabled, id);
-    for (int i = 0; i < L->nmods; i++)
-        if (!strcmp(L->mods[i]->m.id, id)) L->mods[i]->info.enabled = on;
-    if (mt_strs_find(&L->player_order, id) < 0) mt_strs_add(&L->player_order, id);
-    return mt_loader_save_list(L);
+    if (on && mt_loader_blocker(L, id) >= 0) return MT_ERR_STATE;   /* a mod it conflicts with is on: mt_loader_enable_instead */
+    int rc;
+    if (L->config_account[0]) rc = mt_profile_set_enabled(L, id, !!on);
+    else {
+        int k = mt_strs_find(&L->disabled, id);
+        if (on && k >= 0) mt_strs_remove(&L->disabled, k);
+        if (!on && k < 0) mt_strs_add(&L->disabled, id);
+        for (int i = 0; i < L->nmods; i++)
+            if (!strcmp(L->mods[i]->m.id, id)) L->mods[i]->info.enabled = on;
+        if (mt_strs_find(&L->player_order, id) < 0) mt_strs_add(&L->player_order, id);
+        rc = mt_loader_save_list(L);
+    }
+    mt_conflict_marks(L);
+    return rc;
+}
+int mt_loader_conflicts(MtLoader *L, const char *a, const char *b) {
+    Mod *x = NULL, *y = NULL;
+    for (int i = 0; i < L->nmods; i++) {
+        if (!x && !strcmp(L->mods[i]->m.id, a)) x = L->mods[i];
+        if (!y && !strcmp(L->mods[i]->m.id, b)) y = L->mods[i];
+    }
+    return x && y && pair_conflicts(x, y);
+}
+int mt_loader_blocker(MtLoader *L, const char *id) {
+    Mod *b = NULL;
+    for (int i = 0; !b && i < L->nmods; i++)
+        if (!strcmp(L->mods[i]->m.id, id)) b = blocker_of(L, L->mods[i]);
+    return b ? mt_loader_find(L, b->m.id) : -1;
+}
+int mt_loader_enable_instead(MtLoader *L, const char *id) {
+    if (mt_loader_find(L, id) < 0) return MT_ERR_UNKNOWN;
+    for (int k, tries = 0; (k = mt_loader_blocker(L, id)) >= 0; tries++) {
+        if (tries > L->nmods) return MT_ERR_STATE;   /* a switch that did not take: never loop */
+        char *other = mt_strdup(mt_loader_info(L, k)->id);
+        int rc = mt_loader_set_enabled(L, other, 0);
+        free(other);
+        if (rc) return rc;
+    }
+    return mt_loader_set_enabled(L, id, 1);
 }
 int mt_loader_move(MtLoader *L, const char *id, int delta) {
     int k = mt_strs_find(&L->player_order, id);
