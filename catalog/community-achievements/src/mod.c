@@ -46,13 +46,14 @@ static const MtHost *H;
 static uint64_t g_save;
 
 /* how a counter is read from the save */
-enum { K_U8, K_U16, K_U32, K_COUNT, K_MAX8, K_BITS, K_SET, K_RECS, K_MIN8, K_MOVESDAY, K_TRACKED, K_FIELDS };
+enum { K_U8, K_U16, K_U32, K_COUNT, K_MAX8, K_BITS, K_SCENES, K_SET, K_RECS, K_MIN8, K_MOVESDAY, K_TRACKED, K_FIELDS, K_RECS_BITS };
 typedef struct {
     const char *key, *what;
     int kind;
     uint32_t off;             /* from the save's root */
-    uint32_t len, stride;     /* K_COUNT: how many records of stride bytes in len bytes have a byte with a bit of mask; K_MAX8: the largest byte;
-                                 K_BITS: the bits set in len bytes; K_SET: 1 when any of len bytes is not 0; K_RECS: the records of
+    uint32_t len, stride;     /* K_COUNT: how many records of stride bytes in len bytes have a byte with a bit of mask; K_RECS_BITS: records
+                                 whose first byte has a bit of mask; K_MAX8: the largest byte;
+                                 K_BITS: the bits set in len bytes; K_SCENES: scene bits for ids 1..len*8-1; K_SET: 1 when any of len bytes is not 0; K_RECS: the records of
                                  stride bytes whose byte at mask (an index here) is not 0; K_MIN8: the smallest of len bytes; K_MOVESDAY: the most moves
                                  used in one day (the computer's date), from the moves' use counts, counted from the mod's install; K_TRACKED: one of the
                                  values counted while playing (stride: which); K_FIELDS: of len records of stride bytes, those whose
@@ -121,6 +122,16 @@ static const Counter k_counters[] = {
     {"time", "play time counter", K_U32, 0x4a5410 + 8, 0, 0, 0},                              /* m_totalTime (the low half) */
 };
 #define NCOUNT ((int)(sizeof k_counters / sizeof k_counters[0]))
+static int g_is_300;
+/* 3.0.0 offsets are the explicitly mapped Save fields in mappings/3.0.0.toml. */
+static const Counter k_counters_300[] = {
+    {"habitats", "habitats found", K_RECS_BITS, 0x71667c, 6000, 12, 0x01},
+    {"recipes", "recipes learned", K_RECS_BITS, 0x6ed4d0, 9000, 6, 0x02},
+    {"town", "highest town level", K_MAX8, 0x75f34c, 32, 1, 0xff},
+    {"memory", "memory pieces", K_COUNT, 0x75822a, 300, 1, 0x01},
+    {"tutorials", "tutorials seen", K_RECS_BITS, 0x6f5a4d, 1004, 2, 0x01},
+    {"skits", "story scenes seen", K_SCENES, 0x4a2cec, 375, 0, 0},
+};
 
 /* The list (2026-11-12) is the community's 87 from a fan guide, kept where the game has the thing: as written where the save counts it,
    else the closest thing it does count; DESIGN.md has all 87 and which wait for what. WAIT: the field's meaning or the game's total is still
@@ -220,7 +231,8 @@ static const Achievement k_list[] = {
 #define NLIST ((int)(sizeof k_list / sizeof k_list[0]))
 static int g_all;   /* COMMUNITY_ACHIEVEMENTS_ALL=1: the rows still to be checked too */
 static int g_online;   /* this host carries Link Play for mods: the ONLINE rows count */
-#define SHOWN(i) (g_all || k_list[i].wait != WAIT)
+static int achievement_supported(int i);
+#define SHOWN(i) (achievement_supported(i) && (g_all || k_list[i].wait != WAIT))
 #define LIVE(i) (!k_list[i].wait || (k_list[i].wait == ONLINE && g_online))   /* earned, counted and shared */
 
 static long long g_earned[NLIST];   /* unix time, 0: not yet */
@@ -292,7 +304,7 @@ static int g_wg_have;
 /* Link Play (API 0.8), once a second: the players who visited this island and the islands visited, told apart by a hash of the name
    the session shows (only the hash is kept, in tracked.tsv; it is never sent), the most visitors at once while hosting, and the time
    played with others */
-#if MT_API_VERSION_MINOR >= 8
+#if MT_API_VERSION_MINOR >= 8 && MT_API_VERSION_MINOR < 12
 #define NSEEN 64
 static uint32_t g_seen[2][NSEEN], g_together_s;   /* [0]: visitors here, [1]: the hosts of the islands visited */
 static int g_nseen[2];
@@ -327,7 +339,7 @@ static void sample_session(MtMod *mod) {
     g_tr[T_ISLANDS] = (uint32_t)g_nseen[1];
     g_tr[T_TOGETHER] = g_together_s / 60;
 }
-#else   /* an SDK without Link Play for mods: the ONLINE rows stay in progress */
+#else   /* an SDK without the Link Play host calls: the ONLINE rows stay in progress */
 #define NSEEN 1
 static uint32_t g_seen[2][NSEEN], g_together_s;
 static int g_nseen[2];
@@ -490,8 +502,15 @@ static int read_counter(const Counter *c, uint64_t root, uint32_t *out) {
     else if (c->kind == K_BITS) {
         for (size_t i = 0; i < n; i++)
             for (uint8_t b = buf[i]; b; b &= (uint8_t)(b - 1)) v++;
+    } else if (c->kind == K_SCENES) {
+        for (size_t i = 0; i < n; i++) {
+            uint8_t b = i == 0 ? (uint8_t)(buf[i] & 0xfe) : buf[i];
+            for (; b; b &= (uint8_t)(b - 1)) v++;
+        }
     } else if (c->kind == K_RECS) {
         for (size_t i = 0; i + c->stride <= n; i += c->stride) v += buf[i + c->mask] != 0;
+    } else if (c->kind == K_RECS_BITS) {
+        for (size_t i = 0; i + c->stride <= n; i += c->stride) v += (buf[i] & c->mask) != 0;
     } else if (c->kind == K_MIN8) {
         v = 255;
         for (size_t i = 0; i < n; i++)
@@ -514,6 +533,17 @@ static int counter_index(const char *key) {
     for (int i = 0; i < NCOUNT; i++)
         if (!strcmp(k_counters[i].key, key)) return i;
     return -1;
+}
+static const Counter *counter_for_game(int index) {
+    if (index < 0 || index >= NCOUNT) return NULL;
+    if (!g_is_300) return &k_counters[index];
+    for (size_t i = 0; i < sizeof k_counters_300 / sizeof k_counters_300[0]; i++)
+        if (!strcmp(k_counters[index].key, k_counters_300[i].key)) return &k_counters_300[i];
+    return NULL;
+}
+static int achievement_supported(int i) {
+    if (k_list[i].wait == SOON) return 1;
+    return counter_for_game(counter_index(k_list[i].counter)) != NULL;
 }
 /* an achievement's picture in the mod's own folder ("trophy" for several at once) */
 static void picture_path(MtMod *mod, const char *id, char *out, size_t n) { snprintf(out, n, "%s" SEP "images" SEP "%s.png", H->mod_dir(mod), id); }
@@ -1010,20 +1040,24 @@ static void check(MtMod *mod) {
     uint32_t now[NCOUNT];
     sharing(mod);
     if (!bind(mod) || H->mem_read(g_save, &root, 8) != MT_OK || !root) return;
-    track(root);
-    for (int i = 0; i < NCOUNT; i++)
-        if (!read_counter(&k_counters[i], root, &now[i])) return;
+    if (!g_is_300) track(root);
     for (int i = 0; i < NCOUNT; i++) {
+        const Counter *counter = counter_for_game(i);
+        if (counter && !read_counter(counter, root, &now[i])) return;
+    }
+    for (int i = 0; i < NCOUNT; i++) {
+        if (!counter_for_game(i)) continue;
         if (g_used[i] && (!g_known[i] || now[i] != g_value[i])) moved = 1;   /* progress: the page and the list are written again */
         g_value[i] = now[i], g_known[i] = 1;
     }
     if (!g_logged) {
         g_logged = 1;
-        for (int i = 0; i < NCOUNT; i++) mt_logf(H, mod, MT_LOG_INFO, "%s: %u", k_counters[i].what, g_value[i]);
+        for (int i = 0; i < NCOUNT; i++)
+            if (counter_for_game(i)) mt_logf(H, mod, MT_LOG_INFO, "%s: %u", k_counters[i].what, g_value[i]);
     }
     if (g_dump == 2 && !g_dumped) dump_image(mod, root);
     if (g_dump) dump(mod, root, g_dumped++ ? "dump.txt" : "dump-first.txt");
-    if (recheck_places(mod)) g_dirty = 1;
+    if (!g_is_300 && recheck_places(mod)) g_dirty = 1;
     for (int i = 0; i < NLIST; i++) {
         int c = counter_index(k_list[i].counter);
         if (g_earned[i] || c < 0 || !SHOWN(i) || !LIVE(i) || !k_list[i].need || g_value[c] < k_list[i].need) continue;
@@ -1063,22 +1097,23 @@ static int on_frame(MtMod *mod, const MtEvent *ev, void *user) {
     if (f->frame >= g_loaded + 300 && f->frame % 60 == 0 && !g_player[0] && sharing(mod) && player_id(mod) && CAN(notify))
         H->notify(mod, "Your achievements are shared with other players, without your name. F1 > Mods turns it off.", 8);
     /* from 15 s after the save is loaded (the world is up by then), every 10 s */
-    if (f->frame >= g_loaded + 900 && (f->frame - g_loaded) % 60 == 0) sample_position(), sample_session(mod);
+    if (!g_is_300 && f->frame >= g_loaded + 900 && (f->frame - g_loaded) % 60 == 0) sample_position(), sample_session(mod);
     if (f->frame >= g_loaded + 900 && (f->frame - g_loaded) % 600 == 300) check(mod);
     return MT_EVENT_CONTINUE;
 }
 
 MT_EXPORT int mod_init(const MtHost *host, MtMod *mod) {
     H = host;
+    g_is_300 = host->game_version && !strcmp(host->game_version, "3.0.0");
     if (!CAN(data_dir)) { mt_logf(host, mod, MT_LOG_WARN, "this game build has no folder for mods' own files (Modtopia API 0.2)"); return MT_ERR; }
     if (!(g_save = host->resolve(mod, "SaveRoot"))) { mt_logf(host, mod, MT_LOG_WARN, "this game version's save is not in the mappings"); return MT_ERR; }
-#if MT_API_VERSION_MINOR >= 8
+#if MT_API_VERSION_MINOR >= 8 && MT_API_VERSION_MINOR < 12
     g_online = CAN(peers);
 #endif
     const char *all = getenv("COMMUNITY_ACHIEVEMENTS_ALL");
     g_all = all && !strcmp(all, "1");
     const char *dmp = getenv("COMMUNITY_ACHIEVEMENTS_DUMP");
-    g_dump = dmp && (dmp[0] == '1' || dmp[0] == '2') && !dmp[1] ? dmp[0] - '0' : 0;
+    g_dump = !g_is_300 && dmp && (dmp[0] == '1' || dmp[0] == '2') && !dmp[1] ? dmp[0] - '0' : 0;
     for (int i = 0; i < NLIST; i++) {
         int c = counter_index(k_list[i].counter);
         if (c >= 0) g_used[c] = 1;
@@ -1090,5 +1125,6 @@ MT_EXPORT int mod_init(const MtHost *host, MtMod *mod) {
     host->subscribe(mod, "SaveLoaded", MT_PRIORITY_LOW, on_loaded, NULL);
     host->subscribe(mod, "SaveWritten", MT_PRIORITY_LOW, on_saved, NULL);
     host->subscribe(mod, "FrameStart", MT_PRIORITY_LOW, on_frame, NULL);
+    if (g_is_300) mt_logf(host, mod, MT_LOG_INFO, "3.0.0: only achievements with mapped save fields are enabled");
     return MT_OK;
 }

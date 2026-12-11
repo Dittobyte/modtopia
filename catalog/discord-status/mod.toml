@@ -1,11 +1,11 @@
 id = "discord_status"
 name = "Discord Status"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "Shows what you are doing in Pokopia as your Discord activity: the area you are in, playing alone or in Link Play, and for how long. Needs the Discord app running on this PC."
 license = "MIT"
 loader = ">=0.2.0 <1.0.0"
-game = ["2.0.1", "1.0.5"]
+game = ["2.0.1", "1.0.5", "3.0.0"]
 affects = "visual"
 scope = "client"
 tags = ["integration", "net"]

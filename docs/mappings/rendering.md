@@ -23,65 +23,65 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Render::CaptureColorTarget` | `main+0x10f57b8`; word `0x12001c28` | — | verified | (T, slot) copies the active color attachment 0 into capture texture T+0x940+slot&#42;8 through 0x17c0a6c |
-| `Render::ClearCaptureTargets` | `main+0x10f5e84`; word `0x39654008` | — | verified | consumes the flag at R+0x49a0 (set by GameShare state 1) and binds/clears/ends a color pass on both capture textures; called by HdrOut_Resize at 0x91f674 |
-| `Render::ClearViewSlots` | `main+0x10f92ac`; word `0x3909001f` | — | verified | clears both renderer view-slot enable bytes (R+0x49b0+slot&#42;0x260+0x240); 0x10f925c sets one, 0x10f92b8 hands enabled slots to drawing |
-| `Render::CreateWindowWrapper` | `main+0x17a8670`; word `0xd503237f` | — | verified | KTGL factory for a refcounted window/swapchain wrapper (0x748 bytes); GameShare passes 3 buffers, format 0xb06, 1920x1080 |
-| `Render::CullEntity` | `main+0x745e40`; word `0x5294c8a8` | — | verified | (manager+0x8f670, entity index char, float&#42; out) -&gt; 1 visible / 0 culled; hottest function of a town frame (16% CPU) |
-| `Render::CullEntity_BoundsTest` | `main+0x8bd760`; word `0x39433009` | — | verified | (entity, float&#42; in) builds four 4x4 matrices from a 4-float input and tests entity bounds; ~6% CPU, same loop as CullEntity |
-| `Render::EnginePresent` | `main+0x2565b18`; word `0xd503237f` | — | verified | host Present vtable step; calls 0x17a220c |
-| `Render::FadeOut` | `main+0x99ddc0`; word `0xd503237f` | — | likely | (world+0x327d40, 1, &#42;x23, 0) screen fade out; the 4220 callback's fade was seen from 0x99dee4 |
-| `Render::GameFrameWait` | `main+0x89def8`; word `0xf0016e68` | — | verified | the game's own 60 Hz frame wait (zone Sync); with 0x89e27c it is the only frame pacing a GPU-less run has |
-| `Render::GuestPresentFrame` | `main+0x1133b98`; word `0xd503237f` | — | verified | guest frame: acquires a buffer (0x114b69c), copies the guest capture texture to it (0x1133d24 -&gt; 0x1144edc), submits on the guest queue and presents with interval 1 |
-| `Render::GuestVideoDispatch` | `main+0x1133ec0`; word `0xd0012168` | — | verified | tail-calls the guest swapchain work 0x1133b98 only while GameShare is playing (both states 5); called by 0x17a220c at 0x17a22c8 |
-| `Render::HudEffectAfterAlpha` | `main+0x91fe38`; word `0xd503237f` | — | verified | (slot) Effect_HUD_AfterAlpha dispatch; 0x1df3fc draws for slot 0 only, 0x1d0e2c uses effect state stride 0x1a4 per view slot |
-| `Render::LatchTwoPlayerRender` | `main+0x8c9d78`; word `0xd503237f` | — | verified | copies T (+0x232) to the render latch +0x233 |
-| `Render::PassCallback` | `main+0x91f14c`; word `0xd503237f` | — | verified | pass post-callback: computes slot = ((renderer&#91;+0x668&#93; &amp; 0x7fffffff) == 6), publishes it at R+0x278a0, dispatches by pass name hash |
-| `Render::PlayerHighlightLists` | `main+0x9328e0`; word `0xd503237f` | — | verified | player highlight lists for 2 local view slots (counts +0xf6b0+i&#42;4, lists +0xf0b0+i&#42;0x300); split screen, not network players |
-| `Render::PopulateSceneTargets` | `main+0x8cb120`; word `0x39414008` | — | verified | populates the shared G-buffer color array (R+0x4058, stride 0x10) and depth R+0x40a0 from engine render-target resources |
-| `Render::PrepareViewSlot` | `main+0x10fbfbc`; word `0xd503237f` | — | verified | (R, slot) prepares per-slot scene lists; slot 1 requires T; passes the live camera V+slot&#42;0x260 to 0x737d60 |
-| `Render::PresentStep` | `main+0x17a220c`; word `0xd503237f` | — | verified | present step tail: calls 0x1133ec0 at 0x17a22c8 and presents the host window via 0x114add0 |
-| `Render::PresentWindow` | `main+0x114add0`; word `0xd503237f` | — | verified | queue present of a window texture with an interval; ends in nvnQueuePresentTexture at 0x114aeec |
-| `Render::PushCharacterAnimParams` | `main+0x6a10e0`; word `0xf940040a` | — | likely | animation-parameter push for one character: rec = obj+8; id = (rec+19 bit 5) ? rec+28 u16 : 0xffff; id &lt; 75 indexes table &#91;0x3484008&#93; stride 0x28, +0x30 u16 (&lt;71) inde... |
-| `Render::PushCharacterAnimParamsThenUpdate` | `main+0x6a10b0`; word `0xd503237f` | — | likely | calls 0x6a10e0 then 0x6a1538 |
-| `Render::RendererInit` | `main+0x10fa640`; word `0xd503237f` | — | verified | renderer initialization; calls 0x10f41a8(T) which allocates two 1920x1080 capture textures via 0x1796810 |
-| `Render::RestoreFromCapture` | `main+0x10f5854`; word `0x12001c28` | — | verified | (T, index 0/1) samples capture T+0x940+index&#42;8 with a viewport-sized draw; called with index 0 at 0x91f610 to restore the host picture |
-| `Render::RunBothViewGraphs` | `main+0x25707c0`; word `0xb4000b43` | — | verified | render node that walks the host graph (renderer +0x668 = 0x80000000) then the guest graph (0x80000006) with the view at +0x180 |
-| `Render::WalkRenderGraph` | `main+0x256b840`; word `0xd503237f` | — | verified | walks graph nodes via node+0x38; renderer vt +0x120 gates a pass, +0x128 (0x91ecb8) post-callback |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Render::CaptureColorTarget` | `main+0x1239418`; word `0x12001c28` | `main+0x10f57b8`; word `0x12001c28` | — | verified | (T, slot) copies the active color attachment 0 into capture texture T+0x940+slot&#42;8 through 0x17c0a6c |
+| `Render::ClearCaptureTargets` | `main+0x1239ae4`; word `0x39654008` | `main+0x10f5e84`; word `0x39654008` | — | verified | consumes the flag at R+0x49a0 (set by GameShare state 1) and binds/clears/ends a color pass on both capture textures; called by HdrOut_Resize at 0x91f674 |
+| `Render::ClearViewSlots` | `main+0x123d0e8`; word `0x3909001f` | `main+0x10f92ac`; word `0x3909001f` | — | verified | clears both renderer view-slot enable bytes (R+0x49b0+slot&#42;0x260+0x240); 0x10f925c sets one, 0x10f92b8 hands enabled slots to drawing |
+| `Render::CreateWindowWrapper` | `main+0x18ee910`; word `0xd503237f` | `main+0x17a8670`; word `0xd503237f` | — | verified | KTGL factory for a refcounted window/swapchain wrapper (0x748 bytes); GameShare passes 3 buffers, format 0xb06, 1920x1080 |
+| `Render::CullEntity` | `main+0x7cd900`; word `0x5294c8a8` | `main+0x745e40`; word `0x5294c8a8` | — | verified | (manager+0x8f670, entity index char, float&#42; out) -&gt; 1 visible / 0 culled; hottest function of a town frame (16% CPU) |
+| `Render::CullEntity_BoundsTest` | `main+0x978040`; word `0x39433009` | `main+0x8bd760`; word `0x39433009` | — | verified | (entity, float&#42; in) builds four 4x4 matrices from a 4-float input and tests entity bounds; ~6% CPU, same loop as CullEntity |
+| `Render::EnginePresent` | `main+0x26abc98`; word `0xd503237f` | `main+0x2565b18`; word `0xd503237f` | — | verified | host Present vtable step; calls 0x17a220c |
+| `Render::FadeOut` | `main+0xa68aa0`; word `0xd503237f` | `main+0x99ddc0`; word `0xd503237f` | — | likely | (world+0x327d40, 1, &#42;x23, 0) screen fade out; the 4220 callback's fade was seen from 0x99dee4 |
+| `Render::GameFrameWait` | `main+0x958858`; word `0xf00174c8` | `main+0x89def8`; word `0xf0016e68` | — | verified | the game's own 60 Hz frame wait (zone Sync); with 0x89e27c it is the only frame pacing a GPU-less run has |
+| `Render::GuestPresentFrame` | `main+0x127a078`; word `0xd503237f` | `main+0x1133b98`; word `0xd503237f` | — | verified | guest frame: acquires a buffer (0x114b69c), copies the guest capture texture to it (0x1133d24 -&gt; 0x1144edc), submits on the guest queue and presents with interval 1 |
+| `Render::GuestVideoDispatch` | `main+0x127a3a0`; word `0xb0012348` | `main+0x1133ec0`; word `0xd0012168` | — | verified | tail-calls the guest swapchain work 0x1133b98 only while GameShare is playing (both states 5); called by 0x17a220c at 0x17a22c8 |
+| `Render::HudEffectAfterAlpha` | `main+0x9e27a0`; word `0xd503237f` | `main+0x91fe38`; word `0xd503237f` | — | verified | (slot) Effect_HUD_AfterAlpha dispatch; 0x1df3fc draws for slot 0 only, 0x1d0e2c uses effect state stride 0x1a4 per view slot |
+| `Render::LatchTwoPlayerRender` | `main+0x984678`; word `0xd503237f` | `main+0x8c9d78`; word `0xd503237f` | — | verified | copies T (+0x232) to the render latch +0x233 |
+| `Render::PassCallback` | `main+0x9e1a8c`; word `0xd503237f` | `main+0x91f14c`; word `0xd503237f` | — | verified | pass post-callback: computes slot = ((renderer&#91;+0x668&#93; &amp; 0x7fffffff) == 6), publishes it at R+0x278a0, dispatches by pass name hash |
+| `Render::PlayerHighlightLists` | `main+0x9f50c0`; word `0xd503237f` | `main+0x9328e0`; word `0xd503237f` | — | verified | player highlight lists for 2 local view slots (counts +0xf6b0+i&#42;4, lists +0xf0b0+i&#42;0x300); split screen, not network players |
+| `Render::PopulateSceneTargets` | `main+0x985a20`; word `0x39414008` | `main+0x8cb120`; word `0x39414008` | — | verified | populates the shared G-buffer color array (R+0x4058, stride 0x10) and depth R+0x40a0 from engine render-target resources |
+| `Render::PrepareViewSlot` | `main+0x123fddc`; word `0xd503237f` | `main+0x10fbfbc`; word `0xd503237f` | — | verified | (R, slot) prepares per-slot scene lists; slot 1 requires T; passes the live camera V+slot&#42;0x260 to 0x737d60 |
+| `Render::PresentStep` | `main+0x18e84ac`; word `0xd503237f` | `main+0x17a220c`; word `0xd503237f` | — | verified | present step tail: calls 0x1133ec0 at 0x17a22c8 and presents the host window via 0x114add0 |
+| `Render::PresentWindow` | `main+0x1291070`; word `0xd503237f` | `main+0x114add0`; word `0xd503237f` | — | verified | queue present of a window texture with an interval; ends in nvnQueuePresentTexture at 0x114aeec |
+| `Render::PushCharacterAnimParams` | `main+0x723320`; word `0xf940040a` | `main+0x6a10e0`; word `0xf940040a` | — | likely | animation-parameter push for one character: rec = obj+8; id = (rec+19 bit 5) ? rec+28 u16 : 0xffff; id &lt; 75 indexes table &#91;0x3484008&#93; stride 0x28, +0x30 u16 (&lt;71) inde... |
+| `Render::PushCharacterAnimParamsThenUpdate` | `main+0x7232f0`; word `0xd503237f` | `main+0x6a10b0`; word `0xd503237f` | — | likely | calls 0x6a10e0 then 0x6a1538 |
+| `Render::RendererInit` | `main+0x123e480`; word `0xd503237f` | `main+0x10fa640`; word `0xd503237f` | — | verified | renderer initialization; calls 0x10f41a8(T) which allocates two 1920x1080 capture textures via 0x1796810 |
+| `Render::RestoreFromCapture` | `main+0x12394b4`; word `0x12001c28` | `main+0x10f5854`; word `0x12001c28` | — | verified | (T, index 0/1) samples capture T+0x940+index&#42;8 with a viewport-sized draw; called with index 0 at 0x91f610 to restore the host picture |
+| `Render::RunBothViewGraphs` | `main+0x26b6940`; word `0xb4000b43` | `main+0x25707c0`; word `0xb4000b43` | — | verified | render node that walks the host graph (renderer +0x668 = 0x80000000) then the guest graph (0x80000006) with the view at +0x180 |
+| `Render::WalkRenderGraph` | `main+0x26b19c0`; word `0xd503237f` | `main+0x256b840`; word `0xd503237f` | — | verified | walks graph nodes via node+0x38; renderer vt +0x120 gates a pass, +0x128 (0x91ecb8) post-callback |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `CharacterModelTableGot` | `main+0x3483e08` | — | likely | GOT slot -&gt; the object at main+0x3561738; 0x6a10e0 indexes it in place: controller slots are an inline array of 71 x 0x10e0 at +0xa0490 |
-| `RenderSceneNodeVtable` | `main+0x346d8a0` | — | verified | vtable of the render node 0x25707c0 that runs both views (slot +0x10) |
-| `RendererPtr` | `main+0x3561758` | — | verified | pointer to the renderer object; +0x49b0 camera-view block, +0x4050 output-helper block, +0x4e80 draw matrix records |
-| `ResolutionMgrPtr` | `main+0x35618d0` | — | verified | resolution manager; per-view records of stride 0x1c from +0x10 (target, max, current W/H, level) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `CharacterModelTableGot` | `main+0x35fa830` | `main+0x3483e08` | — | likely | GOT slot -&gt; the object at main+0x3561738; 0x6a10e0 indexes it in place: controller slots are an inline array of 71 x 0x10e0 at +0xa0490 |
+| `RenderSceneNodeVtable` | `main+0x35e41c8` | `main+0x346d8a0` | — | verified | vtable of the render node 0x25707c0 that runs both views (slot +0x10) |
+| `RendererPtr` | `main+0x36e3c98` | `main+0x3561758` | — | verified | pointer to the renderer object; +0x49b0 camera-view block, +0x4050 output-helper block, +0x4e80 draw matrix records |
+| `ResolutionMgrPtr` | `main+0x36e3e18` | `main+0x35618d0` | — | verified | resolution manager; per-view records of stride 0x1c from +0x10 (target, max, current W/H, level) |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `GameShareState.acquired_index` | `+0x26c`; 4 bytes | — | verified | index of the acquired guest buffer used to select the texture wrapper in GS+0xe8 &#91;&#42;(main+0x3561898)&#93; |
-| `GameShareState.guest_queue` | `+0x150`; 8 bytes | — | verified | guest NVN queue created by 0x11326e4 via 0x17aa8f8 &#91;&#42;(main+0x3561898)&#93; |
-| `GameShareState.guest_window` | `+0xc8`; 8 bytes | — | verified | refcounted window/swapchain wrapper for the guest picture (0x748 bytes, impl at +0x10) &#91;&#42;(main+0x3561898)&#93; |
-| `GameShareState.native_handle` | `+0xc0`; 8 bytes | — | verified | guest native window handle passed to the window factory &#91;&#42;(main+0x3561898)&#93; |
-| `GameShareState.present_counter` | `+0x268`; 4 bytes | — | verified | guest frame counter rotating command/sync resources modulo 3 &#91;&#42;(main+0x3561898)&#93; |
-| `GameShareState.texture_views` | `+0xd0`; 24 bytes | — | verified | up to 3 texture view pointers (winImpl+0x5f8+i&#42;0x48); no later reads found &#91;&#42;(main+0x3561898)&#93; |
-| `GameShareState.texture_wrappers` | `+0xe8`; 24 bytes | — | verified | up to 3 texture wrapper pointers (winImpl+0x298+i&#42;0xd8) used for the guest copy &#91;&#42;(main+0x3561898)&#93; |
-| `Renderer.capture_clear_flag` | `+0x49a0`; 1 bytes | — | verified | flag set by GameShare state 1 and target creation; consumed by 0x10f5e84 &#91;&#42;(main+0x3561758)&#93; |
-| `Renderer.capture_guest` | `+0x4998`; 8 bytes | — | verified | guest 1920x1080 color capture texture (T+0x948) &#91;&#42;(main+0x3561758)&#93; |
-| `Renderer.capture_host` | `+0x4990`; 8 bytes | — | verified | host 1920x1080 color capture texture (T+0x940) &#91;&#42;(main+0x3561758)&#93; |
-| `Renderer.slot_published` | `+0x278a0`; 1 bytes | — | likely | view slot published by the pass callback (1 for the guest view) &#91;&#42;(main+0x3561758)&#93; |
-| `Renderer.view_scale` | `+0x5410`; 16 bytes | — | verified | two floats per view slot at +slot&#42;8: current scene height / max height, level-table height / max height &#91;&#42;(main+0x3561758)&#93; |
-| `ResolutionMgr.adaptive_level` | `+0x88`; 4 bytes | — | verified | adaptive level used for slot 0 &#91;&#42;(main+0x35618d0)&#93; |
-| `ResolutionMgr.records` | `+0x10`; 56 bytes | — | verified | per-view fields, slot stride 0x1c added: +0x10/+0x14 target W/H, +0x18/+0x1c max W/H, +0x20/+0x24 current scene W/H, +0x2a level &#91;&#42;(main+0x35618d0)&#93; |
-| `TwoPlayerSwitch.render_latch` | `+0x233`; 1 bytes | — | verified | render-side copy of +0x232 latched by 0x8c9d78 &#91;&#42;(main+0x3561880)&#93; |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `GameShareState.acquired_index` | — | `+0x26c`; 4 bytes | — | verified | index of the acquired guest buffer used to select the texture wrapper in GS+0xe8 &#91;&#42;(main+0x3561898)&#93; |
+| `GameShareState.guest_queue` | — | `+0x150`; 8 bytes | — | verified | guest NVN queue created by 0x11326e4 via 0x17aa8f8 &#91;&#42;(main+0x3561898)&#93; |
+| `GameShareState.guest_window` | — | `+0xc8`; 8 bytes | — | verified | refcounted window/swapchain wrapper for the guest picture (0x748 bytes, impl at +0x10) &#91;&#42;(main+0x3561898)&#93; |
+| `GameShareState.native_handle` | — | `+0xc0`; 8 bytes | — | verified | guest native window handle passed to the window factory &#91;&#42;(main+0x3561898)&#93; |
+| `GameShareState.present_counter` | — | `+0x268`; 4 bytes | — | verified | guest frame counter rotating command/sync resources modulo 3 &#91;&#42;(main+0x3561898)&#93; |
+| `GameShareState.texture_views` | — | `+0xd0`; 24 bytes | — | verified | up to 3 texture view pointers (winImpl+0x5f8+i&#42;0x48); no later reads found &#91;&#42;(main+0x3561898)&#93; |
+| `GameShareState.texture_wrappers` | — | `+0xe8`; 24 bytes | — | verified | up to 3 texture wrapper pointers (winImpl+0x298+i&#42;0xd8) used for the guest copy &#91;&#42;(main+0x3561898)&#93; |
+| `Renderer.capture_clear_flag` | `+0x49a0`; 1 bytes | `+0x49a0`; 1 bytes | — | verified | flag set by GameShare state 1 and target creation; consumed by 0x10f5e84 &#91;&#42;(main+0x3561758)&#93; |
+| `Renderer.capture_guest` | `+0x4998`; 8 bytes | `+0x4998`; 8 bytes | — | verified | guest 1920x1080 color capture texture (T+0x948) &#91;&#42;(main+0x3561758)&#93; |
+| `Renderer.capture_host` | `+0x4990`; 8 bytes | `+0x4990`; 8 bytes | — | verified | host 1920x1080 color capture texture (T+0x940) &#91;&#42;(main+0x3561758)&#93; |
+| `Renderer.slot_published` | `+0x278b8`; 1 bytes | `+0x278a0`; 1 bytes | — | likely | view slot published by the pass callback (1 for the guest view) &#91;&#42;(main+0x3561758)&#93; |
+| `Renderer.view_scale` | `+0x5410`; 16 bytes | `+0x5410`; 16 bytes | — | verified | two floats per view slot at +slot&#42;8: current scene height / max height, level-table height / max height &#91;&#42;(main+0x3561758)&#93; |
+| `ResolutionMgr.adaptive_level` | — | `+0x88`; 4 bytes | — | verified | adaptive level used for slot 0 &#91;&#42;(main+0x35618d0)&#93; |
+| `ResolutionMgr.records` | — | `+0x10`; 56 bytes | — | verified | per-view fields, slot stride 0x1c added: +0x10/+0x14 target W/H, +0x18/+0x1c max W/H, +0x20/+0x24 current scene W/H, +0x2a level &#91;&#42;(main+0x35618d0)&#93; |
+| `TwoPlayerSwitch.render_latch` | — | `+0x233`; 1 bytes | — | verified | render-side copy of +0x232 latched by 0x8c9d78 &#91;&#42;(main+0x3561880)&#93; |
 
 [Back to all topics](../mappings-reference.html)

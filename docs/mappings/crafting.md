@@ -23,65 +23,65 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Contents::ActLearnRecipeBCC` | `main+0x12c59c`; word `0xb9400401` | — | verified | contents action 0xbcc: learn a recipe (0x2e7240 on PlayerMgr+0x30) |
-| `Craft::BuildStartApply` | `main+0x8603dc`; word `0x12001c28` | — | verified | vt+0x4e0 build-start apply shared by classes 0x327cf68 (kits) and 0x327e248 (slots at 0x327d448 / 0x327e728); hooks check 0x86bc20, commit 0x86322c |
-| `Craft::BuildStatusQuery` | `main+0x87d940`; word `0xd503237f` | — | verified | class 0x327d8d8 vt+0x4e0 (slot 0x327edb8): lock (0x2745de0 / 0x2745dd0) around a list lookup over obj+0x1308..+0x1318 returning status 3/4/5 via 0x9fc100; writes no bu... |
-| `Craft::CraftGiveOutput` | `main+0x74eae0`; word `0xd503237f` | — | verified | output -&gt; 0x2e4ea4 uses the selected actor, so player 2's product can enter the online bag; remainder via 0x74f7a0 as a world drop |
-| `Craft::CraftGridCellFrame` | `main+0xed29b8`; word `0xd503237f` | — | verified | +0x48 per-frame slot of the item cell class 0x38 used by the crafting grids |
-| `Craft::CraftGridHeader` | `main+0xef0d00`; word `0xd503237f` | — | guess | header of the 0xe4 grid (two header texts, slots 5/6); the 0xe3 per-frame reads table +0x330 and the yes/no dialog |
-| `Craft::CraftScreenCtor` | `main+0x10381ac`; word `0xd503237f` | — | verified | class 0xe3 ctor (size 0x12f0, vptr 0x333cf28: +0x10 0xeeabe0, +0x38 0xeeae14 open/build, +0x48 0xeec660 per frame): the workbench crafting screen, created once at boot |
-| `Craft::CraftScreenFrame` | `main+0xeec660`; word `0xd503237f` | — | verified | slot +0x48 of class 0xe3: per-frame update, runs only while the screen is shown |
-| `Craft::CraftScreenOpen` | `main+0xeeae14`; word `0xd503237f` | — | verified | slot +0x38 of class 0xe3: open/build; takes the station kind from the screen's args (+0x80) |
-| `Craft::CraftScreenSetup` | `main+0xeeabe0`; word `0xd503237f` | — | verified | slot +0x10 of class 0xe3: setup / registration |
-| `Craft::CraftScreenSlot40` | `main+0xeec540`; word `0xd503237f` | — | guess | slot +0x40 of class 0xe3; role not named |
-| `Craft::CraftScreenSlot58` | `main+0xeed50c`; word `0xd503237f` | — | verified | slot +0x58 of class 0xe3; role not named |
-| `Craft::CraftScreenSortActionThunk` | `main+0xeeae10`; word `0x14000fa8` | — | verified | action 0xbc handler entry of class 0xe3 that leads to 0xeeecb0 |
-| `Craft::CraftTakeIngredients` | `main+0x74e8a4`; word `0xd503237f` | — | verified | ingredient handling (-&gt; 0x74f380): debits associated containers then the selected player's bag via 0x2e8754 |
-| `Craft::DrawCraftDetailPane` | `main+0xeed680`; word `0xd503237f` | — | verified | (detail child 0x1ff class 0xe5, recipe id): draws name, picture, text and the materials owned/needed counts |
-| `Craft::FillCraftList` | `main+0xef0b80`; word `0x51000428` | — | verified | (grid, list, tab category): resets count/cursor/scroll, fills a temp u16 vector (cap 0x5dc) via 0xe634e0, then pushes &#123;0xb, id&#125; per id in 1..0x5db |
-| `Craft::FillCraftListWithCursor` | `main+0xef0734`; word `0xd503237f` | — | verified | (grid, tab, kind, cursor, scroll): calls the fill 0xef0b80, then ListSetCursor(model, cursor, 0) and ListSetFirstRow(model, scroll); an empty result gets one &#123;0xb, 0&#125;... |
-| `Craft::OpenSortPopup` | `main+0xeef6b4`; word `0xd503237f` | — | verified | (screen) opens the sort popup of the crafting screen |
-| `Craft::SwapGridPages` | `main+0xa70664`; word `0x51000428` | — | verified | on a tab change swaps the two 0xe4 grids (front/back, +0x60 4 &lt;-&gt; 5) so element 0x1fd is the front one |
-| `Craft::WorkbenchCommit` | `main+0x74def8`; word `0xd503237f` | — | verified | station commit virtual -&gt; 0x74df80; local branch uses station u16 +0xa bit 13 and T to select PM+0x38; Link Play has a request/reply branch |
-| `Craft::WorkbenchInteract` | `main+0x74ce20`; word `0xd503237f` | — | verified | station virtual +0x28 of vtable 0x3262c80: slot from actor vt+0x218, stamps bit 13 for player 2 at 0x74ce8c; its player-2 arm exits at 0x74cf74; action 4 posts denial... |
-| `Craft::WorkbenchSetSlotBit` | `main+0x74d508`; word `0x12001c28` | — | verified | (slot, on/off) bit writer on the station u16 +0xa bits 12/13 |
-| `KeyGuide::MakeRequestKeyGuide` | `main+0xee81d0`; word `0xd503237f` | — | guess | key guide of class 0xf8: state 2 -&gt; set 30 (back, remove, add stack, supply every required material, info) or 170 when +0xad == 8; state 3 -&gt; set 62; else set 19 |
-| `Recipe::BuildRecipeIdList` | `main+0xe634e0`; word `0x51000428` | — | verified | (&amp;vec, tab/list, tab category) fills a u16 vector with recipe ids: the recipe source for the crafting list |
-| `Ui::GridHeaderCtor` | `main+0x1038368`; word `0xd503237f` | — | verified | class 0xe5 ctor (0xd0 bytes, vtable 0x333de78): header of the 0xe4 grid |
-| `Ui::MaterialsScreenCtor` | `main+0xee6e64`; word `0xd503237f` | — | guess | class 0xf8 ctor (vptr 0x3335150: +0x10 0xee6ee8, +0x48 0xee7af4): materials / request screen with tabbed lists child 0xf6 (0xee5c18, vptr 0x3335030); key guide 0xee81d0 |
-| `Ui::QuantityPickerCtor` | `main+0xec014c`; word `0xd503237f` | — | verified | class 0x2d quantity picker (craftable-amount selector) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Contents::ActLearnRecipeBCC` | `main+0x13e86c`; word `0xb9400401` | `main+0x12c59c`; word `0xb9400401` | — | verified | contents action 0xbcc: learn a recipe (0x2e7240 on PlayerMgr+0x30) |
+| `Craft::BuildStartApply` | `main+0x91a45c`; word `0x12001c28` | `main+0x8603dc`; word `0x12001c28` | — | verified | vt+0x4e0 build-start apply shared by classes 0x327cf68 (kits) and 0x327e248 (slots at 0x327d448 / 0x327e728); hooks check 0x86bc20, commit 0x86322c |
+| `Craft::BuildStatusQuery` | `main+0x937f60`; word `0xd503237f` | `main+0x87d940`; word `0xd503237f` | — | verified | class 0x327d8d8 vt+0x4e0 (slot 0x327edb8): lock (0x2745de0 / 0x2745dd0) around a list lookup over obj+0x1308..+0x1318 returning status 3/4/5 via 0x9fc100; writes no bu... |
+| `Craft::CraftGiveOutput` | `main+0x7d6780`; word `0xd503237f` | `main+0x74eae0`; word `0xd503237f` | — | verified | output -&gt; 0x2e4ea4 uses the selected actor, so player 2's product can enter the online bag; remainder via 0x74f7a0 as a world drop |
+| `Craft::CraftGridCellFrame` | `main+0xfcdd98`; word `0xd503237f` | `main+0xed29b8`; word `0xd503237f` | — | verified | +0x48 per-frame slot of the item cell class 0x38 used by the crafting grids |
+| `Craft::CraftGridHeader` | `main+0xfecb80`; word `0xd503237f` | `main+0xef0d00`; word `0xd503237f` | — | guess | header of the 0xe4 grid (two header texts, slots 5/6); the 0xe3 per-frame reads table +0x330 and the yes/no dialog |
+| `Craft::CraftScreenCtor` | `main+0x1157670`; word `0xd503237f` | `main+0x10381ac`; word `0xd503237f` | — | verified | class 0xe3 ctor (size 0x12f0, vptr 0x333cf28: +0x10 0xeeabe0, +0x38 0xeeae14 open/build, +0x48 0xeec660 per frame): the workbench crafting screen, created once at boot |
+| `Craft::CraftScreenFrame` | `main+0xfe84e0`; word `0xd503237f` | `main+0xeec660`; word `0xd503237f` | — | verified | slot +0x48 of class 0xe3: per-frame update, runs only while the screen is shown |
+| `Craft::CraftScreenOpen` | `main+0xfe6c94`; word `0xd503237f` | `main+0xeeae14`; word `0xd503237f` | — | verified | slot +0x38 of class 0xe3: open/build; takes the station kind from the screen's args (+0x80) |
+| `Craft::CraftScreenSetup` | `main+0xfe6a60`; word `0xd503237f` | `main+0xeeabe0`; word `0xd503237f` | — | verified | slot +0x10 of class 0xe3: setup / registration |
+| `Craft::CraftScreenSlot40` | `main+0xfe83c0`; word `0xd503237f` | `main+0xeec540`; word `0xd503237f` | — | guess | slot +0x40 of class 0xe3; role not named |
+| `Craft::CraftScreenSlot58` | `main+0xfe938c`; word `0xd503237f` | `main+0xeed50c`; word `0xd503237f` | — | verified | slot +0x58 of class 0xe3; role not named |
+| `Craft::CraftScreenSortActionThunk` | `main+0xfe6c90`; word `0x14000fa8` | `main+0xeeae10`; word `0x14000fa8` | — | verified | action 0xbc handler entry of class 0xe3 that leads to 0xeeecb0 |
+| `Craft::CraftTakeIngredients` | `main+0x7d654c`; word `0xd503237f` | `main+0x74e8a4`; word `0xd503237f` | — | verified | ingredient handling (-&gt; 0x74f380): debits associated containers then the selected player's bag via 0x2e8754 |
+| `Craft::DrawCraftDetailPane` | `main+0xfe9500`; word `0xd503237f` | `main+0xeed680`; word `0xd503237f` | — | verified | (detail child 0x1ff class 0xe5, recipe id): draws name, picture, text and the materials owned/needed counts |
+| `Craft::FillCraftList` | `main+0xfeca00`; word `0x51000428` | `main+0xef0b80`; word `0x51000428` | — | verified | (grid, list, tab category): resets count/cursor/scroll, fills a temp u16 vector (cap 0x5dc) via 0xe634e0, then pushes &#123;0xb, id&#125; per id in 1..0x5db |
+| `Craft::FillCraftListWithCursor` | `main+0xfec5b4`; word `0xd503237f` | `main+0xef0734`; word `0xd503237f` | — | verified | (grid, tab, kind, cursor, scroll): calls the fill 0xef0b80, then ListSetCursor(model, cursor, 0) and ListSetFirstRow(model, scroll); an empty result gets one &#123;0xb, 0&#125;... |
+| `Craft::OpenSortPopup` | `main+0xfeb534`; word `0xd503237f` | `main+0xeef6b4`; word `0xd503237f` | — | verified | (screen) opens the sort popup of the crafting screen |
+| `Craft::SwapGridPages` | `main+0xb52ca4`; word `0x51000428` | `main+0xa70664`; word `0x51000428` | — | verified | on a tab change swaps the two 0xe4 grids (front/back, +0x60 4 &lt;-&gt; 5) so element 0x1fd is the front one |
+| `Craft::WorkbenchCommit` | `main+0x7d5b80`; word `0xd503237f` | `main+0x74def8`; word `0xd503237f` | — | verified | station commit virtual -&gt; 0x74df80; local branch uses station u16 +0xa bit 13 and T to select PM+0x38; Link Play has a request/reply branch |
+| `Craft::WorkbenchInteract` | `main+0x7d4aa0`; word `0xd503237f` | `main+0x74ce20`; word `0xd503237f` | — | verified | station virtual +0x28 of vtable 0x3262c80: slot from actor vt+0x218, stamps bit 13 for player 2 at 0x74ce8c; its player-2 arm exits at 0x74cf74; action 4 posts denial... |
+| `Craft::WorkbenchSetSlotBit` | `main+0x7d518c`; word `0x12001c28` | `main+0x74d508`; word `0x12001c28` | — | verified | (slot, on/off) bit writer on the station u16 +0xa bits 12/13 |
+| `KeyGuide::MakeRequestKeyGuide` | `main+0xfe4050`; word `0xd503237f` | `main+0xee81d0`; word `0xd503237f` | — | guess | key guide of class 0xf8: state 2 -&gt; set 30 (back, remove, add stack, supply every required material, info) or 170 when +0xad == 8; state 3 -&gt; set 62; else set 19 |
+| `Recipe::BuildRecipeIdList` | `main+0xf57e00`; word `0x51000428` | `main+0xe634e0`; word `0x51000428` | — | verified | (&amp;vec, tab/list, tab category) fills a u16 vector with recipe ids: the recipe source for the crafting list |
+| `Ui::GridHeaderCtor` | `main+0x115782c`; word `0xd503237f` | `main+0x1038368`; word `0xd503237f` | — | verified | class 0xe5 ctor (0xd0 bytes, vtable 0x333de78): header of the 0xe4 grid |
+| `Ui::MaterialsScreenCtor` | `main+0xfe2ce4`; word `0xd503237f` | `main+0xee6e64`; word `0xd503237f` | — | guess | class 0xf8 ctor (vptr 0x3335150: +0x10 0xee6ee8, +0x48 0xee7af4): materials / request screen with tabbed lists child 0xf6 (0xee5c18, vptr 0x3335030); key guide 0xee81d0 |
+| `Ui::QuantityPickerCtor` | `main+0xfbb52c`; word `0xd503237f` | `main+0xec014c`; word `0xd503237f` | — | verified | class 0x2d quantity picker (craftable-amount selector) |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `CraftScreenVtable` | `main+0x333cf28` | — | verified | vtable of the workbench crafting screen (UI class 0xe3, size 0x12f0, ctor 0x10381ac); one instance created at boot and reused; slots +0x10 setup, +0x38 open, +0x40, +0... |
-| `GridHeaderVtable` | `main+0x333de78` | — | verified | class 0xe5 vtable |
-| `MaterialsScreenVtable` | `main+0x3335150` | — | verified | vtable of class 0xf8 (+0x10 0xee6ee8, +0x48 0xee7af4) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `CraftScreenVtable` | `main+0x34b3800` | `main+0x333cf28` | — | verified | vtable of the workbench crafting screen (UI class 0xe3, size 0x12f0, ctor 0x10381ac); one instance created at boot and reused; slots +0x10 setup, +0x38 open, +0x40, +0... |
+| `GridHeaderVtable` | `main+0x34b4750` | `main+0x333de78` | — | verified | class 0xe5 vtable |
+| `MaterialsScreenVtable` | `main+0x34ab158` | `main+0x3335150` | — | verified | vtable of class 0xf8 (+0x10 0xee6ee8, +0x48 0xee7af4) |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `CraftGrid.columns` | `+0x78`; 4 bytes | — | verified | columns (5); +0x7c rows (5), +0x98 cursor, +0x9c previous cursor, +0xa0 scroll row &#91;grid child of the craft screen&#93; |
-| `CraftGrid.model` | `+0x80`; 8 bytes | — | verified | list model pointer; model+8 -&gt; vector &#123;entries, count, cap 1500&#125;, entry 12 bytes &#123;u32 type 0xb, u16 recipe id at +4, u32 0&#125; &#91;grid child of the craft screen (class 0xe4)&#93; |
-| `CraftScreen.action_list` | `+0x78`; 8 bytes | — | verified | action list of the screen (A, B, details, favorite, sort) &#91;workbench crafting screen&#93; |
-| `CraftScreen.child_table` | `+0x48`; 8 bytes | — | verified | child table: children looked up by element id with FindUiChild(screen+0x48, element, &amp;class) &#91;workbench crafting screen&#93; |
-| `CraftScreen.kind_cursor_table` | `+0xc0`; 16 bytes | — | verified | per-kind table &#123;ptr, count 10&#125; of 8-byte entries (cursor, scroll) &#91;workbench crafting screen&#93; |
-| `CraftScreen.shown_recipe` | `+0xb0`; 2 bytes | — | verified | u16 recipe id shown in the detail pane &#91;workbench crafting screen&#93; |
-| `CraftScreen.state` | `+0xa8`; 4 bytes | — | verified | 1 browsing; 3/4/5 dialogs (the Sort action sets 1 -&gt; 3) &#91;workbench crafting screen&#93; |
-| `CraftScreen.station_args` | `+0x80`; 8 bytes | — | verified | args; entries &#123;u32 0x16, u8 station kind 1..9&#125; taken by the open slot &#91;workbench crafting screen&#93; |
-| `CraftScreen.tab` | `+0xa4`; 1 bytes | — | verified | u8 current tab &#91;workbench crafting screen (UI class 0xe3, vtable 0x333cf28)&#93; |
-| `Recipe.result_item` | `+0x12`; 2 bytes | — | verified | u16 result item id (type u8 at +0x21) &#91;recipe table row: TableMgr+0x10+0x330 (+0 while count &lt; 0x67) -&gt; row &#91;entry+8&#93;&#93; |
-| `Recipe.type` | `+0x21`; 1 bytes | — | verified | u8 recipe type &#91;recipe table row&#93; |
-| `Save.craft_count` | `+0x7416b0`; 4 bytes | — | likely | singleton m_craftCount (CMNDAT data 0x46d058), incremented by every workbench commit |
-| `Save.recipe_history` | `+0x6cfdec`; 6 bytes | — | verified | per recipe id stride 6: bit 1 known (shared), bits 2..5 per-player marks, plus a count word |
-| `Save.recipe_records` | `+0x6cfdf0`; 6 bytes | — | verified | recipe record at +id&#42;6: learned bit 1, order at record +2 (shared by all local players) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `CraftGrid.columns` | — | `+0x78`; 4 bytes | — | verified | columns (5); +0x7c rows (5), +0x98 cursor, +0x9c previous cursor, +0xa0 scroll row &#91;grid child of the craft screen&#93; |
+| `CraftGrid.model` | — | `+0x80`; 8 bytes | — | verified | list model pointer; model+8 -&gt; vector &#123;entries, count, cap 1500&#125;, entry 12 bytes &#123;u32 type 0xb, u16 recipe id at +4, u32 0&#125; &#91;grid child of the craft screen (class 0xe4)&#93; |
+| `CraftScreen.action_list` | — | `+0x78`; 8 bytes | — | verified | action list of the screen (A, B, details, favorite, sort) &#91;workbench crafting screen&#93; |
+| `CraftScreen.child_table` | — | `+0x48`; 8 bytes | — | verified | child table: children looked up by element id with FindUiChild(screen+0x48, element, &amp;class) &#91;workbench crafting screen&#93; |
+| `CraftScreen.kind_cursor_table` | — | `+0xc0`; 16 bytes | — | verified | per-kind table &#123;ptr, count 10&#125; of 8-byte entries (cursor, scroll) &#91;workbench crafting screen&#93; |
+| `CraftScreen.shown_recipe` | — | `+0xb0`; 2 bytes | — | verified | u16 recipe id shown in the detail pane &#91;workbench crafting screen&#93; |
+| `CraftScreen.state` | — | `+0xa8`; 4 bytes | — | verified | 1 browsing; 3/4/5 dialogs (the Sort action sets 1 -&gt; 3) &#91;workbench crafting screen&#93; |
+| `CraftScreen.station_args` | — | `+0x80`; 8 bytes | — | verified | args; entries &#123;u32 0x16, u8 station kind 1..9&#125; taken by the open slot &#91;workbench crafting screen&#93; |
+| `CraftScreen.tab` | — | `+0xa4`; 1 bytes | — | verified | u8 current tab &#91;workbench crafting screen (UI class 0xe3, vtable 0x333cf28)&#93; |
+| `Recipe.result_item` | — | `+0x12`; 2 bytes | — | verified | u16 result item id (type u8 at +0x21) &#91;recipe table row: TableMgr+0x10+0x330 (+0 while count &lt; 0x67) -&gt; row &#91;entry+8&#93;&#93; |
+| `Recipe.type` | — | `+0x21`; 1 bytes | — | verified | u8 recipe type &#91;recipe table row&#93; |
+| `Save.craft_count` | — | `+0x7416b0`; 4 bytes | — | likely | singleton m_craftCount (CMNDAT data 0x46d058), incremented by every workbench commit |
+| `Save.recipe_history` | — | `+0x6cfdec`; 6 bytes | — | verified | per recipe id stride 6: bit 1 known (shared), bits 2..5 per-player marks, plus a count word |
+| `Save.recipe_records` | `+0x6ed4d0`; 6 bytes | `+0x6cfdf0`; 6 bytes | — | verified | recipe record at +id&#42;6: learned bit 1, order at record +2 (shared by all local players) |
 
 [Back to all topics](../mappings-reference.html)

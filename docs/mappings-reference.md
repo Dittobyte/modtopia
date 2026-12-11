@@ -18,6 +18,7 @@ and contribution rules. Internal hook sites and additional evidence are in
 
 | Version | Functions | Globals | Fields |
 |---|---:|---:|---:|
+| 3.0.0 | 2079 | 214 | 182 |
 | 2.0.1 | 2180 | 301 | 629 |
 | 1.0.5 | 4 | 1 | 6 |
 

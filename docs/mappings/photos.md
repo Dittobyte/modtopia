@@ -23,36 +23,36 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Camera::PhotoCameraInvertFlags` | `main+0x85724`; word `0xd503237f` | — | verified | photo camera vtable +0x60: handles the invert flags at +9 and +10 |
-| `Photo::EnterPhotoMode` | `main+0xfcc54c`; word `0xd503237f` | — | verified | (actor +0x53c0) enters photo mode for a PM actor; called from the pause menu 0xfc9588 |
-| `Photo::PhotoCameraTurn` | `main+0x8ee4c`; word `0xd503237f` | — | verified | stick -&gt; yaw/pitch: dead zone 0.25; yaw (+0x84) -= x &#42; follow+0xd0 &#42; dt; pitch (+0x80) += y &#42; follow+0xcc &#42; dt (negated in sub-modes 1/2, flag +0x94) |
-| `Photo::PhotoCameraUpdate` | `main+0x8e660`; word `0xb940e008` | — | verified | photo camera per-frame update (vtable +0x30); 0x8eaf0 calls the turn 0x8ee4c when state +0xe0 = 0 |
-| `Photo::PhotoCameraView` | `main+0x8fd38`; word `0xd503237f` | — | verified | photo camera view function (vtable +0x38) |
-| `Photo::PlacePhoto` | `main+0x9b6e40`; word `0xd503237f` | — | verified | placed-photo entry: checks image key and writes into the stage's m_photoSlotSaveData (R+0x1232b40) via 0x610d70 |
-| `Photo::SdkAlbumEntry` | `main+0x112fe94`; word `0xd503237f` | — | verified | SDK album save entry; takes buffer and length, no player/account argument |
-| `Player::DisableCharacterInput` | `main+0x8b010`; word `0xd503237f` | — | likely | called by EnterPhotoMode to disable character input during photo mode |
-| `Session::HandleRequestUpdatePhotoSlotImage` | `main+0x5524a8`; word `0xd503237f` | — | verified | host: photo slot image (calls 0x9b6e40) |
-| `Session::HandleRequestUpdatePhotoSlotInfo` | `main+0x552260`; word `0xd503237f` | — | verified | host: photo slot data (calls 0x9b6620) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Camera::PhotoCameraInvertFlags` | `main+0x8b0a8`; word `0xd503237f` | `main+0x85724`; word `0xd503237f` | — | verified | photo camera vtable +0x60: handles the invert flags at +9 and +10 |
+| `Photo::EnterPhotoMode` | `main+0x10e4b88`; word `0xd503237f` | `main+0xfcc54c`; word `0xd503237f` | — | verified | (actor +0x53c0) enters photo mode for a PM actor; called from the pause menu 0xfc9588 |
+| `Photo::PhotoCameraTurn` | `main+0x94c38`; word `0xd503237f` | `main+0x8ee4c`; word `0xd503237f` | — | verified | stick -&gt; yaw/pitch: dead zone 0.25; yaw (+0x84) -= x &#42; follow+0xd0 &#42; dt; pitch (+0x80) += y &#42; follow+0xcc &#42; dt (negated in sub-modes 1/2, flag +0x94) |
+| `Photo::PhotoCameraUpdate` | `main+0x94040`; word `0xb940f408` | `main+0x8e660`; word `0xb940e008` | — | verified | photo camera per-frame update (vtable +0x30); 0x8eaf0 calls the turn 0x8ee4c when state +0xe0 = 0 |
+| `Photo::PhotoCameraView` | `main+0x96370`; word `0xb940f409` | `main+0x8fd38`; word `0xd503237f` | — | verified | photo camera view function (vtable +0x38) |
+| `Photo::PlacePhoto` | `main+0xa82360`; word `0xd503237f` | `main+0x9b6e40`; word `0xd503237f` | — | verified | placed-photo entry: checks image key and writes into the stage's m_photoSlotSaveData (R+0x1232b40) via 0x610d70 |
+| `Photo::SdkAlbumEntry` | `main+0x1276364`; word `0xd503237f` | `main+0x112fe94`; word `0xd503237f` | — | verified | SDK album save entry; takes buffer and length, no player/account argument |
+| `Player::DisableCharacterInput` | `main+0x90990`; word `0xd503237f` | `main+0x8b010`; word `0xd503237f` | — | likely | called by EnterPhotoMode to disable character input during photo mode |
+| `Session::HandleRequestUpdatePhotoSlotImage` | `main+0x5b7040`; word `0xd503237f` | `main+0x5524a8`; word `0xd503237f` | — | verified | host: photo slot image (calls 0x9b6e40) |
+| `Session::HandleRequestUpdatePhotoSlotInfo` | `main+0x5b6dc0`; word `0xd503237f` | `main+0x552260`; word `0xd503237f` | — | verified | host: photo slot data (calls 0x9b6620) |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `PhotoCameraVtable` | `main+0x322ce40` | — | verified | photo camera (mode 3) vtable: +0x30 update 0x8e660, +0x38 view 0x8fd38, +0x60 0x85724 (invert flags +9/+10); object in the camera manager at +0x730, size 0xf0 |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `PhotoCameraVtable` | `main+0x3396e60` | `main+0x322ce40` | — | verified | photo camera (mode 3) vtable: +0x30 update 0x8e660, +0x38 view 0x8fd38, +0x60 0x85724 (invert flags +9/+10); object in the camera manager at +0x730, size 0xf0 |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Player.photo_mode_handle` | `+0x53c0`; 8 bytes | — | likely | actor field passed to the photo mode entry &#91;a player actor&#93; |
-| `Save.photo_done_history` | `+0x6fab09`; 1 bytes | — | verified | m_photoDoneHistory bit 0 at +id for positive ids |
-| `Save.photo_frame_history` | `+0x6fab89`; 1 bytes | — | verified | photo frame history bit 0 per id (1..63) (effect 1f) |
-| `Save.photo_slot_save_data` | `+0x1232b40`; 8 bytes | — | likely | stage's shared m_photoSlotSaveData (placed photos); size of the table not given |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Player.photo_mode_handle` | `+0x53c0`; 8 bytes | `+0x53c0`; 8 bytes | — | likely | actor field passed to the photo mode entry &#91;a player actor&#93; |
+| `Save.photo_done_history` | `+0x7187e1`; 1 bytes | `+0x6fab09`; 1 bytes | — | verified | m_photoDoneHistory bit 0 at +id for positive ids |
+| `Save.photo_frame_history` | — | `+0x6fab89`; 1 bytes | — | verified | photo frame history bit 0 per id (1..63) (effect 1f) |
+| `Save.photo_slot_save_data` | `+0x125e800`; 8 bytes | `+0x1232b40`; 8 bytes | — | likely | stage's shared m_photoSlotSaveData (placed photos); size of the table not given |
 
 [Back to all topics](../mappings-reference.html)

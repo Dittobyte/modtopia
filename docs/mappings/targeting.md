@@ -23,191 +23,191 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Input::DetectMouseJoycon` | `main+0x318c1c`; word `0xb4000601` | — | verified | detector for the Joy-Con 2 mouse: counts consecutive frames with surface attribute bit 1 in ch+0xaa78, side in ch+0xaa7c |
-| `Input::UpdateMouseModeState` | `main+0x31618c`; word `0xb4000541` | — | verified | per-player input/mode update (x1 = character): calls the detector, 0x2fa8b0(ch, on) when the result differs from ch+0xaa81 |
-| `Player::GetEffectBlock` | `main+0x6671ec`; word `0xd65f03c0` | — | verified | player vf+0x3e8: returns the effect cache block at player+0x3950.. |
-| `Player::InitNearbyComponent` | `main+0x3dd21c`; word `0xf0018529` | — | verified | constructor of the player+0x38d0 component (cell coords +0x10/+0x30, world vectors +0x20/+0x40/+0x50, flags +0x76..0x7e) |
-| `Player::UpdateNearbyComponent` | `main+0x3de1e4`; word `0xd503237f` | — | verified | update of the +0x38d0 component: vertical movement and turning while holding low item ids &lt; 0x4b and player modes 0xc / 0x16 |
-| `Target::AbilityOneMutate` | `main+0x59dd78`; word `0xd503237f` | — | verified | kind 0x52 world mutation helper: invokes 0x20b960 or 0x17c520 depending on target object/material; user-visible tool name unresolved |
-| `Target::AbilityOneValidate` | `main+0x59bd4c`; word `0xd503237f` | — | verified | command kind 0x52 validation (ability 1): query with flags (0,1,0,1,0..) or mouse adjacent +0x5a26 |
-| `Target::AbilityPreview` | `main+0x407ed8`; word `0xb40002a1` | — | verified | ability preview dispatch: category 3 command preview via 0x40a12c, category 2 multi-shape via 0x409160 |
-| `Target::ActorConeSelect` | `main+0x3fc460`; word `0xb4001bc1` | — | verified | character/actor cone/volume selection on player mode change using the body pool and nearest distance; not block targeting |
-| `Target::AdjustCellForFootprint` | `main+0x3fdadc`; word `0xd503237f` | — | verified | adjusts the selected cell in XZ by the held object's footprint and placement orientation; special mode 2 caches offsets at player+0xaa90..93, origin +0xaaa0 |
-| `Target::AttackStateCleanupA` | `main+0x6e68b8`; word `0xd503237f` | — | verified | attack state cleanup: looks up the volume and releases it via 0x425ba0 |
-| `Target::AttackStateCleanupB` | `main+0x6e875c`; word `0xd503237f` | — | verified | second attack state cleanup path, releases volume via 0x425ba0 |
-| `Target::BreakTargetCollector` | `main+0x58889c`; word `0xd503237f` | — | verified | break-target collector: command kind 5 with special unlock/mode uses player+0x5a20 when +0x5a7c, else shared query with flags 0; writes cell XYZ to dest +0xc/+0xe/+0x1... |
-| `Target::CarriedPartPreview` | `main+0x405240`; word `0xb4006e41` | — | verified | preview of a carried part (kind 2 item, e.g. a haystack ghost); distinct footprint/transform logic |
-| `Target::CellConsumer3E5C44` | `main+0x59fb50`; word `0xd503237f` | — | verified | cell consumer called by 0x3e5c44 |
-| `Target::CommandAbilityPreview` | `main+0x40a12c`; word `0xd503237f` | — | verified | command ability preview: temporary work -&gt; 0x40b05c -&gt; handler -&gt; 0x40b12c draw -&gt; caches the current XYZ (stores at 0x40a388) |
-| `Target::CommandPreviewOutline` | `main+0x40b12c`; word `0xd503237f` | — | verified | submits the ability outline of the selected cell via 0x932460; extra material/tool gating (e.g. action 0x38e for a special branch); style from 0x4f5938 |
-| `Target::CommandPreviewWrapper` | `main+0x40b05c`; word `0xd503237f` | — | verified | ability preview command wrapper; allowed command ids 1 and a bitmask subset 0x2f..0x5c; sets player+0x5ab4 around vf+0x10 |
-| `Target::CommonTargetCollector` | `main+0x5915d8`; word `0xb4000341` | — | verified | common vf+0x10 target collector for four command variants: local calls 0x58889c; remote copies actor +0x3850 XYZ and derives heading; executors 0x591768/0x591770/0x591... |
-| `Target::DirectionAngleThreshold` | `main+0x3fdf64`; word `0xd503237f` | — | verified | direction-sensitive threshold: modff(worldX/100, worldZ/100) with boundaries 0.25/0.75 and targeting tuning +0x1fc/+0x200/+0x204 degrees |
-| `Target::GameplayQueryConsumer` | `main+0x3e5c44`; word `0xd503237f` | — | verified | gameplay query consumer: facing query or +0x5a26 if valid; passes the packed cell to 0x59fb50 (placing flag 0) |
-| `Target::GetOutlineStyle` | `main+0x4f5938`; word `0xd503237f` | — | likely | outline style lookup used by the ability outline submission |
-| `Target::GroundSurfaceTargetCommand` | `main+0x5a0658`; word `0xd503237f` | — | verified | water ability command 84 validation (via 0x5a064c): ground/top-surface target from the query or mouse +0x5a26; adjusts height from terrain, writes work+0xc |
-| `Target::HeldItemCommandPreview` | `main+0x407954`; word `0xb4001641` | — | verified | held-item command preview: runs the handler in preview mode, submits the outline, stores current preview XYZ |
-| `Target::HeldItemPreviewHandlerCall` | `main+0x4084f0`; word `0x12001c48` | — | verified | calls the selected held-item command handler in preview mode (command index - 0x10 &lt; 3), with player+0x5ab4 set around it |
-| `Target::HighlightEnd` | `main+0x932d28`; word `0xd65f03c0` | — | verified | empty return called after highlight submissions/clear; does no work |
-| `Target::InteractionCellCommand` | `main+0x598b14`; word `0xd503237f` | — | verified | another cell-action command validation: facing query (placing flag 0) or placement cell +0x5a26/+0x5a7d; passes the cell to 0x598de4 and copies it to work+0xc |
-| `Target::InteractionCellHandler` | `main+0x598de4`; word `0xd503237f` | — | verified | handler that takes the chosen cell from 0x598b14 |
-| `Target::InteractionQueryGate` | `main+0x3fc81c`; word `0xb40004a1` | — | verified | gates the interaction query based on inventory/held items and game mode |
-| `Target::IsCellDestructible` | `main+0x40a6e8`; word `0xd503237f` | — | verified | destructibility/attack eligibility validator (cell XYZ, part info, bounds, block id, attack class, player, flags): checks protected world columns via 0x145b8 |
-| `Target::NoopValidate` | `main+0x6678a0`; word `0x2a1f03e0` | — | verified | command kind 5 vf+0x10: returns 0 (no-op validation) |
-| `Target::OfferTarget` | `main+0x3ffa84`; word `0xd503237f` | — | verified | offers a target; case 0xc offers a trace target and is gated by permission mask bit 4 |
-| `Target::PickRowHelper` | `main+0x6f77b0`; word `0xb40010c0` | — | verified | (x0 char, x1 vec4 out y+=offset&#42;100, x2 mode byte out, w3 extremes allowed): vertical row offset from camera pitch bands; shared by every target pick |
-| `Target::PlacementCollector` | `main+0x58aac0`; word `0xd503237f` | — | verified | (x5 player, w6 item, x1 short XYZ out, x2 orientation&#42;, x3 secondary&#42;) ordinary terrain placement collector; feeds 0x589580 then validator 0x58b100 |
-| `Target::PlacementExecute` | `main+0x58d220`; word `0xd503237f` | — | likely | placement execution helper: consumes the item, takes the selected short XYZ and shape/orientation, ultimately calls 0x208960 (call at 0x58d638) |
-| `Target::PreviewCellBlockLookup` | `main+0x4089ac`; word `0xd503237f` | — | verified | (ctx, &amp;cell): reads cell as three s16 (y &gt; 127 or x,z &gt; 2047 return), looks up the block, tail-calls 0x932460 with player virtual +0x218, cell, block id |
-| `Target::PreviewHandlerWrapper3` | `main+0x40e54c`; word `0xb4000f03` | — | verified | third preview handler wrapper: sets player+0x5ab4 = 1 around the command handler vf+0x10 |
-| `Target::PreviewRefreshSubCall` | `main+0x406e14`; word `0xd503237f` | — | likely | third call made by the per-player outline update (role not read) |
-| `Target::PreviewShapeCaller` | `main+0x408c90`; word `0xd503237f` | — | verified | the other caller of the predicted shape builder 0x721e40 (besides 0x409160) |
-| `Target::RayBasedSelector` | `main+0x591a00`; word `0xd503237f` | — | verified | special camera/character-relative selector: ray 0x20080 with flags 0x24, lengths 100 or 200, retries past flagged block types, falls back to the shared query |
-| `Target::RefreshPreviewTargets` | `main+0x4050a4`; word `0xd503237f` | — | verified | per-player preview refresh: copies current preview cell to previous, resets current from native constants, then dispatches held-item or ability preview |
-| `Target::RototillerExecute` | `main+0x5a0644`; word `0x52800020` | — | verified | Rototiller execution (command 83) |
-| `Target::RototillerValidate` | `main+0x59fb18`; word `0xd503237f` | — | verified | Rototiller (ability 2, action 879, command 83 / 0x53) validation |
-| `Target::ScreenModeCellDamage` | `main+0x591478`; word `0xd503237f` | — | verified | screen-mode cell-damage execution (command kind 5): reads +0x5a7c and +0x5a20 XYZ, queues 0x427438 (type 2, XYZ, damage 100); uses 0x2f43ec(0,0); does not call 0x58889c |
-| `Target::SelectNearbyCandidate` | `main+0x3df3e0`; word `0xd503237f` | — | verified | selects a nearby object/terrain candidate by squared horizontal distance and facing-angle limits (tuning1+0x70..0x88); not the default block picker |
-| `Target::SmashAnimationStart` | `main+0x6e6504`; word `0xd503237f` | — | verified | live animation start of the rock-breaking swing: 0x6e6504 -&gt; 0x426ec0 -&gt; 0x423208 -&gt; 0x9db4c |
-| `Target::SmashMultiCellPreview` | `main+0x409160`; word `0xb4001081` | — | verified | multi-cell preview of the rock-breaking swing: predicted shape from 0x721e40, bounds 0x9e5b4, cell filter 0x40a6e8, overlap 0x9e9d4; 10-byte cell records; stores first... |
-| `Target::SpawnCellMarkerEffect` | `main+0x59cdd8`; word `0xd503237f` | — | verified | obtains player vf+0x3e8()+0x3950, uses +0x10 effect handle; compares/stores the target against +0x3950+0x14/+0x18 |
-| `Target::SpawnEffect` | `main+0xa5998`; word `0xd503237f` | — | likely | effect spawn at x/z (cell&#42;100-102400+50), y = cellY&#42;100 |
-| `Target::SubmitHeldItemOutline` | `main+0x40858c`; word `0xd503237f` | — | verified | submits the held-item outline of the selected cell: reads terrain cell + packed upper 5 bits; skips when the block class byte != 0; calls 0x932460 |
-| `Target::SubmitOutlineCell` | `main+0x932460`; word `0x510004a8` | — | verified | (x0 drawctx, x1 slot, x2..x4 cell XYZ, x5 id, x6 cell upper flags, x7 style) submits one outline cell; root=&#91;main+0x3561900&#93;+0x20 |
-| `Target::ValidateMultiCellTarget` | `main+0x40b9a0`; word `0xb40044a0` | — | verified | multi-cell item/tool target validation: calls the shared query, copies to command state +0xc and direction +0x12, validates the footprint (placing flag 1) |
-| `Target::VolumeFlagsTick` | `main+0x4254e0`; word `0xd503237f` | — | verified | volume flags/lifetime update (with 0x423208 and 0x423564) |
-| `Target::WaterGunExecute` | `main+0x5a1100`; word `0xd503237f` | — | verified | water ability command (84) execution |
-| `Target::WaterGunValidateEntry` | `main+0x5a064c`; word `0xaa0403e3` | — | verified | water ability command (84 / 0x54) validation entry -&gt; 0x5a0658 |
-| `Targeting::AllocAttackVolume` | `main+0x426ec0`; word `0xd503237f` | — | verified | allocates a volume pool record (returns 0xffff if none) and calls 0x423208; incoming owner-key pointer at entry SP+0 |
-| `Targeting::ApplyBlockDamage` | `main+0x4296b4`; word `0xd503237f` | — | verified | checks eligibility via 0x40a6e8 then mutates the world through 0x42b188 |
-| `Targeting::BreakTargetCollector` | `main+0x588694`; word `0xd503237f` | — | verified | break-target collector: after 0x591a00 picked the facing cell, a mouse branch (0x588760..0x588774) replaces the cell with ch+0xaa30; join at 0x588778 |
-| `Targeting::BuildAttackTransform` | `main+0x719ec0`; word `0xd503237f` | — | verified | builds the attack transform from metadata and actor/component; used by the predicted (0x721e40) and live (0x6d9b40) attack paths |
-| `Targeting::BuildDamageRecord` | `main+0x6ed67c`; word `0xb40018c1` | — | verified | builds the 24-byte damage record copied to volume+0xd0..0xe7 |
-| `Targeting::BuildShapeDescriptor` | `main+0x6ed9c4`; word `0xb4001120` | — | verified | builds a Descriptor32 from attack metadata: metadata shape enum 3 maps to descriptor type 1 box |
-| `Targeting::BuildSwingLiveShape` | `main+0x6d9b40`; word `0xd503237f` | — | verified | live attack hit shape construction: needs ch+0xaa84 in mouse mode, position from the stored swing position ch+0x35c0 (valid w = 1) |
-| `Targeting::BuildSwingPreviewShape` | `main+0x721e40`; word `0xd503237f` | — | verified | (slot, abilityId, outShape, outKind, outAttackClass, outFlags, outValue): builds the predicted attack shape from the action/animation hitbox and actor |
-| `Targeting::ConstructAttackShape` | `main+0x9db4c`; word `0x39407028` | — | verified | (s0 = scale, x0 = Shape&#42;, x1 = Descriptor32&#42;, x2 = world position vec4&#42;, x3 = Matrix4&#42;): writes the shape then tail-calls 0x9db9c |
-| `Targeting::DamageProcessorVf20` | `main+0x429688`; word `0xd503237f` | — | verified | world damage processor vf+0x20 |
-| `Targeting::DamageProcessorVf28BatchPlace` | `main+0x42a900`; word `0xd503237f` | — | verified | world damage processor vf+0x28; also a batch placement helper that omits the player's own integer cell when a player is supplied (one validity rule |
-| `Targeting::EvaluateWorldDamage` | `main+0x423920`; word `0x39429028` | — | verified | world damage evaluator: resolves the owner key (+0x6578), processes the collision cell list, queues damage through 0x427438 at return 0x424340 |
-| `Targeting::FindAttackVolume` | `main+0x4251c0`; word `0x12003c29` | — | likely | volume pool lookup by u16 at live attack+0x294; callers pass manager+0x10 (embedded active-list object), which follows its own +8 pointer and +0x12 count |
-| `Targeting::GetShapeAabb` | `main+0x9e5b4`; word `0xd503237f` | — | likely | shape AABB; the multi-cell preview converts the bounds to integer cells (type 8: halves the extent, bounds centre +- axis&#42;halfExtent +- radius via 0x190d508) |
-| `Targeting::GridRayCast` | `main+0x319de0`; word `0xd503237f` | — | verified | grid ray cast used three times by the mouse cursor ray with flags 0, 0x20000, 0x40000 |
-| `Targeting::InitAttackVolume` | `main+0x423208`; word `0xd503237f` | — | verified | initialises a volume record: constructs the shape (call 0x9db4c at 0x4232d8), copies shape backups, sets owner key, status, damage metadata |
-| `Targeting::InitEmptyShape` | `main+0x9d820`; word `0x52a7f008` | — | verified | initialises an empty shape: type +0xa6 = 0, identity matrix, scale 1 |
-| `Targeting::IsLargeScaleCell` | `main+0x14c14`; word `0x11003c28` | — | verified | (&#91;&#91;0x3483b58&#93;&#93;+0x98): says a cell is large scale; the query scales its steps by 2 then |
-| `Targeting::IsProtectedWorldColumn` | `main+0x145b8`; word `0x53057c28` | — | verified | protected world column check used by the destructibility validator |
-| `Targeting::LiveAttackCollisionUpdate` | `main+0x6e7df8`; word `0xf9402c08` | — | verified | live attack collision update: gets the volume via 0x4251c0, terrain/part collisions via 0x24b860, validates 0x40a6e8 |
-| `Targeting::LiveHitGroundSnap` | `main+0x6dd2e0`; word `0xd503237f` | — | verified | ground snap of the live hit position (y), runs before the join 0x6da610 |
-| `Targeting::MouseCursorRay` | `main+0x31935c`; word `0x3900009f` | — | verified | cursor ray: pointer unprojected by 0x91cd80 with the camera of slot vf+0x218, length 10000; three grid casts 0x319de0 (flags 0, 0x20000, 0x40000) |
-| `Targeting::MutateBlock` | `main+0x42b188`; word `0xd503237f` | — | verified | block damage mutation at the end of the damage chain |
-| `Targeting::PartPreviewFacing` | `main+0x3fea20`; word `0xd503237f` | — | verified | object/decoration facing preview: volume 0x8c from position + heading, then 0x401ca0 / 0x4038c0 / 0x403d20 |
-| `Targeting::PickObjectUnderAim1` | `main+0x4010c0`; word `0xd503237f` | — | verified | object picker: compares the cell of ch+0xaa40 (needs aa82) with object cells |
-| `Targeting::PickObjectUnderAim2` | `main+0x4038c0`; word `0xb4002262` | — | verified | object picker: compares the cell of ch+0xaa40 with object cells |
-| `Targeting::PickObjectUnderAim3` | `main+0x403d20`; word `0xd503237f` | — | verified | object picker: compares the cell of ch+0xaa40 with object cells |
-| `Targeting::PlacementValidityPath` | `main+0x3fd5b0`; word `0xd503237f` | — | verified | placement validity path; in mouse mode, when the given cell is not replaceable (0x203c48), falls back to ch+0xaa36 (join 0x3fd798 |
-| `Targeting::ProcessDamageRequests` | `main+0x4294b0`; word `0xd503237f` | — | verified | world damage processor vf+0x18: processing chain 0x4294b0 -&gt; 0x429510 -&gt; 0x4296b4 -&gt; 0x42b188 |
-| `Targeting::ProcessDamageStep` | `main+0x429510`; word `0xd503237f` | — | verified | middle of the world damage request processing chain |
-| `Targeting::QueueBlockDamage` | `main+0x427438`; word `0xd503237f` | — | verified | queues a world block/part damage request into 44-byte ring records at object+0x659650/+0x659658/+0x659660 (player key, int32 XYZ, packed damage/action flags |
-| `Targeting::ReachSphereTest` | `main+0x111b4d8`; word `0x2d400420` | — | verified | sphere reach test of the mouse hit against the character position, radius (tuning0+0x9f8 cells, x2 when world+0x8bba738) &#42; 100 + 50 |
-| `Targeting::ReadsMouseHitPosition` | `main+0x4043a8`; word `0xd503237f` | — | verified | uses ch+0xaa60 when ch+0xaa82 is set (role open) |
-| `Targeting::RebuildShapeBounds` | `main+0x9db9c`; word `0xd503237f` | — | verified | rebuilds derived geometry/bounds by shape type; type 1 half size = descXYZ&#42;0.5&#42;100&#42;scale, centre = position + matrix&#42;offset&#42;100 |
-| `Targeting::ReleaseAttackVolume` | `main+0x425ba0`; word `0x12003c28` | — | verified | releases an attack volume record (used by the cleanups 0x6e68b8 / 0x6e875c) |
-| `Targeting::ScaleAttackShapeMatrix` | `main+0x711840`; word `0xd503237f` | — | likely | transforms/scales an attack shape matrix; preview uses heading and scale before the volume checks |
-| `Targeting::SecondLiveAttackShapePath` | `main+0x7316dc`; word `0xd503237f` | — | verified | second live attack shape construction path using 0x719ec0 (caller return 0x7317bc) |
-| `Targeting::ShapeBoundsHelper` | `main+0x190d508`; word `0xfd401000` | — | likely | bounds helper for the type 8 shape: centre +- axis&#42;halfExtent +- radius |
-| `Targeting::ShapeOverlapsCellAabb` | `main+0x9e9d4`; word `0xd503237f` | — | verified | shape vs cell AABB overlap test; type 0 is explicitly false; type byte - 1 unsigned bound reject |
-| `Targeting::TickAttackVolume` | `main+0x423564`; word `0xd503237f` | — | verified | volume lifetime/status tick and collision submission of volume+0x20 via 0x24b860; updates lifetimes and active flags, does not replace the shape |
-| `Targeting::UnprojectPointer` | `main+0x91cd80`; word `0x6dbf23e9` | — | verified | screen -&gt; world ray: x_ndc = (x-W/2)/W, y_ndc = -(y-H/2)/H with W,H = ints at &#91;&#91;&#91;0x35aebf0&#93;+0xf0&#93;+0x18&#93;+0x4340/+0x4344 |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Input::DetectMouseJoycon` | `main+0x3494b8`; word `0xb4000601` | `main+0x318c1c`; word `0xb4000601` | — | verified | detector for the Joy-Con 2 mouse: counts consecutive frames with surface attribute bit 1 in ch+0xaa78, side in ch+0xaa7c |
+| `Input::UpdateMouseModeState` | `main+0x34645c`; word `0xb4000581` | `main+0x31618c`; word `0xb4000541` | — | verified | per-player input/mode update (x1 = character): calls the detector, 0x2fa8b0(ch, on) when the result differs from ch+0xaa81 |
+| `Player::GetEffectBlock` | `main+0x6e33dc`; word `0xd65f03c0` | `main+0x6671ec`; word `0xd65f03c0` | — | verified | player vf+0x3e8: returns the effect cache block at player+0x3950.. |
+| `Player::InitNearbyComponent` | `main+0x4211bc`; word `0xd0018ec9` | `main+0x3dd21c`; word `0xf0018529` | — | verified | constructor of the player+0x38d0 component (cell coords +0x10/+0x30, world vectors +0x20/+0x40/+0x50, flags +0x76..0x7e) |
+| `Player::UpdateNearbyComponent` | `main+0x422184`; word `0xd503237f` | `main+0x3de1e4`; word `0xd503237f` | — | verified | update of the +0x38d0 component: vertical movement and turning while holding low item ids &lt; 0x4b and player modes 0xc / 0x16 |
+| `Target::AbilityOneMutate` | `main+0x605378`; word `0xd503237f` | `main+0x59dd78`; word `0xd503237f` | — | verified | kind 0x52 world mutation helper: invokes 0x20b960 or 0x17c520 depending on target object/material; user-visible tool name unresolved |
+| `Target::AbilityOneValidate` | `main+0x60332c`; word `0xd503237f` | `main+0x59bd4c`; word `0xd503237f` | — | verified | command kind 0x52 validation (ability 1): query with flags (0,1,0,1,0..) or mouse adjacent +0x5a26 |
+| `Target::AbilityPreview` | `main+0x44fc5c`; word `0xb40002a1` | `main+0x407ed8`; word `0xb40002a1` | — | verified | ability preview dispatch: category 3 command preview via 0x40a12c, category 2 multi-shape via 0x409160 |
+| `Target::ActorConeSelect` | `main+0x443ca0`; word `0xb4001bc1` | `main+0x3fc460`; word `0xb4001bc1` | — | verified | character/actor cone/volume selection on player mode change using the body pool and nearest distance; not block targeting |
+| `Target::AdjustCellForFootprint` | `main+0x44538c`; word `0xd503237f` | `main+0x3fdadc`; word `0xd503237f` | — | verified | adjusts the selected cell in XZ by the held object's footprint and placement orientation; special mode 2 caches offsets at player+0xaa90..93, origin +0xaaa0 |
+| `Target::AttackStateCleanupA` | `main+0x7692ac`; word `0xd503237f` | `main+0x6e68b8`; word `0xd503237f` | — | verified | attack state cleanup: looks up the volume and releases it via 0x425ba0 |
+| `Target::AttackStateCleanupB` | `main+0x76b198`; word `0xd503237f` | `main+0x6e875c`; word `0xd503237f` | — | verified | second attack state cleanup path, releases volume via 0x425ba0 |
+| `Target::BreakTargetCollector` | `main+0x5ef71c`; word `0xd503237f` | `main+0x58889c`; word `0xd503237f` | — | verified | break-target collector: command kind 5 with special unlock/mode uses player+0x5a20 when +0x5a7c, else shared query with flags 0; writes cell XYZ to dest +0xc/+0xe/+0x1... |
+| `Target::CarriedPartPreview` | `main+0x44cd00`; word `0xb40071e1` | `main+0x405240`; word `0xb4006e41` | — | verified | preview of a carried part (kind 2 item, e.g. a haystack ghost); distinct footprint/transform logic |
+| `Target::CellConsumer3E5C44` | `main+0x607150`; word `0xd503237f` | `main+0x59fb50`; word `0xd503237f` | — | verified | cell consumer called by 0x3e5c44 |
+| `Target::CommandAbilityPreview` | `main+0x451eac`; word `0xd503237f` | `main+0x40a12c`; word `0xd503237f` | — | verified | command ability preview: temporary work -&gt; 0x40b05c -&gt; handler -&gt; 0x40b12c draw -&gt; caches the current XYZ (stores at 0x40a388) |
+| `Target::CommandPreviewOutline` | `main+0x452eac`; word `0xd503237f` | `main+0x40b12c`; word `0xd503237f` | — | verified | submits the ability outline of the selected cell via 0x932460; extra material/tool gating (e.g. action 0x38e for a special branch); style from 0x4f5938 |
+| `Target::CommandPreviewWrapper` | `main+0x452ddc`; word `0xd503237f` | `main+0x40b05c`; word `0xd503237f` | — | verified | ability preview command wrapper; allowed command ids 1 and a bitmask subset 0x2f..0x5c; sets player+0x5ab4 around vf+0x10 |
+| `Target::CommonTargetCollector` | `main+0x5f889c`; word `0xb4000341` | `main+0x5915d8`; word `0xb4000341` | — | verified | common vf+0x10 target collector for four command variants: local calls 0x58889c; remote copies actor +0x3850 XYZ and derives heading; executors 0x591768/0x591770/0x591... |
+| `Target::DirectionAngleThreshold` | `main+0x445814`; word `0xd503237f` | `main+0x3fdf64`; word `0xd503237f` | — | verified | direction-sensitive threshold: modff(worldX/100, worldZ/100) with boundaries 0.25/0.75 and targeting tuning +0x1fc/+0x200/+0x204 degrees |
+| `Target::GameplayQueryConsumer` | `main+0x429c04`; word `0xd503237f` | `main+0x3e5c44`; word `0xd503237f` | — | verified | gameplay query consumer: facing query or +0x5a26 if valid; passes the packed cell to 0x59fb50 (placing flag 0) |
+| `Target::GetOutlineStyle` | `main+0x5594d8`; word `0xd503237f` | `main+0x4f5938`; word `0xd503237f` | — | likely | outline style lookup used by the ability outline submission |
+| `Target::GroundSurfaceTargetCommand` | `main+0x607c58`; word `0xd503237f` | `main+0x5a0658`; word `0xd503237f` | — | verified | water ability command 84 validation (via 0x5a064c): ground/top-surface target from the query or mouse +0x5a26; adjusts height from terrain, writes work+0xc |
+| `Target::HeldItemCommandPreview` | `main+0x44f6d8`; word `0xb4001641` | `main+0x407954`; word `0xb4001641` | — | verified | held-item command preview: runs the handler in preview mode, submits the outline, stores current preview XYZ |
+| `Target::HeldItemPreviewHandlerCall` | `main+0x45027c`; word `0x12001c48` | `main+0x4084f0`; word `0x12001c48` | — | verified | calls the selected held-item command handler in preview mode (command index - 0x10 &lt; 3), with player+0x5ab4 set around it |
+| `Target::HighlightEnd` | `main+0x9f5508`; word `0xd65f03c0` | `main+0x932d28`; word `0xd65f03c0` | — | verified | empty return called after highlight submissions/clear; does no work |
+| `Target::InteractionCellCommand` | `main+0x6000b4`; word `0xd503237f` | `main+0x598b14`; word `0xd503237f` | — | verified | another cell-action command validation: facing query (placing flag 0) or placement cell +0x5a26/+0x5a7d; passes the cell to 0x598de4 and copies it to work+0xc |
+| `Target::InteractionCellHandler` | `main+0x600384`; word `0xd503237f` | `main+0x598de4`; word `0xd503237f` | — | verified | handler that takes the chosen cell from 0x598b14 |
+| `Target::InteractionQueryGate` | `main+0x44405c`; word `0xb4000a81` | `main+0x3fc81c`; word `0xb40004a1` | — | verified | gates the interaction query based on inventory/held items and game mode |
+| `Target::IsCellDestructible` | `main+0x452468`; word `0xd503237f` | `main+0x40a6e8`; word `0xd503237f` | — | verified | destructibility/attack eligibility validator (cell XYZ, part info, bounds, block id, attack class, player, flags): checks protected world columns via 0x145b8 |
+| `Target::NoopValidate` | `main+0x6e3b60`; word `0x2a1f03e0` | `main+0x6678a0`; word `0x2a1f03e0` | — | verified | command kind 5 vf+0x10: returns 0 (no-op validation) |
+| `Target::OfferTarget` | `main+0x447504`; word `0xd503237f` | `main+0x3ffa84`; word `0xd503237f` | — | verified | offers a target; case 0xc offers a trace target and is gated by permission mask bit 4 |
+| `Target::PickRowHelper` | `main+0x77a9d0`; word `0xb40010c0` | `main+0x6f77b0`; word `0xb40010c0` | — | verified | (x0 char, x1 vec4 out y+=offset&#42;100, x2 mode byte out, w3 extremes allowed): vertical row offset from camera pitch bands; shared by every target pick |
+| `Target::PlacementCollector` | `main+0x5f1a60`; word `0xd503237f` | `main+0x58aac0`; word `0xd503237f` | — | verified | (x5 player, w6 item, x1 short XYZ out, x2 orientation&#42;, x3 secondary&#42;) ordinary terrain placement collector; feeds 0x589580 then validator 0x58b100 |
+| `Target::PlacementExecute` | `main+0x5f44c0`; word `0xd503237f` | `main+0x58d220`; word `0xd503237f` | — | likely | placement execution helper: consumes the item, takes the selected short XYZ and shape/orientation, ultimately calls 0x208960 (call at 0x58d638) |
+| `Target::PreviewCellBlockLookup` | `main+0x450738`; word `0xd503237f` | `main+0x4089ac`; word `0xd503237f` | — | verified | (ctx, &amp;cell): reads cell as three s16 (y &gt; 127 or x,z &gt; 2047 return), looks up the block, tail-calls 0x932460 with player virtual +0x218, cell, block id |
+| `Target::PreviewHandlerWrapper3` | `main+0x4565dc`; word `0xb4000f03` | `main+0x40e54c`; word `0xb4000f03` | — | verified | third preview handler wrapper: sets player+0x5ab4 = 1 around the command handler vf+0x10 |
+| `Target::PreviewRefreshSubCall` | `main+0x44eb88`; word `0xd503237f` | `main+0x406e14`; word `0xd503237f` | — | likely | third call made by the per-player outline update (role not read) |
+| `Target::PreviewShapeCaller` | `main+0x450a1c`; word `0xd503237f` | `main+0x408c90`; word `0xd503237f` | — | verified | the other caller of the predicted shape builder 0x721e40 (besides 0x409160) |
+| `Target::RayBasedSelector` | `main+0x5f8cc0`; word `0xd503237f` | `main+0x591a00`; word `0xd503237f` | — | verified | special camera/character-relative selector: ray 0x20080 with flags 0x24, lengths 100 or 200, retries past flagged block types, falls back to the shared query |
+| `Target::RefreshPreviewTargets` | `main+0x44cb64`; word `0xd503237f` | `main+0x4050a4`; word `0xd503237f` | — | verified | per-player preview refresh: copies current preview cell to previous, resets current from native constants, then dispatches held-item or ability preview |
+| `Target::RototillerExecute` | `main+0x607c44`; word `0x52800020` | `main+0x5a0644`; word `0x52800020` | — | verified | Rototiller execution (command 83) |
+| `Target::RototillerValidate` | `main+0x607118`; word `0xd503237f` | `main+0x59fb18`; word `0xd503237f` | — | verified | Rototiller (ability 2, action 879, command 83 / 0x53) validation |
+| `Target::ScreenModeCellDamage` | `main+0x5f873c`; word `0xd503237f` | `main+0x591478`; word `0xd503237f` | — | verified | screen-mode cell-damage execution (command kind 5): reads +0x5a7c and +0x5a20 XYZ, queues 0x427438 (type 2, XYZ, damage 100); uses 0x2f43ec(0,0); does not call 0x58889c |
+| `Target::SelectNearbyCandidate` | `main+0x4233a0`; word `0xd503237f` | `main+0x3df3e0`; word `0xd503237f` | — | verified | selects a nearby object/terrain candidate by squared horizontal distance and facing-angle limits (tuning1+0x70..0x88); not the default block picker |
+| `Target::SmashAnimationStart` | `main+0x768ef8`; word `0xd503237f` | `main+0x6e6504`; word `0xd503237f` | — | verified | live animation start of the rock-breaking swing: 0x6e6504 -&gt; 0x426ec0 -&gt; 0x423208 -&gt; 0x9db4c |
+| `Target::SmashMultiCellPreview` | `main+0x450ee0`; word `0xb4001081` | `main+0x409160`; word `0xb4001081` | — | verified | multi-cell preview of the rock-breaking swing: predicted shape from 0x721e40, bounds 0x9e5b4, cell filter 0x40a6e8, overlap 0x9e9d4; 10-byte cell records; stores first... |
+| `Target::SpawnCellMarkerEffect` | `main+0x6043c8`; word `0xd503237f` | `main+0x59cdd8`; word `0xd503237f` | — | verified | obtains player vf+0x3e8()+0x3950, uses +0x10 effect handle; compares/stores the target against +0x3950+0x14/+0x18 |
+| `Target::SpawnEffect` | `main+0xae338`; word `0xd503237f` | `main+0xa5998`; word `0xd503237f` | — | likely | effect spawn at x/z (cell&#42;100-102400+50), y = cellY&#42;100 |
+| `Target::SubmitHeldItemOutline` | `main+0x450318`; word `0xd503237f` | `main+0x40858c`; word `0xd503237f` | — | verified | submits the held-item outline of the selected cell: reads terrain cell + packed upper 5 bits; skips when the block class byte != 0; calls 0x932460 |
+| `Target::SubmitOutlineCell` | `main+0x9f4c40`; word `0x510004a8` | `main+0x932460`; word `0x510004a8` | — | verified | (x0 drawctx, x1 slot, x2..x4 cell XYZ, x5 id, x6 cell upper flags, x7 style) submits one outline cell; root=&#91;main+0x3561900&#93;+0x20 |
+| `Target::ValidateMultiCellTarget` | `main+0x453720`; word `0xb4005120` | `main+0x40b9a0`; word `0xb40044a0` | — | verified | multi-cell item/tool target validation: calls the shared query, copies to command state +0xc and direction +0x12, validates the footprint (placing flag 1) |
+| `Target::VolumeFlagsTick` | `main+0x470880`; word `0xd503237f` | `main+0x4254e0`; word `0xd503237f` | — | verified | volume flags/lifetime update (with 0x423208 and 0x423564) |
+| `Target::WaterGunExecute` | `main+0x608700`; word `0xd503237f` | `main+0x5a1100`; word `0xd503237f` | — | verified | water ability command (84) execution |
+| `Target::WaterGunValidateEntry` | `main+0x607c4c`; word `0xaa0403e3` | `main+0x5a064c`; word `0xaa0403e3` | — | verified | water ability command (84 / 0x54) validation entry -&gt; 0x5a0658 |
+| `Targeting::AllocAttackVolume` | `main+0x472260`; word `0xd503237f` | `main+0x426ec0`; word `0xd503237f` | — | verified | allocates a volume pool record (returns 0xffff if none) and calls 0x423208; incoming owner-key pointer at entry SP+0 |
+| `Targeting::ApplyBlockDamage` | `main+0x474d34`; word `0xd503237f` | `main+0x4296b4`; word `0xd503237f` | — | verified | checks eligibility via 0x40a6e8 then mutates the world through 0x42b188 |
+| `Targeting::BreakTargetCollector` | `main+0x5ef514`; word `0xd503237f` | `main+0x588694`; word `0xd503237f` | — | verified | break-target collector: after 0x591a00 picked the facing cell, a mouse branch (0x588760..0x588774) replaces the cell with ch+0xaa30; join at 0x588778 |
+| `Targeting::BuildAttackTransform` | `main+0x79e640`; word `0xd503237f` | `main+0x719ec0`; word `0xd503237f` | — | verified | builds the attack transform from metadata and actor/component; used by the predicted (0x721e40) and live (0x6d9b40) attack paths |
+| `Targeting::BuildDamageRecord` | `main+0x7700dc`; word `0xb40018c1` | `main+0x6ed67c`; word `0xb40018c1` | — | verified | builds the 24-byte damage record copied to volume+0xd0..0xe7 |
+| `Targeting::BuildShapeDescriptor` | `main+0x770424`; word `0xb4001120` | `main+0x6ed9c4`; word `0xb4001120` | — | verified | builds a Descriptor32 from attack metadata: metadata shape enum 3 maps to descriptor type 1 box |
+| `Targeting::BuildSwingLiveShape` | `main+0x75c280`; word `0xd503237f` | `main+0x6d9b40`; word `0xd503237f` | — | verified | live attack hit shape construction: needs ch+0xaa84 in mouse mode, position from the stored swing position ch+0x35c0 (valid w = 1) |
+| `Targeting::BuildSwingPreviewShape` | `main+0x7a6a20`; word `0xd503237f` | `main+0x721e40`; word `0xd503237f` | — | verified | (slot, abilityId, outShape, outKind, outAttackClass, outFlags, outValue): builds the predicted attack shape from the action/animation hitbox and actor |
+| `Targeting::ConstructAttackShape` | `main+0xa5c8c`; word `0x39407028` | `main+0x9db4c`; word `0x39407028` | — | verified | (s0 = scale, x0 = Shape&#42;, x1 = Descriptor32&#42;, x2 = world position vec4&#42;, x3 = Matrix4&#42;): writes the shape then tail-calls 0x9db9c |
+| `Targeting::DamageProcessorVf20` | `main+0x474d08`; word `0xd503237f` | `main+0x429688`; word `0xd503237f` | — | verified | world damage processor vf+0x20 |
+| `Targeting::DamageProcessorVf28BatchPlace` | `main+0x475f80`; word `0xd503237f` | `main+0x42a900`; word `0xd503237f` | — | verified | world damage processor vf+0x28; also a batch placement helper that omits the player's own integer cell when a player is supplied (one validity rule |
+| `Targeting::EvaluateWorldDamage` | `main+0x46ecc0`; word `0x39429028` | `main+0x423920`; word `0x39429028` | — | verified | world damage evaluator: resolves the owner key (+0x6578), processes the collision cell list, queues damage through 0x427438 at return 0x424340 |
+| `Targeting::FindAttackVolume` | `main+0x470560`; word `0x12003c29` | `main+0x4251c0`; word `0x12003c29` | — | likely | volume pool lookup by u16 at live attack+0x294; callers pass manager+0x10 (embedded active-list object), which follows its own +8 pointer and +0x12 count |
+| `Targeting::GetShapeAabb` | `main+0xa66f4`; word `0xd503237f` | `main+0x9e5b4`; word `0xd503237f` | — | likely | shape AABB; the multi-cell preview converts the bounds to integer cells (type 8: halves the extent, bounds centre +- axis&#42;halfExtent +- radius via 0x190d508) |
+| `Targeting::GridRayCast` | `main+0x34a960`; word `0xd503237f` | `main+0x319de0`; word `0xd503237f` | — | verified | grid ray cast used three times by the mouse cursor ray with flags 0, 0x20000, 0x40000 |
+| `Targeting::InitAttackVolume` | `main+0x46e588`; word `0xd503237f` | `main+0x423208`; word `0xd503237f` | — | verified | initialises a volume record: constructs the shape (call 0x9db4c at 0x4232d8), copies shape backups, sets owner key, status, damage metadata |
+| `Targeting::InitEmptyShape` | `main+0xa5960`; word `0x52a7f008` | `main+0x9d820`; word `0x52a7f008` | — | verified | initialises an empty shape: type +0xa6 = 0, identity matrix, scale 1 |
+| `Targeting::IsLargeScaleCell` | `main+0x15234`; word `0x11003c28` | `main+0x14c14`; word `0x11003c28` | — | verified | (&#91;&#91;0x3483b58&#93;&#93;+0x98): says a cell is large scale; the query scales its steps by 2 then |
+| `Targeting::IsProtectedWorldColumn` | `main+0x14bd8`; word `0x53057c28` | `main+0x145b8`; word `0x53057c28` | — | verified | protected world column check used by the destructibility validator |
+| `Targeting::LiveAttackCollisionUpdate` | `main+0x76a818`; word `0xf9402c08` | `main+0x6e7df8`; word `0xf9402c08` | — | verified | live attack collision update: gets the volume via 0x4251c0, terrain/part collisions via 0x24b860, validates 0x40a6e8 |
+| `Targeting::LiveHitGroundSnap` | `main+0x75faa0`; word `0xd503237f` | `main+0x6dd2e0`; word `0xd503237f` | — | verified | ground snap of the live hit position (y), runs before the join 0x6da610 |
+| `Targeting::MouseCursorRay` | `main+0x349dfc`; word `0x3900009f` | `main+0x31935c`; word `0x3900009f` | — | verified | cursor ray: pointer unprojected by 0x91cd80 with the camera of slot vf+0x218, length 10000; three grid casts 0x319de0 (flags 0, 0x20000, 0x40000) |
+| `Targeting::MutateBlock` | `main+0x476708`; word `0xd503237f` | `main+0x42b188`; word `0xd503237f` | — | verified | block damage mutation at the end of the damage chain |
+| `Targeting::PartPreviewFacing` | `main+0x4463e0`; word `0xd503237f` | `main+0x3fea20`; word `0xd503237f` | — | verified | object/decoration facing preview: volume 0x8c from position + heading, then 0x401ca0 / 0x4038c0 / 0x403d20 |
+| `Targeting::PickObjectUnderAim1` | `main+0x448c00`; word `0xd503237f` | `main+0x4010c0`; word `0xd503237f` | — | verified | object picker: compares the cell of ch+0xaa40 (needs aa82) with object cells |
+| `Targeting::PickObjectUnderAim2` | `main+0x44b2e0`; word `0xb4002262` | `main+0x4038c0`; word `0xb4002262` | — | verified | object picker: compares the cell of ch+0xaa40 with object cells |
+| `Targeting::PickObjectUnderAim3` | `main+0x44b740`; word `0xd503237f` | `main+0x403d20`; word `0xd503237f` | — | verified | object picker: compares the cell of ch+0xaa40 with object cells |
+| `Targeting::PlacementValidityPath` | `main+0x444e60`; word `0xd503237f` | `main+0x3fd5b0`; word `0xd503237f` | — | verified | placement validity path; in mouse mode, when the given cell is not replaceable (0x203c48), falls back to ch+0xaa36 (join 0x3fd798 |
+| `Targeting::ProcessDamageRequests` | `main+0x474b30`; word `0xd503237f` | `main+0x4294b0`; word `0xd503237f` | — | verified | world damage processor vf+0x18: processing chain 0x4294b0 -&gt; 0x429510 -&gt; 0x4296b4 -&gt; 0x42b188 |
+| `Targeting::ProcessDamageStep` | `main+0x474b90`; word `0xd503237f` | `main+0x429510`; word `0xd503237f` | — | verified | middle of the world damage request processing chain |
+| `Targeting::QueueBlockDamage` | `main+0x4727d8`; word `0xd503237f` | `main+0x427438`; word `0xd503237f` | — | verified | queues a world block/part damage request into 44-byte ring records at object+0x659650/+0x659658/+0x659660 (player key, int32 XYZ, packed damage/action flags |
+| `Targeting::ReachSphereTest` | `main+0x1261360`; word `0x2d400420` | `main+0x111b4d8`; word `0x2d400420` | — | verified | sphere reach test of the mouse hit against the character position, radius (tuning0+0x9f8 cells, x2 when world+0x8bba738) &#42; 100 + 50 |
+| `Targeting::ReadsMouseHitPosition` | `main+0x44bdc8`; word `0xd503237f` | `main+0x4043a8`; word `0xd503237f` | — | verified | uses ch+0xaa60 when ch+0xaa82 is set (role open) |
+| `Targeting::RebuildShapeBounds` | `main+0xa5cdc`; word `0xd503237f` | `main+0x9db9c`; word `0xd503237f` | — | verified | rebuilds derived geometry/bounds by shape type; type 1 half size = descXYZ&#42;0.5&#42;100&#42;scale, centre = position + matrix&#42;offset&#42;100 |
+| `Targeting::ReleaseAttackVolume` | `main+0x470f40`; word `0x12003c28` | `main+0x425ba0`; word `0x12003c28` | — | verified | releases an attack volume record (used by the cleanups 0x6e68b8 / 0x6e875c) |
+| `Targeting::ScaleAttackShapeMatrix` | `main+0x795f80`; word `0xd503237f` | `main+0x711840`; word `0xd503237f` | — | likely | transforms/scales an attack shape matrix; preview uses heading and scale before the volume checks |
+| `Targeting::SecondLiveAttackShapePath` | `main+0x7b727c`; word `0xd503237f` | `main+0x7316dc`; word `0xd503237f` | — | verified | second live attack shape construction path using 0x719ec0 (caller return 0x7317bc) |
+| `Targeting::ShapeBoundsHelper` | `main+0x1a537a8`; word `0xfd401000` | `main+0x190d508`; word `0xfd401000` | — | likely | bounds helper for the type 8 shape: centre +- axis&#42;halfExtent +- radius |
+| `Targeting::ShapeOverlapsCellAabb` | `main+0xa6b14`; word `0xd503237f` | `main+0x9e9d4`; word `0xd503237f` | — | verified | shape vs cell AABB overlap test; type 0 is explicitly false; type byte - 1 unsigned bound reject |
+| `Targeting::TickAttackVolume` | `main+0x46e8e4`; word `0xd503237f` | `main+0x423564`; word `0xd503237f` | — | verified | volume lifetime/status tick and collision submission of volume+0x20 via 0x24b860; updates lifetimes and active flags, does not replace the shape |
+| `Targeting::UnprojectPointer` | `main+0x9df6a0`; word `0x6dbf23e9` | `main+0x91cd80`; word `0x6dbf23e9` | — | verified | screen -&gt; world ray: x_ndc = (x-W/2)/W, y_ndc = -(y-H/2)/H with W,H = ints at &#91;&#91;&#91;0x35aebf0&#93;+0xf0&#93;+0x18&#93;+0x4340/+0x4344 |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `CardinalOffsets16` | `main+0x2803560` | — | verified | s16 XZ direction offsets &#123;&#123;0,1&#125;,&#123;1,0&#125;,&#123;0,-1&#125;,&#123;-1,0&#125;&#125; = +Z, +X, -Z, -X |
-| `CardinalOffsets8` | `main+0x280c901` | — | verified | s8 XZ offsets, same four directions, used when scanning ahead for tool modes 3..7 |
-| `Command52Vtable` | `main+0x325ab78` | — | verified | vtable of command kind 0x52 bound by ctor 0x588d20 (GOT 0x3486470 -&gt; base 0x325ab68 +0x10, kind +8 = 0x52) |
-| `Command5Vtable` | `main+0x325a390` | — | verified | vtable of command kind 5: vf+0x10 = 0x6678a0 (returns 0, no-op validation), vf+0x18 = 0x591478 |
-| `LargeScaleObjGot` | `main+0x3483b58` | — | verified | GOT of an object whose +0x12 must be non-zero for the mouse gate, and whose +0x98 (via 0x14c14) says a cell is large scale |
-| `OrientationMap` | `main+0x2808b85` | — | verified | u8 mapping &#123;2,3,0,1&#125; from the player's cardinal direction to the placement descriptor rotation (used by 0x3fdadc / 0x3fde94) |
-| `OutlineRoot` | `main+0x3561900` | — | verified | outline root (GOT 0x3483bc8 points to it); highlight submission root is &#91;this&#93;+0x20; per-slot count +0xf6b0 reset, buffer index +0xf6b8 switched by 0x9328e0 |
-| `OutlineRootGot` | `main+0x3483bc8` | — | likely | GOT slot whose int +0x327d44 gates mouse mode and the play-area rebuild (excluded when in 3..14); also GOT of the global at 0x3561900 |
-| `WorldDamageProcessorVtable` | `main+0x32522b8` | — | verified | world damage processor vtable: +0x18 = 0x4294b0, +0x20 = 0x429688, +0x28 = 0x42a900; GOT 0x3485768 stores base 0x32522a8 |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `CardinalOffsets16` | `main+0x294a330` | `main+0x2803560` | — | verified | s16 XZ direction offsets &#123;&#123;0,1&#125;,&#123;1,0&#125;,&#123;0,-1&#125;,&#123;-1,0&#125;&#125; = +Z, +X, -Z, -X |
+| `CardinalOffsets8` | `main+0x2954528` | `main+0x280c901` | — | verified | s8 XZ offsets, same four directions, used when scanning ahead for tool modes 3..7 |
+| `Command52Vtable` | `main+0x33c6b18` | `main+0x325ab78` | — | verified | vtable of command kind 0x52 bound by ctor 0x588d20 (GOT 0x3486470 -&gt; base 0x325ab68 +0x10, kind +8 = 0x52) |
+| `Command5Vtable` | `main+0x33c6b18` | `main+0x325a390` | — | verified | vtable of command kind 5: vf+0x10 = 0x6678a0 (returns 0, no-op validation), vf+0x18 = 0x591478 |
+| `LargeScaleObjGot` | `main+0x35fa560` | `main+0x3483b58` | — | verified | GOT of an object whose +0x12 must be non-zero for the mouse gate, and whose +0x98 (via 0x14c14) says a cell is large scale |
+| `OrientationMap` | `main+0x294feb9` | `main+0x2808b85` | — | verified | u8 mapping &#123;2,3,0,1&#125; from the player's cardinal direction to the placement descriptor rotation (used by 0x3fdadc / 0x3fde94) |
+| `OutlineRoot` | `main+0x36e3e48` | `main+0x3561900` | — | verified | outline root (GOT 0x3483bc8 points to it); highlight submission root is &#91;this&#93;+0x20; per-slot count +0xf6b0 reset, buffer index +0xf6b8 switched by 0x9328e0 |
+| `OutlineRootGot` | `main+0x35fa5d0` | `main+0x3483bc8` | — | likely | GOT slot whose int +0x327d44 gates mouse mode and the play-area rebuild (excluded when in 3..14); also GOT of the global at 0x3561900 |
+| `WorldDamageProcessorVtable` | `main+0x33bdf58` | `main+0x32522b8` | — | verified | world damage processor vtable: +0x18 = 0x4294b0, +0x20 = 0x429688, +0x28 = 0x42a900; GOT 0x3485768 stores base 0x32522a8 |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `ActionComponent.action_id` | `+0x984`; 2 bytes | — | verified | current action id: 881 smash ability, 883 Cut, 880 water ability, 879 Rototiller, 878 ability 1 &#91;&#42;(player+0x18b8)&#93; |
-| `ActionComponent.command_work_x` | `+0x54`; 2 bytes | — | verified | command work target X (Y at +0x56, Z at +0x58, orientation at +0x5a); work block is action+0x48 passed to handler vf+0x10 &#91;Player+0x18b8&#93; |
-| `ActionComponent.owner` | `+0x978`; 8 bytes | — | verified | owner player pointer, read repeatedly by 0x27da60 and 0x59d4c0 &#91;&#42;(player+0x18b8)&#93; |
-| `ActionComponent.target_orientation` | `+0x5a`; 1 bytes | — | verified | command target cardinal orientation byte 0..3 (work+0x12), not a six-face enum &#91;&#42;(player+0x18b8)&#93; |
-| `AttackRecord.flags` | `+0x58`; 4 bytes | — | verified | flags word; bit 25 marks a collision found in live attack processing &#91;live attack record (attack pool)&#93; |
-| `AttackRecord.selected_cell` | `+0x278`; 12 bytes | — | verified | selected collision cell int32 XYZ (+0x278/+0x27c/+0x280) in live attack processing; flags at +0x58 bit 25 = collision found; volume key u16 at +0x294 &#91;live attack record (attack pool)&#93; |
-| `AttackVolume.active_flags` | `+0x6588`; 1 bytes | — | verified | active flags byte, bit 0 = active; written by 0x423208, 0x423564, 0x4254e0 &#91;outer+0x30+i&#42;0x6590&#93; |
-| `AttackVolume.damage_meta_ptrs` | `+0x6570`; 8 bytes | — | verified | damage/attack metadata stored at +0x6570/+0x6574 by 0x423208 (not set at constructor time) &#91;outer+0x30+i&#42;0x6590&#93; |
-| `AttackVolume.damage_record` | `+0xd0`; 24 bytes | — | verified | 24-byte damage record built by 0x6ed67c, copied here after the constructor (byte +0x10 -&gt; volume+0xe0, u16 +0x16 -&gt; volume+0xe6) &#91;outer+0x30+i&#42;0x6590&#93; |
-| `AttackVolume.owner_key` | `+0x6578`; 2 bytes | — | verified | owner u16 key; copied in by 0x423208 after 0x9db4c returns, so stale during the constructor &#91;outer+0x30+i&#42;0x6590&#93; |
-| `AttackVolume.shape_backup` | `+0x6520`; 80 bytes | — | verified | backup copy of the shape state written by 0x423208 after constructing volume+0x20 (+0x6520..+0x656f) &#91;outer+0x30+i&#42;0x6590&#93; |
-| `Player.ability_raw` | `+0x396a`; 1 bytes | — | verified | raw selected ability byte: 1 ability 1 (action 878), 2 Rototiller, 3 water ability, 4 smash ability, 5 Cut; +0x396c is not the selector &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.action_comp` | `+0x18b8`; 8 bytes | — | verified | pointer to the action component (action = &#42;(player+0x18b8)) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.adjacent_latch` | `+0x5a7e`; 1 bytes | — | verified | adjacent target capture latch: hit+normal copied only when clear, then set; not an ordinary has-target flag &#91;player object&#93; |
-| `Player.adjacent_restepped_flag` | `+0x5a7f`; 1 bytes | — | verified | set when the adjacent cell is stepped again along the stored normal (0x2f3be0) &#91;player object&#93; |
-| `Player.current_action_id` | `+0x5ac2`; 2 bytes | — | verified | current action id seen in snapshots (881 while smash ability runs, then 0) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.effect_cell_cache` | `+0x3960`; 16 bytes | — | likely | additional effect 0x32a cell cache: handle +0x3960, XYZ +0x3964/66/68; player vf+0x3e8 (0x6671ec) returns this block (+0x3950 input/ability block) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.effect_cell_cache_x` | `+0x3964`; 2 bytes | — | likely | effect 0x32a cell cache signed16 XYZ (+0x3964/66/68), handle at +0x3960; not the sole dashed highlight &#91;player object&#93; |
-| `Player.footprint_cache` | `+0xaa90`; 4 bytes | — | verified | cached part footprint offsets (special mode 2) at +0xaa90..0xaa93 with an origin at +0xaaa0, written by 0x3fdadc &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.interaction_valid` | `+0xa9f4`; 4 bytes | — | verified | nearby interaction valid flag; world centre stored at +0xaa00 &#91;character object&#93; |
-| `Player.local_index` | `+0x5a39`; 1 bytes | — | verified | local player index byte (0 = first local player); mouse mode is for the first one only &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.mouse_adjacent_cell` | `+0xaa36`; 6 bytes | — | verified | mouse-mode adjacent cell (hit + face normal, flags 0x40000 cast; or the cell above the floor); valid flag u8 +0xaa83 &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.mouse_detect_count` | `+0xaa78`; 4 bytes | — | verified | u32 count of consecutive frames with the mouse surface attribute; mode on when it reaches tuning0+0xa00 (30) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.mouse_detect_side` | `+0xaa7c`; 4 bytes | — | verified | side of the Joy-Con used as a mouse: 1 right, 2 left, 0 none &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.mouse_hit_cell` | `+0xaa30`; 6 bytes | — | verified | mouse-mode hit cell (s16 xyz, flags 0 cast); valid flag u8 +0xaa82 &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.mouse_hit_point` | `+0xaa40`; 16 bytes | — | verified | mouse hit world point (vec) read by the object pickers 0x4010c0/0x4038c0/0x403d20 (with aa82) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.mouse_hit_world` | `+0xaa60`; 16 bytes | — | verified | hit world position (last valid), reset each frame by 0x31935c; read by 0x4043a8 &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.mouse_mode_on` | `+0xaa81`; 1 bytes | — | verified | mouse mode on flag; valid flags +0xaa82 hit, +0xaa83 adjacent, +0xaa84 swing hit follow &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.mouse_saved_ability` | `+0xaa80`; 1 bytes | — | verified | ability to restore when mouse mode ends (nonzero) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.mouse_swing_position` | `+0xaa50`; 16 bytes | — | verified | mouse swing hit position (cell centre x&#42;100-102400+50, y&#42;100+50, z&#42;100-102400+50; flags 0x20000 cast); valid flag u8 +0xaa84 &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.mouse_timer` | `+0xaa70`; 8 bytes | — | verified | timer (aa70/aa74) started at mouse mode turn-on: tuning0+0x9fc ms in frames; cleared at turn-off &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.nearby_component` | `+0x38d0`; 8 bytes | — | likely | component built by 0x3dd21c (cell coords +0x10/+0x30, world vectors +0x20/+0x40/+0x50, flags +0x76..0x7e) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.owner_key` | `+0x27fe`; 2 bytes | — | verified | u16 owner key of the player; a live attack volume belongs to the local player when its owner key equals this &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.placement_rotation_mode` | `+0x53a8`; 4 bytes | — | verified | 0x40e984 applies special parts rotation/footprint shift only when this equals 2; the mouse gate requires it != 1 &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.preview_category` | `+0x35b4`; 4 bytes | — | verified | preview category: 3 = command ability preview, 2 = multi-shape (smash ability) preview &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.preview_cell_xyz` | `+0x36a2`; 6 bytes | — | verified | persistent s16 preview cell X,Y,Z of the highlighted target (first cell only for a multi-cell preview); example (1015,38,1119) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.preview_context` | `+0x2ac0`; 8 bytes | — | verified | embedded preview/outline context (passed to 0x2de8d4) &#91;player object&#93; |
-| `Player.preview_list_nonempty` | `+0x36b2`; 1 bytes | — | verified | multi-cell list nonempty flag set by 0x409160 (count != 0); not a validity flag for every preview mode &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.preview_mode_flag` | `+0x5ab4`; 1 bytes | — | verified | preview/probe flag set to 1 around command-handler validation (by 0x4084f0, 0x40b05c, 0x40e54c), cleared after; the handler suppresses execution while set &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.preview_prev_cell_xyz` | `+0x36a8`; 6 bytes | — | verified | previous preview cell s16 XYZ; reset 0x4050a4 copies the current one here first &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.preview_refresh_timer` | `+0x35b8`; 4 bytes | — | verified | float refresh timer; the refresh runs when negative, else it only subtracts dt (a cleared outline can linger until the next refresh) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.screen_adjacent_cell` | `+0x5a26`; 6 bytes | — | verified | adjacent (placement) cell s16 XYZ = hit cell + integer normal; copied only when latch +0x5a7e is clear &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.screen_adjacent_valid` | `+0x5a7d`; 1 bytes | — | verified | usable adjacent/placement cell by the analogous bounds test (cleared by each 0x2db474) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.screen_hit_cell` | `+0x5a20`; 6 bytes | — | verified | optional screen-ray solid hit cell s16 XYZ written by 0x2db474 (flags 0x20 ray); genuine but not universal ordinary state &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.screen_marker_cell_x` | `+0x5ae0`; 2 bytes | — | likely | second packed ray cell from the 0x50 cast (X at +0x5ae0, Y +0x5ae2, Z +0x5ae4), has-hit flag at +0x5ae6; likely fluid marker &#91;player object&#93; |
-| `Player.screen_normal_x` | `+0x5a2c`; 2 bytes | — | verified | optional signed16 normal XYZ (+0x5a2c/2e/30), converted from the float normal; distinct from cardinal orientation &#91;player object&#93; |
-| `Player.screen_ranges` | `+0x5a9c`; 8 bytes | — | verified | float screen hit range (+0x5a9c) and adjacent range (+0x5aa0), 4.0 each in the tested save, copied from tuning0+0x218/+0x21c &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.screen_ray_world_hit` | `+0x5ad0`; 16 bytes | — | likely | world position of the solid cast result (two qwords stored by 0x2db474) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.screen_valid_flags` | `+0x5a7c`; 3 bytes | — | verified | +0x5a7c hit in reach, +0x5a7d adjacent in reach (per-axis range tests, cleared each 0x2db474 call), +0x5a7e adjacent/normal latch (copy only when clear &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.stored_swing_position` | `+0x35c0`; 16 bytes | — | verified | character's stored swing position (w = 1 when valid); the live swing takes it, it is set from the preview at the press &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.vertical_mode` | `+0x3770`; 4 bytes | — | verified | character vertical mode: 1 up, 2 down; the query keeps a copy at &#91;sp+0xa4&#93; (not a query mode) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Save.feature_unlock_flags` | `+0x13d40c0`; 1 bytes | — | likely | flags byte; bit 7 = mouse feature unlock (likely); 0xdc in a test save |
-| `Save.option_bits` | `+0x6d8310`; 1 bytes | — | likely | option byte; bit 0 likely the game's own mouse controls option (the mouse gate returns it; 0x2fa8ec tests it at turn-on) |
-| `Shape.type` | `+0xa6`; 1 bytes | — | verified | shape type byte copied from descriptor+0x1c: 0 empty (overlap false), 1 axis-aligned box, 8 smash ability capsule-like &#91;shape&#93; |
-| `Shape.type8_radius` | `+0x8c`; 4 bytes | — | verified | type 8 radius (31 world units in a smash capture) and +0x90 full axial extent (27.000002); 0x9e5b4 halves the extent; bounds centre +- axis&#42;halfExtent +- radius &#91;shape of an attack volume&#93; |
-| `TuningTable0.direction_angles` | `+0x1fc`; 12 bytes | — | verified | angle thresholds in degrees (+0x1fc/+0x200/+0x204) used by 0x3fdf64 with .25/.75 fractional boundaries &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
-| `TuningTable0.mouse_detect_threshold` | `+0xa00`; 4 bytes | — | verified | int threshold of consecutive frames before mouse mode turns on (30); read once into a static &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
-| `TuningTable0.mouse_reach_cells` | `+0x9f8`; 4 bytes | — | verified | mouse mode reach radius in cells: 5 (x2 in large scale) &#42;100+50 units; 0x9fc = timer ms; 0xa00 = detection threshold (30 frames) &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
-| `TuningTable0.mouse_timer_ms` | `+0x9fc`; 4 bytes | — | verified | milliseconds for the timer at mouse mode turn-on &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
-| `TuningTable0.object_scan_counts_b` | `+0x210`; 8 bytes | — | verified | forward scan count 2 (+0x210, mode 7) and 1 (+0x214, mode 5) &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
-| `TuningTable0.preview_refresh_ms` | `+0x250`; 12 bytes | — | likely | preview refresh timer values (+0x250/+0x254/+0x258 by held tool) used by 0x4050a4 &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
-| `TuningTable0.query_scan_counts` | `+0x20c`; 12 bytes | — | verified | forward scan counts 5 / 2 / 1 at +0x20c/+0x210/+0x214 for query modes 3,4,6 / 7 / 5 &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
-| `TuningTable0.screen_range` | `+0x218`; 8 bytes | — | verified | screen hit / adjacent range 4 / 4 cells (+0x218/+0x21c), copied to player+0x5a9c/+0x5aa0 by 0x2d6ee0 &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
-| `TuningTable1.nearby_limits` | `+0x70`; 24 bytes | — | verified | facing angle and distance limits (+0x70..+0x88) used by 0x3df3e0 for nearby object/terrain candidates &#91;&#42;(&#42;(main+0x36ca678)+8)&#93; |
-| `TuningTable1.pitch_band_edges` | `+0x414`; 20 bytes | — | verified | five float band edges (radians) read by 0x6f77b0; -1.31, -0.87, 0.09, 0.44, 1.13 (-75, -50, 5, 25, 65 deg) &#91;&#42;(&#42;(main+0x36ca678)+8)&#93; |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `ActionComponent.action_id` | — | `+0x984`; 2 bytes | — | verified | current action id: 881 smash ability, 883 Cut, 880 water ability, 879 Rototiller, 878 ability 1 &#91;&#42;(player+0x18b8)&#93; |
+| `ActionComponent.command_work_x` | — | `+0x54`; 2 bytes | — | verified | command work target X (Y at +0x56, Z at +0x58, orientation at +0x5a); work block is action+0x48 passed to handler vf+0x10 &#91;Player+0x18b8&#93; |
+| `ActionComponent.owner` | — | `+0x978`; 8 bytes | — | verified | owner player pointer, read repeatedly by 0x27da60 and 0x59d4c0 &#91;&#42;(player+0x18b8)&#93; |
+| `ActionComponent.target_orientation` | — | `+0x5a`; 1 bytes | — | verified | command target cardinal orientation byte 0..3 (work+0x12), not a six-face enum &#91;&#42;(player+0x18b8)&#93; |
+| `AttackRecord.flags` | — | `+0x58`; 4 bytes | — | verified | flags word; bit 25 marks a collision found in live attack processing &#91;live attack record (attack pool)&#93; |
+| `AttackRecord.selected_cell` | — | `+0x278`; 12 bytes | — | verified | selected collision cell int32 XYZ (+0x278/+0x27c/+0x280) in live attack processing; flags at +0x58 bit 25 = collision found; volume key u16 at +0x294 &#91;live attack record (attack pool)&#93; |
+| `AttackVolume.active_flags` | `+0x6588`; 1 bytes | `+0x6588`; 1 bytes | — | verified | active flags byte, bit 0 = active; written by 0x423208, 0x423564, 0x4254e0 &#91;outer+0x30+i&#42;0x6590&#93; |
+| `AttackVolume.damage_meta_ptrs` | `+0x6570`; 8 bytes | `+0x6570`; 8 bytes | — | verified | damage/attack metadata stored at +0x6570/+0x6574 by 0x423208 (not set at constructor time) &#91;outer+0x30+i&#42;0x6590&#93; |
+| `AttackVolume.damage_record` | — | `+0xd0`; 24 bytes | — | verified | 24-byte damage record built by 0x6ed67c, copied here after the constructor (byte +0x10 -&gt; volume+0xe0, u16 +0x16 -&gt; volume+0xe6) &#91;outer+0x30+i&#42;0x6590&#93; |
+| `AttackVolume.owner_key` | `+0x6578`; 2 bytes | `+0x6578`; 2 bytes | — | verified | owner u16 key; copied in by 0x423208 after 0x9db4c returns, so stale during the constructor &#91;outer+0x30+i&#42;0x6590&#93; |
+| `AttackVolume.shape_backup` | `+0x6520`; 80 bytes | `+0x6520`; 80 bytes | — | verified | backup copy of the shape state written by 0x423208 after constructing volume+0x20 (+0x6520..+0x656f) &#91;outer+0x30+i&#42;0x6590&#93; |
+| `Player.ability_raw` | — | `+0x396a`; 1 bytes | — | verified | raw selected ability byte: 1 ability 1 (action 878), 2 Rototiller, 3 water ability, 4 smash ability, 5 Cut; +0x396c is not the selector &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.action_comp` | `+0x19d8`; 8 bytes | `+0x18b8`; 8 bytes | — | verified | pointer to the action component (action = &#42;(player+0x18b8)) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.adjacent_latch` | — | `+0x5a7e`; 1 bytes | — | verified | adjacent target capture latch: hit+normal copied only when clear, then set; not an ordinary has-target flag &#91;player object&#93; |
+| `Player.adjacent_restepped_flag` | — | `+0x5a7f`; 1 bytes | — | verified | set when the adjacent cell is stepped again along the stored normal (0x2f3be0) &#91;player object&#93; |
+| `Player.current_action_id` | — | `+0x5ac2`; 2 bytes | — | verified | current action id seen in snapshots (881 while smash ability runs, then 0) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.effect_cell_cache` | `+0x3960`; 16 bytes | `+0x3960`; 16 bytes | — | likely | additional effect 0x32a cell cache: handle +0x3960, XYZ +0x3964/66/68; player vf+0x3e8 (0x6671ec) returns this block (+0x3950 input/ability block) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.effect_cell_cache_x` | `+0x3964`; 2 bytes | `+0x3964`; 2 bytes | — | likely | effect 0x32a cell cache signed16 XYZ (+0x3964/66/68), handle at +0x3960; not the sole dashed highlight &#91;player object&#93; |
+| `Player.footprint_cache` | — | `+0xaa90`; 4 bytes | — | verified | cached part footprint offsets (special mode 2) at +0xaa90..0xaa93 with an origin at +0xaaa0, written by 0x3fdadc &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.interaction_valid` | — | `+0xa9f4`; 4 bytes | — | verified | nearby interaction valid flag; world centre stored at +0xaa00 &#91;character object&#93; |
+| `Player.local_index` | `+0x6869`; 1 bytes | `+0x5a39`; 1 bytes | — | verified | local player index byte (0 = first local player); mouse mode is for the first one only &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.mouse_adjacent_cell` | — | `+0xaa36`; 6 bytes | — | verified | mouse-mode adjacent cell (hit + face normal, flags 0x40000 cast; or the cell above the floor); valid flag u8 +0xaa83 &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.mouse_detect_count` | — | `+0xaa78`; 4 bytes | — | verified | u32 count of consecutive frames with the mouse surface attribute; mode on when it reaches tuning0+0xa00 (30) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.mouse_detect_side` | — | `+0xaa7c`; 4 bytes | — | verified | side of the Joy-Con used as a mouse: 1 right, 2 left, 0 none &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.mouse_hit_cell` | — | `+0xaa30`; 6 bytes | — | verified | mouse-mode hit cell (s16 xyz, flags 0 cast); valid flag u8 +0xaa82 &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.mouse_hit_point` | `+0xaa40`; 16 bytes | `+0xaa40`; 16 bytes | — | verified | mouse hit world point (vec) read by the object pickers 0x4010c0/0x4038c0/0x403d20 (with aa82) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.mouse_hit_world` | — | `+0xaa60`; 16 bytes | — | verified | hit world position (last valid), reset each frame by 0x31935c; read by 0x4043a8 &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.mouse_mode_on` | `+0xb911`; 1 bytes | `+0xaa81`; 1 bytes | — | verified | mouse mode on flag; valid flags +0xaa82 hit, +0xaa83 adjacent, +0xaa84 swing hit follow &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.mouse_saved_ability` | — | `+0xaa80`; 1 bytes | — | verified | ability to restore when mouse mode ends (nonzero) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.mouse_swing_position` | — | `+0xaa50`; 16 bytes | — | verified | mouse swing hit position (cell centre x&#42;100-102400+50, y&#42;100+50, z&#42;100-102400+50; flags 0x20000 cast); valid flag u8 +0xaa84 &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.mouse_timer` | — | `+0xaa70`; 8 bytes | — | verified | timer (aa70/aa74) started at mouse mode turn-on: tuning0+0x9fc ms in frames; cleared at turn-off &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.nearby_component` | `+0x38d0`; 8 bytes | `+0x38d0`; 8 bytes | — | likely | component built by 0x3dd21c (cell coords +0x10/+0x30, world vectors +0x20/+0x40/+0x50, flags +0x76..0x7e) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.owner_key` | `+0x2a10`; 2 bytes | `+0x27fe`; 2 bytes | — | verified | u16 owner key of the player; a live attack volume belongs to the local player when its owner key equals this &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.placement_rotation_mode` | `+0x57c8`; 4 bytes | `+0x53a8`; 4 bytes | — | verified | 0x40e984 applies special parts rotation/footprint shift only when this equals 2; the mouse gate requires it != 1 &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.preview_category` | `+0x35b4`; 4 bytes | `+0x35b4`; 4 bytes | — | verified | preview category: 3 = command ability preview, 2 = multi-shape (smash ability) preview &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.preview_cell_xyz` | — | `+0x36a2`; 6 bytes | — | verified | persistent s16 preview cell X,Y,Z of the highlighted target (first cell only for a multi-cell preview); example (1015,38,1119) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.preview_context` | — | `+0x2ac0`; 8 bytes | — | verified | embedded preview/outline context (passed to 0x2de8d4) &#91;player object&#93; |
+| `Player.preview_list_nonempty` | — | `+0x36b2`; 1 bytes | — | verified | multi-cell list nonempty flag set by 0x409160 (count != 0); not a validity flag for every preview mode &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.preview_mode_flag` | `+0x68e4`; 1 bytes | `+0x5ab4`; 1 bytes | — | verified | preview/probe flag set to 1 around command-handler validation (by 0x4084f0, 0x40b05c, 0x40e54c), cleared after; the handler suppresses execution while set &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.preview_prev_cell_xyz` | `+0x36a8`; 6 bytes | `+0x36a8`; 6 bytes | — | verified | previous preview cell s16 XYZ; reset 0x4050a4 copies the current one here first &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.preview_refresh_timer` | `+0x35b8`; 4 bytes | `+0x35b8`; 4 bytes | — | verified | float refresh timer; the refresh runs when negative, else it only subtracts dt (a cleared outline can linger until the next refresh) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.screen_adjacent_cell` | `+0x6856`; 6 bytes | `+0x5a26`; 6 bytes | — | verified | adjacent (placement) cell s16 XYZ = hit cell + integer normal; copied only when latch +0x5a7e is clear &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.screen_adjacent_valid` | — | `+0x5a7d`; 1 bytes | — | verified | usable adjacent/placement cell by the analogous bounds test (cleared by each 0x2db474) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.screen_hit_cell` | — | `+0x5a20`; 6 bytes | — | verified | optional screen-ray solid hit cell s16 XYZ written by 0x2db474 (flags 0x20 ray); genuine but not universal ordinary state &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.screen_marker_cell_x` | `+0x5ae0`; 2 bytes | `+0x5ae0`; 2 bytes | — | likely | second packed ray cell from the 0x50 cast (X at +0x5ae0, Y +0x5ae2, Z +0x5ae4), has-hit flag at +0x5ae6; likely fluid marker &#91;player object&#93; |
+| `Player.screen_normal_x` | — | `+0x5a2c`; 2 bytes | — | verified | optional signed16 normal XYZ (+0x5a2c/2e/30), converted from the float normal; distinct from cardinal orientation &#91;player object&#93; |
+| `Player.screen_ranges` | — | `+0x5a9c`; 8 bytes | — | verified | float screen hit range (+0x5a9c) and adjacent range (+0x5aa0), 4.0 each in the tested save, copied from tuning0+0x218/+0x21c &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.screen_ray_world_hit` | `+0x5ad0`; 16 bytes | `+0x5ad0`; 16 bytes | — | likely | world position of the solid cast result (two qwords stored by 0x2db474) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.screen_valid_flags` | — | `+0x5a7c`; 3 bytes | — | verified | +0x5a7c hit in reach, +0x5a7d adjacent in reach (per-axis range tests, cleared each 0x2db474 call), +0x5a7e adjacent/normal latch (copy only when clear &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.stored_swing_position` | `+0x35c0`; 16 bytes | `+0x35c0`; 16 bytes | — | verified | character's stored swing position (w = 1 when valid); the live swing takes it, it is set from the preview at the press &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.vertical_mode` | `+0x3770`; 4 bytes | `+0x3770`; 4 bytes | — | verified | character vertical mode: 1 up, 2 down; the query keeps a copy at &#91;sp+0xa4&#93; (not a query mode) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Save.feature_unlock_flags` | `+0x1401590`; 1 bytes | `+0x13d40c0`; 1 bytes | — | likely | flags byte; bit 7 = mouse feature unlock (likely); 0xdc in a test save |
+| `Save.option_bits` | — | `+0x6d8310`; 1 bytes | — | likely | option byte; bit 0 likely the game's own mouse controls option (the mouse gate returns it; 0x2fa8ec tests it at turn-on) |
+| `Shape.type` | — | `+0xa6`; 1 bytes | — | verified | shape type byte copied from descriptor+0x1c: 0 empty (overlap false), 1 axis-aligned box, 8 smash ability capsule-like &#91;shape&#93; |
+| `Shape.type8_radius` | — | `+0x8c`; 4 bytes | — | verified | type 8 radius (31 world units in a smash capture) and +0x90 full axial extent (27.000002); 0x9e5b4 halves the extent; bounds centre +- axis&#42;halfExtent +- radius &#91;shape of an attack volume&#93; |
+| `TuningTable0.direction_angles` | — | `+0x1fc`; 12 bytes | — | verified | angle thresholds in degrees (+0x1fc/+0x200/+0x204) used by 0x3fdf64 with .25/.75 fractional boundaries &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
+| `TuningTable0.mouse_detect_threshold` | — | `+0xa00`; 4 bytes | — | verified | int threshold of consecutive frames before mouse mode turns on (30); read once into a static &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
+| `TuningTable0.mouse_reach_cells` | — | `+0x9f8`; 4 bytes | — | verified | mouse mode reach radius in cells: 5 (x2 in large scale) &#42;100+50 units; 0x9fc = timer ms; 0xa00 = detection threshold (30 frames) &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
+| `TuningTable0.mouse_timer_ms` | — | `+0x9fc`; 4 bytes | — | verified | milliseconds for the timer at mouse mode turn-on &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
+| `TuningTable0.object_scan_counts_b` | — | `+0x210`; 8 bytes | — | verified | forward scan count 2 (+0x210, mode 7) and 1 (+0x214, mode 5) &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
+| `TuningTable0.preview_refresh_ms` | — | `+0x250`; 12 bytes | — | likely | preview refresh timer values (+0x250/+0x254/+0x258 by held tool) used by 0x4050a4 &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
+| `TuningTable0.query_scan_counts` | — | `+0x20c`; 12 bytes | — | verified | forward scan counts 5 / 2 / 1 at +0x20c/+0x210/+0x214 for query modes 3,4,6 / 7 / 5 &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
+| `TuningTable0.screen_range` | — | `+0x218`; 8 bytes | — | verified | screen hit / adjacent range 4 / 4 cells (+0x218/+0x21c), copied to player+0x5a9c/+0x5aa0 by 0x2d6ee0 &#91;&#42;(&#42;(main+0x36ca678)+0)&#93; |
+| `TuningTable1.nearby_limits` | — | `+0x70`; 24 bytes | — | verified | facing angle and distance limits (+0x70..+0x88) used by 0x3df3e0 for nearby object/terrain candidates &#91;&#42;(&#42;(main+0x36ca678)+8)&#93; |
+| `TuningTable1.pitch_band_edges` | — | `+0x414`; 20 bytes | — | verified | five float band edges (radians) read by 0x6f77b0; -1.31, -0.87, 0.09, 0.44, 1.13 (-75, -50, 5, 25, 65 deg) &#91;&#42;(&#42;(main+0x36ca678)+8)&#93; |
 
 [Back to all topics](../mappings-reference.html)

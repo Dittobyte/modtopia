@@ -23,54 +23,54 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Save::RankFromCount` | `main+0x1147c0`; word `0xd503237f` | — | guess | value = u8 R+0x4a4400; walks rows 1..4 of table slot 0x1fd (byte +0 = threshold) and returns the highest row whose threshold &lt;= value; one UI caller |
-| `Tables::FillTableRegistry` | `main+0xa34740`; word `0xd503237f` | — | verified | sets registry slot s (registry+0x10+8&#42;s, s &lt; 0x56c) to factory&#91;s&#93;.+8(&amp;s) and calls the new object's vtable +0 |
-| `Tables::FindConversationRow` | `main+0xa59bc0`; word `0xf943f00a` | — | likely | (map at &#42;(0x35616e0)+0x7e0, &amp;event id) -&gt; row (u16 +8, &lt; 0x12d) of the conversation table |
-| `Tables::InitTableFactory` | `main+0xb9a2a0`; word `0xb0015688` | — | verified | static initializer that fills the factory table (0x56c pairs of &#123;table create fn, list create fn&#125;, 2744 stores) |
-| `Tables::LookupAbilityQuestMap` | `main+0xa58c00`; word `0xf9775c0a` | — | likely | reads the quest -&gt; ability map |
-| `Tables::TableListLoader` | `main+0xa34440`; word `0xd503237f` | — | verified | loader at slot 0 of every list class: count = vf+0x30; per file i: file index = vf+0x48(&amp;i), table object = factory&#91;s&#93;.+0(&amp;file); file index compared against 0x3009 (a... |
-| `Tables::TableNestedGetRow` | `main+0xa343b4`; word `0xaa0003e8` | — | verified | nested table vf+0x30: index checked against the count at info+0x30; entry array indexed by 8 bytes, row data pointer at entry+8 |
-| `Tables::TableWrapperGetNested` | `main+0xae9d9c`; word `0xf9400808` | — | verified | table wrapper vf+0x38: index 0 returns the wrapper+0x10 pointer, other indexes null |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Save::RankFromCount` | `main+0x123640`; word `0xd503237f` | `main+0x1147c0`; word `0xd503237f` | — | guess | value = u8 R+0x4a4400; walks rows 1..4 of table slot 0x1fd (byte +0 = threshold) and returns the highest row whose threshold &lt;= value; one UI caller |
+| `Tables::FillTableRegistry` | `main+0xb148c0`; word `0xd503237f` | `main+0xa34740`; word `0xd503237f` | — | verified | sets registry slot s (registry+0x10+8&#42;s, s &lt; 0x56c) to factory&#91;s&#93;.+8(&amp;s) and calls the new object's vtable +0 |
+| `Tables::FindConversationRow` | `main+0xb3b4a0`; word `0xf943f00a` | `main+0xa59bc0`; word `0xf943f00a` | — | likely | (map at &#42;(0x35616e0)+0x7e0, &amp;event id) -&gt; row (u16 +8, &lt; 0x12d) of the conversation table |
+| `Tables::InitTableFactory` | `main+0xc8de80`; word `0xb0015b28` | `main+0xb9a2a0`; word `0xb0015688` | — | verified | static initializer that fills the factory table (0x56c pairs of &#123;table create fn, list create fn&#125;, 2744 stores) |
+| `Tables::LookupAbilityQuestMap` | `main+0xb3a4e0`; word `0xf9775c0a` | `main+0xa58c00`; word `0xf9775c0a` | — | likely | reads the quest -&gt; ability map |
+| `Tables::TableListLoader` | `main+0xb145c0`; word `0xd503237f` | `main+0xa34440`; word `0xd503237f` | — | verified | loader at slot 0 of every list class: count = vf+0x30; per file i: file index = vf+0x48(&amp;i), table object = factory&#91;s&#93;.+0(&amp;file); file index compared against 0x3009 (a... |
+| `Tables::TableNestedGetRow` | `main+0xb14534`; word `0xaa0003e8` | `main+0xa343b4`; word `0xaa0003e8` | — | verified | nested table vf+0x30: index checked against the count at info+0x30; entry array indexed by 8 bytes, row data pointer at entry+8 |
+| `Tables::TableWrapperGetNested` | `main+0xbc5c1c`; word `0xf9400808` | `main+0xae9d9c`; word `0xf9400808` | — | verified | table wrapper vf+0x38: index 0 returns the wrapper+0x10 pointer, other indexes null |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `AbilityTierTable` | `main+0x280805c` | — | verified | 4 bytes 66 67 68 69: the ability ids of tiers 0..3 (tier is capped at 3) |
-| `BlockCategoryTable` | `main+0x3483c40` | — | likely | u16 per block id; low nibble 1..0x1f = block category (used by 0x653c40 / 0x653e60, not by the mud test) |
-| `CharacterRowTable` | `main+0x3484008` | — | likely | GOT slot -&gt; 75 character rows of 0x28 B; row +0x30 u16 is the model slot index |
-| `DowsingCandidateList` | `main+0x35616e0` | — | verified | pointer to the stage-5 dowsing id list (ids 1..299), built via 0x94cca0 / 0xa59ce0 |
-| `DowsingKindTable` | `main+0x2814f40` | — | verified | stage-5 dowsing kind table (0x3cc..0x3d1) used by 0x94be38 |
-| `DowsingSpeechTable` | `main+0x2814f7c` | — | verified | speech line ids by dowsing result &#91;0x4ae, 0x4af, 0x4ae, 0x4af, 0x4ad&#93; |
-| `HabitatGroupTally` | `main+0x3565860` | — | verified | base of the habitat group tally (u32 per table 1054 group, 0x194 bytes) read by 0x6166d8; list of extra entries at 0x35651f0 (u32 count, then 16-byte entries &#123;.., +4 r... |
-| `HandlerTable3281750` | `main+0x3281750` | — | verified | indexed handler table called from 0x93696c |
-| `HandlerTable34c0008` | `main+0x34c0008` | — | guess | indexed handler table (about 105 entries) called from 0x52630 |
-| `HandlerTable34c3338` | `main+0x34c3338` | — | verified | indexed handler table called from 0x630760 / 0x64a4b8 / 0x64ad08 |
-| `HandlerTable34c33f8` | `main+0x34c33f8` | — | verified | indexed handler table called from 0x614860 |
-| `HostRequestDispatchTable` | `main+0x2806f7f` | — | verified | byte table indexed by request kind used by the host dispatcher 0x216860; kind 0x1e -&gt; handler 0x223760 |
-| `MayUsePredicateTable` | `main+0x325f3c8` | — | likely | 111-entry pointer-to-member table (16-byte entries &#123;fn, 0&#125;); slot 82 = 0x6f59bc; slots near it 0x6f3adc / 0x6f6854 / 0x6f6990 / 0x6f6acc are input-lock-0x10 may-use pr... |
-| `MemberReplyJumpTable` | `main+0x2806fb0` | — | verified | u16 jump table of the member reply switch 0x226280 (base 0x2262e4, entries x4) |
-| `StageTableDefaultRow` | `main+0x35b6c6c` | — | verified | default row of the stage table (romfs table 1183, 8-byte rows, +2 = stage type: 1 story, 2 Dream, 3 town, 4 other); inline readers load it with adrp 0x35b6000 + 0xc6c |
-| `TableFactory` | `main+0x35afd98` | — | verified | 0x56c pairs of 16 bytes &#123;+0 table create fn, +8 list create fn&#125;, filled by 0xb9a2a0 |
-| `TableFactoryGot` | `main+0x34884b0` | — | verified | GOT slot pointing at the table factory array 0x35afd98 |
-| `TableListClassVtableBase` | `main+0x328afc0` | — | verified | base of the list-class vtables (1389 of them have slot 0 = loader 0xa34440: one base plus one per slot) |
-| `TableMgr` | `main+0x35618f0` | — | verified | data-table manager: u32 version +0x2b70; table pointer at +0x10+X with a fixed X per table (see Data tables note) |
-| `TravelPollPhaseTable` | `main+0x280a733` | — | verified | phase table &#91;0,4,15,16&#93; used by 0x581af4 |
-| `TravelPollTallyJumpTable` | `main+0x280a737` | — | verified | tally jump table &#91;0,12,42,58&#93; for the poll tally 0x5824a0 |
-| `TripKindJumpTable` | `main+0x28059fe` | — | guess | jump table mapping trip kind to the +0x54 load mode for area moves; not tabulated |
-| `Tuning` | `main+0x36ca678` | — | — | a pointer to nine pointers to the game's tuning tables (int32 entries, mostly percent) |
-| `TuningParamsGot` | `main+0x3483ab8` | — | verified | GOT slot that holds the tuning root pointer 0x36ca678 |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `AbilityTierTable` | — | `main+0x280805c` | — | verified | 4 bytes 66 67 68 69: the ability ids of tiers 0..3 (tier is capped at 3) |
+| `BlockCategoryTable` | `main+0x35fa638` | `main+0x3483c40` | — | likely | u16 per block id; low nibble 1..0x1f = block category (used by 0x653c40 / 0x653e60, not by the mud test) |
+| `CharacterRowTable` | `main+0x35faa58` | `main+0x3484008` | — | likely | GOT slot -&gt; 75 character rows of 0x28 B; row +0x30 u16 is the model slot index |
+| `DowsingCandidateList` | `main+0x36e3c20` | `main+0x35616e0` | — | verified | pointer to the stage-5 dowsing id list (ids 1..299), built via 0x94cca0 / 0xa59ce0 |
+| `DowsingKindTable` | — | `main+0x2814f40` | — | verified | stage-5 dowsing kind table (0x3cc..0x3d1) used by 0x94be38 |
+| `DowsingSpeechTable` | — | `main+0x2814f7c` | — | verified | speech line ids by dowsing result &#91;0x4ae, 0x4af, 0x4ae, 0x4af, 0x4ad&#93; |
+| `HabitatGroupTally` | — | `main+0x3565860` | — | verified | base of the habitat group tally (u32 per table 1054 group, 0x194 bytes) read by 0x6166d8; list of extra entries at 0x35651f0 (u32 count, then 16-byte entries &#123;.., +4 r... |
+| `HandlerTable3281750` | `main+0x33f2008` | `main+0x3281750` | — | verified | indexed handler table called from 0x93696c |
+| `HandlerTable34c0008` | `main+0x3640008` | `main+0x34c0008` | — | guess | indexed handler table (about 105 entries) called from 0x52630 |
+| `HandlerTable34c3338` | `main+0x36437c8` | `main+0x34c3338` | — | verified | indexed handler table called from 0x630760 / 0x64a4b8 / 0x64ad08 |
+| `HandlerTable34c33f8` | — | `main+0x34c33f8` | — | verified | indexed handler table called from 0x614860 |
+| `HostRequestDispatchTable` | — | `main+0x2806f7f` | — | verified | byte table indexed by request kind used by the host dispatcher 0x216860; kind 0x1e -&gt; handler 0x223760 |
+| `MayUsePredicateTable` | `main+0x33cbd20` | `main+0x325f3c8` | — | likely | 111-entry pointer-to-member table (16-byte entries &#123;fn, 0&#125;); slot 82 = 0x6f59bc; slots near it 0x6f3adc / 0x6f6854 / 0x6f6990 / 0x6f6acc are input-lock-0x10 may-use pr... |
+| `MemberReplyJumpTable` | — | `main+0x2806fb0` | — | verified | u16 jump table of the member reply switch 0x226280 (base 0x2262e4, entries x4) |
+| `StageTableDefaultRow` | `main+0x373c344` | `main+0x35b6c6c` | — | verified | default row of the stage table (romfs table 1183, 8-byte rows, +2 = stage type: 1 story, 2 Dream, 3 town, 4 other); inline readers load it with adrp 0x35b6000 + 0xc6c |
+| `TableFactory` | — | `main+0x35afd98` | — | verified | 0x56c pairs of 16 bytes &#123;+0 table create fn, +8 list create fn&#125;, filled by 0xb9a2a0 |
+| `TableFactoryGot` | — | `main+0x34884b0` | — | verified | GOT slot pointing at the table factory array 0x35afd98 |
+| `TableListClassVtableBase` | `main+0x33fbc20` | `main+0x328afc0` | — | verified | base of the list-class vtables (1389 of them have slot 0 = loader 0xa34440: one base plus one per slot) |
+| `TableMgr` | `main+0x36e3e38` | `main+0x35618f0` | — | verified | data-table manager: u32 version +0x2b70; table pointer at +0x10+X with a fixed X per table (see Data tables note) |
+| `TravelPollPhaseTable` | — | `main+0x280a733` | — | verified | phase table &#91;0,4,15,16&#93; used by 0x581af4 |
+| `TravelPollTallyJumpTable` | — | `main+0x280a737` | — | verified | tally jump table &#91;0,12,42,58&#93; for the poll tally 0x5824a0 |
+| `TripKindJumpTable` | — | `main+0x28059fe` | — | guess | jump table mapping trip kind to the +0x54 load mode for area moves; not tabulated |
+| `Tuning` | `main+0x3852568` | `main+0x36ca678` | — | — | a pointer to nine pointers to the game's tuning tables (int32 entries, mostly percent) |
+| `TuningParamsGot` | `main+0x35fa4c0` | `main+0x3483ab8` | — | verified | GOT slot that holds the tuning root pointer 0x36ca678 |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `TableMgr.version` | `+0x2b70`; 4 bytes | — | verified | registry count/version u32 compared with the slot number before a table is read &#91;&#42;0x35618f0&#93; |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `TableMgr.version` | `+0x2e50`; 4 bytes | `+0x2b70`; 4 bytes | — | verified | registry count/version u32 compared with the slot number before a table is read &#91;&#42;0x35618f0&#93; |
 
 [Back to all topics](../mappings-reference.html)

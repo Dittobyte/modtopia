@@ -23,43 +23,43 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Input::AbilityNextPrev` | `main+0x3151d8`; word `0xd503237f` | — | verified | ability next/previous (0x2f9030 / 0x2f90dc) gated by 0x2fa174; called from 0x312ad0 |
-| `Input::GetActionButton` | `main+0x1126e18`; word `0xf946700b` | — | verified | (mgr, action, flag, 1): reads the action -&gt; button table (remap path 0x1126aa0) for the key guide icons (0xa7dbcc) |
-| `Input::GetPadState` | `main+0x1127400`; word `0xd503237f` | — | verified | (slot, out) slot 1 selects the guest pad import path, slot 0 ordinary Npad reads |
-| `Input::GetPadStyle` | `main+0x112ac60`; word `0xb0011cc8` | — | verified | pad style of the current controller (index global 0x34c3828 into the npad id table 0x2849768): 2 full-key connected, 0 handheld connected |
-| `Input::InitMouseStateBuf` | `main+0x1134060`; word `0xf900001f` | — | verified | mouse-state buffer init |
-| `Input::InputUpdate` | `main+0x1126420`; word `0xd503237f` | — | verified | input update; polls guest pad for slot 1 while GameShare is playing (stride 0x118 per slot region) |
-| `Input::MapActionForSlot` | `main+0x705268`; word `0xd503237f` | — | verified | takes input for the UI's slot and adjusts one action-mask bit for that actor (uses 0xbf0e0) |
-| `Input::PadStyleOtherCaller` | `main+0x11358e0`; word `0xd503237f` | — | likely | the only other caller of 0x112ac60 (call at 0x1135a50); role not read |
-| `Input::PointerModeFrame` | `main+0x315e60`; word `0xb4000d41` | — | verified | true entry of the pointer-mode frame (a check precedes the pacibsp at 0x315e64); re-forces ability 4 unless 4/0x16/0x20, runs the cursor ray |
-| `Input::PollGuestPad` | `main+0x112a540`; word `0x3940a008` | — | verified | (G,...) checks G+0x28 == 1, polls two guest pad ids, up to 16 states, converts with 0x112a220; full-key style bit 0 beats handheld bit 1 |
-| `Input::ReadButtonAssignRecord` | `main+0x1137660`; word `0xd503237f` | — | likely | reads a control bindings record (44 bytes); layout partly read from it |
-| `Input::ReadMouseState` | `main+0x11340c0`; word `0xd503237f` | — | verified | (mgr, buf, side) mouse state read; callers 0x318c8c, 0x318cbc (detector), 0x319434 (ray), 0xebf92c (sprite) |
-| `Input::ReadMouseStateSecond` | `main+0x1134180`; word `0xd503237f` | — | verified | second mouse-state read used only by the cursor ray |
-| `Input::TestAssignedKey` | `main+0xfb4b3c`; word `0xd503237f` | — | likely | tests the assigned key values below 4 read from root+0x13d3ab0+command |
-| `Player::IsGuestSlotInput` | `main+0xbf0e0`; word `0x12001c08` | — | verified | (slot) true for slot 1 with T set; used by input action mapping 0x705268 and 0xa074c0 |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Input::AbilityNextPrev` | `main+0x3452e0`; word `0xd503237f` | `main+0x3151d8`; word `0xd503237f` | — | verified | ability next/previous (0x2f9030 / 0x2f90dc) gated by 0x2fa174; called from 0x312ad0 |
+| `Input::GetActionButton` | `main+0x126cc78`; word `0xf946a00b` | `main+0x1126e18`; word `0xf946700b` | — | verified | (mgr, action, flag, 1): reads the action -&gt; button table (remap path 0x1126aa0) for the key guide icons (0xa7dbcc) |
+| `Input::GetPadState` | `main+0x126d260`; word `0xd503237f` | `main+0x1127400`; word `0xd503237f` | — | verified | (slot, out) slot 1 selects the guest pad import path, slot 0 ordinary Npad reads |
+| `Input::GetPadStyle` | `main+0x1270d90`; word `0xf0011e88` | `main+0x112ac60`; word `0xb0011cc8` | — | verified | pad style of the current controller (index global 0x34c3828 into the npad id table 0x2849768): 2 full-key connected, 0 handheld connected |
+| `Input::InitMouseStateBuf` | `main+0x127a540`; word `0xf900001f` | `main+0x1134060`; word `0xf900001f` | — | verified | mouse-state buffer init |
+| `Input::InputUpdate` | `main+0x126c2c0`; word `0xd503237f` | `main+0x1126420`; word `0xd503237f` | — | verified | input update; polls guest pad for slot 1 while GameShare is playing (stride 0x118 per slot region) |
+| `Input::MapActionForSlot` | `main+0x789818`; word `0xd503237f` | `main+0x705268`; word `0xd503237f` | — | verified | takes input for the UI's slot and adjusts one action-mask bit for that actor (uses 0xbf0e0) |
+| `Input::PadStyleOtherCaller` | `main+0x127bfe0`; word `0xd503237f` | `main+0x11358e0`; word `0xd503237f` | — | likely | the only other caller of 0x112ac60 (call at 0x1135a50); role not read |
+| `Input::PointerModeFrame` | `main+0x346070`; word `0xb4000d41` | `main+0x315e60`; word `0xb4000d41` | — | verified | true entry of the pointer-mode frame (a check precedes the pacibsp at 0x315e64); re-forces ability 4 unless 4/0x16/0x20, runs the cursor ray |
+| `Input::PollGuestPad` | `main+0x1270640`; word `0x3940a008` | `main+0x112a540`; word `0x3940a008` | — | verified | (G,...) checks G+0x28 == 1, polls two guest pad ids, up to 16 states, converts with 0x112a220; full-key style bit 0 beats handheld bit 1 |
+| `Input::ReadButtonAssignRecord` | `main+0x127dd60`; word `0xd503237f` | `main+0x1137660`; word `0xd503237f` | — | likely | reads a control bindings record (44 bytes); layout partly read from it |
+| `Input::ReadMouseState` | `main+0x127a5a0`; word `0xd503237f` | `main+0x11340c0`; word `0xd503237f` | — | verified | (mgr, buf, side) mouse state read; callers 0x318c8c, 0x318cbc (detector), 0x319434 (ray), 0xebf92c (sprite) |
+| `Input::ReadMouseStateSecond` | `main+0x127a660`; word `0xd503237f` | `main+0x1134180`; word `0xd503237f` | — | verified | second mouse-state read used only by the cursor ray |
+| `Input::TestAssignedKey` | `main+0x10ccfdc`; word `0xd503237f` | `main+0xfb4b3c`; word `0xd503237f` | — | likely | tests the assigned key values below 4 read from root+0x13d3ab0+command |
+| `Player::IsGuestSlotInput` | `main+0xc9680`; word `0x12001c08` | `main+0xbf0e0`; word `0x12001c08` | — | verified | (slot) true for slot 1 with T set; used by input action mapping 0x705268 and 0xa074c0 |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `InputMgr` | `main+0x3561718` | — | verified | input manager pointer; +0xcd8 action -&gt; button vector (u32 per action) |
-| `StickInputObj` | `main+0x3483d40` | — | verified | stick input object: left stick at +slot&#42;0x120 +0x270/+0x274 (idle test +-1.2e-5 in the mouse turn logic) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `InputMgr` | `main+0x36e3c58` | `main+0x3561718` | — | verified | input manager pointer; +0xcd8 action -&gt; button vector (u32 per action) |
+| `StickInputObj` | `main+0x35fa768` | `main+0x3483d40` | — | verified | stick input object: left stick at +slot&#42;0x120 +0x270/+0x274 (idle test +-1.2e-5 in the mouse turn logic) |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `ButtonAssignRecord.command_id` | `+0x0`; 2 bytes | — | likely | u16 command id; +0x1e text id; +0x28 byte 1 or 2 = listed &#91;control bindings table romfs entry 1003 (reg+0x10+0x6d8, 0xdb): 51 records of 44 bytes&#93; |
-| `ButtonAssignRecord.listed` | `+0x28`; 1 bytes | — | likely | 1 or 2 = listed in the assignment screen &#91;control bindings table record&#93; |
-| `ButtonAssignRecord.text_id` | `+0x1e`; 2 bytes | — | likely | text id of the row label &#91;control bindings table record&#93; |
-| `InputMgr.action_button_table` | `+0xcd8`; 16 bytes | — | verified | vector begin/end of u32 per action; low byte = button code &#91;input manager &#42;(main+0x3561718)&#93; |
-| `Player.input_lock_bytes` | `+0xa9ea`; 4 bytes | — | verified | input lock bytes ch+0xa9ea..0xa9ed; lock id 0x15 is bit 5 of byte +0xa9ec: setting it freezes stick and buttons of that player &#91;the local player object&#93; |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `ButtonAssignRecord.command_id` | — | `+0x0`; 2 bytes | — | likely | u16 command id; +0x1e text id; +0x28 byte 1 or 2 = listed &#91;control bindings table romfs entry 1003 (reg+0x10+0x6d8, 0xdb): 51 records of 44 bytes&#93; |
+| `ButtonAssignRecord.listed` | — | `+0x28`; 1 bytes | — | likely | 1 or 2 = listed in the assignment screen &#91;control bindings table record&#93; |
+| `ButtonAssignRecord.text_id` | — | `+0x1e`; 2 bytes | — | likely | text id of the row label &#91;control bindings table record&#93; |
+| `InputMgr.action_button_table` | — | `+0xcd8`; 16 bytes | — | verified | vector begin/end of u32 per action; low byte = button code &#91;input manager &#42;(main+0x3561718)&#93; |
+| `Player.input_lock_bytes` | `+0xb83a`; 4 bytes | `+0xa9ea`; 4 bytes | — | verified | input lock bytes ch+0xa9ea..0xa9ed; lock id 0x15 is bit 5 of byte +0xa9ec: setting it freezes stick and buttons of that player &#91;the local player object&#93; |
 
 [Back to all topics](../mappings-reference.html)

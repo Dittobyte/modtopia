@@ -1,7 +1,17 @@
 # Evidence for the mappings
 
-Each entry, and how it was identified. Found in our own dumps of the game, by reading its code with a disassembler (Pokopia Native's nxlift
-`--dis`) and checking the effect in the running game.
+The 2.0.1 and 1.0.5 entries below were identified in our own dumps by reading the game's code with a disassembler (Pokopia Native's nxlift
+`--dis`) and checking the effect in the running game. The 3.0.0 catalog has separate provenance noted below.
+
+## 3.0.0 (main 24b7f279...)
+
+The 3.0.0 catalog in `3.0.0.toml` comes from Recompia's `runtime/third_party/modtopia/mappings/3.0.0.toml` for this main build. Recompia
+describes these entries as moved from its 2.0.1a-to-3.0.0 main-image map; entries that map tool could not place surely are commented out.
+The mapping as a whole has not been independently re-verified in this repository. Against the supplied 3.0.0 main image
+(SHA-256 `2e56e2bdb6336fe244580a9c18d34997c4bdabbe6f2af688c4acb46bde701e1a`), the catalog's instruction words were checked at the
+stack-size, movement-speed, drop-roll, dialogue-speed and camera hook sites. The camera object's eye, target, up and field-of-view
+offsets were also checked in `Camera::LookAt`, and the world-camera call site was checked in `Render::PopulateSceneTargets`.
+Other entries and structure offsets remain sourced from Recompia's mapping.
 
 ## 2.0.1 (main 76a489f3...)
 

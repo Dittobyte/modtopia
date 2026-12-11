@@ -1,11 +1,11 @@
 id = "photo_mode"
 name = "Photo Mode"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "A free camera for pictures: fly anywhere around your character, hide the HUD and save the shot. Your character stands still while it is on."
 license = "MIT"
 loader = ">=0.3.0 <1.0.0"
-game = ["2.0.1"]
+game = ["2.0.1", "3.0.0"]
 affects = "visual"
 scope = "client"
 tags = ["camera"]
@@ -46,6 +46,20 @@ word = 0x94000024
 kind = "take_over"
 
 [[hooks."2.0.1"]]
+name = "cam_after"
+target = "Camera::Update"
+offset = 0x34
+word = 0x39458668
+kind = "take_over"
+
+[[hooks."3.0.0"]]
+name = "cam_before"
+target = "Camera::Update"
+offset = 0x30
+word = 0x94000024
+kind = "take_over"
+
+[[hooks."3.0.0"]]
 name = "cam_after"
 target = "Camera::Update"
 offset = 0x34

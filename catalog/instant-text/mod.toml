@@ -1,11 +1,11 @@
 id = "instant_text"
 name = "Instant Text"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "Dialogue text appears at once instead of letter by letter, or several times faster than the game's fastest setting."
 license = "MIT"
 loader = ">=0.1.0 <1.0.0"
-game = ["2.0.1"]
+game = ["2.0.1", "3.0.0"]
 affects = "visual"
 scope = "client"
 tags = ["dialogue", "ui"]
@@ -27,6 +27,13 @@ default = 3
 label = "How many times faster (when Faster is chosen)"
 
 [[hooks."2.0.1"]]
+name = "text_speed"
+target = "Message::UpdateSpeed"
+offset = 0x150
+word = 0xbd020260
+kind = "take_over"
+
+[[hooks."3.0.0"]]
 name = "text_speed"
 target = "Message::UpdateSpeed"
 offset = 0x150

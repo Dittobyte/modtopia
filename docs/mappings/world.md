@@ -23,244 +23,244 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Build::BuildAfterStepEffects` | `main+0x870444`; word `0xd503237f` | — | likely | vt+0x8b8: scaffold effects after a step; calls vt+0x8e0 when rec+0x28 != 0 |
-| `Build::BuildHasWorkerAtWork` | `main+0x859b78`; word `0x39416408` | — | verified | returns rec+0x28 != 0; called by the creature work AI 0x34f100 and 0x350710 |
-| `Build::BuildKitPressHandler` | `main+0x85e29c`; word `0xd503237f` | — | likely | kit press handler: returns for state mask 0x7c34 or busy; input 0x100 -&gt; vt+0x278 else vt+0x4d8, or 0x92520(player,0x109) |
-| `Build::BuildLastStepHook` | `main+0x869568`; word `0x39415c08` | — | likely | vt+0x7c0, called at the last scaffold step just before SetBuildState(8) |
-| `Build::BuildLookupForState12` | `main+0x3eb28`; word `0x79c00429` | — | guess | lookup used by state 0xc of the building update before it moves to state 0xd |
-| `Build::BuildStepAdvanceHookA` | `main+0x86bd9c`; word `0xd503237f` | — | likely | vt+0x7e8 runs at a step advance (class 0x327d8d8 uses 0x8761f8) |
-| `Build::BuildStepAdvanceHookA_Alt` | `main+0x8761f8`; word `0xd503237f` | — | likely | vt+0x7e8 of class 0x327d8d8 |
-| `Build::BuildStepAdvanceHookB` | `main+0x870e84`; word `0xf0016089` | — | likely | vt+0x838 runs at a step advance |
-| `Build::BuildTickState7` | `main+0x86adb0`; word `0xd503237f` | — | verified | (dt, obj) construction tick (vt+0x870): progress from the clock, then gates, then step advance |
-| `Build::BuildTickState8` | `main+0x86b3e0`; word `0xd503237f` | — | verified | (dt, obj) state-8 tick (vt+0x878), sibling of 0x86adb0 with the same gates |
-| `Build::BuildUnderConstructionTick` | `main+0x871314`; word `0xd503237f` | — | likely | vt+0x8c8: runs every tick while under construction; reads rec+0x28 |
-| `Build::GetScaffoldStepCount` | `main+0x861aa8`; word `0xd503237f` | — | verified | vt+0x658: number of scaffold steps |
-| `Build::GetStepDivisor` | `main+0x9e4c6c`; word `0xf9400008` | — | verified | vt+0x668: divisor in progress &gt;= total&#42;step/divisor |
-| `Build::GetTotalBuildTime` | `main+0x8605f0`; word `0xd503237f` | — | verified | vt+0x5b0: total build time (float, s0) |
-| `Build::IsBuildWorkerAtWork` | `main+0x86e704`; word `0xd503237f` | — | verified | (obj) -&gt; bool: worker id from rec+0x10 -&gt; 0x4cd90 handle; kind 1..4 -&gt; byte +0x10 of the actor's work part (+0x2cc8) |
-| `Build::IsUnderConstruction` | `main+0x9e4aec`; word `0xf9400008` | — | likely | vt+0x528 test used by 0x859540 before it writes rec+0x28 |
-| `Build::KitPressConfirm` | `main+0x85e600`; word `0xd503237f` | — | verified | called by Build::BuildKitPressHandler (0x85e29c); returns without action at build state 9 |
-| `Build::ReadBuildStartTime` | `main+0x858bc4`; word `0xd503237f` | — | likely | reads the record's start time (+0x18), like 0x86adb0 |
-| `Build::ReadBuildingStream` | `main+0x8637a0`; word `0x39400048` | — | verified | vt+0x450 stream reader: reads +0x57,+0x5b,+0x5a,+0x5c,+0x55,+0x54 then rec +0x1f,+0x10, vt+0x938, +0x28 and flag bits 1/2 |
-| `Build::ShouldAdvanceAnyway` | `main+0x86793c`; word `0xd503237f` | — | likely | vt+0x798: 'advance anyway' test in the step rule |
-| `Build::SyncBuildState` | `main+0x3f4344`; word `0xd503237f` | — | likely | (key, 4): host sends a build sync after a step advance |
-| `Building::GetMovingBuildingId` | `main+0x5c3b64`; word `0xd503237f` | — | verified | (which) -&gt; the moving building id from the live copy |
-| `Building::IsMovingBuilding` | `main+0x78b2b0`; word `0xd503237f` | — | verified | (obj) -&gt; compares obj with the moving building id (0x5c3b64) |
-| `Building::ReportBuildingFinished` | `main+0x63f8a0`; word `0xd503237f` | — | likely | sends the play report record_building / building_id (0x1138b3c) |
-| `Building::SetMovingBuildingId` | `main+0x5c3ac4`; word `0xd503237f` | — | verified | (id, which): writes m_movingBuildingId (which 1) or the _v2 field (which 0) in the live copy (own, online or cloud) |
-| `Contents::ActBuildingState122a` | `main+0x12e1d0`; word `0xd503237f` | — | verified | contents action 0x122a: building state (vt+0x2b0) and R+0x4a2bcc + stage&#42;8 bit0 (same as event command 0x9f) |
-| `Gimmick::ApplyGrantReplyUse` | `main+0x77e260`; word `0xd503237f` | — | likely | after the grant reply data is applied (vt+0x2f8, base 0x9d0710 returns 1 in 43 of 57 gimmick vtables) runs vt+0x340(g, resp+8) = the use; answer not read |
-| `Gimmick::ApplyOwnershipChange` | `main+0x538f60`; word `0x79400008` | — | verified | (&amp;kind u16, x, y, z, &amp;owner u8, take, quiet, slot) kind 1..0x1ff else 0; offline or GM+0x11 bit 0 -&gt; 1 doing nothing; finds the gimmick at the cell (0x766780), kind mu... |
-| `Gimmick::BaseRelease` | `main+0x76792c`; word `0xd503237f` | — | verified | base gimmick release; with w3=1 on a visitor builds record 0x1a (memset 0x264, +0x258 packed cell, +0x2be kind, +0x3b8 type, +0x3bc 0xf0) sent at 0x767b84 |
-| `Gimmick::BaseTakeOwnership` | `main+0x767700`; word `0xd503237f` | — | verified | base vt+0x478 (vt+0x488 0x768644 tails to it): online: vt+0x2d0(g,0xff,1,1) free -&gt; host 0x538f60(own, take 1, quiet 0, slot 0xff) returns its answer; member: w1 -&gt; vt... |
-| `Gimmick::BindCompanionToPart` | `main+0x74d5e0`; word `0x12001c48` | — | verified | (part, on, idx) idx &gt; 3 -&gt; ret; tail 0x2c7d44(&#91;GOT 0x3483b30&#93;+0x10, vt+0x58(part) (category), on &amp; 1, vt+0x268(part) &amp; 0xffffffffffff (cell), idx) |
-| `Gimmick::BuildingCompleteReward` | `main+0x863f08`; word `0xd503237f` | — | verified | building vt+0x6c0; called by Gimmick::CompleteBuildingStep (0x863d48) when build record +0x17 == 8 |
-| `Gimmick::BuildingCompleteStepA` | `main+0x8739f8`; word `0xd503237f` | — | verified | building vt+0x4b8 of classes 0x327cf68 / 0x327e248; sets state 0xa (host) or sends via vt+0x4f8 (visitor) |
-| `Gimmick::BuildingFinished` | `main+0x866924`; word `0xd503237f` | — | likely | vt+0x790: building finished: 0x62e048 at 0x866ab8 -&gt; 0x61c460 (unique) + tail 0x62bbc0 (general type 0x2e); only icalls site with slot 0x790 is 0x859a24 |
-| `Gimmick::BuildingFinishedB` | `main+0x875a40`; word `0xd503237f` | — | verified | building vt+0x790 completion handler; calls Home::SetBuildState(..., 0xe, ...) |
-| `Gimmick::BuildingFinishedC` | `main+0x878340`; word `0xd503237f` | — | verified | building vt+0x790 third-class handler called from Gimmick::BuildingUpdate (0x859540) at state 0xc/0xd |
-| `Gimmick::BuildingUpdate` | `main+0x859540`; word `0xd503237f` | — | verified | building update (slot 22, +0xb0, of classes 0x327cf68 / 0x327d8d8 / 0x327e248); visitor calls vt+0x4e8; sets state 0xd itself and calls vt+0x790 at state 0xc/0xd |
-| `Gimmick::BuildingUpdateVisitor` | `main+0x85cc48`; word `0xd503237f` | — | verified | vt+0x4e8: the visitor's building step: switch on +0x51 calling slots 0x6f8, 0x8c8, 0x848, 0x850, 0x858, 0x8f8; never 0x790 |
-| `Gimmick::ChestClose` | `main+0x7b8960`; word `0xd503237f` | — | verified | class 0x3268000 close, from slot 22 0x7b7860; builds release record 0x19/0x1a (or 0xf for kind 0x1c) when 0x313418 is true |
-| `Gimmick::Class32688e0Release` | `main+0x7c1690`; word `0x12001c28` | — | verified | (g, slot) +0x5d = 0xff; host 0x538f60(own idx, take 0, quiet 0, slot); member SyncGimmickOwnership (+0xa6 idx, +0xa7 slot, +0xa8 take 0) via 0x30c69c when 0x25af7c els... |
-| `Gimmick::Class32688e0Slot5` | `main+0x7c0be0`; word `0xd503237f` | — | verified | class 0x32688e0 slot 5 action handler; use 0x7c13d8: +0x64+slot == 0 -&gt; 0x765b54; false -&gt; tbz 0x7c141c returns with the owner kept; then 0x7c1838 (event start) true -... |
-| `Gimmick::Class32688e0Vt340` | `main+0x7c2c84`; word `0xd503237f` | — | verified | class 0x32688e0 vt+0x340 (g, &amp;event): event 4 (not 0x240f88 / +0xa bit 0xe) tail vt+0x28 = slot 5 0x7c0be0(g, 4, NULL) (grant apply re-runs the use with no player); an... |
-| `Gimmick::DowsingDigSpotSearch` | `main+0x94c0e4`; word `0xd503237f` | — | verified | RM = FM+0x2f30e0 (FM &#42;(main+0x3561900)); index obj+0 counts 0..71; 0..18 = list 2 story dig spots (valid RM+0x828+i&#42;10, stage RM+0x824 == GM+0x18); 20..71 = list 1 rel... |
-| `Gimmick::DowsingSearch` | `main+0x94b9ec`; word `0xd503237f` | — | verified | (obj) mode obj+80: 0 -&gt; cell checks pick 0x94be38 or 0x94c0e4; 1 -&gt; 0x94c4ec (not read); else -1; result into obj+60 |
-| `Gimmick::DowsingStageFiveSearch` | `main+0x94be38`; word `0xd00160a8` | — | verified | runs only when GM+0x18 == 5 (else returns 6): ids 1..299 from list &#42;(main+0x35616e0), skipped by root+0x73a552+id bit0 and root+0x6cfdf0+kind&#42;6 bit1, kind table 0x2814... |
-| `Gimmick::DowsingTick` | `main+0x94d004`; word `0xd503237f` | — | verified | dowsing tick (caller 0x9c9a18): timers obj+88/+92; when obj+84 set runs 0x94b9ec; a member with 0x257e44 sends the result to the host (0x94d300, 0x2cb584) else applies... |
-| `Gimmick::GetGimmickAtCellIfCat2or13` | `main+0x480280`; word `0xd503237f` | — | verified | (?, &amp;cell u16 x,y,z) the gimmick at the cell (0x753200) if its category is 2 or 0x13, else 0; 0x2c8514 is a twin |
-| `Gimmick::GetGimmickOwner` | `main+0x75256c`; word `0x39c08008` | — | verified | vt+0x2c8 of classes 0x3268000, 0x326d7e0, 0x3271340, 0x32762f8 and the 0x327cf68 family: owner = s8 g+0x20 &gt;&gt; 5 (top 3 bits; 0xe0..0xff = free -&gt; 0xff) |
-| `Gimmick::GetGimmickOwner_7689ac` | `main+0x7689ac`; word `0xd503237f` | — | verified | vt+0x2c8: owner byte of a slot (0xff past slot 2) |
-| `Gimmick::GetGimmickPart` | `main+0x766780`; word `0xf9636808` | — | verified | cell lookup that tail-calls vt+0x310 (the object's gimmick part) |
-| `Gimmick::GimmickCanRelease` | `main+0x769128`; word `0xd503237f` | — | verified | vt+0x2f0: owner == own idx, or free and host; required by the base release 0x76792c |
-| `Gimmick::GimmickClassInteract` | `main+0x7e73e0`; word `0xd503237f` | — | verified | interact of one gimmick class (w1 = action, 4 = use): tries ownership via vt+0x2d0 at 0x7e7558, else notice 0x10d at 0x7e76c0 |
-| `Gimmick::GimmickClassRelease160` | `main+0x85da94`; word `0xd503237f` | — | verified | slot 160 of the 0x327cf68 family: host 0x538f60(own, take 0, quiet 0, slot 0xff); member Sync sent forced when 0x25af7c; called at the end of a use (0x85ec3c, 0x85fe8c) |
-| `Gimmick::GimmickClose82a460` | `main+0x82a460`; word `0xd503237f` | — | verified | class 0x32762f8 close: with the queue idle builds release record 0x1a sent at 0x82a62c |
-| `Gimmick::GimmickLeaveBaseNoop` | `main+0x7668b4`; word `0xd65f03c0` | — | verified | base vt+0x228: a plain return (92 vtables), so single-user objects get no leave cleanup from the game |
-| `Gimmick::GimmickOwnerWrapperHostBit` | `main+0x7c1450`; word `0xd503237f` | — | verified | wrapper for slots 5 and 35 of class 0x32688e0: an unowned slot is answered by the host bit alone |
-| `Gimmick::GimmickReleaseOneSlot` | `main+0x769300`; word `0xd503237f` | — | verified | vt+0x490: calls the base release 0x76792c for one-slot classes only; base release: host 0x538f60(own, take 0, quiet 1, slot 0xff) + 0x3f4344 reports; member Sync slot... |
-| `Gimmick::GimmickReleaseVt490` | `main+0x768650`; word `0xf9400008` | — | verified | vt+0x490 release wrapper (g, force, reason 6, queue flag) reaching base release 0x76792c; classes call it at their blocked exits: 0x7b9a4c (w3 0), 0x82b7ac (0), 0x8089... |
-| `Gimmick::GimmickSharedTick` | `main+0x74b3d0`; word `0xd503237f` | — | verified | shared tick (slot 22 of 0x3265198; also called by 0x74aee8 and 0x754684): mode 2 press (w4 = 2); false -&gt; state +0x21 = 7 and vt+0x4b8(g, 0); 0x3265198's use (vt+0x4a8... |
-| `Gimmick::GimmickUseWrapper` | `main+0x7659c8`; word `0x51000488` | — | verified | wrapper of 0x765b54 (cell lookup and checks first) used by about 16 gimmick uses; returns its answer |
-| `Gimmick::IsGimmickSlotFree` | `main+0x768f48`; word `0xd503237f` | — | verified | vt+0x2d0 (g, slot, w2, w3): owner == 0xff; on the host with w2 also checks the cell's block (0x1afff4 / 0x1a9840) |
-| `Gimmick::IsNormalPlayCellCheck` | `main+0xbf8c8`; word `0xd001a508` | — | verified | (w0, kind, &amp;cell) 1 when &#91;0x3561880&#93;+0x232 == 0 (normal play; 0x207d4 is the same byte != 0); otherwise a 5-entry cell list match |
-| `Gimmick::IsObjectFree` | `main+0x752340`; word `0xd503237f` | — | likely | vt+0x2d0 'is the object free to use'; on the host with w2 it also checks the cell's block is this object |
-| `Gimmick::IsOwnedBySelf` | `main+0x7685dc`; word `0xd503237f` | — | verified | vt+0x2f0 of the same classes: online: owner (+0x20 &gt;&gt; 5) == own idx; free -&gt; IsHost 0xa40bc; offline 1 |
-| `Gimmick::JoinWalkPlacedObjects` | `main+0x77e360`; word `0xd503237f` | — | verified | (mgr, idx) join twin of 0x77ece0 (from 0x5755cc, host join state 3): calls every placed object's vt+0x358(obj, idx); vt+0x358 meaning unknown |
-| `Gimmick::LeaveWalkPlacedObjects` | `main+0x77ece0`; word `0xd503237f` | — | verified | (mgr, idx) mgr+0x1c559 == idx -&gt; 0xff; then walks the placed-object std::map (begin mgr+0x46c8, end mgr+0x46d0) calling vt+0x228(obj, idx) on each non-null object (nod... |
-| `Gimmick::MultiUserLeaveCat13` | `main+0x7568f0`; word `0xd503237f` | — | verified | vt+0x228 of class 0x3263160 (category 0x13): host only, idx &lt;= 3: obj+0x58+idx = 0 (strb at 0x75692c); all of +0x58..+0x5b 0 -&gt; same 0x538f60 release; then obj+0x4c+id... |
-| `Gimmick::MultiUserLeaveCat2` | `main+0x74cc60`; word `0xd503237f` | — | verified | vt+0x228 of class 0x3262c80 (category 2): host only (IsHost): idx &lt;= 3 -&gt; obj+0x3d+idx = 0; if +0x3d..+0x40 all 0: 0x538f60(&amp;kind (vt+0x50), cell (+0x18 u32, +0x1c u16... |
-| `Gimmick::PcObjectInteract` | `main+0x7d4d80`; word `0xd503237f` | — | verified | PC object class (vtable 0x326b918) slot 5 interaction handler; ability checks 0x377cc(128) / 0x377cc(7) decide opening the PC (0x7d5418) or the refusal message (0x7d4560) |
-| `Gimmick::ReleaseStateMachine` | `main+0x841c40`; word `0xd503237f` | — | verified | class 0x32794c0 slot 22 per-frame state machine; 0x313418 gate at ret 0x842274 (tbz w0 -&gt; 0x842354 exit); true: 0x84271c(g), vt+0x490(g,0,6,1), +0x52 = 0, notice 0xe;... |
-| `Gimmick::ScriptStartGimmickByCategory` | `main+0x78f4a0`; word `0x90016b09` | — | verified | script-driven (callers 0x45596c, 0x95a608): finds the gimmick by stage row category (+0x11) 0xc / 0x18 and starts 0x79d948 (class 0x3265b20) / 0x7c1838 (class 0x32688e... |
-| `Gimmick::SendSyncBuildState` | `main+0x85d708`; word `0xd503237f` | — | verified | building vt+0x4f8; sends SyncGimmick&#42; state update |
-| `Gimmick::SetGimmickOwner` | `main+0x768a60`; word `0xd503237f` | — | verified | vt+0x2e0 (g, &amp;owner, quiet, slot): sets the owner, activates/deactivates (0x767ce0 / 0x77c620 / 0x776a60); host with quiet clear reports the cell via 0x3f4344(&amp;cell, 3... |
-| `Gimmick::SetSavedSpotInFrontOfObject` | `main+0x8700e0`; word `0xd503237f` | — | likely | gimmick slot 278: writes R+0x13d3644 = cell in front of the object, R+0x13d3648 = object facing +0x53 |
-| `Gimmick::SetSeatCreatureId` | `main+0x7599d8`; word `0xd503237f` | — | verified | (obj, &amp;id, idx) online (0x207b0) and idx in -1..3: u16 obj+0x4c+idx&#42;2 = id (offline: slot 0) |
-| `Gimmick::TimedUseObjectPress` | `main+0x7a5e60`; word `0xd503237f` | — | verified | press of class 0x32664f8 (kind 508): mode 0x800 = the use (from player action code 0x31347c / 0x313620, not the A press), mode 2 sets +0x50=1, mode 4 busy line; host t... |
-| `Gimmick::TimedUseObjectTick` | `main+0x7a5040`; word `0xd503237f` | — | verified | tick: states 0 -&gt; 1 -&gt; 2 timed by +0x4c; end of state 2 (0x7a5440) rewards an item and replaces the placed object via 0x77d8e0, so the owner byte goes with the old obj... |
-| `Home::ApplyBuildingState52` | `main+0x8720ec`; word `0xd503237f` | — | likely | passes building byte +0x52 to vt+0x778 |
-| `Home::BuildStateNoticeNonHost` | `main+0x8665e4`; word `0xd503237f` | — | verified | vt+0x788: the non-replicated side of SetBuildState; notices chosen by the facility record's type byte for states 9 / 0xc, display only |
-| `Home::BuildingKitScreenOpen` | `main+0x85b160`; word `0xd503237f` | — | verified | vt slot 266: deposit-screen open; SetBuildState(obj, 3, 0xff, 0) (state 3 = kit screen open) |
-| `Home::BuildingKitStart` | `main+0x85b430`; word `0xd503237f` | — | verified | (obj) kit start (deposit): start state 6 when 0xa93d78() (screen start chosen) else obj+0x52; vt+0x928, event 4230, vt+0x900, SetBuildState(obj,state,0xff,1); host 0x5... |
-| `Home::BuildingProgressDisplay` | `main+0x873124`; word `0xd503237f` | — | verified | vt+0x928: reads facility record state; returns on state 8, else computes progress percentage and tail-calls vt+0x930; writes no object or record field |
-| `Home::BuildingStartScreenSide` | `main+0x872160`; word `0xd503237f` | — | verified | vt+0x900: presser's own screen side (lock, camera, 0xa93cd8(1), +0x65); may do +0x52 = +0x51 and SetBuildState(obj,2,0xff,0); host's own start calls it, the request pa... |
-| `Home::CheckBuildRequirements` | `main+0x86bc20`; word `0xd503237f` | — | verified | r = vt+0x820(obj,1,sender,1,sender) (0x873e20 requirement check); stores r into +0x55; posts a 'missing' notice on the presser's process; returns r == 0 |
-| `Home::ReadBuildingProperties` | `main+0x85fe9c`; word `0xd503237f` | — | verified | building vt+0x2f8: reads buildingId, frontBuildingId, BuildState, BuildProgressTime, BuildStartTime/Day, BuildType, previous (fence) error types, IsNPCConditionUnderWa... |
-| `Home::ResumePendingBuildingMove` | `main+0x95fae0`; word `0xd503237f` | — | likely | called from the stage start (0xb2920): resumes a pending building move on arrival; calls SetMovingBuildingId |
-| `Home::SetBuildState` | `main+0x865da4`; word `0xd503237f` | — | verified | (obj, state, from, leave_screen): returns when +0x51 == 3 and leave_screen clear; writes +0x51 and record +0x18; host broadcasts kind 4 for every state except 2/3/11/14 (alternate send for 2/3/11/14) |
-| `Home::WriteBuildingProperties` | `main+0x8600dc`; word `0xd503237f` | — | likely | building vt+0x300: the writer counterpart of 0x85fe9c |
-| `LinkPlay::HostApplySyncOwnershipTail` | `main+0x54cba4`; word `0xd503237f` | — | verified | tail of the host SyncGimmickOwnership handler with take 0: 0x538f60 release (quiet from +0xa1), then vt+0x348 data when +0xa2, kinds 0x43 / 0xd7 / 0xd1 special; kinds... |
-| `Player::IsLocalPlayerBusy` | `main+0xb530c`; word `0xf9404c08` | — | likely | (GM) -&gt; bool: the local player's busy answer (reaches 0x274194); non-authority building update returns when it holds |
-| `Player::PlaceObject` | `main+0x594da0`; word `0xd503237f` | — | verified | place: a visitor with a local player builds a request (0x595000..) and sends it with 0x214974, never reaching the grid write 0x211de0, then returns 0 (placed); coordin... |
-| `Save::GetTreasureIslandFlag` | `main+0x5c62e4`; word `0xd503237f` | — | verified | () reads the flag: Cloud R+0xfe9748 else visitor mirror R+0x1718aff else own R+0x6cfddc bit 24 (m_isCloudTreasureIslandCreateAfterSeason3Update / own flags2 bit 24) |
-| `Save::ResetStageRecord` | `main+0x5da2a8`; word `0x92800008` | — | verified | (record, stride 0x48/0x40 block) sets +8 and +0xb u32 to 0, +0x40 u16 to 0, +0x10..+0x3f to 0xff; local only, no message |
-| `Save::SetTreasureIslandFlag` | `main+0x5c636c`; word `0xd503237f` | — | verified | () sets the same three-way flag as 0x5c62e4 (Cloud / visitor mirror / own); the themed island request sets it at its end if clear |
-| `Script::ScanGridForObject` | `main+0x128b80`; word `0x12003c0b` | — | verified | scans this process world grid (chunk map +0x6000030, cells +0x6000018, object table +0x6c050b0, records &#91;0x3483b20&#93;+idx&#42;0x10, +4 bits 0..11 = object id) for an object... |
-| `Travel::CanFileGoOffline` | `main+0x99df20`; word `0x90015e28` | — | verified | () -&gt; stage in 1..0x1f &amp;&amp; stage != 0xc &amp;&amp; !IsOnline; false in every online session |
-| `Travel::CanFileLeaveOffline` | `main+0x99d4d4`; word `0x90015e28` | — | verified | () -&gt; home stage != 0xc &amp;&amp; !IsOnline; home = 0x11 on Cloud else saved stage byte R+0x7416da (0x11 -&gt; 0xc). Always false in an online session |
-| `Travel::FileStageMove` | `main+0xbd5a0`; word `0x51008028` | — | verified | (rec, stage, 0, 0, a, b) files a stage move trip request; the temporary trip island machines call it only offline (go: stage 0xc; return: home stage) |
-| `Travel::GetPollStatus` | `main+0x417c48`; word `0xd503237f` | — | verified | (&amp;u16 actor id) -&gt; per-player status block at actor +0x5218 via &#42;(main+0x3483bd0) -&gt; 0x281360 -&gt; vt+1000, else dummy main+0x3567ab0 |
-| `Travel::HostHandleIslandLeave` | `main+0x9a0144`; word `0xd503237f` | — | likely | host handler run after a non-host's island message type 5 (leave); body not read |
-| `Travel::HostHandleIslandOnline` | `main+0x9a030c`; word `0xd503237f` | — | guess | one of the unread online island helpers beside 0x9a0144 / 0x9a0898; not known whether it files a stage move |
-| `Travel::HostHandleIslandType7` | `main+0x9a0898`; word `0xd503237f` | — | likely | host handler for island message type 7 (a visitor's state-7 leave); body not read |
-| `Travel::RequestPlainDreamIsland` | `main+0x99d1a0`; word `0xd503237f` | — | verified | (state, requester, seed) unthemed island request: same island state writes (+0x1dc=0) and local loop; host online off stage 0x11 sends type 8; no visitor branch, no cl... |
-| `Travel::SendIslandMessage8` | `main+0x99d030`; word `0xd503237f` | — | likely | host sender of island message type 8 (vtable 0x3256d20); copies the who-goes table +0x1c0 and a flag byte (4 if a stage 1..0x1f check passes, 0 on Cloud) |
-| `Travel::SetIslandState` | `main+0x99cd98`; word `0xd503237f` | — | guess | (state) island state writer used by the themed request when it is not the online non-host-clear path |
-| `Travel::SetTravelVote` | `main+0x417bcc`; word `0x39405c08` | — | verified | (status, yes) sets status +0x19 = yes&amp;1 only in phase 2 with matching kind/requester; replicated by 0x25dab8 kind 0x21 |
-| `Travel::TravelPollPhaseStep` | `main+0x581af4`; word `0xd503237f` | — | verified | per-process phase step; table main+0x280a733 &#91;0,4,15,16&#93;: state 1 -&gt; phase 1, state 2 -&gt; requester notice 0xa89664 / non-requester prompt 0xa891f8 (participants &gt;= 2)... |
-| `Travel::TravelPollPrompt` | `main+0xa891f8`; word `0xd503237f` | — | verified | vote prompt: 0 for requester; UI checks 0xebfc48 true -&gt; 0xf5f160(ui,1), no event; else 0xf5f160(ui,x20) and only when x20 == 0 queues event 4220 via 0x467ae0; single... |
-| `Travel::TravelPollResult` | `main+0x582ae0`; word `0xd503237f` | — | verified | host-only result loop: requester = yes, kind/requester mismatch skipped, a matching vote of 0 gives result 0 at once; an explicit No and no answer are the same byte |
-| `Travel::TravelPollTally` | `main+0x5824a0`; word `0xd503237f` | — | verified | host-only tally (via 0x582480): state 1 waits phase 1 -&gt; 2; state 2 waits all phase 3 (0x582900) -&gt; 0x582ae0 -&gt; poll+8 = result, state 3; state 3 waits phase 5; state... |
-| `World::BlockTypeOf` | `main+0x773c80`; word `0x12003c08` | — | verified | block id -&gt; cabinet record type: 4,5,10,0x1b6,0x1bf,0x1f7 -&gt; 3; 6..8 -&gt; 0xf; 9 -&gt; 0x10; 0x1a/0xa4/0xd6 -&gt; 1; 0x19 -&gt; 2 |
-| `World::BuildDigSpotList2` | `main+0x97dc20`; word `0xd503237f` | — | likely | builds the story dig-spot list 2 (rebuilt per frame only offline; online it keeps the list from session start, plus a rebuild on the host's own quest effect 0x20; 0x97... |
-| `World::BuildingObjectId` | `main+0x9d06d0`; word `0x79403c00` | — | likely | vtable slot +0x260 of all three building classes: returns u16 object+0x1e, the object id a kit item names (164 for the area-3 kit) |
-| `World::BuildingObjectKind` | `main+0x9d05d4`; word `0x79401408` | — | likely | vtable slot +0x50 of the building classes: returns u16 at +0xa &amp; 0x3ff, the object kind (447 for kit 164) |
-| `World::FindBuildRecordByCell` | `main+0x77706c`; word `0x9001686b` | — | verified | (x, y, z) -&gt; index 0..15 of the active build record whose cell matches (+6 bit 0 = active); a miss value was not read to the end (probably 0xff) |
-| `World::FindPlacedObjectAtCell` | `main+0x753200`; word `0xf9636808` | — | verified | (&#91;main+0x35616f0&#93;, x, y, z) -&gt; the placed object at the cell, or 0 |
-| `World::FirstOfOtherPlacedContainer` | `main+0x7708cc`; word `0xf9638808` | — | verified | returns the first node of a DIFFERENT container (+0x4710/+0x4718), not of the placed-object map at +0x46d0 |
-| `World::GameManagerFrame` | `main+0xb80c0`; word `0xb001a548` | — | verified | GM frame (only caller 0x231a04): story, population, trip FSM 0xbaf54, drop check 0xbca8c, autosave 0x5adbb0, clock 0x1f79b8 (at 0xb84e0 in 0xb8400); returns early when... |
-| `World::GetGridRecord` | `main+0x14ebb8`; word `0xaa1f03e8` | — | likely | grid record lookup at an anchor cell (+4 &amp; 0xfff == object id) |
-| `World::InitBuildingObject` | `main+0x858760`; word `0xd503237f` | — | verified | building init shared by the three classes: +0x50 cabinet type, +0x59 = build record found by cell (not allocated here), then vt+0x718 |
-| `World::LockAndFadePlayer` | `main+0x4074e4`; word `0xb00183e8` | — | verified | (player, 5): locks the player and starts the fade used by the out-of-bounds handler |
-| `World::LookupBuildingType` | `main+0x85922c`; word `0x39416408` | — | verified | reads building type byte for a placed building object |
-| `World::LookupPlacedObject` | `main+0x7716c0`; word `0xd503237f` | — | verified | (&amp;key) -&gt; placed object: walks the placed-object map for the packed cell key, then filters on the object kind row (+0x11 in 0xf, 0x10, 0x77); no stores |
-| `World::ObjectIdToBuildingRow` | `main+0x788340`; word `0xd503237f` | — | likely | maps an object id (from vt+0x260) to a row of building table 51 |
-| `World::PlacedBuildingCellBox` | `main+0x9512d8`; word `0xd503237f` | — | verified | placed building's cell box; IsVisitor test at 0x95137c: the host arm reads effect-command record 1 (via 0x5f91b4 / 0x5f915c) and widens the box; callers 0x15190, 0x12a... |
-| `World::PlacedObjectStateTick` | `main+0x839d84`; word `0xd503237f` | — | verified | placed-object state tick; calls the habitat tally add/remove when an object's state byte +0x58 changes |
-| `World::PullBackTeleport` | `main+0x4e794c`; word `0x79400028` | — | verified | (mgr &#42;(GOT 0x3484100), &amp;req): the out-of-bounds pull-back teleport; target from &#91;&#91;0x3483b90&#93;&#93;+0x240 via 0xd5cf0/0xcf998 else default 0x6ffb90 |
-| `World::ReadRoomReplicationKind13` | `main+0x969320`; word `0xd503237f` | — | verified | GameReplication kind 0x13 reader: on a member, writes the host's saved spot when the room row byte +0x40 == 2; sender 0x968900 |
-| `World::RegisterPlacedBlock` | `main+0x7725c0`; word `0xd503237f` | — | verified | per-block registration of a placed block on the block id (&#42;(main+0x3561700)+blk&#42;0xaa+0x10); for classes 3,4,0xf,0x10,0x14,0x28,0x4f with no record and a free cell call... |
-| `World::ReleasePlayerLock` | `main+0x407740`; word `0xb00183e8` | — | verified | releases the lock set by 0x4074e4 (state 3 of the out-of-bounds handler) |
-| `World::ReplacePlacedObject` | `main+0x77d8e0`; word `0x5288f908` | — | verified | (mgr &#91;0x3483b98&#93;, kind from vt+0x260, 0, x, y, z, u32 +0x48, 0) replaces a placed object at its cell |
-| `World::SendRoomReplicationKind13` | `main+0x968900`; word `0xd503237f` | — | likely | sender of the room replication kind 0x13 (carries the saved spot) |
-| `World::ShapeOverlapTest` | `main+0x111c4c4`; word `0x2d400400` | — | verified | overlap test for block shapes 1/6/10 used by the camera sphere check |
-| `World::UpdatePlayArea` | `main+0xb9fe0`; word `0xd503237f` | — | verified | (PA, dt) per-frame play-area update; rebuilds the bitmap when PA+0x16b4 != 0, then per player measure (0x1cf048) and handler (0x1cf540) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Build::BuildAfterStepEffects` | `main+0x92a7e4`; word `0xd503237f` | `main+0x870444`; word `0xd503237f` | — | likely | vt+0x8b8: scaffold effects after a step; calls vt+0x8e0 when rec+0x28 != 0 |
+| `Build::BuildHasWorkerAtWork` | `main+0x913a88`; word `0x39417408` | `main+0x859b78`; word `0x39416408` | — | verified | returns rec+0x28 != 0; called by the creature work AI 0x34f100 and 0x350710 |
+| `Build::BuildKitPressHandler` | `main+0x918200`; word `0xd503237f` | `main+0x85e29c`; word `0xd503237f` | — | likely | kit press handler: returns for state mask 0x7c34 or busy; input 0x100 -&gt; vt+0x278 else vt+0x4d8, or 0x92520(player,0x109) |
+| `Build::BuildLastStepHook` | `main+0x923608`; word `0x39416c08` | `main+0x869568`; word `0x39415c08` | — | likely | vt+0x7c0, called at the last scaffold step just before SetBuildState(8) |
+| `Build::BuildLookupForState12` | `main+0x37184`; word `0x79c00429` | `main+0x3eb28`; word `0x79c00429` | — | guess | lookup used by state 0xc of the building update before it moves to state 0xd |
+| `Build::BuildStepAdvanceHookA` | `main+0x925e3c`; word `0xd503237f` | `main+0x86bd9c`; word `0xd503237f` | — | likely | vt+0x7e8 runs at a step advance (class 0x327d8d8 uses 0x8761f8) |
+| `Build::BuildStepAdvanceHookA_Alt` | `main+0x930720`; word `0xd503237f` | `main+0x8761f8`; word `0xd503237f` | — | likely | vt+0x7e8 of class 0x327d8d8 |
+| `Build::BuildStepAdvanceHookB` | `main+0x92b224`; word `0xf0016669` | `main+0x870e84`; word `0xf0016089` | — | likely | vt+0x838 runs at a step advance |
+| `Build::BuildTickState7` | `main+0x924e50`; word `0xd503237f` | `main+0x86adb0`; word `0xd503237f` | — | verified | (dt, obj) construction tick (vt+0x870): progress from the clock, then gates, then step advance |
+| `Build::BuildTickState8` | `main+0x925480`; word `0xd503237f` | `main+0x86b3e0`; word `0xd503237f` | — | verified | (dt, obj) state-8 tick (vt+0x878), sibling of 0x86adb0 with the same gates |
+| `Build::BuildUnderConstructionTick` | `main+0x92b6b4`; word `0xd503237f` | `main+0x871314`; word `0xd503237f` | — | likely | vt+0x8c8: runs every tick while under construction; reads rec+0x28 |
+| `Build::GetScaffoldStepCount` | `main+0x91bb2c`; word `0xd503237f` | `main+0x861aa8`; word `0xd503237f` | — | verified | vt+0x658: number of scaffold steps |
+| `Build::GetStepDivisor` | `main+0xac3df8`; word `0xf9400008` | `main+0x9e4c6c`; word `0xf9400008` | — | verified | vt+0x668: divisor in progress &gt;= total&#42;step/divisor |
+| `Build::GetTotalBuildTime` | `main+0x91a66c`; word `0xd503237f` | `main+0x8605f0`; word `0xd503237f` | — | verified | vt+0x5b0: total build time (float, s0) |
+| `Build::IsBuildWorkerAtWork` | `main+0x9289a4`; word `0xd503237f` | `main+0x86e704`; word `0xd503237f` | — | verified | (obj) -&gt; bool: worker id from rec+0x10 -&gt; 0x4cd90 handle; kind 1..4 -&gt; byte +0x10 of the actor's work part (+0x2cc8) |
+| `Build::IsUnderConstruction` | `main+0xac3c78`; word `0xf9400008` | `main+0x9e4aec`; word `0xf9400008` | — | likely | vt+0x528 test used by 0x859540 before it writes rec+0x28 |
+| `Build::KitPressConfirm` | — | `main+0x85e600`; word `0xd503237f` | — | verified | called by Build::BuildKitPressHandler (0x85e29c); returns without action at build state 9 |
+| `Build::ReadBuildStartTime` | `main+0x912ac4`; word `0xd503237f` | `main+0x858bc4`; word `0xd503237f` | — | likely | reads the record's start time (+0x18), like 0x86adb0 |
+| `Build::ReadBuildingStream` | `main+0x91d820`; word `0x39400048` | `main+0x8637a0`; word `0x39400048` | — | verified | vt+0x450 stream reader: reads +0x57,+0x5b,+0x5a,+0x5c,+0x55,+0x54 then rec +0x1f,+0x10, vt+0x938, +0x28 and flag bits 1/2 |
+| `Build::ShouldAdvanceAnyway` | `main+0x9219bc`; word `0xd503237f` | `main+0x86793c`; word `0xd503237f` | — | likely | vt+0x798: 'advance anyway' test in the step rule |
+| `Build::SyncBuildState` | `main+0x438c24`; word `0xd503237f` | `main+0x3f4344`; word `0xd503237f` | — | likely | (key, 4): host sends a build sync after a step advance |
+| `Building::GetMovingBuildingId` | `main+0x62d3c4`; word `0xd503237f` | `main+0x5c3b64`; word `0xd503237f` | — | verified | (which) -&gt; the moving building id from the live copy |
+| `Building::IsMovingBuilding` | `main+0x817870`; word `0xd503237f` | `main+0x78b2b0`; word `0xd503237f` | — | verified | (obj) -&gt; compares obj with the moving building id (0x5c3b64) |
+| `Building::ReportBuildingFinished` | `main+0x6b9ac0`; word `0xd503237f` | `main+0x63f8a0`; word `0xd503237f` | — | likely | sends the play report record_building / building_id (0x1138b3c) |
+| `Building::SetMovingBuildingId` | `main+0x62d324`; word `0xd503237f` | `main+0x5c3ac4`; word `0xd503237f` | — | verified | (id, which): writes m_movingBuildingId (which 1) or the _v2 field (which 0) in the live copy (own, online or cloud) |
+| `Contents::ActBuildingState122a` | `main+0x1407e4`; word `0xd503237f` | `main+0x12e1d0`; word `0xd503237f` | — | verified | contents action 0x122a: building state (vt+0x2b0) and R+0x4a2bcc + stage&#42;8 bit0 (same as event command 0x9f) |
+| `Gimmick::ApplyGrantReplyUse` | `main+0x809940`; word `0xd503237f` | `main+0x77e260`; word `0xd503237f` | — | likely | after the grant reply data is applied (vt+0x2f8, base 0x9d0710 returns 1 in 43 of 57 gimmick vtables) runs vt+0x340(g, resp+8) = the use; answer not read |
+| `Gimmick::ApplyOwnershipChange` | `main+0x59d700`; word `0x79400008` | `main+0x538f60`; word `0x79400008` | — | verified | (&amp;kind u16, x, y, z, &amp;owner u8, take, quiet, slot) kind 1..0x1ff else 0; offline or GM+0x11 bit 0 -&gt; 1 doing nothing; finds the gimmick at the cell (0x766780), kind mu... |
+| `Gimmick::BaseRelease` | `main+0x7f1610`; word `0xd503237f` | `main+0x76792c`; word `0xd503237f` | — | verified | base gimmick release; with w3=1 on a visitor builds record 0x1a (memset 0x264, +0x258 packed cell, +0x2be kind, +0x3b8 type, +0x3bc 0xf0) sent at 0x767b84 |
+| `Gimmick::BaseTakeOwnership` | `main+0x7f13e0`; word `0xd503237f` | `main+0x767700`; word `0xd503237f` | — | verified | base vt+0x478 (vt+0x488 0x768644 tails to it): online: vt+0x2d0(g,0xff,1,1) free -&gt; host 0x538f60(own, take 1, quiet 0, slot 0xff) returns its answer; member: w1 -&gt; vt... |
+| `Gimmick::BindCompanionToPart` | `main+0x7d5264`; word `0x12001c48` | `main+0x74d5e0`; word `0x12001c48` | — | verified | (part, on, idx) idx &gt; 3 -&gt; ret; tail 0x2c7d44(&#91;GOT 0x3483b30&#93;+0x10, vt+0x58(part) (category), on &amp; 1, vt+0x268(part) &amp; 0xffffffffffff (cell), idx) |
+| `Gimmick::BuildingCompleteReward` | — | `main+0x863f08`; word `0xd503237f` | — | verified | building vt+0x6c0; called by Gimmick::CompleteBuildingStep (0x863d48) when build record +0x17 == 8 |
+| `Gimmick::BuildingCompleteStepA` | — | `main+0x8739f8`; word `0xd503237f` | — | verified | building vt+0x4b8 of classes 0x327cf68 / 0x327e248; sets state 0xa (host) or sends via vt+0x4f8 (visitor) |
+| `Gimmick::BuildingFinished` | `main+0x9209a4`; word `0xd503237f` | `main+0x866924`; word `0xd503237f` | — | likely | vt+0x790: building finished: 0x62e048 at 0x866ab8 -&gt; 0x61c460 (unique) + tail 0x62bbc0 (general type 0x2e); only icalls site with slot 0x790 is 0x859a24 |
+| `Gimmick::BuildingFinishedB` | — | `main+0x875a40`; word `0xd503237f` | — | verified | building vt+0x790 completion handler; calls Home::SetBuildState(..., 0xe, ...) |
+| `Gimmick::BuildingFinishedC` | — | `main+0x878340`; word `0xd503237f` | — | verified | building vt+0x790 third-class handler called from Gimmick::BuildingUpdate (0x859540) at state 0xc/0xd |
+| `Gimmick::BuildingUpdate` | `main+0x913440`; word `0xd503237f` | `main+0x859540`; word `0xd503237f` | — | verified | building update (slot 22, +0xb0, of classes 0x327cf68 / 0x327d8d8 / 0x327e248); a visitor (0x376c4 at 0x859818) calls vt+0x4e8 and returns; the state switch at 0x8598d... |
+| `Gimmick::BuildingUpdateVisitor` | `main+0x916ba8`; word `0xd503237f` | `main+0x85cc48`; word `0xd503237f` | — | verified | vt+0x4e8: the visitor's building step: switch on +0x51 calling slots 0x6f8, 0x8c8, 0x848, 0x850, 0x858, 0x8f8; never 0x790 |
+| `Gimmick::ChestClose` | `main+0x845e60`; word `0xd503237f` | `main+0x7b8960`; word `0xd503237f` | — | verified | class 0x3268000 close, from slot 22 0x7b7860; builds release record 0x19/0x1a (or 0xf for kind 0x1c) when 0x313418 is true |
+| `Gimmick::Class32688e0Release` | `main+0x84ed94`; word `0x12001c28` | `main+0x7c1690`; word `0x12001c28` | — | verified | (g, slot) +0x5d = 0xff; host 0x538f60(own idx, take 0, quiet 0, slot); member SyncGimmickOwnership (+0xa6 idx, +0xa7 slot, +0xa8 take 0) via 0x30c69c when 0x25af7c els... |
+| `Gimmick::Class32688e0Slot5` | `main+0x84e2c0`; word `0xd503237f` | `main+0x7c0be0`; word `0xd503237f` | — | verified | class 0x32688e0 slot 5 action handler; use 0x7c13d8: +0x64+slot == 0 -&gt; 0x765b54; false -&gt; tbz 0x7c141c returns with the owner kept; then 0x7c1838 (event start) true -... |
+| `Gimmick::Class32688e0Vt340` | `main+0x850388`; word `0xd503237f` | `main+0x7c2c84`; word `0xd503237f` | — | verified | class 0x32688e0 vt+0x340 (g, &amp;event): event 4 (not 0x240f88 / +0xa bit 0xe) tail vt+0x28 = slot 5 0x7c0be0(g, 4, NULL) (grant apply re-runs the use with no player); an... |
+| `Gimmick::DowsingDigSpotSearch` | `main+0xa1622c`; word `0xd503237f` | `main+0x94c0e4`; word `0xd503237f` | — | verified | RM = FM+0x2f30e0 (FM &#42;(main+0x3561900)); index obj+0 counts 0..71; 0..18 = list 2 story dig spots (valid RM+0x828+i&#42;10, stage RM+0x824 == GM+0x18); 20..71 = list 1 rel... |
+| `Gimmick::DowsingSearch` | `main+0xa15b34`; word `0xd503237f` | `main+0x94b9ec`; word `0xd503237f` | — | verified | (obj) mode obj+80: 0 -&gt; cell checks pick 0x94be38 or 0x94c0e4; 1 -&gt; 0x94c4ec (not read); else -1; result into obj+60 |
+| `Gimmick::DowsingStageFiveSearch` | `main+0xa15f80`; word `0xd0016668` | `main+0x94be38`; word `0xd00160a8` | — | verified | runs only when GM+0x18 == 5 (else returns 6): ids 1..299 from list &#42;(main+0x35616e0), skipped by root+0x73a552+id bit0 and root+0x6cfdf0+kind&#42;6 bit1, kind table 0x2814... |
+| `Gimmick::DowsingTick` | `main+0xa17144`; word `0xd503237f` | `main+0x94d004`; word `0xd503237f` | — | verified | dowsing tick (caller 0x9c9a18): timers obj+88/+92; when obj+84 set runs 0x94b9ec; a member with 0x257e44 sends the result to the host (0x94d300, 0x2cb584) else applies... |
+| `Gimmick::GetGimmickAtCellIfCat2or13` | `main+0x4d2840`; word `0xd503237f` | `main+0x480280`; word `0xd503237f` | — | verified | (?, &amp;cell u16 x,y,z) the gimmick at the cell (0x753200) if its category is 2 or 0x13, else 0; 0x2c8514 is a twin |
+| `Gimmick::GetGimmickOwner` | `main+0x7da20c`; word `0x39c08008` | `main+0x75256c`; word `0x39c08008` | — | verified | vt+0x2c8 of classes 0x3268000, 0x326d7e0, 0x3271340, 0x32762f8 and the 0x327cf68 family: owner = s8 g+0x20 &gt;&gt; 5 (top 3 bits; 0xe0..0xff = free -&gt; 0xff) |
+| `Gimmick::GetGimmickOwner_7689ac` | `main+0x7f268c`; word `0xd503237f` | `main+0x7689ac`; word `0xd503237f` | — | verified | vt+0x2c8: owner byte of a slot (0xff past slot 2) |
+| `Gimmick::GetGimmickPart` | `main+0x7f0460`; word `0xf9639008` | `main+0x766780`; word `0xf9636808` | — | verified | cell lookup that tail-calls vt+0x310 (the object's gimmick part) |
+| `Gimmick::GimmickCanRelease` | `main+0x7f2e08`; word `0xd503237f` | `main+0x769128`; word `0xd503237f` | — | verified | vt+0x2f0: owner == own idx, or free and host; required by the base release 0x76792c |
+| `Gimmick::GimmickClassInteract` | `main+0x8770a0`; word `0xd503237f` | `main+0x7e73e0`; word `0xd503237f` | — | verified | interact of one gimmick class (w1 = action, 4 = use): tries ownership via vt+0x2d0 at 0x7e7558, else notice 0x10d at 0x7e76c0 |
+| `Gimmick::GimmickClassRelease160` | `main+0x9179f4`; word `0xd503237f` | `main+0x85da94`; word `0xd503237f` | — | verified | slot 160 of the 0x327cf68 family: host 0x538f60(own, take 0, quiet 0, slot 0xff); member Sync sent forced when 0x25af7c; called at the end of a use (0x85ec3c, 0x85fe8c) |
+| `Gimmick::GimmickClose82a460` | `main+0x8c3268`; word `0xd503237f` | `main+0x82a460`; word `0xd503237f` | — | verified | class 0x32762f8 close: with the queue idle builds release record 0x1a sent at 0x82a62c |
+| `Gimmick::GimmickLeaveBaseNoop` | `main+0x7f0594`; word `0xd65f03c0` | `main+0x7668b4`; word `0xd65f03c0` | — | verified | base vt+0x228: a plain return (92 vtables), so single-user objects get no leave cleanup from the game |
+| `Gimmick::GimmickOwnerWrapperHostBit` | `main+0x84eb54`; word `0xd503237f` | `main+0x7c1450`; word `0xd503237f` | — | verified | wrapper for slots 5 and 35 of class 0x32688e0: an unowned slot is answered by the host bit alone |
+| `Gimmick::GimmickReleaseOneSlot` | `main+0x7f2fe0`; word `0xd503237f` | `main+0x769300`; word `0xd503237f` | — | verified | vt+0x490: calls the base release 0x76792c for one-slot classes only; base release: host 0x538f60(own, take 0, quiet 1, slot 0xff) + 0x3f4344 reports; member Sync slot... |
+| `Gimmick::GimmickReleaseVt490` | `main+0x7f2330`; word `0xf9400008` | `main+0x768650`; word `0xf9400008` | — | verified | vt+0x490 release wrapper (g, force, reason 6, queue flag) reaching base release 0x76792c; classes call it at their blocked exits: 0x7b9a4c (w3 0), 0x82b7ac (0), 0x8089... |
+| `Gimmick::GimmickSharedTick` | `main+0x7d3050`; word `0xd503237f` | `main+0x74b3d0`; word `0xd503237f` | — | verified | shared tick (slot 22 of 0x3265198; also called by 0x74aee8 and 0x754684): mode 2 press (w4 = 2); false -&gt; state +0x21 = 7 and vt+0x4b8(g, 0); 0x3265198's use (vt+0x4a8... |
+| `Gimmick::GimmickUseWrapper` | `main+0x7ef6a8`; word `0x51000488` | `main+0x7659c8`; word `0x51000488` | — | verified | wrapper of 0x765b54 (cell lookup and checks first) used by about 16 gimmick uses; returns its answer |
+| `Gimmick::IsGimmickSlotFree` | `main+0x7f2c28`; word `0xd503237f` | `main+0x768f48`; word `0xd503237f` | — | verified | vt+0x2d0 (g, slot, w2, w3): owner == 0xff; on the host with w2 also checks the cell's block (0x1afff4 / 0x1a9840) |
+| `Gimmick::IsNormalPlayCellCheck` | `main+0xc9e68`; word `0xd001b0c8` | `main+0xbf8c8`; word `0xd001a508` | — | verified | (w0, kind, &amp;cell) 1 when &#91;0x3561880&#93;+0x232 == 0 (normal play; 0x207d4 is the same byte != 0); otherwise a 5-entry cell list match |
+| `Gimmick::IsObjectFree` | `main+0x7d9fe0`; word `0xd503237f` | `main+0x752340`; word `0xd503237f` | — | likely | vt+0x2d0 'is the object free to use'; on the host with w2 it also checks the cell's block is this object |
+| `Gimmick::IsOwnedBySelf` | `main+0x7f22bc`; word `0xd503237f` | `main+0x7685dc`; word `0xd503237f` | — | verified | vt+0x2f0 of the same classes: online: owner (+0x20 &gt;&gt; 5) == own idx; free -&gt; IsHost 0xa40bc; offline 1 |
+| `Gimmick::JoinWalkPlacedObjects` | `main+0x809a40`; word `0xd503237f` | `main+0x77e360`; word `0xd503237f` | — | verified | (mgr, idx) join twin of 0x77ece0 (from 0x5755cc, host join state 3): calls every placed object's vt+0x358(obj, idx); vt+0x358 meaning unknown |
+| `Gimmick::LeaveWalkPlacedObjects` | `main+0x80a3c0`; word `0xd503237f` | `main+0x77ece0`; word `0xd503237f` | — | verified | (mgr, idx) mgr+0x1c559 == idx -&gt; 0xff; then walks the placed-object std::map (begin mgr+0x46c8, end mgr+0x46d0) calling vt+0x228(obj, idx) on each non-null object (nod... |
+| `Gimmick::MultiUserLeaveCat13` | `main+0x7de6a8`; word `0xd503237f` | `main+0x7568f0`; word `0xd503237f` | — | verified | vt+0x228 of class 0x3263160 (category 0x13): host only, idx &lt;= 3: obj+0x58+idx = 0 (strb at 0x75692c); all of +0x58..+0x5b 0 -&gt; same 0x538f60 release; then obj+0x4c+id... |
+| `Gimmick::MultiUserLeaveCat2` | `main+0x7d48e0`; word `0xd503237f` | `main+0x74cc60`; word `0xd503237f` | — | verified | vt+0x228 of class 0x3262c80 (category 2): host only (IsHost): idx &lt;= 3 -&gt; obj+0x3d+idx = 0; if +0x3d..+0x40 all 0: 0x538f60(&amp;kind (vt+0x50), cell (+0x18 u32, +0x1c u16... |
+| `Gimmick::PcObjectInteract` | `main+0x864880`; word `0xd503237f` | `main+0x7d4d80`; word `0xd503237f` | — | verified | PC object class (vtable 0x326b918) slot 5 interaction handler; ability checks 0x377cc(128) / 0x377cc(7) decide opening the PC (0x7d5418) or the refusal message (0x7d4560) |
+| `Gimmick::ReleaseStateMachine` | `main+0x8f3d80`; word `0xd503237f` | `main+0x841c40`; word `0xd503237f` | — | verified | class 0x32794c0 slot 22 per-frame state machine; 0x313418 gate at ret 0x842274 (tbz w0 -&gt; 0x842354 exit); true: 0x84271c(g), vt+0x490(g,0,6,1), +0x52 = 0, notice 0xe;... |
+| `Gimmick::ScriptStartGimmickByCategory` | `main+0x81bbc0`; word `0xd00172a9` | `main+0x78f4a0`; word `0x90016b09` | — | verified | script-driven (callers 0x45596c, 0x95a608): finds the gimmick by stage row category (+0x11) 0xc / 0x18 and starts 0x79d948 (class 0x3265b20) / 0x7c1838 (class 0x32688e... |
+| `Gimmick::SendSyncBuildState` | — | `main+0x85d708`; word `0xd503237f` | — | verified | building vt+0x4f8; sends SyncGimmick&#42; state update |
+| `Gimmick::SetGimmickOwner` | `main+0x7f2740`; word `0xd503237f` | `main+0x768a60`; word `0xd503237f` | — | verified | vt+0x2e0 (g, &amp;owner, quiet, slot): sets the owner, activates/deactivates (0x767ce0 / 0x77c620 / 0x776a60); host with quiet clear reports the cell via 0x3f4344(&amp;cell, 3... |
+| `Gimmick::SetSavedSpotInFrontOfObject` | `main+0x92a480`; word `0xd503237f` | `main+0x8700e0`; word `0xd503237f` | — | likely | gimmick slot 278: writes R+0x13d3644 = cell in front of the object, R+0x13d3648 = object facing +0x53 |
+| `Gimmick::SetSeatCreatureId` | `main+0x7e1978`; word `0xd503237f` | `main+0x7599d8`; word `0xd503237f` | — | verified | (obj, &amp;id, idx) online (0x207b0) and idx in -1..3: u16 obj+0x4c+idx&#42;2 = id (offline: slot 0) |
+| `Gimmick::TimedUseObjectPress` | `main+0x833300`; word `0xd503237f` | `main+0x7a5e60`; word `0xd503237f` | — | verified | press of class 0x32664f8 (kind 508): mode 0x800 = the use (from player action code 0x31347c / 0x313620, not the A press), mode 2 sets +0x50=1, mode 4 busy line; host t... |
+| `Gimmick::TimedUseObjectTick` | `main+0x8324d8`; word `0xd503237f` | `main+0x7a5040`; word `0xd503237f` | — | verified | tick: states 0 -&gt; 1 -&gt; 2 timed by +0x4c; end of state 2 (0x7a5440) rewards an item and replaces the placed object via 0x77d8e0, so the owner byte goes with the old obj... |
+| `Home::ApplyBuildingState52` | `main+0x92c48c`; word `0xd503237f` | `main+0x8720ec`; word `0xd503237f` | — | likely | passes building byte +0x52 to vt+0x778 |
+| `Home::BuildStateNoticeNonHost` | `main+0x920664`; word `0xd503237f` | `main+0x8665e4`; word `0xd503237f` | — | verified | vt+0x788: the non-replicated side of SetBuildState; notices chosen by the facility record's type byte for states 9 / 0xc, display only |
+| `Home::BuildingKitScreenOpen` | `main+0x9150c0`; word `0xd503237f` | `main+0x85b160`; word `0xd503237f` | — | verified | vt slot 266: deposit-screen open; SetBuildState(obj, 3, 0xff, 0) (state 3 = kit screen open) |
+| `Home::BuildingKitStart` | `main+0x91538c`; word `0xd503237f` | `main+0x85b430`; word `0xd503237f` | — | verified | (obj) kit start (deposit): start state 6 when 0xa93d78() (screen start chosen) else obj+0x52; vt+0x928, event 4230, vt+0x900, SetBuildState(obj,state,0xff,1); host 0x5... |
+| `Home::BuildingProgressDisplay` | `main+0x92d770`; word `0xd503237f` | `main+0x873124`; word `0xd503237f` | — | verified | vt+0x928: reads facility record state; returns on state 8, else computes progress percentage and tail-calls vt+0x930; writes no object or record field |
+| `Home::BuildingStartScreenSide` | `main+0x92c500`; word `0xd503237f` | `main+0x872160`; word `0xd503237f` | — | verified | vt+0x900: presser's own screen side (lock, camera, 0xa93cd8(1), +0x65); may do +0x52 = +0x51 and SetBuildState(obj,2,0xff,0); host's own start calls it, the request pa... |
+| `Home::CheckBuildRequirements` | `main+0x925cc0`; word `0xd503237f` | `main+0x86bc20`; word `0xd503237f` | — | verified | r = vt+0x820(obj,1,sender,1,sender) (0x873e20 requirement check); stores r into +0x55; posts a 'missing' notice on the presser's process; returns r == 0 |
+| `Home::ReadBuildingProperties` | `main+0x919ea0`; word `0xd503237f` | `main+0x85fe9c`; word `0xd503237f` | — | verified | building vt+0x2f8: reads buildingId, frontBuildingId, BuildState, BuildProgressTime, BuildStartTime/Day, BuildType, previous (fence) error types, IsNPCConditionUnderWa... |
+| `Home::ResumePendingBuildingMove` | `main+0xa29ea0`; word `0xd503237f` | `main+0x95fae0`; word `0xd503237f` | — | likely | called from the stage start (0xb2920): resumes a pending building move on arrival; calls SetMovingBuildingId |
+| `Home::SetBuildState` | `main+0x91fe24`; word `0xd503237f` | `main+0x865da4`; word `0xd503237f` | — | verified | (obj, state, from, leave_screen): returns when +0x51 == 3 and leave_screen clear; writes +0x51 and the facility record byte (main+0x3483b60 root + slot&#42;0x30 + 0xa316c8... |
+| `Home::WriteBuildingProperties` | `main+0x91a0e0`; word `0xd503237f` | `main+0x8600dc`; word `0xd503237f` | — | likely | building vt+0x300: the writer counterpart of 0x85fe9c |
+| `LinkPlay::HostApplySyncOwnershipTail` | `main+0x5b15a0`; word `0xd503237f` | `main+0x54cba4`; word `0xd503237f` | — | verified | tail of the host SyncGimmickOwnership handler with take 0: 0x538f60 release (quiet from +0xa1), then vt+0x348 data when +0xa2, kinds 0x43 / 0xd7 / 0xd1 special; kinds... |
+| `Player::IsLocalPlayerBusy` | `main+0xbec6c`; word `0xf9405c08` | `main+0xb530c`; word `0xf9404c08` | — | likely | (GM) -&gt; bool: the local player's busy answer (reaches 0x274194); non-authority building update returns when it holds |
+| `Player::PlaceObject` | `main+0x5fc0c0`; word `0xd503237f` | `main+0x594da0`; word `0xd503237f` | — | verified | place: a visitor with a local player builds a request (0x595000..) and sends it with 0x214974, never reaching the grid write 0x211de0, then returns 0 (placed); coordin... |
+| `Save::GetTreasureIslandFlag` | `main+0x62fac4`; word `0xd503237f` | `main+0x5c62e4`; word `0xd503237f` | — | verified | () reads the flag: Cloud R+0xfe9748 else visitor mirror R+0x1718aff else own R+0x6cfddc bit 24 (m_isCloudTreasureIslandCreateAfterSeason3Update / own flags2 bit 24) |
+| `Save::ResetStageRecord` | `main+0x649288`; word `0x92800008` | `main+0x5da2a8`; word `0x92800008` | — | verified | (record, stride 0x48/0x40 block) sets +8 and +0xb u32 to 0, +0x40 u16 to 0, +0x10..+0x3f to 0xff; local only, no message |
+| `Save::SetTreasureIslandFlag` | `main+0x62fb4c`; word `0xd503237f` | `main+0x5c636c`; word `0xd503237f` | — | verified | () sets the same three-way flag as 0x5c62e4 (Cloud / visitor mirror / own); the themed island request sets it at its end if clear |
+| `Script::ScanGridForObject` | `main+0x13ae40`; word `0x12003c0b` | `main+0x128b80`; word `0x12003c0b` | — | verified | scans this process world grid (chunk map +0x6000030, cells +0x6000018, object table +0x6c050b0, records &#91;0x3483b20&#93;+idx&#42;0x10, +4 bits 0..11 = object id) for an object... |
+| `Travel::CanFileGoOffline` | `main+0xa68be4`; word `0xf00163c8` | `main+0x99df20`; word `0x90015e28` | — | verified | () -&gt; stage in 1..0x1f &amp;&amp; stage != 0xc &amp;&amp; !IsOnline; false in every online session |
+| `Travel::CanFileLeaveOffline` | `main+0xa681b4`; word `0xf00163c8` | `main+0x99d4d4`; word `0x90015e28` | — | verified | () -&gt; home stage != 0xc &amp;&amp; !IsOnline; home = 0x11 on Cloud else saved stage byte R+0x7416da (0x11 -&gt; 0xc). Always false in an online session |
+| `Travel::FileStageMove` | `main+0xc7ae0`; word `0x51008028` | `main+0xbd5a0`; word `0x51008028` | — | verified | (rec, stage, 0, 0, a, b) files a stage move trip request; the temporary trip island machines call it only offline (go: stage 0xc; return: home stage) |
+| `Travel::GetPollStatus` | `main+0x45ff08`; word `0xd503237f` | `main+0x417c48`; word `0xd503237f` | — | verified | (&amp;u16 actor id) -&gt; per-player status block at actor +0x5218 via &#42;(main+0x3483bd0) -&gt; 0x281360 -&gt; vt+1000, else dummy main+0x3567ab0 |
+| `Travel::HostHandleIslandLeave` | `main+0xa6ae24`; word `0xd503237f` | `main+0x9a0144`; word `0xd503237f` | — | likely | host handler run after a non-host's island message type 5 (leave); body not read |
+| `Travel::HostHandleIslandOnline` | `main+0xa6afec`; word `0xd503237f` | `main+0x9a030c`; word `0xd503237f` | — | guess | one of the unread online island helpers beside 0x9a0144 / 0x9a0898; not known whether it files a stage move |
+| `Travel::HostHandleIslandType7` | `main+0xa6b578`; word `0xd503237f` | `main+0x9a0898`; word `0xd503237f` | — | likely | host handler for island message type 7 (a visitor's state-7 leave); body not read |
+| `Travel::RequestPlainDreamIsland` | `main+0xa67e80`; word `0xd503237f` | `main+0x99d1a0`; word `0xd503237f` | — | verified | (state, requester, seed) unthemed island request: same island state writes (+0x1dc=0) and local loop; host online off stage 0x11 sends type 8; no visitor branch, no cl... |
+| `Travel::SendIslandMessage8` | `main+0xa67d08`; word `0xd503237f` | `main+0x99d030`; word `0xd503237f` | — | likely | host sender of island message type 8 (vtable 0x3256d20); copies the who-goes table +0x1c0 and a flag byte (4 if a stage 1..0x1f check passes, 0 on Cloud) |
+| `Travel::SetIslandState` | `main+0xa67a70`; word `0xd503237f` | `main+0x99cd98`; word `0xd503237f` | — | guess | (state) island state writer used by the themed request when it is not the online non-host-clear path |
+| `Travel::SetTravelVote` | `main+0x45fe8c`; word `0x39405c08` | `main+0x417bcc`; word `0x39405c08` | — | verified | (status, yes) sets status +0x19 = yes&amp;1 only in phase 2 with matching kind/requester; replicated by 0x25dab8 kind 0x21 |
+| `Travel::TravelPollPhaseStep` | `main+0x5e8c64`; word `0xd503237f` | `main+0x581af4`; word `0xd503237f` | — | verified | per-process phase step; table main+0x280a733 &#91;0,4,15,16&#93;: state 1 -&gt; phase 1, state 2 -&gt; requester notice 0xa89664 / non-requester prompt 0xa891f8 (participants &gt;= 2)... |
+| `Travel::TravelPollPrompt` | `main+0xb6c520`; word `0xd503237f` | `main+0xa891f8`; word `0xd503237f` | — | verified | vote prompt: 0 for requester; UI checks 0xebfc48 true -&gt; 0xf5f160(ui,1), no event; else 0xf5f160(ui,x20) and only when x20 == 0 queues event 4220 via 0x467ae0; single... |
+| `Travel::TravelPollResult` | `main+0x5e9c80`; word `0xd503237f` | `main+0x582ae0`; word `0xd503237f` | — | verified | host-only result loop: requester = yes, kind/requester mismatch skipped, a matching vote of 0 gives result 0 at once; an explicit No and no answer are the same byte |
+| `Travel::TravelPollTally` | `main+0x5e9640`; word `0xd503237f` | `main+0x5824a0`; word `0xd503237f` | — | verified | host-only tally (via 0x582480): state 1 waits phase 1 -&gt; 2; state 2 waits all phase 3 (0x582900) -&gt; 0x582ae0 -&gt; poll+8 = result, state 3; state 3 waits phase 5; state... |
+| `World::BlockTypeOf` | `main+0x7fe6a0`; word `0x12003c08` | `main+0x773c80`; word `0x12003c08` | — | verified | block id -&gt; cabinet record type: 4,5,10,0x1b6,0x1bf,0x1f7 -&gt; 3; 6..8 -&gt; 0xf; 9 -&gt; 0x10; 0x1a/0xa4/0xd6 -&gt; 1; 0x19 -&gt; 2 |
+| `World::BuildDigSpotList2` | `main+0xa47e60`; word `0xd503237f` | `main+0x97dc20`; word `0xd503237f` | — | likely | builds the story dig-spot list 2 (rebuilt per frame only offline; online it keeps the list from session start, plus a rebuild on the host's own quest effect 0x20; 0x97... |
+| `World::BuildingObjectId` | `main+0xaaef2c`; word `0x79403c00` | `main+0x9d06d0`; word `0x79403c00` | — | likely | vtable slot +0x260 of all three building classes: returns u16 object+0x1e, the object id a kit item names (164 for the area-3 kit) |
+| `World::BuildingObjectKind` | `main+0xaaee1c`; word `0x79401408` | `main+0x9d05d4`; word `0x79401408` | — | likely | vtable slot +0x50 of the building classes: returns u16 at +0xa &amp; 0x3ff, the object kind (447 for kit 164) |
+| `World::FindBuildRecordByCell` | `main+0x801dc4`; word `0xb0016fcb` | `main+0x77706c`; word `0x9001686b` | — | verified | (x, y, z) -&gt; index 0..15 of the active build record whose cell matches (+6 bit 0 = active); a miss value was not read to the end (probably 0xff) |
+| `World::FindPlacedObjectAtCell` | `main+0x7daea0`; word `0xf9639008` | `main+0x753200`; word `0xf9636808` | — | verified | (&#91;main+0x35616f0&#93;, x, y, z) -&gt; the placed object at the cell, or 0 |
+| `World::FirstOfOtherPlacedContainer` | `main+0x7faeec`; word `0xf963b008` | `main+0x7708cc`; word `0xf9638808` | — | verified | returns the first node of a DIFFERENT container (+0x4710/+0x4718), not of the placed-object map at +0x46d0 |
+| `World::GameManagerFrame` | `main+0xc1ea0`; word `0xd001b108` | `main+0xb80c0`; word `0xb001a548` | — | verified | GM frame (only caller 0x231a04): story, population, trip FSM 0xbaf54, drop check 0xbca8c, autosave 0x5adbb0, clock 0x1f79b8 (at 0xb84e0 in 0xb8400); returns early when... |
+| `World::GetGridRecord` | `main+0x161a18`; word `0xaa1f03e8` | `main+0x14ebb8`; word `0xaa1f03e8` | — | likely | grid record lookup at an anchor cell (+4 &amp; 0xfff == object id) |
+| `World::InitBuildingObject` | `main+0x912660`; word `0xd503237f` | `main+0x858760`; word `0xd503237f` | — | verified | building init shared by the three classes: +0x50 cabinet type, +0x59 = build record found by cell (not allocated here), then vt+0x718 |
+| `World::LockAndFadePlayer` | `main+0x44f258`; word `0x90018d68` | `main+0x4074e4`; word `0xb00183e8` | — | verified | (player, 5): locks the player and starts the fade used by the out-of-bounds handler |
+| `World::LookupBuildingType` | — | `main+0x85922c`; word `0x39416408` | — | verified | reads building type byte for a placed building object |
+| `World::LookupPlacedObject` | `main+0x7fbce0`; word `0xd503237f` | `main+0x7716c0`; word `0xd503237f` | — | verified | (&amp;key) -&gt; placed object: walks the placed-object map for the packed cell key, then filters on the object kind row (+0x11 in 0xf, 0x10, 0x77); no stores |
+| `World::ObjectIdToBuildingRow` | `main+0x8147e0`; word `0xd503237f` | `main+0x788340`; word `0xd503237f` | — | likely | maps an object id (from vt+0x260) to a row of building table 51 |
+| `World::PlacedBuildingCellBox` | `main+0xa1b608`; word `0xd503237f` | `main+0x9512d8`; word `0xd503237f` | — | verified | placed building's cell box; IsVisitor test at 0x95137c: the host arm reads effect-command record 1 (via 0x5f91b4 / 0x5f915c) and widens the box; callers 0x15190, 0x12a... |
+| `World::PlacedObjectStateTick` | `main+0x8ebd24`; word `0xd503237f` | `main+0x839d84`; word `0xd503237f` | — | verified | placed-object state tick; calls the habitat tally add/remove when an object's state byte +0x58 changes |
+| `World::PullBackTeleport` | `main+0x54a3ec`; word `0x79400028` | `main+0x4e794c`; word `0x79400028` | — | verified | (mgr &#42;(GOT 0x3484100), &amp;req): the out-of-bounds pull-back teleport; target from &#91;&#91;0x3483b90&#93;&#93;+0x240 via 0xd5cf0/0xcf998 else default 0x6ffb90 |
+| `World::ReadRoomReplicationKind13` | `main+0xa33500`; word `0xd503237f` | `main+0x969320`; word `0xd503237f` | — | verified | GameReplication kind 0x13 reader: on a member, writes the host's saved spot when the room row byte +0x40 == 2; sender 0x968900 |
+| `World::RegisterPlacedBlock` | `main+0x7fcf68`; word `0xd503237f` | `main+0x7725c0`; word `0xd503237f` | — | verified | per-block registration of a placed block on the block id (&#42;(main+0x3561700)+blk&#42;0xaa+0x10); for classes 3,4,0xf,0x10,0x14,0x28,0x4f with no record and a free cell call... |
+| `World::ReleasePlayerLock` | `main+0x44f4bc`; word `0x90018d68` | `main+0x407740`; word `0xb00183e8` | — | verified | releases the lock set by 0x4074e4 (state 3 of the out-of-bounds handler) |
+| `World::ReplacePlacedObject` | `main+0x809140`; word `0x52892908` | `main+0x77d8e0`; word `0x5288f908` | — | verified | (mgr &#91;0x3483b98&#93;, kind from vt+0x260, 0, x, y, z, u32 +0x48, 0) replaces a placed object at its cell |
+| `World::SendRoomReplicationKind13` | `main+0xa32d00`; word `0xd503237f` | `main+0x968900`; word `0xd503237f` | — | likely | sender of the room replication kind 0x13 (carries the saved spot) |
+| `World::ShapeOverlapTest` | `main+0x1262344`; word `0x2d400400` | `main+0x111c4c4`; word `0x2d400400` | — | verified | overlap test for block shapes 1/6/10 used by the camera sphere check |
+| `World::UpdatePlayArea` | `main+0xc3e20`; word `0xd503237f` | `main+0xb9fe0`; word `0xd503237f` | — | verified | (PA, dt) per-frame play-area update; rebuilds the bitmap when PA+0x16b4 != 0, then per player measure (0x1cf048) and handler (0x1cf540) |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `BuildStateMessageVtable` | `main+0x3256170` | — | verified | vtable of the build-state message class (slot 3 0x65f6b4 serializes key 0x595a for +0x22 and 0x542d for +0x32) |
-| `BuildingVtableA` | `main+0x327cf68` | — | verified | building class vtable (300 slots), derived from the placed-object base 0x32643d0 (145 slots); slots 150..299 building-only |
-| `BuildingVtableB` | `main+0x327d8d8` | — | verified | second building class vtable; vt+0x4b8 -&gt; 0x85ec8c; same +0x260 / +0x50 targets as the others |
-| `BuildingVtableC` | `main+0x327e248` | — | verified | third building class vtable (300 slots), differs from A in a few slots; the kinds of building they map to are a guess |
-| `Category2ObjectVtable` | `main+0x3262c80` | — | verified | vtable of placed-object category 2 (kind 204), reached from GOT 0x3487138 = 0x3284b30 -&gt; creator 0x9fc8f0 -&gt; 0x74a5f4 |
-| `CellRecordTablePtr` | `main+0x3483b20` | — | verified | pointer to the cell record table: records at idx&#42;0x10, +4 bits 0..11 = object id |
-| `FacingTable` | `main+0x2808b8c` | — | likely | facing index (0..3) -&gt; facing value used for the saved spot |
-| `IslandMessage8Vtable` | `main+0x3256d20` | — | verified | vtable of temporary trip island message type 8 (sent by the host from 0x99d030) |
-| `PlacedObjectMap` | `main+0x35616f0` | — | verified | pointer to the placed-object (gimmick) map; +0x46d0 tree keyed by block position holds buildings, beds and other placed objects |
-| `PlacedObjectVtable` | `main+0x32643d0` | — | verified | base vtable of placed objects (145 slots) the building classes extend |
-| `PlayAreaPtr` | `main+0x3484060` | — | verified | pointer to the play-area object PA (read as &#42;(main+0x3484060)); per-player blocks at PA+0x10+p&#42;0x1a4 |
-| `Stage11MaskJumpTable` | `main+0x28058f0` | — | verified | per-bit jump table of 0xb7fa0 (dead branch for stage 0x11 with the current stage table) |
-| `StageGateObjectVtable` | `main+0x3266e68` | — | verified | vtable of the stage gate / trigger object class (category 0x7d): press 0x7b0420 -&gt; 0x7b0690, entry 0x7b0d80, per-frame 0x7adc60 is the gate fade/travel state machine,... |
-| `StoreChestObjectVtable` | `main+0x3268000` | — | verified | vtable of the store-chest object class (placed-object category 4: kinds 25 / 26 / 209); category 2 (kind 204) is class 0x3262c80 |
-| `TimedUseObjectVtable` | `main+0x32664f8` | — | verified | vtable of the timed hold-action object class (placed-object category 0x7c, kind 508): slot 5 0x7a5e60, slot 18 0x7a4e38, slot 22 0x7a5040, vt+0x340 0x7a6620, vt+0x2c8... |
-| `TownStageMaskJumpTable` | `main+0x28058cc` | — | verified | per-bit jump table (36 u8, base 0xb7eec) of 0xb7eb0, the type-3 stage permission pattern |
-| `WorldGot` | `main+0x3483b10` | — | verified | GOT slot of the world object pointer (main+0x34efc98); 0x78440 returns early when it is 0 |
-| `WorldPtr` | `main+0x34efc98` | — | verified | world object pointer: chunk map at +0x6000030, packed cells at +0x6000018, second per-chunk table at +0x6001038 |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `BuildStateMessageVtable` | `main+0x33c2100` | `main+0x3256170` | — | verified | vtable of the build-state message class (slot 3 0x65f6b4 serializes key 0x595a for +0x22 and 0x542d for +0x32) |
+| `BuildingVtableA` | `main+0x33ed740` | `main+0x327cf68` | — | verified | building class vtable (300 slots), derived from the placed-object base 0x32643d0 (145 slots); slots 150..299 building-only |
+| `BuildingVtableB` | `main+0x33ee0d8` | `main+0x327d8d8` | — | verified | second building class vtable; vt+0x4b8 -&gt; 0x85ec8c; same +0x260 / +0x50 targets as the others |
+| `BuildingVtableC` | `main+0x33eea70` | `main+0x327e248` | — | verified | third building class vtable (300 slots), differs from A in a few slots; the kinds of building they map to are a guess |
+| `Category2ObjectVtable` | `main+0x33cf668` | `main+0x3262c80` | — | verified | vtable of placed-object category 2 (kind 204), reached from GOT 0x3487138 = 0x3284b30 -&gt; creator 0x9fc8f0 -&gt; 0x74a5f4 |
+| `CellRecordTablePtr` | `main+0x35fa528` | `main+0x3483b20` | — | verified | pointer to the cell record table: records at idx&#42;0x10, +4 bits 0..11 = object id |
+| `FacingTable` | `main+0x294fec0` | `main+0x2808b8c` | — | likely | facing index (0..3) -&gt; facing value used for the saved spot |
+| `IslandMessage8Vtable` | `main+0x33c2cb0` | `main+0x3256d20` | — | verified | vtable of temporary trip island message type 8 (sent by the host from 0x99d030) |
+| `PlacedObjectMap` | `main+0x36e3c30` | `main+0x35616f0` | — | verified | pointer to the placed-object (gimmick) map; +0x46d0 tree keyed by block position holds buildings, beds and other placed objects |
+| `PlacedObjectVtable` | `main+0x33d0e30` | `main+0x32643d0` | — | verified | base vtable of placed objects (145 slots) the building classes extend |
+| `PlayAreaPtr` | `main+0x35faab0` | `main+0x3484060` | — | verified | pointer to the play-area object PA (read as &#42;(main+0x3484060)); per-player blocks at PA+0x10+p&#42;0x1a4 |
+| `Stage11MaskJumpTable` | — | `main+0x28058f0` | — | verified | per-bit jump table of 0xb7fa0 (dead branch for stage 0x11 with the current stage table) |
+| `StageGateObjectVtable` | `main+0x33d39a0` | `main+0x3266e68` | — | verified | vtable of the stage gate / trigger object class (category 0x7d): press 0x7b0420 -&gt; 0x7b0690, entry 0x7b0d80, per-frame 0x7adc60 is the gate fade/travel state machine,... |
+| `StoreChestObjectVtable` | `main+0x33d4b98` | `main+0x3268000` | — | verified | vtable of the store-chest object class (placed-object category 4: kinds 25 / 26 / 209); category 2 (kind 204) is class 0x3262c80 |
+| `TimedUseObjectVtable` | `main+0x33d3000` | `main+0x32664f8` | — | verified | vtable of the timed hold-action object class (placed-object category 0x7c, kind 508): slot 5 0x7a5e60, slot 18 0x7a4e38, slot 22 0x7a5040, vt+0x340 0x7a6620, vt+0x2c8... |
+| `TownStageMaskJumpTable` | — | `main+0x28058cc` | — | verified | per-bit jump table (36 u8, base 0xb7eec) of 0xb7eb0, the type-3 stage permission pattern |
+| `WorldGot` | `main+0x35fa518` | `main+0x3483b10` | — | verified | GOT slot of the world object pointer (main+0x34efc98); 0x78440 returns early when it is 0 |
+| `WorldPtr` | `main+0x3671fd8` | `main+0x34efc98` | — | verified | world object pointer: chunk map at +0x6000030, packed cells at +0x6000018, second per-chunk table at +0x6001038 |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `BuildRecord.active` | `+0xe`; 1 bytes | — | verified | bit 0 = record in use &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
-| `BuildRecord.build_state` | `+0x20`; 1 bytes | — | verified | s8 mirror of the building's build state (SetBuildState) &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
-| `BuildRecord.build_type` | `+0x1f`; 1 bytes | — | likely | u8 build type, written by the stream reader 0x8637a0 &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
-| `BuildRecord.flags` | `+0x23`; 1 bytes | — | likely | bit1 and bit2 = treat as finished time; both written by 0x8637a0 from the stream &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
-| `BuildRecord.object_key` | `+0x8`; 6 bytes | — | verified | 6-byte key of the building object (0x7716c0 resolves it) &#91;stage data &#42;&#42;(main+0x3483b60) + 0xa316a8 + i&#42;0x30 (16 slots)&#93; |
-| `BuildRecord.scaffold_step` | `+0x21`; 1 bytes | — | likely | u8 mirror of the scaffold step &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
-| `BuildRecord.start_time` | `+0x18`; 4 bytes | — | verified | f32 build start time on the stage clock &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
-| `BuildRecord.worker_at_work` | `+0x28`; 1 bytes | — | verified | u8: the worker is at work; rewritten each tick from vt+0x6e8; 0 holds every scaffold step past 0 &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
-| `BuildRecord.worker_chara` | `+0x10`; 2 bytes | — | verified | u16 worker character id (1..0x3fe), resolved to an actor handle by 0x86e704 &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
-| `Building.build_progress_time` | `+0x38`; 4 bytes | — | verified | f32 BuildProgressTime &#91;a building object (classes with vtables 0x327cf68/0x327d8d8/0x327e248)&#93; |
-| `Building.build_record_index` | `+0x59`; 1 bytes | — | verified | index 0..15 into the 16 build records in the save &#91;a building object&#93; |
-| `Building.build_state` | `+0x51`; 1 bytes | — | verified | s8 BuildState (state 3 is sticky unless forced) &#91;a building object&#93; |
-| `Building.building_id` | `+0x5a`; 1 bytes | — | verified | buildingId &#91;a building object&#93; |
-| `Building.facing` | `+0x53`; 1 bytes | — | verified | facing 0..3 &#91;a building object&#93; |
-| `Building.front_building_id` | `+0x5b`; 1 bytes | — | verified | frontBuildingId &#91;a building object&#93; |
-| `Building.previous_error_type` | `+0x55`; 1 bytes | — | verified | previousErrorType &#91;a building object&#93; |
-| `Building.previous_fence_error_type` | `+0x54`; 1 bytes | — | verified | previousFenceErrorType &#91;a building object&#93; |
-| `BuildingObject.build_state` | `+0x51`; 1 bytes | — | verified | build state (3 = kit screen open, 6 = start, 9 = built waiting for completion, 0xc = completed; host broadcasts kind 4 except 2/3/11/14); SetBuildState never writes +0x52 &#91;placed object of the building kit class (vtable 0x327cf68)&#93; |
-| `BuildingObject.cancel_state` | `+0x52`; 1 bytes | — | verified | state the kit screen's cancel goes to; start state when the screen did not choose one &#91;placed object of the building kit class&#93; |
-| `BuildingObject.completed_notice_sent` | `+0x61`; 1 bytes | — | verified | set to 1 by Gimmick::CompleteBuildingStep (0x863d48) on host after posting kind-23 notice &#91;placed building object&#93; |
-| `BuildingObject.facility_slot` | `+0x59`; 1 bytes | — | verified | facility record slot (&lt; 0x10); record byte at root + 0xa316c8 + slot&#42;0x30 &#91;placed object of the building kit class&#93; |
-| `BuildingObject.object_id` | `+0x1e`; 2 bytes | — | likely | u16 object id (164 for the area-3 kit); +0xa &amp; 0x3ff the kind; +0x50 cabinet type; +0x51 build state; +0x59 build record index; +0x61 completion flag &#91;object found by 0x7716c0&#93; |
-| `BuildingObject.presser_index` | `+0x5e`; 1 bytes | — | likely | slot index of the player who started it &#91;placed object of the building kit class&#93; |
-| `BuildingObject.progress` | `+0x38`; 4 bytes | — | verified | f32 build progress (seconds on the stage clock), raised by the state-7 tick &#91;building object (vtable 0x327cf68 / 0x327d8d8 / 0x327e248)&#93; |
-| `BuildingObject.requirement_result` | `+0x55`; 1 bytes | — | verified | requirement check result (0x86bc20); 0 = met &#91;placed object of the building kit class&#93; |
-| `BuildingObject.scaffold_step` | `+0x57`; 1 bytes | — | verified | current scaffold step &#91;building object&#93; |
-| `BuildingObject.step_timer` | `+0x40`; 4 bytes | — | verified | f32 step-interval timer; reset to 0 on a step advance; must exceed 0.05 s (0.2 s when 0x257e44 holds, 0 when step divisor &lt; 14) &#91;building object&#93; |
-| `GameMgr.flags10` | `+0x10`; 2 bytes | — | verified | u16 flags: bit 2 = world not ready (GM frame early-out; set by 0xb2560 at 0xb2644, cleared by 0xb3378 at 0xb3428; stage-entry init sets the value 3), bit 0 and 0x80 tested by the drop check, bit 1... |
-| `PlayArea.edge_bitmap` | `+0x6b4`; 2048 bytes | — | likely | edge bitmap of the play area; same 128x128 bit layout (size assumed) &#91;&#42;(0x3484060)&#93; |
-| `PlayArea.in_out_bitmap` | `+0xeb4`; 2048 bytes | — | verified | 128x128 bits, 1 = out; bit for cell (x,z): u32 at +0xeb4+4&#42;((x&#42;128+z)&gt;&gt;5), bit z&amp;31 (row x = 16 bytes&#42;x) &#91;&#42;(main+0x3484060)&#93; |
-| `PlayArea.nearest_out_counter` | `+0x6a4`; 4 bytes | — | likely | counter capped at 99, with +0x6ac = 1.0 set when the out-of-bounds handler fires (fade state) &#91;&#42;(main+0x3484060)&#93; |
-| `PlayArea.player_blocks` | `+0x10`; 420 bytes | — | verified | per player p at +0x10+p&#42;0x1a4: +0x8 direction, +0xc timer (s), +0x1a0 handler state (0 idle, 2 waiting, 3 release) &#91;&#42;(main+0x3484060)&#93; |
-| `PlayArea.rebuild_request` | `+0x16b4`; 1 bytes | — | verified | rebuild request byte; setting 1 rebuilds the in/out bitmap next frame (also set by 0x11a100 for unlock bits 0x95/0x96, and by the island go/leave machines) &#91;&#42;(0x3484060)&#93; |
-| `RayResult.face_plane` | `+0x10`; 32 bytes | — | verified | outward cell-face plane vec4 (normal xyz, plane d) written to both +0x10 and +0x20; normals are the six axis directions &#91;64-byte result of 0x20080&#93; |
-| `RayResult.has_hit` | `+0x3f`; 1 bytes | — | verified | u8 has-hit: cleared by 0x20080, set to 1 by 0xa2940; callers 0x2dba14 and 0x2dba60 check it; other bytes unmapped &#91;64-byte result of 0x20080&#93; |
-| `RayResult.hit_cell` | `+0x38`; 6 bytes | — | verified | int16 hit cell x,y,z (+0x38, +0x3a, +0x3c); placement cell = hit cell + axis normal &#91;64-byte result of 0x20080&#93; |
-| `RayResult.hit_position` | `+0x0`; 16 bytes | — | verified | world-space hit position vec4 (w = 1) = start + t&#42;delta &#91;64-byte result of 0x20080&#93; |
-| `RayResult.t_in_subsegment` | `+0x30`; 4 bytes | — | verified | float t within the current 200-unit subsegment, not the whole ray; use the hit point for distance &#91;64-byte result of 0x20080&#93; |
-| `Save.build_records` | `+0xa316a8`; 768 bytes | — | verified | 16 build records of 0x30 bytes, index = building +0x59 |
-| `Save.build_records_a316b0` | `+0xa316b0`; 768 bytes | — | verified | 16 active build records x 0x30: u16 cell x,y,z at +0, +6 bit 0 active, +0x17 type enum, +0x18 build state (BUILDING-RE base +0xa316a8 puts state at +0x20) |
-| `Save.building_move_save_data` | `+0x6bece0`; 64 bytes | — | verified | m_buildingMoveSaveData: two 0x20-byte records (CMNDAT) |
-| `Save.building_records` | `+0xa4eac0`; 3520 bytes | — | likely | m_buildingSaveData 0x6e records x 0x20 B; BuildState read by 0x85fe9c; layout and state values not determined |
-| `Save.cabinet_records` | `+0xa0ee28`; 6208 bytes | — | verified | placed-block cabinet records: 0x610 records x 0x10 (u16 +8 x, +0xa y, +0xc z, u8 +0xe bit0 occupied, u8 +0xf type) |
-| `Save.center_built_state` | `+0x73ce82`; 1 bytes | — | verified | per-stage Center-built flag, bit 0 (the Center state field); only writer 0x4a3c10 |
-| `Save.cloud_random_island_history` | `+0xfe9702`; 6 bytes | — | verified | m_CloudRandomIslandHistory (own R+0x7410c0, visitor R+0x17184bc) |
-| `Save.cloud_treasure_island_flag` | `+0xfe9748`; 1 bytes | — | verified | m_isCloudTreasureIslandCreateAfterSeason3Update (own R+0x6cfddc bit 24) |
-| `Save.dream_trip_return_stage` | `+0x7416da`; 1 bytes | — | verified | saved stage byte used as the temporary trip island return/home stage (0x11 -&gt; 0xc) |
-| `Save.house_save_data` | `+0xa4f880`; 8 bytes | — | likely | m_houseSaveData stage array; per-object build records written by 0x865da4 |
-| `Save.moving_building_id` | `+0x7416ea`; 1 bytes | — | verified | m_movingBuildingId (u8); +0x7416eb m_nowStageMovingBuilding; _v2 variants at +0x7416ec / +0x7416ed |
-| `Save.town_records_40` | `+0xa2bb28`; 2880 bytes | — | verified | 40 x 0x48 stage-save records; byte +0xe bit 0 flagged ones are reset locally by a visitor on stage 0xc/0x11 in the temporary trip island request tail; meaning unknown |
-| `Save.zone_cell_kind_slot0` | `+0x123335c`; 1 bytes | — | verified | kind byte of cell (0,0): root+0x123335c + x&#42;0x3400 + z&#42;0x68 (= zone grid base + 0x64) |
-| `Save.zone_cells` | `+0x12332f8`; 1703936 bytes | — | verified | 128x128 zone cell records of 0x68 bytes: root+0x12332f8 + x&#42;0x3400 + z&#42;0x68; kind byte at +0x64 (root+0x123335c...) |
-| `TravelPollStatus.countdown` | `+0x10`; 4 bytes | — | likely | vote countdown, decremented by 0x2fbe78; phase 2 sets it from the tuning block &#91;actor +0x5218 (0x417c48)&#93; |
-| `TravelPollStatus.phase` | `+0x17`; 1 bytes | — | verified | poll phase: 1 asked, 2 voting, 3 voted/timeout, 4, 5, 6 closing &#91;actor +0x5218 (0x417c48)&#93; |
-| `TravelPollStatus.requester` | `+0x16`; 1 bytes | — | likely | requester slot (+0x14/+0x15 hold the kind) &#91;actor +0x5218&#93; |
-| `TravelPollStatus.requester_flag` | `+0x18`; 1 bytes | — | likely | requester flag; set when the requester auto-votes &#91;actor +0x5218&#93; |
-| `TravelPollStatus.vote` | `+0x19`; 1 bytes | — | verified | vote byte: 1 yes, 0 both explicit No and no answer; carried by the chara serializer (0x5231) &#91;actor +0x5218&#93; |
-| `WorldItem.claim` | `+0x94`; 1 bytes | — | verified | claim byte, 0xff = free; the host claims before a take &#91;WI pool entity&#93; |
-| `WorldItem.distance_flag` | `+0x97`; 1 bytes | — | likely | a distance flag used by 0x93e89c &#91;WI pool entity&#93; |
-| `WorldItem.flags` | `+0x92`; 2 bytes | — | verified | bit 1 fallen, bit 2 in touch grid, bit 3 taken / pick under way, bit 4 no touch (no writer found), bit 5 (set at 0x93f32c), bit 11 replicated create; init 0x501 or 0x701 (+0x1000/0x2000 by args) &#91;W... |
-| `WorldItem.index` | `+0x80`; 4 bytes | — | likely | index in the pool &#91;WI pool entity&#93; |
-| `WorldItem.object_id` | `+0x60`; 2 bytes | — | verified | u16 object id (item comes from the object's table row via 0x940480 when the item id is invalid) &#91;WI pool entity&#93; |
-| `WorldItem.position` | `+0x20`; 16 bytes | — | verified | position (passed to 0x940200 by 0x93f7c0; read by the position getter vt+0x28) &#91;WI pool + 0x8020 + idx&#42;0xa0&#93; |
-| `WorldItem.rotation` | `+0x30`; 16 bytes | — | likely | rotation &#91;WI pool entity&#93; |
-| `WorldItem.touch_radius` | `+0x88`; 4 bytes | — | verified | f32 touch radius (read through vt+0x50) &#91;WI pool entity&#93; |
-| `WorldItem.transform` | `+0x10`; 16 bytes | — | likely | transform (0x3bd3b8) &#91;WI pool + 0x8020 + idx&#42;0xa0 (vtable 0x3282a40)&#93; |
-| `WorldItem.walkover_latch` | `+0x95`; 1 bytes | — | verified | walk-over latch: set to 1 by 0x93f348 before the take; on a visitor only the host's answer 0x227b08 (refused, walk kind) or a refused send / full bag clears it; every early return leaves it set &#91;WI... |
-| `WorldItemPool.alive_markers` | `+0xa8020`; 32768 bytes | — | verified | u64 per index, nonzero while the entity is alive &#91;pool object +0xa8020&#93; |
-| `WorldItemPool.entities` | `+0x8020`; 655360 bytes | — | verified | 0x1000 world item entities of 0xa0 B &#91;&#42;(main+0x3561900) + 0xb5760 (pool object), +0x8020&#93; |
-| `ZoneCell.height_like` | `+0x48`; 1 bytes | — | guess | +0x48 is 1 outside and 50..103 inside (a height?); +0x4a..+0x54 small counts on island cells; +0x59,+0x5a (4 almost everywhere),+0x5d (0 or 5),+0x5e (0..6) &#91;Save+0x12332f8 + x&#42;0x3400 + z&#42;0x68&#93; |
-| `ZoneCell.kind` | `+0x64`; 1 bytes | — | verified | cell kind byte; in: 1,2,3,7..15 (10 with a rule), 4 and 5 only with unlock bits 0x95/0x96; out: 0, 6, &gt;=16 &#91;Save+0x12332f8 + x&#42;0x3400 + z&#42;0x68&#93; |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `BuildRecord.active` | — | `+0xe`; 1 bytes | — | verified | bit 0 = record in use &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
+| `BuildRecord.build_state` | — | `+0x20`; 1 bytes | — | verified | s8 mirror of the building's build state (SetBuildState) &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
+| `BuildRecord.build_type` | — | `+0x1f`; 1 bytes | — | likely | u8 build type, written by the stream reader 0x8637a0 &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
+| `BuildRecord.flags` | — | `+0x23`; 1 bytes | — | likely | bit1 and bit2 = treat as finished time; both written by 0x8637a0 from the stream &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
+| `BuildRecord.object_key` | — | `+0x8`; 6 bytes | — | verified | 6-byte key of the building object (0x7716c0 resolves it) &#91;stage data &#42;&#42;(main+0x3483b60) + 0xa316a8 + i&#42;0x30 (16 slots)&#93; |
+| `BuildRecord.scaffold_step` | — | `+0x21`; 1 bytes | — | likely | u8 mirror of the scaffold step &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
+| `BuildRecord.start_time` | — | `+0x18`; 4 bytes | — | verified | f32 build start time on the stage clock &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
+| `BuildRecord.worker_at_work` | — | `+0x28`; 1 bytes | — | verified | u8: the worker is at work; rewritten each tick from vt+0x6e8; 0 holds every scaffold step past 0 &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
+| `BuildRecord.worker_chara` | — | `+0x10`; 2 bytes | — | verified | u16 worker character id (1..0x3fe), resolved to an actor handle by 0x86e704 &#91;stage data + 0xa316a8 + i&#42;0x30&#93; |
+| `Building.build_progress_time` | — | `+0x38`; 4 bytes | — | verified | f32 BuildProgressTime &#91;a building object (classes with vtables 0x327cf68/0x327d8d8/0x327e248)&#93; |
+| `Building.build_record_index` | — | `+0x59`; 1 bytes | — | verified | index 0..15 into the 16 build records in the save &#91;a building object&#93; |
+| `Building.build_state` | — | `+0x51`; 1 bytes | — | verified | s8 BuildState (state 3 is sticky unless forced) &#91;a building object&#93; |
+| `Building.building_id` | — | `+0x5a`; 1 bytes | — | verified | buildingId &#91;a building object&#93; |
+| `Building.facing` | — | `+0x53`; 1 bytes | — | verified | facing 0..3 &#91;a building object&#93; |
+| `Building.front_building_id` | — | `+0x5b`; 1 bytes | — | verified | frontBuildingId &#91;a building object&#93; |
+| `Building.previous_error_type` | — | `+0x55`; 1 bytes | — | verified | previousErrorType &#91;a building object&#93; |
+| `Building.previous_fence_error_type` | — | `+0x54`; 1 bytes | — | verified | previousFenceErrorType &#91;a building object&#93; |
+| `BuildingObject.build_state` | — | `+0x51`; 1 bytes | — | verified | build state (3 = kit screen open, 6 = start, 9 = built waiting for completion, 0xc = completed; host broadcasts kind 4 except 2/3/11/14); SetBuildState never writes +0x52 &#91;placed object of the building kit class (vtable 0x327cf68)&#93; |
+| `BuildingObject.cancel_state` | — | `+0x52`; 1 bytes | — | verified | state the kit screen's cancel goes to; start state when the screen did not choose one &#91;placed object of the building kit class&#93; |
+| `BuildingObject.completed_notice_sent` | — | `+0x61`; 1 bytes | — | verified | set to 1 by Gimmick::CompleteBuildingStep (0x863d48) on host after posting kind-23 notice &#91;placed building object&#93; |
+| `BuildingObject.facility_slot` | — | `+0x59`; 1 bytes | — | verified | facility record slot (&lt; 0x10); record byte at root + 0xa316c8 + slot&#42;0x30 &#91;placed object of the building kit class&#93; |
+| `BuildingObject.object_id` | — | `+0x1e`; 2 bytes | — | likely | u16 object id (164 for the area-3 kit); +0xa &amp; 0x3ff the kind; +0x50 cabinet type; +0x51 build state; +0x59 build record index; +0x61 completion flag &#91;object found by 0x7716c0&#93; |
+| `BuildingObject.presser_index` | — | `+0x5e`; 1 bytes | — | likely | slot index of the player who started it &#91;placed object of the building kit class&#93; |
+| `BuildingObject.progress` | — | `+0x38`; 4 bytes | — | verified | f32 build progress (seconds on the stage clock), raised by the state-7 tick &#91;building object (vtable 0x327cf68 / 0x327d8d8 / 0x327e248)&#93; |
+| `BuildingObject.requirement_result` | — | `+0x55`; 1 bytes | — | verified | requirement check result (0x86bc20); 0 = met &#91;placed object of the building kit class&#93; |
+| `BuildingObject.scaffold_step` | — | `+0x57`; 1 bytes | — | verified | current scaffold step &#91;building object&#93; |
+| `BuildingObject.step_timer` | — | `+0x40`; 4 bytes | — | verified | f32 step-interval timer; reset to 0 on a step advance; must exceed 0.05 s (0.2 s when 0x257e44 holds, 0 when step divisor &lt; 14) &#91;building object&#93; |
+| `GameMgr.flags10` | — | `+0x10`; 2 bytes | — | verified | u16 flags: bit 2 = world not ready (GM frame early-out; set by 0xb2560 at 0xb2644, cleared by 0xb3378 at 0xb3428; stage-entry init sets the value 3), bit 0 and 0x80 tested by the drop check, bit 1... |
+| `PlayArea.edge_bitmap` | — | `+0x6b4`; 2048 bytes | — | likely | edge bitmap of the play area; same 128x128 bit layout (size assumed) &#91;&#42;(0x3484060)&#93; |
+| `PlayArea.in_out_bitmap` | — | `+0xeb4`; 2048 bytes | — | verified | 128x128 bits, 1 = out; bit for cell (x,z): u32 at +0xeb4+4&#42;((x&#42;128+z)&gt;&gt;5), bit z&amp;31 (row x = 16 bytes&#42;x) &#91;&#42;(main+0x3484060)&#93; |
+| `PlayArea.nearest_out_counter` | — | `+0x6a4`; 4 bytes | — | likely | counter capped at 99, with +0x6ac = 1.0 set when the out-of-bounds handler fires (fade state) &#91;&#42;(main+0x3484060)&#93; |
+| `PlayArea.player_blocks` | — | `+0x10`; 420 bytes | — | verified | per player p at +0x10+p&#42;0x1a4: +0x8 direction, +0xc timer (s), +0x1a0 handler state (0 idle, 2 waiting, 3 release) &#91;&#42;(main+0x3484060)&#93; |
+| `PlayArea.rebuild_request` | `+0x16b4`; 1 bytes | `+0x16b4`; 1 bytes | — | verified | rebuild request byte; setting 1 rebuilds the in/out bitmap next frame (also set by 0x11a100 for unlock bits 0x95/0x96, and by the island go/leave machines) &#91;&#42;(0x3484060)&#93; |
+| `RayResult.face_plane` | — | `+0x10`; 32 bytes | — | verified | outward cell-face plane vec4 (normal xyz, plane d) written to both +0x10 and +0x20; normals are the six axis directions &#91;64-byte result of 0x20080&#93; |
+| `RayResult.has_hit` | — | `+0x3f`; 1 bytes | — | verified | u8 has-hit: cleared by 0x20080, set to 1 by 0xa2940; callers 0x2dba14 and 0x2dba60 check it; other bytes unmapped &#91;64-byte result of 0x20080&#93; |
+| `RayResult.hit_cell` | — | `+0x38`; 6 bytes | — | verified | int16 hit cell x,y,z (+0x38, +0x3a, +0x3c); placement cell = hit cell + axis normal &#91;64-byte result of 0x20080&#93; |
+| `RayResult.hit_position` | — | `+0x0`; 16 bytes | — | verified | world-space hit position vec4 (w = 1) = start + t&#42;delta &#91;64-byte result of 0x20080&#93; |
+| `RayResult.t_in_subsegment` | — | `+0x30`; 4 bytes | — | verified | float t within the current 200-unit subsegment, not the whole ray; use the hit point for distance &#91;64-byte result of 0x20080&#93; |
+| `Save.build_records` | `+0xa54368`; 768 bytes | `+0xa316a8`; 768 bytes | — | verified | 16 build records of 0x30 bytes, index = building +0x59 |
+| `Save.build_records_a316b0` | — | `+0xa316b0`; 768 bytes | — | verified | 16 active build records x 0x30: u16 cell x,y,z at +0, +6 bit 0 active, +0x17 type enum, +0x18 build state (BUILDING-RE base +0xa316a8 puts state at +0x20) |
+| `Save.building_move_save_data` | — | `+0x6bece0`; 64 bytes | — | verified | m_buildingMoveSaveData: two 0x20-byte records (CMNDAT) |
+| `Save.building_records` | `+0xa6dba0`; 3520 bytes | `+0xa4eac0`; 3520 bytes | — | likely | m_buildingSaveData 0x6e records x 0x20 B; BuildState read by 0x85fe9c; layout and state values not determined |
+| `Save.cabinet_records` | `+0xa310e8`; 6208 bytes | `+0xa0ee28`; 6208 bytes | — | verified | placed-block cabinet records: 0x610 records x 0x10 (u16 +8 x, +0xa y, +0xc z, u8 +0xe bit0 occupied, u8 +0xf type) |
+| `Save.center_built_state` | — | `+0x73ce82`; 1 bytes | — | verified | per-stage Center-built flag, bit 0 (the Center state field); only writer 0x4a3c10 |
+| `Save.cloud_random_island_history` | — | `+0xfe9702`; 6 bytes | — | verified | m_CloudRandomIslandHistory (own R+0x7410c0, visitor R+0x17184bc) |
+| `Save.cloud_treasure_island_flag` | — | `+0xfe9748`; 1 bytes | — | verified | m_isCloudTreasureIslandCreateAfterSeason3Update (own R+0x6cfddc bit 24) |
+| `Save.dream_trip_return_stage` | `+0x75f7c2`; 1 bytes | `+0x7416da`; 1 bytes | — | verified | saved stage byte used as the temporary trip island return/home stage (0x11 -&gt; 0xc) |
+| `Save.house_save_data` | `+0xa6e960`; 8 bytes | `+0xa4f880`; 8 bytes | — | likely | m_houseSaveData stage array; per-object build records written by 0x865da4 |
+| `Save.moving_building_id` | — | `+0x7416ea`; 1 bytes | — | verified | m_movingBuildingId (u8); +0x7416eb m_nowStageMovingBuilding; _v2 variants at +0x7416ec / +0x7416ed |
+| `Save.town_records_40` | — | `+0xa2bb28`; 2880 bytes | — | verified | 40 x 0x48 stage-save records; byte +0xe bit 0 flagged ones are reset locally by a visitor on stage 0xc/0x11 in the temporary trip island request tail; meaning unknown |
+| `Save.zone_cell_kind_slot0` | `+0x125f01c`; 1 bytes | `+0x123335c`; 1 bytes | — | verified | kind byte of cell (0,0): root+0x123335c + x&#42;0x3400 + z&#42;0x68 (= zone grid base + 0x64) |
+| `Save.zone_cells` | `+0x125efb8`; 1703936 bytes | `+0x12332f8`; 1703936 bytes | — | verified | 128x128 zone cell records of 0x68 bytes: root+0x12332f8 + x&#42;0x3400 + z&#42;0x68; kind byte at +0x64 (root+0x123335c...) |
+| `TravelPollStatus.countdown` | — | `+0x10`; 4 bytes | — | likely | vote countdown, decremented by 0x2fbe78; phase 2 sets it from the tuning block &#91;actor +0x5218 (0x417c48)&#93; |
+| `TravelPollStatus.phase` | — | `+0x17`; 1 bytes | — | verified | poll phase: 1 asked, 2 voting, 3 voted/timeout, 4, 5, 6 closing &#91;actor +0x5218 (0x417c48)&#93; |
+| `TravelPollStatus.requester` | — | `+0x16`; 1 bytes | — | likely | requester slot (+0x14/+0x15 hold the kind) &#91;actor +0x5218&#93; |
+| `TravelPollStatus.requester_flag` | — | `+0x18`; 1 bytes | — | likely | requester flag; set when the requester auto-votes &#91;actor +0x5218&#93; |
+| `TravelPollStatus.vote` | — | `+0x19`; 1 bytes | — | verified | vote byte: 1 yes, 0 both explicit No and no answer; carried by the chara serializer (0x5231) &#91;actor +0x5218&#93; |
+| `WorldItem.claim` | — | `+0x94`; 1 bytes | — | verified | claim byte, 0xff = free; the host claims before a take &#91;WI pool entity&#93; |
+| `WorldItem.distance_flag` | — | `+0x97`; 1 bytes | — | likely | a distance flag used by 0x93e89c &#91;WI pool entity&#93; |
+| `WorldItem.flags` | — | `+0x92`; 2 bytes | — | verified | bit 1 fallen, bit 2 in touch grid, bit 3 taken / pick under way, bit 4 no touch (no writer found), bit 5 (set at 0x93f32c), bit 11 replicated create; init 0x501 or 0x701 (+0x1000/0x2000 by args) &#91;W... |
+| `WorldItem.index` | — | `+0x80`; 4 bytes | — | likely | index in the pool &#91;WI pool entity&#93; |
+| `WorldItem.object_id` | — | `+0x60`; 2 bytes | — | verified | u16 object id (item comes from the object's table row via 0x940480 when the item id is invalid) &#91;WI pool entity&#93; |
+| `WorldItem.position` | — | `+0x20`; 16 bytes | — | verified | position (passed to 0x940200 by 0x93f7c0; read by the position getter vt+0x28) &#91;WI pool + 0x8020 + idx&#42;0xa0&#93; |
+| `WorldItem.rotation` | — | `+0x30`; 16 bytes | — | likely | rotation &#91;WI pool entity&#93; |
+| `WorldItem.touch_radius` | — | `+0x88`; 4 bytes | — | verified | f32 touch radius (read through vt+0x50) &#91;WI pool entity&#93; |
+| `WorldItem.transform` | — | `+0x10`; 16 bytes | — | likely | transform (0x3bd3b8) &#91;WI pool + 0x8020 + idx&#42;0xa0 (vtable 0x3282a40)&#93; |
+| `WorldItem.walkover_latch` | — | `+0x95`; 1 bytes | — | verified | walk-over latch: set to 1 by 0x93f348 before the take; on a visitor only the host's answer 0x227b08 (refused, walk kind) or a refused send / full bag clears it; every early return leaves it set &#91;WI... |
+| `WorldItemPool.alive_markers` | `+0xa8020`; 32768 bytes | `+0xa8020`; 32768 bytes | — | verified | u64 per index, nonzero while the entity is alive &#91;pool object +0xa8020&#93; |
+| `WorldItemPool.entities` | `+0x8020`; 655360 bytes | `+0x8020`; 655360 bytes | — | verified | 0x1000 world item entities of 0xa0 B &#91;&#42;(main+0x3561900) + 0xb5760 (pool object), +0x8020&#93; |
+| `ZoneCell.height_like` | — | `+0x48`; 1 bytes | — | guess | +0x48 is 1 outside and 50..103 inside (a height?); +0x4a..+0x54 small counts on island cells; +0x59,+0x5a (4 almost everywhere),+0x5d (0 or 5),+0x5e (0..6) &#91;Save+0x12332f8 + x&#42;0x3400 + z&#42;0x68&#93; |
+| `ZoneCell.kind` | — | `+0x64`; 1 bytes | — | verified | cell kind byte; in: 1,2,3,7..15 (10 with a rule), 4 and 5 only with unlock bits 0x95/0x96; out: 0, 6, &gt;=16 &#91;Save+0x12332f8 + x&#42;0x3400 + z&#42;0x68&#93; |
 
 [Back to all topics](../mappings-reference.html)

@@ -7,9 +7,17 @@
 
 // the achievements of the mod's table (src/mod.c); anything else in a report is left out
 export const IDS = new Set([
-  'dex_5', 'dex_25', 'dex_50', 'dex_100', 'dex_200', 'habitat_5', 'habitat_25', 'habitat_50', 'habitat_100',
-  'item_25', 'item_100', 'item_250', 'item_500', 'recipe_10', 'recipe_50', 'recipe_100', 'recipe_250', 'emote_5', 'emote_15',
-  'town_2', 'town_3', 'town_5', 'streak_3', 'streak_7', 'streak_30', 'dish_1', 'relic_1', 'photo_1', 'building_1',
+  'fresh_start', 'first_habitat', 'willows_trust', 'wasteland_restored', 'beach_reclaimed', 'ridges_conquered', 'sky_touched',
+  'identity_revealed', 'world_restored', 'the_choice', 'true_ending', 'new_beginning', 'the_last_shimmer', 'first_steps',
+  'wanderer', 'cartographer', 'world_walker', 'peak_climber', 'night_owl', 'storm_chaser', 'hidden_path', 'secret_keeper',
+  'glowing_collector', 'lore_hunter', 'bridge_builder', 'shortcut_finder', 'cave_explorer', 'deep_diver', 'first_friend',
+  'growing_community', 'bustling_island', 'full_house', 'dex_complete', 'recipe_collector', 'master_crafter', 'fossil_hunter',
+  'fashion_forward', 'transformation_master', 'life_coin_hoarder', 'home_sweet_home', 'habitat_creator', 'master_builder',
+  'architect', 'island_rating_3', 'island_rating_5', 'path_network', 'first_wall', 'block_placer', 'mega_builder', 'block_artist',
+  'furniture_fanatic', 'interior_designer', 'room_designer', 'outdoor_artisan', 'cloud_pioneer', 'first_visitor', 'world_traveler',
+  'party_host', 'coop_builder', 'trader', 'market_maven', 'gift_giver', 'first_harvest', 'crop_diversity', 'seed_saver',
+  'fertilizer_master', 'midnight_harvest', 'perfect_farm', 'farmers_dozen', 'agricultural_expert', 'master_chef',
+  'dittos_memory', 'full_transform', 'speed_runner', 'peaceful_day', 'fashion_show', 'generous_spirit',
 ]);
 const MIN_GAP = 20;        // seconds between two reports of one player
 const BODY_MAX = 8192;

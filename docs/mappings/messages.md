@@ -23,161 +23,161 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Event::EventCallback11_StartTalk` | `main+0x48fd50`; word `0xd503237f` | — | verified | entry 11 of the event callback table 0x34c20a0 (pointer at 0x34c20f8): x1 = runner; calls 0x3180e0(obj, slot = &#91;runner+0x2000&#93;, &amp;u16 &#91;runner+0x1514&#93;, 0) from inside a... |
-| `Event::QueueGiveEvent` | `main+0x3bcdc0`; word `0xd503237f` | — | verified | queues event 0xe7a; only refusal before it is mask bit 4 (0xbb808, set in a member's 0x7f7fffff); a refusal by 0x45d5a0 (queue full / busy) leaves the give without the... |
-| `Message::BuildMessageObject` | `main+0xad640`; word `0xd503237f` | — | verified | (msg, text ref, ...): copies a text ref (+0 kind, +8 u16 id, +0x10 args, +0x18 count) into a message object |
-| `Message::ClearChoiceList` | `main+0x4518e0`; word `0x12800009` | — | likely | clears a choice list object |
-| `Message::CopyBoundedString` | `main+0x1122b50`; word `0xb40003e1` | — | verified | (dst, capacity, src) bounded copy with NUL, used for the name tables |
-| `Message::DrawTagPicture` | `main+0xe93928`; word `0xb9400048` | — | likely | draws the picture resolved by 0xa8332c in a text |
-| `Message::ExpandNameToken` | `main+0xead130`; word `0x340015a1` | — | verified | text expansion that uses the guest creature-name id for the guest context instead of the host's per-language name |
-| `Message::GetMainBankText` | `main+0xa36e24`; word `0xd503237f` | — | verified | main text bank lookup for u16 text ids 1..800 through table slot 0x3b8 (banks table 4609..table 4617 by language) |
-| `Message::HandlePictureTag` | `main+0xe92780`; word `0xd503237f` | — | verified | picture tags: -&gt; 0xa8332c(type, id, &amp;sheet, &amp;sprite, &amp;x) -&gt; 0xe93928 |
-| `Message::HandleTextTag` | `main+0xe922dc`; word `0xd503237f` | — | verified | handler of the text tag syntax ^&lt;type hex&gt;~&lt;number&gt;~ inside a text |
-| `Message::InitChoiceList` | `main+0x451500`; word `0x52b7f00b` | — | likely | initialises a choice list object |
-| `Message::IsChoiceAnswered` | `main+0xaa1f44`; word `0x12001c08` | — | likely | (layer, handle) -&gt; true once answered (window +0xac != -1) |
-| `Message::IsChoiceWindowOpen` | `main+0xaa2b04`; word `0x12001c08` | — | likely | (layer, handle) -&gt; true while the window is open |
-| `Message::LookupTagPicture` | `main+0xa8332c`; word `0xd503237f` | — | verified | (type, id, &amp;sheet, &amp;sprite, &amp;x): picture lookup for text picture tags |
-| `Message::MessageAlloc` | `main+0x1b7bc70`; word `0xd000c9a8` | — | likely | allocator (size in x0, tail-calls 0x1b7aa20), 548 callers; used by the message receive factory |
-| `Message::MessageBaseCtor` | `main+0x1af4118`; word `0xd000cde8` | — | likely | message base constructor: stores vtable 0x33c55a0 at this+0; object 0x40 bytes; 301 callers (every message class ctor) |
-| `Message::MessageHelper` | `main+0x44f820`; word `0xd503237f` | — | verified | message helper used by talk-line commands 0x3 0x4 0x1e 0x68 0xa4 0xb3: on a visitor (and 0x27f7e0 true) waits up to 180 frames before the line; also raises the choice... |
-| `Message::MessageVtableMethod` | `main+0x565e18`; word `0xd503237f` | — | verified | 0x30-byte vtable method (no direct callers) that calls this-&gt;vf+0x48 |
-| `Message::ReadChoiceIndex` | `main+0xaa21cc`; word `0x12001c08` | — | verified | reads the picked choice index |
-| `Message::RenderText` | `main+0xa80700`; word `0xd503237f` | — | verified | render chain 0xa80700 -&gt; 0xa80a40 (tag expansion through 0xe97160, buffer 0x1000) -&gt; 0xa81f80 writes to the pane |
-| `Message::SetTextById` | `main+0xeba100`; word `0xd503237f` | — | verified | (widget, slot, u16 id) with guard 1..800; the options description uses it as (parent, 8, &#42;rec) in 0x1012b1c |
-| `Message::SetTextByRequest` | `main+0xa801c0`; word `0xd503237f` | — | verified | (handler at obj+0x68, slot, req&#42;): req = &#123;u32 type; u64 id; arg&#42;; count; cap 6&#125;; arg is 0x88 bytes: tag 0xffffffff empty, 0 int at +8, 1..5 u16, 6 char&#42; at +8, 7 inlin... |
-| `Message::ShowMemberNameNotice` | `main+0xd6960`; word `0x12001c08` | — | likely | notice with a member's name (and stage name); used on member join/leave notices (Notice message 0x55b720 reaches it) |
-| `Message::ShowMessage` | `main+0xaa1324`; word `0xd503237f` | — | verified | (layer, msg): shows a built message object |
-| `Message::ShowMessageWithChoices` | `main+0xaa1c64`; word `0xd503237f` | — | verified | (layer 0/1, msg, choices): sets message (0xfe0180) and choices (0xfe1110) on the top scene window, opens it (0xe581c0); returns window handle or -1 |
-| `Message::TextTagFormatDispatch` | `main+0xe99c80`; word `0xf948f408` | — | likely | dispatches through the handler table 0x3332040 (bound 297): handlers format numbers/names/times for text tags |
-| `Message::UpdateSpeed` | `main+0xe954c4`; word `0xd503237f` | — | — | x0 = a message: its characters per frame, stored at +0x200 by the instruction at +0x150 (from s0) |
-| `Message::WriteUtf8ToPane` | `main+0xa81f80`; word `0xd503237f` | — | verified | (pane, utf8, flag): final write of expanded UTF-8 text into a UI pane |
-| `Message::YesNoDialog` | `main+0xaa1600`; word `0xd503237f` | — | guess | yes / no dialog used from the per-frame of class 0xe3 together with 0xaa1f44 / 0xaa21cc / 0xaa2b04 |
-| `Talk::AddSceneBalloonWrapper` | `main+0x11530`; word `0xd503237f` | — | verified | forwards host AI balloon additions to Talk::AddSceneBalloon (0x3a0180) with kind 0 and callback 0x78 |
-| `Talk::AddToStoryTalkSet` | `main+0x11b0e0`; word `0xd503237f` | — | verified | adds a data id to the marker set |
-| `Talk::AppendBalloonEntry` | `main+0x2c4894`; word `0xd503237f` | — | verified | appends a 0x14-byte balloon entry (+0 u16 0, +2 u16 scene, +4 u32 callback, +8 u32 kind) to a talk component list |
-| `Talk::ApplyServiceJobTake` | `main+0x3b47d0`; word `0xd503237f` | — | verified | applies a service job item take on the host request path (0x2197a0) |
-| `Talk::BuildTalkEndDelta` | `main+0x480b60`; word `0xd503237f` | — | verified | talk-end walk: member entry (0x50 bytes): +0xe handle, +0x8 flags from actor +0x248, +0x10 actor +0x1ac (points stash), +0x12 +0x1b0 (meter stash), +0x14 +0x1a2, +0x16... |
-| `Talk::CheckJournalTalk` | `main+0x4c7ff8`; word `0xd503237f` | — | verified | entry to journal talk checker (0x4c8120) |
-| `Talk::CheckJournalTalkInner` | `main+0x4c8120`; word `0xd503237f` | — | verified | checks talk kind 0x1c6 job user (0x332474) inline at 0x4c8aac |
-| `Talk::ClearSceneBalloon` | `main+0x3ace20`; word `0xd503237f` | — | verified | clears a scene balloon entry from a talk component |
-| `Talk::DisarmWalkUps` | `main+0x4ec6c0`; word `0xd503237f` | — | verified | GameReplication-applied (0x548e60) walk: on the host (not visitor) for each resident 0x3afafc(comp, 0) and +0x2cf = +0x2dd = +0x2de = 0 (disarms every armed walk-up talk) |
-| `Talk::EventSlot44GiveHeldItem` | `main+0x4b7540`; word `0xd503237f` | — | verified | event slot 44 (table 0x34c2770): reads actor +0x1a2 (item 1..0x11f6), then 0x333be0 + 0x46e308(w3 = 1): a gift with friendship; call at 0x4b774c |
-| `Talk::FindTalkComponent` | `main+0x4073f8`; word `0xd503237f` | — | verified | looks up a character's talk component |
-| `Talk::GetBalloonTargetActor` | `main+0x3c2cd0`; word `0xd503237f` | — | verified | resolves target actor/talk component for balloon operations |
-| `Talk::GetJobMadeCount` | `main+0x4cad78`; word `0xd503237f` | — | verified | reads made count for a resident's service job record |
-| `Talk::GetJobTakenCount` | `main+0x4cae18`; word `0xd503237f` | — | verified | reads taken count (+0x20) for a resident's service job record |
-| `Talk::GetJobUser` | `main+0x332474`; word `0xd503237f` | — | verified | reads 16-byte job/service owner user id at record +0x23 (Cloud R+0xab3db8, visitor copy R+0x1525428, own R+0x62820, stride 0x40) |
-| `Talk::GetOfferedSkit` | `main+0x3ad37c`; word `0xd503237f` | — | verified | the story skit an NPC offers: first 0x3b2814, then 0x10f0c8 story gate, then the record / professor block |
-| `Talk::GetStoryStarterScene` | `main+0x3b2814`; word `0xd503237f` | — | verified | gated by 0x117578; special case for data id 0x232 only; not the story starters |
-| `Talk::GiftReceiveCallbackSlot28` | `main+0x491510`; word `0xd503237f` | — | verified | script callback slot 28: reads species reward bits from tables own R+0x73b1ca / visitor copy R+0x17184b2 / Cloud R+0xfd8564 (&#123;u16 species, s8 at +2/+4/+6/+8&#125;); a visit... |
-| `Talk::GiftReplyCallbackSlot119` | `main+0x4a17fc`; word `0x79400008` | — | verified | script callback slot 119: gift (rare item) reply; lines 436 accept + exchange, 437 refuse (player is the creature's parent), 438 refuse (not now); w24 = row term &#124; par... |
-| `Talk::GiftTakeCallbackSlot27` | `main+0x49101c`; word `0x79400008` | — | verified | script callback slot 27: bag take (0x2e8220 / 0x2e8754) runs before the role split: the gift leaves the member's own bag |
-| `Talk::HostAddBuildConfirmBalloon` | `main+0x356d9c`; word `0xd503237f` | — | verified | host AI helper adding building-confirm balloon (0xe20 or 0xf7d, callback 0x78) via 0x11530 -&gt; 0x3a0180 |
-| `Talk::OnServiceJobFinish` | `main+0x3b37c4`; word `0xd503237f` | — | verified | called from Talk::ServiceJobTick (0x3b38f0); adds take-item balloon 0x1c6 via Talk::AddEventBalloon (0x329440) |
-| `Talk::QueuePlayerGivesItemEvent` | `main+0x45f580`; word `0xb9400848` | — | verified | (slot, &amp;actor, &amp;item obj, w3..w7, stack u8, stack u8) 'player gives item to the creature': queues event 0xe94 (0x1091 with w7, 0xea6 with w3) via 0x45d5a0 with callbac... |
-| `Talk::QueueTalkLine` | `main+0x339580`; word `0xd503237f` | — | verified | (slot, line, &amp;actor id, w3 callback, ...) queues a talk LINE not a scripted event: record id +0 = 0, kind +0x664 = 3, line at +0x1b4 and +0x674, callback +0x658 = tabl... |
-| `Talk::RemoveTalkBalloons` | `main+0x3b1800`; word `0xd503237f` | — | verified | (talk, kind) takes the creature's balloons of that kind off; the request bubble is the kind 1 balloon (shown at 0x618420); owner + 0x29c0 = the creature's talk compone... |
-| `Talk::ReplicateBalloonsRead` | `main+0x2ad820`; word `0xd503237f` | — | verified | deserializes replicated talk balloons (0x1c6, 0xe20, etc.) on a member |
-| `Talk::ReplicateBalloonsWrite` | `main+0x2ac320`; word `0xd503237f` | — | verified | serializes talk component balloons for replication |
-| `Talk::RunPostTalkAction` | `main+0x4b0b50`; word `0x71009c1f` | — | likely | (n) post-talk action dispatcher (reward list, action 4 = 0x4b6258) |
-| `Talk::ScriptCond29` | `main+0x3b09c4`; word `0xd503237f` | — | verified | script condition 29: eligibility + byte bit 1 / 2 + selected talk record +0x10; visitor and not Cloud -&gt; 0 (role sites 0x3b0b88, word 0x36000060) |
-| `Talk::SelectChitChatFallback` | `main+0x4c8ba0`; word `0xd503237f` | — | verified | final fallback stage of talk selection (chit-chat when no special talk or confirm balloon matched) |
-| `Talk::SelectTalkOption` | `main+0x4c5554`; word `0xd503237f` | — | verified | main talk selector; checks job/service user (0x332474) for kind 0x1c6 take-item balloons (0x4c5fe4) and partial take 0x29e |
-| `Talk::ServiceJobTick` | `main+0x3b38f0`; word `0xd503237f` | — | verified | per-tick service job updater; calls Talk::OnServiceJobFinish (0x3b37c4) on completion |
-| `Talk::SetStorySkit` | `main+0x3ad540`; word `0xd503237f` | — | verified | (data id w0, scene w1, content w2) sets a character story talk; content forced 0 unless scene in 1..0xbb7; professor (0x2c) writes the R+0x95bbe0 block and refreshes h... |
-| `Talk::SetStorySkitByComponent` | `main+0x3b2570`; word `0xd503237f` | — | verified | (component, scene, content) contents action 0x7da via 0x12b634; component form of 0x3ad540 (+8 actor handle, +0xc record index) |
-| `Talk::StampServiceJobSlot` | `main+0x31d3a0`; word `0xf9400408` | — | verified | stamps service talk user by slot id (&lt; 4) |
-| `Talk::StampServiceJobUser` | `main+0x34dc64`; word `0xd503237f` | — | verified | stamps the requesting user's id onto a resident's service job record |
-| `Talk::StartTalk` | `main+0x3180e0`; word `0xd503237f` | — | verified | (obj, slot, &amp;u16 target actor id, w3) the one real talk start; refuses (text 0xf1, returns 0) when the busy-NPC object matches; w3 = 1 from the A-button path, 0 from e... |
-| `Talk::StartTalkScript` | `main+0x4bf7c0`; word `0xd503237f` | — | verified | calls 0x339580(slot, id, &amp;actor, req+8, ..) after checking the id (1..0x3e7) with 0x23fce0 (a data-table row by id, table unmapped); the id is stored at event record +... |
-| `Talk::TalkCallback45BlockNearby` | `main+0x4deb24`; word `0xd503237f` | — | verified | talk callback 45: 0x1f0f40(.., 0) true -&gt; talk script 316 (w3 0x3e) else 321 (0x339580); pure read |
-| `Talk::TalkCallback75BlockNearby` | `main+0x498238`; word `0xd503237f` | — | verified | talk callback 75: creature position -&gt; 0x1f0f40(.., 1) (changes blocks), result ignored, then actor vt+0x338(0x3f8) |
-| `Talk::TalkCallbackSlot26GiveSelected` | `main+0x4908e0`; word `0x79400008` | — | verified | talk callback slot 26: the ordinary 'give the selected item' talk: bag ops (0x2eb580, 0x2e9e00), items 0xf9d / 0x2d3 special, then 0x45f580 |
-| `Talk::TalkCallbackSlot29Gift` | `main+0x491f20`; word `0xd503237f` | — | verified | talk callback slot 29 (table 0x34c2038): with mask bit 4 clear (0x492000 -&gt; 0x4921b8) the gift goes into common slots 1298..1308 by 0x5b1a00 (kind 0x1a) and R+0x6cfddc... |
-| `Talk::TalkComponentUpdate` | `main+0x3ac440`; word `0xd503237f` | — | verified | talk component update (slot 4 0x2b44cc tail, 0x29940c, 0x2b3e80): ticks comp floats +0x2b0..+0x2c8; record timer +8 &lt;= 0 clears +0x2dd/+0x2cf; probes 0x4be0a4; visitor... |
-| `Talk::TalkCond36IsVisitor` | `main+0x4d0620`; word `0x17ed9c29` | — | verified | talk condition 36 of table 0x34c2960: tail call of IsVisitor |
-| `Talk::TalkCondFlag10` | `main+0x4d3120`; word `0xd503237f` | — | verified | talk condition 0x50: talk component (resident +0x29c0, other +0x2800, else 0x35691c0) byte +0x10 bit 0 clear |
-| `Talk::TalkCondNoParents` | `main+0x4d0594`; word `0xd503237f` | — | verified | talk condition 0x24: not 0x285100(comp) (no parent link to the player) |
-| `Talk::TalkCondNotSpecial` | `main+0x4d06b8`; word `0xd503237f` | — | verified | talk condition 0x27: not 0x284ef4(comp) (comp = resident +0x2ca0 or stand-in 0x3567db0) |
-| `Talk::TalkCondOnline` | `main+0x4d04fc`; word `0x17ed40ad` | — | verified | talk condition entry 0x22 of the table at main 0x34c2958: just IsOnline (0x207b0); only read through that table |
-| `Talk::TalkCondOwnUid` | `main+0x4d3068`; word `0xd503237f` | — | verified | talk condition 0x4f: 0x332c80(comp, &amp;own uid) |
-| `Talk::TalkCondition16_IsHost` | `main+0x4cfb08`; word `0x17ef516d` | — | verified | talk-condition handler 0x16: one tail call to IsHost 0xa40bc (word 17ef516d), false on every non-authority |
-| `Talk::TalkCondition19_NotOnline` | `main+0x4cfe10`; word `0xd503237f` | — | verified | condition 0x19: bl IsOnline; mov w8,#1 (0x4cfe20, word 52800028); bic w0,w8,w0 = not online |
-| `Talk::TalkCondition1A` | `main+0x4cfe40`; word `0xd503237f` | — | verified | condition 0x1a: visitor reads a replicated float (actor+0x2d20+0x640) else computes locally, compared to a tuning value (+0x6f0); 0x1b (0x4cffc0) uses +0x63c / +0x6f4;... |
-| `Talk::TalkCondition5F_DataSource` | `main+0x4d4510`; word `0xf0018508` | — | verified | condition 0x5f: online and not GM+0x11 bit 0 reads the actor's live data (+0x2cc8, bytes +0x18..0x1a) else saved Save+0x741a38 + chara&#42;0x48 + 0x27..0x43; a data-source... |
-| `Talk::TalkCondition60_OfflineHouseCheck` | `main+0x4d4844`; word `0xd503237f` | — | verified | condition 0x60: bl IsOnline at 0x4d485c; tbnz w0 at 0x4d4860 (word 37001da0) returns 0 online; offline checks the character's house slots Save+0x741a38 + chara&#42;0x48 (+... |
-| `Talk::TalkEventEndStep` | `main+0x481e2c`; word `0xd503237f` | — | verified | talk event end step (runner state 5, caller 0x47e3e0): at 0x48235c calls 0x3b9674(comp, &amp;own uid R+0x13d3a89, 0, 1) then 0x3b88b4(comp, slot) (creature log); online no... |
-| `Talk::TalkKindSelect` | `main+0x4c024c`; word `0xd503237f` | — | verified | talk handler/checker: IsOnline tbz at 0x4c06b0 -&gt; GM+0x11 bit 0 (0x4c06c8) -&gt; stage 0x11 (0x77ecb0, 0x4c06d0) -&gt; bl IsHost 0xa40bc at 0x4c06d4, orr w8,w25,w0 at 0x4c06... |
-| `Talk::TalkSelectorTable1093` | `main+0x4c7260`; word `0xd503237f` | — | verified | talk selector stage reading table 1093 rows +6/+7/+8 (calls return 0x4c791c / 0x4c7958 / 0x4c79ac) |
-| `Talk::TalkSelectorTables` | `main+0x4ba5c0`; word `0xd503237f` | — | verified | reader of table 1093 / table 960 talk tables (caller 0xaf12c) |
-| `Talk::TalkSelector_4c3ec8` | `main+0x4c3ec8`; word `0xd503237f` | — | verified | selector running stages in order 0x4c40b8, 0x4c4320, 0x4c4b4c, 0x4c024c (stage 4), 0x4c4dc4, 0x4c5048, 0x4c5554, 0x4be0a4, 0x4c612c, 0x4c62a0, 0x4c6f1c, 0x4c7094, 0x4c... |
-| `Talk::TalkWalkUpProbe` | `main+0x4be0a4`; word `0xd503237f` | — | likely | walk-up probe; the +0x2de branch (0x4be37c..0x4be590) picks at random (hash of comp +0x2d8) another-category resident with parents (0x285100) and idx &lt; 0x400 or 0x400.... |
-| `Talk::TalkWalkUpTimerSet` | `main+0x3afafc`; word `0xd503237f` | — | verified | (comp, t) returns at once on a visitor; host writes record float +8 (selected) and marks 0x282dc4(.., 0xe) when its int changes; t &lt;= 0 also clears comp +0x2de (0x3afc64) |
-| `Talk::UpdateHasStoryTalkSet` | `main+0x11dbc0`; word `0xd503237f` | — | verified | (obj, data id, scene) valid scene -&gt; 0x11b0e0 adds the data id to the set at obj+0x218, else removes; the has-a-story-talk marker set |
-| `Talk::UpdateTalkComponent` | `main+0x3aba1c`; word `0xd503237f` | — | verified | talk component update; checks acquaintance (0x332c80) for entries 0x1037/0x1038/0x1044/0x353 and notice 0xb6 |
-| `Ui::ComfortLevelNotice` | `main+0x988fe0`; word `0xd503237f` | — | verified | (obj, level) +0x28c the shown level; a level change with the entry owner id &#91;+0x22&#93; == own id (0x2fc0bc) posts message 0xec (0xa8ec90); stage 0xc and visitor skip the... |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Event::EventCallback11_StartTalk` | `main+0x4e5250`; word `0xd503237f` | `main+0x48fd50`; word `0xd503237f` | — | verified | entry 11 of the event callback table 0x34c20a0 (pointer at 0x34c20f8): x1 = runner; calls 0x3180e0(obj, slot = &#91;runner+0x2000&#93;, &amp;u16 &#91;runner+0x1514&#93;, 0) from inside a... |
+| `Event::QueueGiveEvent` | `main+0x3f9dc0`; word `0xd503237f` | `main+0x3bcdc0`; word `0xd503237f` | — | verified | queues event 0xe7a; only refusal before it is mask bit 4 (0xbb808, set in a member's 0x7f7fffff); a refusal by 0x45d5a0 (queue full / busy) leaves the give without the... |
+| `Message::BuildMessageObject` | `main+0xb6780`; word `0xd503237f` | `main+0xad640`; word `0xd503237f` | — | verified | (msg, text ref, ...): copies a text ref (+0 kind, +8 u16 id, +0x10 args, +0x18 count) into a message object |
+| `Message::ClearChoiceList` | `main+0x27e7a0`; word `0x12800009` | `main+0x4518e0`; word `0x12800009` | — | likely | clears a choice list object |
+| `Message::CopyBoundedString` | `main+0x12689d0`; word `0xb40003e1` | `main+0x1122b50`; word `0xb40003e1` | — | verified | (dst, capacity, src) bounded copy with NUL, used for the name tables |
+| `Message::DrawTagPicture` | `main+0xf89568`; word `0xb9400048` | `main+0xe93928`; word `0xb9400048` | — | likely | draws the picture resolved by 0xa8332c in a text |
+| `Message::ExpandNameToken` | `main+0xfa3b0c`; word `0x340015a1` | `main+0xead130`; word `0x340015a1` | — | verified | text expansion that uses the guest creature-name id for the guest context instead of the host's per-language name |
+| `Message::GetMainBankText` | `main+0xb17118`; word `0xd503237f` | `main+0xa36e24`; word `0xd503237f` | — | verified | main text bank lookup for u16 text ids 1..800 through table slot 0x3b8 (banks table 4609..table 4617 by language) |
+| `Message::HandlePictureTag` | `main+0xf883c0`; word `0xd503237f` | `main+0xe92780`; word `0xd503237f` | — | verified | picture tags: -&gt; 0xa8332c(type, id, &amp;sheet, &amp;sprite, &amp;x) -&gt; 0xe93928 |
+| `Message::HandleTextTag` | `main+0xf87f1c`; word `0xd503237f` | `main+0xe922dc`; word `0xd503237f` | — | verified | handler of the text tag syntax ^&lt;type hex&gt;~&lt;number&gt;~ inside a text |
+| `Message::InitChoiceList` | `main+0x27e3c0`; word `0x52b7f00b` | `main+0x451500`; word `0x52b7f00b` | — | likely | initialises a choice list object |
+| `Message::IsChoiceAnswered` | `main+0xb86da4`; word `0x12001c08` | `main+0xaa1f44`; word `0x12001c08` | — | likely | (layer, handle) -&gt; true once answered (window +0xac != -1) |
+| `Message::IsChoiceWindowOpen` | `main+0xb87964`; word `0x12001c08` | `main+0xaa2b04`; word `0x12001c08` | — | likely | (layer, handle) -&gt; true while the window is open |
+| `Message::LookupTagPicture` | `main+0xb662ac`; word `0xd503237f` | `main+0xa8332c`; word `0xd503237f` | — | verified | (type, id, &amp;sheet, &amp;sprite, &amp;x): picture lookup for text picture tags |
+| `Message::MessageAlloc` | `main+0x1cc1f10`; word `0x9000cb48` | `main+0x1b7bc70`; word `0xd000c9a8` | — | likely | allocator (size in x0, tail-calls 0x1b7aa20), 548 callers; used by the message receive factory |
+| `Message::MessageBaseCtor` | `main+0x1c3a3b8`; word `0x9000cf88` | `main+0x1af4118`; word `0xd000cde8` | — | likely | message base constructor: stores vtable 0x33c55a0 at this+0; object 0x40 bytes; 301 callers (every message class ctor) |
+| `Message::MessageHelper` | `main+0x49e060`; word `0xd503237f` | `main+0x44f820`; word `0xd503237f` | — | verified | message helper used by talk-line commands 0x3 0x4 0x1e 0x68 0xa4 0xb3: on a visitor (and 0x27f7e0 true) waits up to 180 frames before the line; also raises the choice... |
+| `Message::MessageVtableMethod` | `main+0x5cbeb8`; word `0xd503237f` | `main+0x565e18`; word `0xd503237f` | — | verified | 0x30-byte vtable method (no direct callers) that calls this-&gt;vf+0x48 |
+| `Message::ReadChoiceIndex` | `main+0xb8702c`; word `0x12001c08` | `main+0xaa21cc`; word `0x12001c08` | — | verified | reads the picked choice index |
+| `Message::RenderText` | `main+0xb63680`; word `0xd503237f` | `main+0xa80700`; word `0xd503237f` | — | verified | render chain 0xa80700 -&gt; 0xa80a40 (tag expansion through 0xe97160, buffer 0x1000) -&gt; 0xa81f80 writes to the pane |
+| `Message::SetTextById` | `main+0xfb5100`; word `0xd503237f` | `main+0xeba100`; word `0xd503237f` | — | verified | (widget, slot, u16 id) with guard 1..800; the options description uses it as (parent, 8, &#42;rec) in 0x1012b1c |
+| `Message::SetTextByRequest` | `main+0xb63140`; word `0xd503237f` | `main+0xa801c0`; word `0xd503237f` | — | verified | (handler at obj+0x68, slot, req&#42;): req = &#123;u32 type; u64 id; arg&#42;; count; cap 6&#125;; arg is 0x88 bytes: tag 0xffffffff empty, 0 int at +8, 1..5 u16, 6 char&#42; at +8, 7 inlin... |
+| `Message::ShowMemberNameNotice` | `main+0xe1260`; word `0x12001c08` | `main+0xd6960`; word `0x12001c08` | — | likely | notice with a member's name (and stage name); used on member join/leave notices (Notice message 0x55b720 reaches it) |
+| `Message::ShowMessage` | `main+0xb8619c`; word `0xd503237f` | `main+0xaa1324`; word `0xd503237f` | — | verified | (layer, msg): shows a built message object |
+| `Message::ShowMessageWithChoices` | `main+0xb86ac4`; word `0xd503237f` | `main+0xaa1c64`; word `0xd503237f` | — | verified | (layer 0/1, msg, choices): sets message (0xfe0180) and choices (0xfe1110) on the top scene window, opens it (0xe581c0); returns window handle or -1 |
+| `Message::TextTagFormatDispatch` | `main+0xf8f8c0`; word `0xf948f408` | `main+0xe99c80`; word `0xf948f408` | — | likely | dispatches through the handler table 0x3332040 (bound 297): handlers format numbers/names/times for text tags |
+| `Message::UpdateSpeed` | `main+0xf8b104`; word `0xd503237f` | `main+0xe954c4`; word `0xd503237f` | — | — | x0 = a message: its characters per frame, stored at +0x200 by the instruction at +0x150 (from s0) |
+| `Message::WriteUtf8ToPane` | `main+0xb64f00`; word `0xd503237f` | `main+0xa81f80`; word `0xd503237f` | — | verified | (pane, utf8, flag): final write of expanded UTF-8 text into a UI pane |
+| `Message::YesNoDialog` | `main+0xb86460`; word `0xd503237f` | `main+0xaa1600`; word `0xd503237f` | — | guess | yes / no dialog used from the per-frame of class 0xe3 together with 0xaa1f44 / 0xaa21cc / 0xaa2b04 |
+| `Talk::AddSceneBalloonWrapper` | — | `main+0x11530`; word `0xd503237f` | — | verified | forwards host AI balloon additions to Talk::AddSceneBalloon (0x3a0180) with kind 0 and callback 0x78 |
+| `Talk::AddToStoryTalkSet` | `main+0x12ac80`; word `0xd503237f` | `main+0x11b0e0`; word `0xd503237f` | — | verified | adds a data id to the marker set |
+| `Talk::AppendBalloonEntry` | — | `main+0x2c4894`; word `0xd503237f` | — | verified | appends a 0x14-byte balloon entry (+0 u16 0, +2 u16 scene, +4 u32 callback, +8 u32 kind) to a talk component list |
+| `Talk::ApplyServiceJobTake` | — | `main+0x3b47d0`; word `0xd503237f` | — | verified | applies a service job item take on the host request path (0x2197a0) |
+| `Talk::BuildTalkEndDelta` | `main+0x4d3280`; word `0xf0018928` | `main+0x480b60`; word `0xd503237f` | — | verified | talk-end walk: member entry (0x50 bytes): +0xe handle, +0x8 flags from actor +0x248, +0x10 actor +0x1ac (points stash), +0x12 +0x1b0 (meter stash), +0x14 +0x1a2, +0x16... |
+| `Talk::CheckJournalTalk` | — | `main+0x4c7ff8`; word `0xd503237f` | — | verified | entry to journal talk checker (0x4c8120) |
+| `Talk::CheckJournalTalkInner` | — | `main+0x4c8120`; word `0xd503237f` | — | verified | checks talk kind 0x1c6 job user (0x332474) inline at 0x4c8aac |
+| `Talk::ClearSceneBalloon` | — | `main+0x3ace20`; word `0xd503237f` | — | verified | clears a scene balloon entry from a talk component |
+| `Talk::DisarmWalkUps` | `main+0x54f760`; word `0xd503237f` | `main+0x4ec6c0`; word `0xd503237f` | — | verified | GameReplication-applied (0x548e60) walk: on the host (not visitor) for each resident 0x3afafc(comp, 0) and +0x2cf = +0x2dd = +0x2de = 0 (disarms every armed walk-up talk) |
+| `Talk::EventSlot44GiveHeldItem` | `main+0x517680`; word `0xd503237f` | `main+0x4b7540`; word `0xd503237f` | — | verified | event slot 44 (table 0x34c2770): reads actor +0x1a2 (item 1..0x11f6), then 0x333be0 + 0x46e308(w3 = 1): a gift with friendship; call at 0x4b774c |
+| `Talk::FindTalkComponent` | — | `main+0x4073f8`; word `0xd503237f` | — | verified | looks up a character's talk component |
+| `Talk::GetBalloonTargetActor` | — | `main+0x3c2cd0`; word `0xd503237f` | — | verified | resolves target actor/talk component for balloon operations |
+| `Talk::GetJobMadeCount` | — | `main+0x4cad78`; word `0xd503237f` | — | verified | reads made count for a resident's service job record |
+| `Talk::GetJobTakenCount` | — | `main+0x4cae18`; word `0xd503237f` | — | verified | reads taken count (+0x20) for a resident's service job record |
+| `Talk::GetJobUser` | — | `main+0x332474`; word `0xd503237f` | — | verified | reads 16-byte job/service owner user id at record +0x23 (Cloud R+0xab3db8, visitor copy R+0x1525428, own R+0x62820, stride 0x40) |
+| `Talk::GetOfferedSkit` | `main+0x3e8e3c`; word `0xd503237f` | `main+0x3ad37c`; word `0xd503237f` | — | verified | the story skit an NPC offers: first 0x3b2814, then 0x10f0c8 story gate, then the record / professor block |
+| `Talk::GetStoryStarterScene` | `main+0x3ef07c`; word `0xd503237f` | `main+0x3b2814`; word `0xd503237f` | — | verified | gated by 0x117578; special case for data id 0x232 only; not the story starters |
+| `Talk::GiftReceiveCallbackSlot28` | `main+0x4e6a38`; word `0xd503237f` | `main+0x491510`; word `0xd503237f` | — | verified | script callback slot 28: reads species reward bits from tables own R+0x73b1ca / visitor copy R+0x17184b2 / Cloud R+0xfd8564 (&#123;u16 species, s8 at +2/+4/+6/+8&#125;); a visit... |
+| `Talk::GiftReplyCallbackSlot119` | `main+0x4f71dc`; word `0x79400008` | `main+0x4a17fc`; word `0x79400008` | — | verified | script callback slot 119: gift (rare item) reply; lines 436 accept + exchange, 437 refuse (player is the creature's parent), 438 refuse (not now); w24 = row term &#124; par... |
+| `Talk::GiftTakeCallbackSlot27` | `main+0x4e657c`; word `0x79400008` | `main+0x49101c`; word `0x79400008` | — | verified | script callback slot 27: bag take (0x2e8220 / 0x2e8754) runs before the role split: the gift leaves the member's own bag |
+| `Talk::HostAddBuildConfirmBalloon` | — | `main+0x356d9c`; word `0xd503237f` | — | verified | host AI helper adding building-confirm balloon (0xe20 or 0xf7d, callback 0x78) via 0x11530 -&gt; 0x3a0180 |
+| `Talk::OnServiceJobFinish` | — | `main+0x3b37c4`; word `0xd503237f` | — | verified | called from Talk::ServiceJobTick (0x3b38f0); adds take-item balloon 0x1c6 via Talk::AddEventBalloon (0x329440) |
+| `Talk::QueuePlayerGivesItemEvent` | `main+0x4ae040`; word `0xb9400848` | `main+0x45f580`; word `0xb9400848` | — | verified | (slot, &amp;actor, &amp;item obj, w3..w7, stack u8, stack u8) 'player gives item to the creature': queues event 0xe94 (0x1091 with w7, 0xea6 with w3) via 0x45d5a0 with callbac... |
+| `Talk::QueueTalkLine` | `main+0x36d160`; word `0xd503237f` | `main+0x339580`; word `0xd503237f` | — | verified | (slot, line, &amp;actor id, w3 callback, ...) queues a talk LINE not a scripted event: record id +0 = 0, kind +0x664 = 3, line at +0x1b4 and +0x674, callback +0x658 = tabl... |
+| `Talk::RemoveTalkBalloons` | `main+0x3edfc0`; word `0xd503237f` | `main+0x3b1800`; word `0xd503237f` | — | verified | (talk, kind) takes the creature's balloons of that kind off; the request bubble is the kind 1 balloon (shown at 0x618420); owner + 0x29c0 = the creature's talk compone... |
+| `Talk::ReplicateBalloonsRead` | — | `main+0x2ad820`; word `0xd503237f` | — | verified | deserializes replicated talk balloons (0x1c6, 0xe20, etc.) on a member |
+| `Talk::ReplicateBalloonsWrite` | — | `main+0x2ac320`; word `0xd503237f` | — | verified | serializes talk component balloons for replication |
+| `Talk::RunPostTalkAction` | `main+0x50ea14`; word `0x7100a41f` | `main+0x4b0b50`; word `0x71009c1f` | — | likely | (n) post-talk action dispatcher (reward list, action 4 = 0x4b6258) |
+| `Talk::ScriptCond29` | `main+0x3ed184`; word `0xd503237f` | `main+0x3b09c4`; word `0xd503237f` | — | verified | script condition 29: eligibility + byte bit 1 / 2 + selected talk record +0x10; visitor and not Cloud -&gt; 0 (role sites 0x3b0b88, word 0x36000060) |
+| `Talk::SelectChitChatFallback` | — | `main+0x4c8ba0`; word `0xd503237f` | — | verified | final fallback stage of talk selection (chit-chat when no special talk or confirm balloon matched) |
+| `Talk::SelectTalkOption` | — | `main+0x4c5554`; word `0xd503237f` | — | verified | main talk selector; checks job/service user (0x332474) for kind 0x1c6 take-item balloons (0x4c5fe4) and partial take 0x29e |
+| `Talk::ServiceJobTick` | — | `main+0x3b38f0`; word `0xd503237f` | — | verified | per-tick service job updater; calls Talk::OnServiceJobFinish (0x3b37c4) on completion |
+| `Talk::SetStorySkit` | `main+0x3e9040`; word `0xd503237f` | `main+0x3ad540`; word `0xd503237f` | — | verified | (data id w0, scene w1, content w2) sets a character story talk; content forced 0 unless scene in 1..0xbb7; professor (0x2c) writes the R+0x95bbe0 block and refreshes h... |
+| `Talk::SetStorySkitByComponent` | `main+0x3eedd8`; word `0xd503237f` | `main+0x3b2570`; word `0xd503237f` | — | verified | (component, scene, content) contents action 0x7da via 0x12b634; component form of 0x3ad540 (+8 actor handle, +0xc record index) |
+| `Talk::StampServiceJobSlot` | — | `main+0x31d3a0`; word `0xf9400408` | — | verified | stamps service talk user by slot id (&lt; 4) |
+| `Talk::StampServiceJobUser` | — | `main+0x34dc64`; word `0xd503237f` | — | verified | stamps the requesting user's id onto a resident's service job record |
+| `Talk::StartTalk` | `main+0x348880`; word `0xd503237f` | `main+0x3180e0`; word `0xd503237f` | — | verified | (obj, slot, &amp;u16 target actor id, w3) the one real talk start; refuses (text 0xf1, returns 0) when the busy-NPC object matches; w3 = 1 from the A-button path, 0 from e... |
+| `Talk::StartTalkScript` | `main+0x51fe20`; word `0xd503237f` | `main+0x4bf7c0`; word `0xd503237f` | — | verified | calls 0x339580(slot, id, &amp;actor, req+8, ..) after checking the id (1..0x3e7) with 0x23fce0 (a data-table row by id, table unmapped); the id is stored at event record +... |
+| `Talk::TalkCallback45BlockNearby` | `main+0x540d60`; word `0xd503237f` | `main+0x4deb24`; word `0xd503237f` | — | verified | talk callback 45: 0x1f0f40(.., 0) true -&gt; talk script 316 (w3 0x3e) else 321 (0x339580); pure read |
+| `Talk::TalkCallback75BlockNearby` | `main+0x4ed9d8`; word `0xd503237f` | `main+0x498238`; word `0xd503237f` | — | verified | talk callback 75: creature position -&gt; 0x1f0f40(.., 1) (changes blocks), result ignored, then actor vt+0x338(0x3f8) |
+| `Talk::TalkCallbackSlot26GiveSelected` | `main+0x4e5e60`; word `0x79400008` | `main+0x4908e0`; word `0x79400008` | — | verified | talk callback slot 26: the ordinary 'give the selected item' talk: bag ops (0x2eb580, 0x2e9e00), items 0xf9d / 0x2d3 special, then 0x45f580 |
+| `Talk::TalkCallbackSlot29Gift` | `main+0x4e7504`; word `0xd503237f` | `main+0x491f20`; word `0xd503237f` | — | verified | talk callback slot 29 (table 0x34c2038): with mask bit 4 clear (0x492000 -&gt; 0x4921b8) the gift goes into common slots 1298..1308 by 0x5b1a00 (kind 0x1a) and R+0x6cfddc... |
+| `Talk::TalkComponentUpdate` | `main+0x3e7ea0`; word `0xd503237f` | `main+0x3ac440`; word `0xd503237f` | — | verified | talk component update (slot 4 0x2b44cc tail, 0x29940c, 0x2b3e80): ticks comp floats +0x2b0..+0x2c8; record timer +8 &lt;= 0 clears +0x2dd/+0x2cf; probes 0x4be0a4; visitor... |
+| `Talk::TalkCond36IsVisitor` | `main+0x531400`; word `0x17ec22d1` | `main+0x4d0620`; word `0x17ed9c29` | — | verified | talk condition 36 of table 0x34c2960: tail call of IsVisitor |
+| `Talk::TalkCondFlag10` | `main+0x533f00`; word `0xd503237f` | `main+0x4d3120`; word `0xd503237f` | — | verified | talk condition 0x50: talk component (resident +0x29c0, other +0x2800, else 0x35691c0) byte +0x10 bit 0 clear |
+| `Talk::TalkCondNoParents` | `main+0x531374`; word `0xd503237f` | `main+0x4d0594`; word `0xd503237f` | — | verified | talk condition 0x24: not 0x285100(comp) (no parent link to the player) |
+| `Talk::TalkCondNotSpecial` | `main+0x531498`; word `0xd503237f` | `main+0x4d06b8`; word `0xd503237f` | — | verified | talk condition 0x27: not 0x284ef4(comp) (comp = resident +0x2ca0 or stand-in 0x3567db0) |
+| `Talk::TalkCondOnline` | `main+0x5312dc`; word `0x17ebbf0d` | `main+0x4d04fc`; word `0x17ed40ad` | — | verified | talk condition entry 0x22 of the table at main 0x34c2958: just IsOnline (0x207b0); only read through that table |
+| `Talk::TalkCondOwnUid` | `main+0x533e48`; word `0xd503237f` | `main+0x4d3068`; word `0xd503237f` | — | verified | talk condition 0x4f: 0x332c80(comp, &amp;own uid) |
+| `Talk::TalkCondition16_IsHost` | `main+0x5308c8`; word `0x17edf065` | `main+0x4cfb08`; word `0x17ef516d` | — | verified | talk-condition handler 0x16: one tail call to IsHost 0xa40bc (word 17ef516d), false on every non-authority |
+| `Talk::TalkCondition19_NotOnline` | `main+0x530c00`; word `0xd503237f` | `main+0x4cfe10`; word `0xd503237f` | — | verified | condition 0x19: bl IsOnline; mov w8,#1 (0x4cfe20, word 52800028); bic w0,w8,w0 = not online |
+| `Talk::TalkCondition1A` | `main+0x530c20`; word `0xd503237f` | `main+0x4cfe40`; word `0xd503237f` | — | verified | condition 0x1a: visitor reads a replicated float (actor+0x2d20+0x640) else computes locally, compared to a tuning value (+0x6f0); 0x1b (0x4cffc0) uses +0x63c / +0x6f4;... |
+| `Talk::TalkCondition5F_DataSource` | `main+0x535270`; word `0xd0018e28` | `main+0x4d4510`; word `0xf0018508` | — | verified | condition 0x5f: online and not GM+0x11 bit 0 reads the actor's live data (+0x2cc8, bytes +0x18..0x1a) else saved Save+0x741a38 + chara&#42;0x48 + 0x27..0x43; a data-source... |
+| `Talk::TalkCondition60_OfflineHouseCheck` | `main+0x5355f8`; word `0xd503237f` | `main+0x4d4844`; word `0xd503237f` | — | verified | condition 0x60: bl IsOnline at 0x4d485c; tbnz w0 at 0x4d4860 (word 37001da0) returns 0 online; offline checks the character's house slots Save+0x741a38 + chara&#42;0x48 (+... |
+| `Talk::TalkEventEndStep` | `main+0x4d4b6c`; word `0xd503237f` | `main+0x481e2c`; word `0xd503237f` | — | verified | talk event end step (runner state 5, caller 0x47e3e0): at 0x48235c calls 0x3b9674(comp, &amp;own uid R+0x13d3a89, 0, 1) then 0x3b88b4(comp, slot) (creature log); online no... |
+| `Talk::TalkKindSelect` | `main+0x5208cc`; word `0xd503237f` | `main+0x4c024c`; word `0xd503237f` | — | verified | talk handler/checker: IsOnline tbz at 0x4c06b0 -&gt; GM+0x11 bit 0 (0x4c06c8) -&gt; stage 0x11 (0x77ecb0, 0x4c06d0) -&gt; bl IsHost 0xa40bc at 0x4c06d4, orr w8,w25,w0 at 0x4c06... |
+| `Talk::TalkSelectorTable1093` | `main+0x528020`; word `0xd503237f` | `main+0x4c7260`; word `0xd503237f` | — | verified | talk selector stage reading table 1093 rows +6/+7/+8 (calls return 0x4c791c / 0x4c7958 / 0x4c79ac) |
+| `Talk::TalkSelectorTables` | `main+0x51aaa0`; word `0xd503237f` | `main+0x4ba5c0`; word `0xd503237f` | — | verified | reader of table 1093 / table 960 talk tables (caller 0xaf12c) |
+| `Talk::TalkSelector_4c3ec8` | `main+0x524d88`; word `0xd503237f` | `main+0x4c3ec8`; word `0xd503237f` | — | verified | selector running stages in order 0x4c40b8, 0x4c4320, 0x4c4b4c, 0x4c024c (stage 4), 0x4c4dc4, 0x4c5048, 0x4c5554, 0x4be0a4, 0x4c612c, 0x4c62a0, 0x4c6f1c, 0x4c7094, 0x4c... |
+| `Talk::TalkWalkUpProbe` | `main+0x51e748`; word `0xd503237f` | `main+0x4be0a4`; word `0xd503237f` | — | likely | walk-up probe; the +0x2de branch (0x4be37c..0x4be590) picks at random (hash of comp +0x2d8) another-category resident with parents (0x285100) and idx &lt; 0x400 or 0x400.... |
+| `Talk::TalkWalkUpTimerSet` | `main+0x3ec278`; word `0xd503237f` | `main+0x3afafc`; word `0xd503237f` | — | verified | (comp, t) returns at once on a visitor; host writes record float +8 (selected) and marks 0x282dc4(.., 0xe) when its int changes; t &lt;= 0 also clears comp +0x2de (0x3afc64) |
+| `Talk::UpdateHasStoryTalkSet` | `main+0x12d980`; word `0xd503237f` | `main+0x11dbc0`; word `0xd503237f` | — | verified | (obj, data id, scene) valid scene -&gt; 0x11b0e0 adds the data id to the set at obj+0x218, else removes; the has-a-story-talk marker set |
+| `Talk::UpdateTalkComponent` | — | `main+0x3aba1c`; word `0xd503237f` | — | verified | talk component update; checks acquaintance (0x332c80) for entries 0x1037/0x1038/0x1044/0x353 and notice 0xb6 |
+| `Ui::ComfortLevelNotice` | `main+0xa53a20`; word `0xd503237f` | `main+0x988fe0`; word `0xd503237f` | — | verified | (obj, level) +0x28c the shown level; a level change with the entry owner id &#91;+0x22&#93; == own id (0x2fc0bc) posts message 0xec (0xa8ec90); stage 0xc and visitor skip the... |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `BeginTransactionRequestVtable` | `main+0x33d7238` | — | verified | Gamesync BeginTransactionRequest (GS#E, empty; no default instance found) |
-| `BeginTransactionResponseDefaultInstance` | `main+0x3d092e8` | — | verified | default instance of BeginTransactionResponse (GS#1) |
-| `BeginTransactionResponseVtable` | `main+0x33d72b8` | — | verified | Gamesync BeginTransactionResponse (GS#1) |
-| `BusyNpcObject` | `main+0x34efd40` | — | verified | object checked by the talk start: byte +0x10 set, u16 +0x18 target, u16 +0x1a another player's actor id refuse the talk; obj+8 is the kind 0x15 owner |
-| `CollectionTargetVtable` | `main+0x33d7fb8` | — | verified | Gamesync CollectionTarget (RS#1) |
-| `CommitTransactionRequestVtable` | `main+0x33d7338` | — | verified | Gamesync CommitTransactionRequest (GS#2) |
-| `CommitTransactionResponseVtable` | `main+0x33d73b8` | — | verified | Gamesync CommitTransactionResponse (GS#3) |
-| `CommonArrayValueVtable` | `main+0x3350208` | — | verified | vtable of ArrayValue (VAL#2) |
-| `CommonMapValueVtable` | `main+0x3350318` | — | verified | vtable of MapValue (VAL#3) |
-| `CommonValueVtable` | `main+0x3350188` | — | verified | vtable of the online document Value message (VAL#1) |
-| `CurrentLanguagePtrSlot` | `main+0x3484d58` | — | likely | GOT slot: pointer to the u32 current language (0..8); read by the name entry |
-| `DefermentOperationVtable` | `main+0x33d7db8` | — | verified | Gamesync DefermentOperation (RS#3) |
-| `DefermentVtable` | `main+0x33d7738` | — | verified | Gamesync Deferment (RS#2) |
-| `DeleteDefermentRequestVtable` | `main+0x33d7eb8` | — | verified | Gamesync DeleteDefermentRequest (RS#4) |
-| `DeleteDocumentRequestVtable` | `main+0x33d7c38` | — | verified | Gamesync DeleteDocumentRequest (RS#5) |
-| `DeleteResultVtable` | `main+0x33d7938` | — | verified | Gamesync DeleteResult (RS#6, empty) |
-| `DeleteTargetRequestVtable` | `main+0x33d7638` | — | verified | Gamesync DeleteTargetRequest (GS#4) |
-| `DocumentChangeVtable` | `main+0x33d8038` | — | verified | Gamesync DocumentChange (RS#8) |
-| `DocumentsTargetVtable` | `main+0x33d7f38` | — | verified | Gamesync DocumentsTarget (RS#9) |
-| `FieldTransformVtable` | `main+0x33d7d38` | — | verified | Gamesync FieldTransform (RS#10) |
-| `GetDocumentRequestVtable` | `main+0x33d6fb8` | — | verified | Gamesync GetDocumentRequest (GS#5) |
-| `KeepUserSessionRequestVtable` | `main+0x33d74b8` | — | verified | Gamesync KeepUserSessionRequest (GS#8) |
-| `KeepUserSessionResponseVtable` | `main+0x33d7538` | — | verified | Gamesync KeepUserSessionResponse (GS#9) |
-| `ListDocumentsRequestVtable` | `main+0x33d7038` | — | verified | Gamesync ListDocumentsRequest (GS#10) |
-| `ListDocumentsResponseVtable` | `main+0x33d70b8` | — | verified | Gamesync ListDocumentsResponse (GS#11) |
-| `MergeDocumentRequestVtable` | `main+0x33d7b38` | — | verified | Gamesync MergeDocumentRequest (RS#11) |
-| `PreconditionVtable` | `main+0x33d7cb8` | — | verified | Gamesync Precondition (RS#12) |
-| `RollbackTransactionRequestVtable` | `main+0x33d7438` | — | verified | Gamesync RollbackTransactionRequest (GS#14) |
-| `SessionDocumentVtable` | `main+0x33d76b8` | — | verified | Gamesync Document (RS#7) |
-| `StoryTalkMarkerObj` | `main+0x3484660` | — | likely | pointer to the object whose +0x218 holds the has-a-story-talk set; reader not traced |
-| `TalkConditionTable` | `main+0x34c2958` | — | verified | talk-condition handler table called from 0x4c1220 / 0x4c7260 |
-| `TalkConditionTable_34c2960` | `main+0x34c2960` | — | verified | talk condition table: 21 = IsHost, 22 = present-limit test (0x4cfb0c), 36 = IsVisitor, 81 = 0x4d3368 |
-| `TargetChangeVtable` | `main+0x33d80b8` | — | verified | Gamesync TargetChange (RS#14) |
-| `TargetVtable` | `main+0x33d77b8` | — | verified | Gamesync Target (RS#13) |
-| `TextTagFormatterTable` | `main+0x3332040` | — | likely | handler table for text tag formatting (bound 297) |
-| `TransformDocumentRequestVtable` | `main+0x33d7bb8` | — | verified | Gamesync TransformDocumentRequest (RS#16) |
-| `TransformResultVtable` | `main+0x33d79b8` | — | verified | Gamesync TransformResult (RS#17) |
-| `UpdateDefermentRequestVtable` | `main+0x33d7e38` | — | verified | Gamesync UpdateDefermentRequest (RS#18) |
-| `UpdateDocumentRequestVtable` | `main+0x33d7ab8` | — | verified | Gamesync UpdateDocumentRequest (RS#19) |
-| `UpdateResultVtable` | `main+0x33d78b8` | — | verified | Gamesync UpdateResult (RS#20, empty) |
-| `UpdateTargetRequestVtable` | `main+0x33d75b8` | — | verified | Gamesync UpdateTargetRequest (GS#15) |
-| `WriteDocumentsRequestVtable` | `main+0x33d7138` | — | verified | Gamesync WriteDocumentsRequest (GS#16) |
-| `WriteDocumentsResponseVtable` | `main+0x33d71b8` | — | verified | Gamesync WriteDocumentsResponse (GS#17) |
-| `WriteOperationVtable` | `main+0x33d7838` | — | verified | Gamesync WriteOperation (RS#21) |
-| `WriteResultVtable` | `main+0x33d7a38` | — | verified | Gamesync WriteResult (RS#22; parser 0x1cc62e0) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `BeginTransactionRequestVtable` | `main+0x354db60` | `main+0x33d7238` | — | verified | Gamesync BeginTransactionRequest (GS#E, empty; no default instance found) |
+| `BeginTransactionResponseDefaultInstance` | — | `main+0x3d092e8` | — | verified | default instance of BeginTransactionResponse (GS#1) |
+| `BeginTransactionResponseVtable` | — | `main+0x33d72b8` | — | verified | Gamesync BeginTransactionResponse (GS#1) |
+| `BusyNpcObject` | `main+0x3672080` | `main+0x34efd40` | — | verified | object checked by the talk start: byte +0x10 set, u16 +0x18 target, u16 +0x1a another player's actor id refuse the talk; obj+8 is the kind 0x15 owner |
+| `CollectionTargetVtable` | — | `main+0x33d7fb8` | — | verified | Gamesync CollectionTarget (RS#1) |
+| `CommitTransactionRequestVtable` | — | `main+0x33d7338` | — | verified | Gamesync CommitTransactionRequest (GS#2) |
+| `CommitTransactionResponseVtable` | — | `main+0x33d73b8` | — | verified | Gamesync CommitTransactionResponse (GS#3) |
+| `CommonArrayValueVtable` | `main+0x34c6b30` | `main+0x3350208` | — | verified | vtable of ArrayValue (VAL#2) |
+| `CommonMapValueVtable` | — | `main+0x3350318` | — | verified | vtable of MapValue (VAL#3) |
+| `CommonValueVtable` | — | `main+0x3350188` | — | verified | vtable of the online document Value message (VAL#1) |
+| `CurrentLanguagePtrSlot` | `main+0x35fb828` | `main+0x3484d58` | — | likely | GOT slot: pointer to the u32 current language (0..8); read by the name entry |
+| `DefermentOperationVtable` | — | `main+0x33d7db8` | — | verified | Gamesync DefermentOperation (RS#3) |
+| `DefermentVtable` | — | `main+0x33d7738` | — | verified | Gamesync Deferment (RS#2) |
+| `DeleteDefermentRequestVtable` | — | `main+0x33d7eb8` | — | verified | Gamesync DeleteDefermentRequest (RS#4) |
+| `DeleteDocumentRequestVtable` | — | `main+0x33d7c38` | — | verified | Gamesync DeleteDocumentRequest (RS#5) |
+| `DeleteResultVtable` | `main+0x354e260` | `main+0x33d7938` | — | verified | Gamesync DeleteResult (RS#6, empty) |
+| `DeleteTargetRequestVtable` | — | `main+0x33d7638` | — | verified | Gamesync DeleteTargetRequest (GS#4) |
+| `DocumentChangeVtable` | — | `main+0x33d8038` | — | verified | Gamesync DocumentChange (RS#8) |
+| `DocumentsTargetVtable` | `main+0x354e860` | `main+0x33d7f38` | — | verified | Gamesync DocumentsTarget (RS#9) |
+| `FieldTransformVtable` | — | `main+0x33d7d38` | — | verified | Gamesync FieldTransform (RS#10) |
+| `GetDocumentRequestVtable` | — | `main+0x33d6fb8` | — | verified | Gamesync GetDocumentRequest (GS#5) |
+| `KeepUserSessionRequestVtable` | — | `main+0x33d74b8` | — | verified | Gamesync KeepUserSessionRequest (GS#8) |
+| `KeepUserSessionResponseVtable` | — | `main+0x33d7538` | — | verified | Gamesync KeepUserSessionResponse (GS#9) |
+| `ListDocumentsRequestVtable` | — | `main+0x33d7038` | — | verified | Gamesync ListDocumentsRequest (GS#10) |
+| `ListDocumentsResponseVtable` | — | `main+0x33d70b8` | — | verified | Gamesync ListDocumentsResponse (GS#11) |
+| `MergeDocumentRequestVtable` | — | `main+0x33d7b38` | — | verified | Gamesync MergeDocumentRequest (RS#11) |
+| `PreconditionVtable` | — | `main+0x33d7cb8` | — | verified | Gamesync Precondition (RS#12) |
+| `RollbackTransactionRequestVtable` | — | `main+0x33d7438` | — | verified | Gamesync RollbackTransactionRequest (GS#14) |
+| `SessionDocumentVtable` | — | `main+0x33d76b8` | — | verified | Gamesync Document (RS#7) |
+| `StoryTalkMarkerObj` | `main+0x35fb120` | `main+0x3484660` | — | likely | pointer to the object whose +0x218 holds the has-a-story-talk set; reader not traced |
+| `TalkConditionTable` | `main+0x3642d60` | `main+0x34c2958` | — | verified | talk-condition handler table called from 0x4c1220 / 0x4c7260 |
+| `TalkConditionTable_34c2960` | `main+0x3642d68` | `main+0x34c2960` | — | verified | talk condition table: 21 = IsHost, 22 = present-limit test (0x4cfb0c), 36 = IsVisitor, 81 = 0x4d3368 |
+| `TargetChangeVtable` | — | `main+0x33d80b8` | — | verified | Gamesync TargetChange (RS#14) |
+| `TargetVtable` | — | `main+0x33d77b8` | — | verified | Gamesync Target (RS#13) |
+| `TextTagFormatterTable` | `main+0x34a8000` | `main+0x3332040` | — | likely | handler table for text tag formatting (bound 297) |
+| `TransformDocumentRequestVtable` | — | `main+0x33d7bb8` | — | verified | Gamesync TransformDocumentRequest (RS#16) |
+| `TransformResultVtable` | `main+0x354e2e0` | `main+0x33d79b8` | — | verified | Gamesync TransformResult (RS#17) |
+| `UpdateDefermentRequestVtable` | — | `main+0x33d7e38` | — | verified | Gamesync UpdateDefermentRequest (RS#18) |
+| `UpdateDocumentRequestVtable` | — | `main+0x33d7ab8` | — | verified | Gamesync UpdateDocumentRequest (RS#19) |
+| `UpdateResultVtable` | `main+0x354e1e0` | `main+0x33d78b8` | — | verified | Gamesync UpdateResult (RS#20, empty) |
+| `UpdateTargetRequestVtable` | — | `main+0x33d75b8` | — | verified | Gamesync UpdateTargetRequest (GS#15) |
+| `WriteDocumentsRequestVtable` | — | `main+0x33d7138` | — | verified | Gamesync WriteDocumentsRequest (GS#16) |
+| `WriteDocumentsResponseVtable` | — | `main+0x33d71b8` | — | verified | Gamesync WriteDocumentsResponse (GS#17) |
+| `WriteOperationVtable` | — | `main+0x33d7838` | — | verified | Gamesync WriteOperation (RS#21) |
+| `WriteResultVtable` | — | `main+0x33d7a38` | — | verified | Gamesync WriteResult (RS#22; parser 0x1cc62e0) |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Save.professor_skit_block` | `+0x95bbe0`; 32 bytes | — | verified | professor (data id 0x2c) talk block in stage data: +0x14 timer, +0x18 on, +0x1a scene (R+0x95bbfa), +0x1c content |
-| `Save.talk_records` | `+0x93ba0`; 1 bytes | — | verified | story talk records, 0x38 bytes each, index = data id + 4 (data ids 1..0x415): +0x14 f32 m_fStorySkitTimer, +0x18 u8 m_bHaveStorySkitTimer, +0x1a u16 m_StorySkit (scene), +0x1c u16 m_StorySkitContents |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Save.professor_skit_block` | — | `+0x95bbe0`; 32 bytes | — | verified | professor (data id 0x2c) talk block in stage data: +0x14 timer, +0x18 on, +0x1a scene (R+0x95bbfa), +0x1c content |
+| `Save.talk_records` | `+0x93ba0`; 1 bytes | `+0x93ba0`; 1 bytes | — | verified | story talk records, 0x38 bytes each, index = data id + 4 (data ids 1..0x415): +0x14 f32 m_fStorySkitTimer, +0x18 u8 m_bHaveStorySkitTimer, +0x1a u16 m_StorySkit (scene), +0x1c u16 m_StorySkitContents |
 
 [Back to all topics](../mappings-reference.html)

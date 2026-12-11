@@ -1,11 +1,11 @@
 id = "weather_control"
 name = "Weather Control"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "Choose the weather: clear, cloudy or rain, kept until you choose another. Rain is the game's own rain: it waters the ground as usual."
 license = "MIT"
 loader = ">=0.2.0 <1.0.0"
-game = ["2.0.1"]
+game = ["2.0.1", "3.0.0"]
 affects = "gameplay"
 scope = "host"
 tags = ["weather"]

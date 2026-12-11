@@ -1,5 +1,6 @@
 /* The Modtopia core's tests. Everything runs in <build>/test-work, made fresh. MIT. */
 #include "../core/src/mt_internal.h"
+#include "../core/src/mt_loader.h"
 #include "../core/src/mt_manifest.h"
 #include "../core/src/mt_patch.h"
 #include "vectors.h"
@@ -96,6 +97,50 @@ static void test_toml(void) {
         CHECK(!t && !strncmp(err, "line ", 5));
         mt_toml_free(t);
     }
+}
+
+static void test_mapping_300(void) {
+    char *path = mt_path_join(MT_SOURCE_DIR, "mappings/3.0.0.toml");
+    char *text = mt_read_file(path, NULL);
+    char err[300] = {0};
+    MtToml *t = text ? mt_toml_parse(text, err, sizeof err) : NULL;
+    CHECK(t != NULL);
+    if (t) {
+        CHECKS(mt_toml_str(t, "game", NULL), "3.0.0");
+        CHECKS(mt_toml_str(t, "build_id", NULL), "24b7f2793553d9d274609fdd0db4b90f");
+        MtToml *max_stack = mt_toml_get(mt_toml_get(t, "functions"), "Item::MaxStack");
+        CHECK(max_stack && !strcmp(mt_toml_str(max_stack, "at", ""), "main+0x2d1e0c"));
+        MtToml *fields = mt_toml_get(t, "fields");
+        CHECK(mt_toml_int(mt_toml_get(fields, "GameMgr.permissions"), "offset", 0) == 0xac);
+        CHECK(mt_toml_int(mt_toml_get(fields, "GameMgr.online"), "offset", 0) == 0xb0);
+        CHECK(mt_toml_int(mt_toml_get(fields, "Save.weather"), "offset", 0) == 0x1400f1e);
+        CHECK(mt_toml_int(mt_toml_get(fields, "Camera.eye"), "offset", 0) == 0x10);
+        CHECK(mt_toml_int(mt_toml_get(fields, "Camera.target"), "offset", 0) == 0x20);
+        CHECK(mt_toml_int(mt_toml_get(fields, "Camera.up"), "offset", 0) == 0x30);
+        CHECK(mt_toml_int(mt_toml_get(fields, "Camera.fov"), "offset", 0) == 0x148);
+    }
+    mt_toml_free(t);
+    free(text);
+    free(path);
+
+    char *mods = mt_path_join(W, "mapping-300-mods");
+    char *maps = mt_path_join(MT_SOURCE_DIR, "mappings");
+    mt_mkdirs(mods);
+    MtBackend be = {.size = sizeof be};
+    be.game_version = "3.0.0";
+    be.game_build_id = "24b7f2793553d9d274609fdd0db4b90f";
+    MtOptions o = {mods, NULL, NULL, maps, 1, 0};
+    MtLoader *L = mt_loader_new(&o, &be);
+    CHECK(!mt_loader_scan(L));
+    char module[16] = {0};
+    uint64_t offset = 0;
+    uint32_t word = 0;
+    CHECK(mt_resolve_name(L, "Item::MaxStack", &word, module, &offset));
+    CHECKS(module, "main");
+    CHECK(offset == 0x2d1e0c && word == 0xd503237f);
+    mt_loader_free(L);
+    free(mods);
+    free(maps);
 }
 
 /* A comma-decimal C locale (a Linux launcher's toolkit sets it) must not change how numbers read or write. Skipped when the
@@ -1415,6 +1460,7 @@ int main(void) {
     mt_remove_tree(W);
     mt_mkdirs(W);
     test_toml();
+    test_mapping_300();
     test_numbers_ignore_locale();
     test_versions();
     test_packages();

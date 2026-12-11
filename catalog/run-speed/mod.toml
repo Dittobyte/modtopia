@@ -1,11 +1,11 @@
 id = "run_speed"
 name = "Run Speed"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "Move faster (or slower): a factor on the walking speed and one on the running speed (the stick pushed all the way). Changes take effect at once."
 license = "MIT"
 loader = ">=0.2.0 <1.0.0"
-game = ["2.0.1"]
+game = ["2.0.1", "3.0.0"]
 affects = "gameplay"
 scope = "all"
 tags = ["gameplay"]
@@ -39,5 +39,19 @@ kind = "take_over"
 name = "speed_high"
 target = "Player::MoveSpeed"
 offset = 0x9dc
+word = 0x1e20400a
+kind = "take_over"
+
+[[hooks."3.0.0"]]
+name = "speed_low"
+target = "Player::MoveSpeed"
+offset = 0xa5c
+word = 0x1e204009
+kind = "take_over"
+
+[[hooks."3.0.0"]]
+name = "speed_high"
+target = "Player::MoveSpeed"
+offset = 0xa78
 word = 0x1e20400a
 kind = "take_over"

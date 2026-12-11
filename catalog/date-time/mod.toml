@@ -1,11 +1,11 @@
 id = "date_time"
 name = "Date and Time"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "Your own clock for the game: skip days forward or back, move the time of day, hold it at one time, or let the day pass faster or slower. Keys jump a day or an hour while you play. The game takes it like the console's clock being set. Use it instead of Day Length."
 license = "MIT"
 loader = ">=0.3.0 <1.0.0"
-game = ["2.0.1"]
+game = ["2.0.1", "3.0.0"]
 affects = "gameplay"
 scope = "host"
 tags = ["time"]
@@ -89,6 +89,16 @@ target = "Clock::SetNow"
 kind = "replace"
 
 [[hooks."2.0.1"]]
+name = "time_update"
+target = "TimeMgr::Update"
+kind = "take_over"
+
+[[hooks."3.0.0"]]
+name = "set_now"
+target = "Clock::SetNow"
+kind = "replace"
+
+[[hooks."3.0.0"]]
 name = "time_update"
 target = "TimeMgr::Update"
 kind = "take_over"
