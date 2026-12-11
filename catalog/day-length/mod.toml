@@ -1,11 +1,11 @@
 id = "day_length"
 name = "Day Length"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "The game's day follows the real clock. This makes it pass faster or slower, stops it, or shifts it by hours, as if the console's clock ran differently."
 license = "MIT"
 loader = ">=0.3.0 <1.0.0"
-game = ["2.0.1"]
+game = ["2.0.1", "3.0.0"]
 affects = "gameplay"
 scope = "host"
 tags = ["time"]
@@ -40,6 +40,16 @@ target = "Clock::SetNow"
 kind = "replace"
 
 [[hooks."2.0.1"]]
+name = "time_update"
+target = "TimeMgr::Update"
+kind = "take_over"
+
+[[hooks."3.0.0"]]
+name = "set_now"
+target = "Clock::SetNow"
+kind = "replace"
+
+[[hooks."3.0.0"]]
 name = "time_update"
 target = "TimeMgr::Update"
 kind = "take_over"

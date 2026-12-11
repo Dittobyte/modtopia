@@ -23,58 +23,58 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `CloudIsland::AccessForTourismKey` | `main+0x57b094`; word `0xd503237f` | — | likely | uses the 'forTourism' option key when reading / writing island documents |
-| `CloudIsland::AccessSessionIdData` | `main+0x57a3a0`; word `0xd503237f` | — | likely | reads / writes the 'sessionID' key of private/SessionIDData |
-| `CloudIsland::AccessSessionIdWithPassword` | `main+0x57aa9c`; word `0xd503237f` | — | likely | second user of 'sessionID' together with 'password' (join-side document reads) |
-| `CloudIsland::AccessTagDataTourism` | `main+0x57c694`; word `0xd503237f` | — | likely | TagData / tourism document code; uses the 'forTourism' key; called from 0x5451b0 |
-| `CloudIsland::BuildOrParseMetaPath` | `main+0x578d80`; word `0xd503237f` | — | verified | builds 'users/'+id+'/public/MetaData' into obj+0x80050 and the reverse: strips it and parses the id into the 17-byte owner id at obj+0x8019a |
-| `CloudIsland::CloudStageInit` | `main+0x575770`; word `0xd503237f` | — | verified | constructs the shared island object: 512 KiB data buffer, six relative document-name pointers at obj+0x80020..0x80048 |
-| `CloudIsland::CommitIslandAttachment` | `main+0x57bbcc`; word `0xd503237f` | — | verified | opens a write batch, attaches the zlib-compressed island bytes (0x10000 blocks), adds the owner MetaData update when owner's StageData, commits |
-| `CloudIsland::CommitNewIsland` | `main+0x543990`; word `0xd503237f` | — | verified | 'make this island' commit: MetaData (name, seed 0, create time 0, dlc status), SessionIDData (13-char sessionID) and a data-less op on StageData |
-| `CloudIsland::CreateIslandService` | `main+0x543104`; word `0xd503237f` | — | verified | Create a shared island: resets the object, sets obj+0x80198=1, runs the four create steps; each must return true. Engine command 7 runs it |
-| `CloudIsland::EnsureShortAlias` | `main+0x577d10`; word `0xd503237f` | — | verified | create step 4: re-reads MetaData (must be status 0); if shortID empty creates the document short alias (scope length8) and commits shortID |
-| `CloudIsland::LoadOrCreateMetaData` | `main+0x575df4`; word `0xd503237f` | — | verified | create step 2: GetDocument MetaData; status 5 -&gt; check cached user id then write default MetaData; 0 -&gt; parse + repair fields |
-| `CloudIsland::LoadOrCreatePassword` | `main+0x5774ec`; word `0xd503237f` | — | verified | create step 3: GetDocument PasswordData; status 5 -&gt; makes a random 6-char code from the short-code alphabet and commits it; 0 -&gt; reads 'password' |
-| `CloudIsland::ParseMetaData` | `main+0x578730`; word `0xd503237f` | — | verified | parses a MetaData document read with status 0; an unparsable document fails the step |
-| `CloudIsland::ReadJoinDocuments` | `main+0x542c60`; word `0xd503237f` | — | likely | reads sessionID / password / forTourism documents (via 0x57a3a0, 0x57aa9c, 0x57b094) used when joining |
-| `CloudIsland::ReplaceDocNameTail` | `main+0x1131b60`; word `0xb4001060` | — | verified | (dst, size, metaName, newTail, ...) builds the other island document names from the MetaData name |
-| `CloudIsland::ReportCreateError` | `main+0x5790d8`; word `0xd503237f` | — | verified | create-flow error path for any status other than 0 / 5: goes to 0x1632760 then the system error viewer |
-| `CloudIsland::ResolveOwnerMetaName` | `main+0x575948`; word `0xd503237f` | — | verified | create step 1: formats users/&lt;id&gt;/public/MetaData from own user id (own mode) or resolves an 8-char address via the short-alias lookup (visit mode) |
-| `CloudIsland::SaveIslandCallerA` | `main+0x537e40`; word `0xb0017a68` | — | likely | calls UploadIslandData; trigger (periodic save vs leave) was seen at run time to be both |
-| `CloudIsland::SaveIslandCallerB` | `main+0x5a7718`; word `0xd503237f` | — | likely | second caller of UploadIslandData |
-| `CloudIsland::SaveTagDataCallerA` | `main+0x537e68`; word `0xb0017a68` | — | likely | calls UploadTagData |
-| `CloudIsland::SetCloudIslandFlagBit0` | `main+0x5bd8fc`; word `0xd503237f` | — | verified | ids 1..999: sets bit0 of the per-id byte at obj+0x541ad4+id; first time online host (and not GM+0x11 bit0) raises game event kind 0x26 |
-| `CloudIsland::SetCloudIslandFlagBit1` | `main+0x5bda9c`; word `0xd503237f` | — | verified | ids 1..999: sets bit1 of the per-id byte at W+0xf9317c+id; also raises game event kind 0x26 first time as online host |
-| `CloudIsland::TagDataAccess` | `main+0x5451b0`; word `0xd503237f` | — | guess | TagData access; on the save-load path it fetches the island's field directory into a buffer; whether it also writes was not read |
-| `CloudIsland::UploadIslandData` | `main+0x544fec`; word `0xd503237f` | — | verified | (obj, kind, which 3=StageData 4=TagData, data, size): zlib-compresses with one deflate finish, then calls 0x57bbcc |
-| `CloudIsland::VisitByShortIdWorker` | `main+0x5798a4`; word `0xd503237f` | — | likely | worker behind the visit-by-short-ID entry 0x543248; also listed among the MetaData writers |
-| `CloudIsland::VisitIslandByShortId` | `main+0x543248`; word `0xd503237f` | — | likely | entry for visiting an island by its 8-char address (via 0x5798a4) |
-| `CloudIsland::WriteDefaultMetaData` | `main+0x578910`; word `0xd503237f` | — | likely | writes a new MetaData document (goes 0x169e5b0 -&gt; 0x169db70 CommitDocuments) |
-| `Event::CbCloudIslandMark` | `main+0x4afca4`; word `0xd503237f` | — | likely | event callback slot 209: shared island only: &#91;0x3565130&#93;+3 = 1, host sets R+0xfe85a5 and raises game event 0x28 (0x4b1d54); off Cloud rewrites date R+0x6ceca8 |
-| `Session::GetCloudIslandOwnerId` | `main+0x5389c4`; word `0x90017a68` | — | likely | () -&gt; the shared island owner id from the Cloud session blob (&#91;&#42;(main+0x3484d68)&#93;+0xaddea, valid when byte +0xaddfb is set) |
-| `Session::GetCloudOwnerUuid` | `main+0x9b9d50`; word `0x90015d48` | — | likely | () -&gt; owner uuid used with own uuid (0x538818) in the inline 'I own this island' test |
-| `Session::IsCloudIslandSession` | `main+0x3e2a90`; word `0xf0018be8` | — | verified | () -&gt; GM+0x28 == 2 (session kind 2 = a shared island session). Cloud then tests island ownership by user id instead of IsHost |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `CloudIsland::AccessForTourismKey` | `main+0x5e2080`; word `0xd503237f` | `main+0x57b094`; word `0xd503237f` | — | likely | uses the 'forTourism' option key when reading / writing island documents |
+| `CloudIsland::AccessSessionIdData` | `main+0x5e1344`; word `0xd503237f` | `main+0x57a3a0`; word `0xd503237f` | — | likely | reads / writes the 'sessionID' key of private/SessionIDData |
+| `CloudIsland::AccessSessionIdWithPassword` | `main+0x5e1a64`; word `0xd503237f` | `main+0x57aa9c`; word `0xd503237f` | — | likely | second user of 'sessionID' together with 'password' (join-side document reads) |
+| `CloudIsland::AccessTagDataTourism` | `main+0x5e37ac`; word `0xd503237f` | `main+0x57c694`; word `0xd503237f` | — | likely | TagData / tourism document code; uses the 'forTourism' key; called from 0x5451b0 |
+| `CloudIsland::BuildOrParseMetaPath` | `main+0x5dfd20`; word `0xd503237f` | `main+0x578d80`; word `0xd503237f` | — | verified | builds 'users/'+id+'/public/MetaData' into obj+0x80050 and the reverse: strips it and parses the id into the 17-byte owner id at obj+0x8019a |
+| `CloudIsland::CloudStageInit` | `main+0x5dc430`; word `0xd503237f` | `main+0x575770`; word `0xd503237f` | — | verified | constructs the shared island object: 512 KiB data buffer, six relative document-name pointers at obj+0x80020..0x80048 |
+| `CloudIsland::CommitIslandAttachment` | `main+0x5e2bac`; word `0xd503237f` | `main+0x57bbcc`; word `0xd503237f` | — | verified | opens a write batch, attaches the zlib-compressed island bytes (0x10000 blocks), adds the owner MetaData update when owner's StageData, commits |
+| `CloudIsland::CommitNewIsland` | `main+0x5a80c8`; word `0xd503237f` | `main+0x543990`; word `0xd503237f` | — | verified | 'make this island' commit: MetaData (name, seed 0, create time 0, dlc status), SessionIDData (13-char sessionID) and a data-less op on StageData |
+| `CloudIsland::CreateIslandService` | `main+0x5a7824`; word `0xd503237f` | `main+0x543104`; word `0xd503237f` | — | verified | Create a shared island: resets the object, sets obj+0x80198=1, runs the four create steps; each must return true. Engine command 7 runs it |
+| `CloudIsland::EnsureShortAlias` | `main+0x5decac`; word `0xd503237f` | `main+0x577d10`; word `0xd503237f` | — | verified | create step 4: re-reads MetaData (must be status 0); if shortID empty creates the document short alias (scope length8) and commits shortID |
+| `CloudIsland::LoadOrCreateMetaData` | `main+0x5dcbe8`; word `0xd503237f` | `main+0x575df4`; word `0xd503237f` | — | verified | create step 2: GetDocument MetaData; status 5 -&gt; check cached user id then write default MetaData; 0 -&gt; parse + repair fields |
+| `CloudIsland::LoadOrCreatePassword` | `main+0x5de460`; word `0xd503237f` | `main+0x5774ec`; word `0xd503237f` | — | verified | create step 3: GetDocument PasswordData; status 5 -&gt; makes a random 6-char code from the short-code alphabet and commits it; 0 -&gt; reads 'password' |
+| `CloudIsland::ParseMetaData` | `main+0x5df6cc`; word `0xd503237f` | `main+0x578730`; word `0xd503237f` | — | verified | parses a MetaData document read with status 0; an unparsable document fails the step |
+| `CloudIsland::ReadJoinDocuments` | `main+0x5a7380`; word `0xd503237f` | `main+0x542c60`; word `0xd503237f` | — | likely | reads sessionID / password / forTourism documents (via 0x57a3a0, 0x57aa9c, 0x57b094) used when joining |
+| `CloudIsland::ReplaceDocNameTail` | `main+0x1278040`; word `0xb4001060` | `main+0x1131b60`; word `0xb4001060` | — | verified | (dst, size, metaName, newTail, ...) builds the other island document names from the MetaData name |
+| `CloudIsland::ReportCreateError` | `main+0x5e00a4`; word `0xd503237f` | `main+0x5790d8`; word `0xd503237f` | — | verified | create-flow error path for any status other than 0 / 5: goes to 0x1632760 then the system error viewer |
+| `CloudIsland::ResolveOwnerMetaName` | `main+0x5dc678`; word `0xd503237f` | `main+0x575948`; word `0xd503237f` | — | verified | create step 1: formats users/&lt;id&gt;/public/MetaData from own user id (own mode) or resolves an 8-char address via the short-alias lookup (visit mode) |
+| `CloudIsland::SaveIslandCallerA` | `main+0x59c52c`; word `0xf00182e8` | `main+0x537e40`; word `0xb0017a68` | — | likely | calls UploadIslandData; trigger (periodic save vs leave) was seen at run time to be both |
+| `CloudIsland::SaveIslandCallerB` | `main+0x60fd18`; word `0xd503237f` | `main+0x5a7718`; word `0xd503237f` | — | likely | second caller of UploadIslandData |
+| `CloudIsland::SaveTagDataCallerA` | `main+0x59c554`; word `0xf00182e8` | `main+0x537e68`; word `0xb0017a68` | — | likely | calls UploadTagData |
+| `CloudIsland::SetCloudIslandFlagBit0` | `main+0x6272ec`; word `0xd503237f` | `main+0x5bd8fc`; word `0xd503237f` | — | verified | ids 1..999: sets bit0 of the per-id byte at obj+0x541ad4+id; first time online host (and not GM+0x11 bit0) raises game event kind 0x26 |
+| `CloudIsland::SetCloudIslandFlagBit1` | `main+0x62748c`; word `0xd503237f` | `main+0x5bda9c`; word `0xd503237f` | — | verified | ids 1..999: sets bit1 of the per-id byte at W+0xf9317c+id; also raises game event kind 0x26 first time as online host |
+| `CloudIsland::TagDataAccess` | `main+0x5a9a1c`; word `0xd503237f` | `main+0x5451b0`; word `0xd503237f` | — | guess | TagData access; on the save-load path it fetches the island's field directory into a buffer; whether it also writes was not read |
+| `CloudIsland::UploadIslandData` | `main+0x5a9858`; word `0xd503237f` | `main+0x544fec`; word `0xd503237f` | — | verified | (obj, kind, which 3=StageData 4=TagData, data, size): zlib-compresses with one deflate finish, then calls 0x57bbcc |
+| `CloudIsland::VisitByShortIdWorker` | `main+0x5e08cc`; word `0xd503237f` | `main+0x5798a4`; word `0xd503237f` | — | likely | worker behind the visit-by-short-ID entry 0x543248; also listed among the MetaData writers |
+| `CloudIsland::VisitIslandByShortId` | `main+0x5a7978`; word `0xd503237f` | `main+0x543248`; word `0xd503237f` | — | likely | entry for visiting an island by its 8-char address (via 0x5798a4) |
+| `CloudIsland::WriteDefaultMetaData` | `main+0x5df8ac`; word `0xd503237f` | `main+0x578910`; word `0xd503237f` | — | likely | writes a new MetaData document (goes 0x169e5b0 -&gt; 0x169db70 CommitDocuments) |
+| `Event::CbCloudIslandMark` | `main+0x5066e4`; word `0xd503237f` | `main+0x4afca4`; word `0xd503237f` | — | likely | event callback slot 209: shared island only: &#91;0x3565130&#93;+3 = 1, host sets R+0xfe85a5 and raises game event 0x28 (0x4b1d54); off Cloud rewrites date R+0x6ceca8 |
+| `Session::GetCloudIslandOwnerId` | `main+0x264bd0`; word `0xf0019ca8` | `main+0x5389c4`; word `0x90017a68` | — | likely | () -&gt; the shared island owner id from the Cloud session blob (&#91;&#42;(main+0x3484d68)&#93;+0xaddea, valid when byte +0xaddfb is set) |
+| `Session::GetCloudOwnerUuid` | `main+0xa93270`; word `0x90016288` | `main+0x9b9d50`; word `0x90015d48` | — | likely | () -&gt; owner uuid used with own uuid (0x538818) in the inline 'I own this island' test |
+| `Session::IsCloudIslandSession` | `main+0x426a50`; word `0xb00195e8` | `main+0x3e2a90`; word `0xf0018be8` | — | verified | () -&gt; GM+0x28 == 2 (session kind 2 = a shared island session). Cloud then tests island ownership by user id instead of IsHost |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `CloudStage.data_buffer_size` | `+0x8`; 8 bytes | — | likely | island object buffer pointer/size area: buffer is 0x80000 bytes (512 KiB); compressed upload size is whatever deflate returns (live saves were 1.5 to 2.8 MB) &#91;object built by 0x575770 (shared islan... |
-| `CloudStage.doc_name_ptrs` | `+0x80020`; 48 bytes | — | verified | six pointers: 'users/%s/public/MetaData' format, public/MetaData, private/PasswordData, private/SessionIDData, private/StageData, private/TagData &#91;object built by 0x575770&#93; |
-| `CloudStage.own_island_mode` | `+0x80198`; 1 bytes | — | likely | 1 = own-island mode (set by CreateIslandService); MetaData name built from own user id &#91;object built by 0x575770&#93; |
-| `CloudStage.owner_id` | `+0x8019a`; 17 bytes | — | verified | 17-byte binary owner id parsed from the MetaData name &#91;object built by 0x575770&#93; |
-| `CloudStage.owner_meta_name` | `+0x80050`; 128 bytes | — | verified | owner's full MetaData document name users/&lt;id&gt;/public/MetaData (char&#91;0x80&#93;); other names replace its tail &#91;object built by 0x575770&#93; |
-| `CloudStage.visit_short_id` | `+0x80188`; 8 bytes | — | likely | 8-char island address to visit (visit-by-short-ID mode) &#91;object built by 0x575770&#93; |
-| `GameMgr.session_kind` | `+0x28`; 4 bytes | — | verified | copied from trip +0x58: 0 own world, 1 another participant's world, 2 shared island session |
-| `Save.cloud_common_container` | `+0xa516b0`; 5512840 bytes | — | verified | m_CloudCommonComponent_v2: 13 _v1 arrays at the same offsets as the own container R+0x118 (delta 0xa51598), 0x41a entries each |
-| `Save.cloud_location_name` | `+0xf9313c`; 64 bytes | — | verified | m_LocationName (carried in join snapshot when the Cloud byte is set) |
-| `Save.cloud_owner_stage_clear_flag` | `+0xf93138`; 4 bytes | — | verified | m_OwnerStageClearFlag; on stage 0x11 host entry gets the owner's story stage-unique bits (R+0x4a26cc, 31 stages) |
-| `Save.cloud_stage_block` | `+0xa516a8`; 8128576 bytes | — | verified | m_CloudStageSaveData (0x7e0840 bytes, m_saveStage+0x30fcf8); saved in every STGDAT; +0x8 holds the Cloud common container |
-| `Save.cloud_user_player_data` | `+0xfd6edc`; 5200 bytes | — | verified | m_userPlayerDataV47: 100 x 0x34; written by replication kind 0x27 |
-| `Save.talk_records_cloud` | `+0xae5138`; 58800 bytes | — | verified | Cloud twin of the talk records (Cloud container +0x93a88) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `CloudStage.data_buffer_size` | — | `+0x8`; 8 bytes | — | likely | island object buffer pointer/size area: buffer is 0x80000 bytes (512 KiB); compressed upload size is whatever deflate returns (live saves were 1.5 to 2.8 MB) &#91;object built by 0x575770 (shared islan... |
+| `CloudStage.doc_name_ptrs` | — | `+0x80020`; 48 bytes | — | verified | six pointers: 'users/%s/public/MetaData' format, public/MetaData, private/PasswordData, private/SessionIDData, private/StageData, private/TagData &#91;object built by 0x575770&#93; |
+| `CloudStage.own_island_mode` | — | `+0x80198`; 1 bytes | — | likely | 1 = own-island mode (set by CreateIslandService); MetaData name built from own user id &#91;object built by 0x575770&#93; |
+| `CloudStage.owner_id` | — | `+0x8019a`; 17 bytes | — | verified | 17-byte binary owner id parsed from the MetaData name &#91;object built by 0x575770&#93; |
+| `CloudStage.owner_meta_name` | `+0x800b0`; 128 bytes | `+0x80050`; 128 bytes | — | verified | owner's full MetaData document name users/&lt;id&gt;/public/MetaData (char&#91;0x80&#93;); other names replace its tail &#91;object built by 0x575770&#93; |
+| `CloudStage.visit_short_id` | — | `+0x80188`; 8 bytes | — | likely | 8-char island address to visit (visit-by-short-ID mode) &#91;object built by 0x575770&#93; |
+| `GameMgr.session_kind` | — | `+0x28`; 4 bytes | — | verified | copied from trip +0x58: 0 own world, 1 another participant's world, 2 shared island session |
+| `Save.cloud_common_container` | — | `+0xa516b0`; 5512840 bytes | — | verified | m_CloudCommonComponent_v2: 13 _v1 arrays at the same offsets as the own container R+0x118 (delta 0xa51598), 0x41a entries each |
+| `Save.cloud_location_name` | `+0xfbe58c`; 64 bytes | `+0xf9313c`; 64 bytes | — | verified | m_LocationName (carried in join snapshot when the Cloud byte is set) |
+| `Save.cloud_owner_stage_clear_flag` | — | `+0xf93138`; 4 bytes | — | verified | m_OwnerStageClearFlag; on stage 0x11 host entry gets the owner's story stage-unique bits (R+0x4a26cc, 31 stages) |
+| `Save.cloud_stage_block` | `+0xa70618`; 8128576 bytes | `+0xa516a8`; 8128576 bytes | — | verified | m_CloudStageSaveData (0x7e0840 bytes, m_saveStage+0x30fcf8); saved in every STGDAT; +0x8 holds the Cloud common container |
+| `Save.cloud_user_player_data` | — | `+0xfd6edc`; 5200 bytes | — | verified | m_userPlayerDataV47: 100 x 0x34; written by replication kind 0x27 |
+| `Save.talk_records_cloud` | `+0xb040a8`; 58800 bytes | `+0xae5138`; 58800 bytes | — | verified | Cloud twin of the talk records (Cloud container +0x93a88) |
 
 [Back to all topics](../mappings-reference.html)

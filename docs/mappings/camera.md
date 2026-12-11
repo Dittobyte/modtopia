@@ -23,114 +23,114 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Camera::ApplyTargetDeadzone` | `main+0x7bca0`; word `0x1e202008` | — | verified | (h_dz, v_dz, alpha, out, prev, desired, enable_vdz, slow_h): horizontal elliptical (XZ) and vertical (Y) deadzone on the follow target |
-| `Camera::AutoRecenterBehindPlayer` | `main+0x7c0c0`; word `0xd503237f` | — | verified | horizontal auto-recentre behind the moving player (dt in s0) while the manual stick flag +0xff is 0 |
-| `Camera::BuildProjection` | `main+0x1f12114`; word `0xd503237f` | `main+0x1e225d4`; word `0xd503237f` | — | x0 = the camera; builds its projection from fov, aspect, near, far |
-| `Camera::BuildUncollidedEye` | `main+0x7bef0`; word `0xd503237f` | — | verified | out_eye = target + R(pitch, yaw) &#42; distance (before wall/terrain collision) |
-| `Camera::CameraDistanceTarget` | `main+0x7c96c`; word `0xb4000203` | — | verified | distance target and wall/ceiling push-in (dt in s1; ray/sphere flags 0x1180) |
-| `Camera::CameraMgrCtor` | `main+0x835b4`; word `0xd503237f` | — | verified | camera manager constructor: sets up the mode table (evidence for the mode field at +0xcc8) |
-| `Camera::CameraMode1Update` | `main+0x85810`; word `0xd503237f` | — | verified | mode 1 update: reads the right stick plus zoom and roll bytes; nothing ever sets mode 1 |
-| `Camera::CameraPitchAutoFollow` | `main+0x7cc20`; word `0x3985c008` | — | verified | pitch auto-follow of the follow camera |
-| `Camera::CameraPostCollisionEaseOut` | `main+0x7f240`; word `0xd503237f` | — | verified | post-collision distance ease-out using the 30-step counter at follow_cam+0x138 |
-| `Camera::CameraSlopeAlign` | `main+0x7d720`; word `0xd503237f` | — | verified | slope alignment of the follow camera |
-| `Camera::CameraSphereRayCollision` | `main+0x7e3e0`; word `0xd503237f` | — | verified | sphere/ray collision step of the follow camera, using the block overlap test 0x7e820 |
-| `Camera::CameraViewPass` | `main+0x83b40`; word `0x39732808` | — | verified | camera view update pass; the follow view write 0x88aac runs inside it; also reads the vectors to save angles |
-| `Camera::CameraWallPushIn` | `main+0x7c9e8`; word `0xd503237f` | — | verified | second half of the distance target / wall push-in pair with 0x7c96c |
-| `Camera::CameraWaterSurfaceClamp` | `main+0x7dc00`; word `0xd503237f` | — | verified | water-surface eye clamp |
-| `Camera::CommitFollowCameraResult` | `main+0x7fc80`; word `0xd503237f` | — | verified | final commit into follow_cam+0x50 (look-at) and +0x60 (eye) |
-| `Camera::ComputeFollowTarget` | `main+0x7b190`; word `0xd503237f` | — | verified | (P, out_target, run_dz, enable_vdz, follow_cam, player, prev_target, desired_target, alpha): lerps to desired, transition overrides, airborne Y catch-up |
-| `Camera::FinalViewBlend` | `main+0x83d00`; word `0xd503237f` | — | likely | final view update blending/manager helper after the active camera's virtual +0x38 |
-| `Camera::FollowBlendFactor` | `main+0x7b024`; word `0x1e204002` | — | verified | (blend_t, follow_cam, dt) -&gt; clamp(dt&#42;60&#42;rate, 0, 1); 1.0 if no camera or snap flag +0x148, 0 if dt &lt;= 0 |
-| `Camera::GetPlayerCameraTarget` | `main+0x7b094`; word `0xd503237f` | — | verified | (P, player) -&gt; packed vec2: base player world target (player vtable +0x308) plus mount/action Y adjustments (-70.0 Y) |
-| `Camera::InitFollowCamera` | `main+0x86fe4`; word `0xd503237f` | — | verified | initialises the follow camera: distance state, pitch limits from the tuning block (+0xec/+0xf0), follow rates (+0xe4/+0xe8 = 1.0) |
-| `Camera::InteractionCount` | `main+0x83af0`; word `0xd001a6e8` | — | verified | counts two when T or ending; supplies the count for the interaction tick 0x475e40 |
-| `Camera::LookAt` | `main+0x1f12368`; word `0xd503237f` | `main+0x1e22828`; word `0xd503237f` | — | (camera x0, eye&#42; x1, target&#42; x2, up&#42; x3; s1 fov, s2 near, s3 far, s4 aspect); +0x6c: the view is built |
-| `Camera::LookupDeadzone` | `main+0x7b70c`; word `0xb4002c84` | — | verified | (P, out_h_dz, out_v_dz, action_cat, follow_cam, blend_t): picks (horiz, vert) deadzone from tuning +0x1b4..+0x2f8 by action category, distance mode, preset |
-| `Camera::OrbitAngularVelocity` | `main+0x410bd4`; word `0xd503237f` | — | likely | camera orbit angular velocity and damping (tuning +0x858/+0x85c/+0x860 x100) |
-| `Camera::PlaceFollowCamera` | `main+0x78440`; word `0xd503237f` | — | verified | (P, slot, dt): follow target, deadzone, eye orbit, auto-recentre, terrain/water collision; keeps dt in s8 throughout |
-| `Camera::PlaceFollowCameraExtra` | `main+0x7a010`; word `0xf001a728` | — | likely | second per-slot camera step run right after 0x78440 by 0x783c0 (role not studied) |
-| `Camera::PlaceFollowCamerasAll` | `main+0x783c0`; word `0xd503237f` | — | verified | (P, dt): runs 0x78440 and 0x7a010 for player 0, and for player 1 in split screen |
-| `Camera::RecomputePitchYawFromEye` | `main+0x7c004`; word `0xbd400040` | — | verified | recomputes pitch and yaw from eye - target |
-| `Camera::ResetCameraForEntry` | `main+0x8398c`; word `0xd503237f` | — | likely | (camera manager, entry mode GM+0x24): camera reset after the arrival placing |
-| `Camera::SetCameraMode` | `main+0x85050`; word `0x12001c48` | — | verified | writes the active camera mode at mgr+0xcc8+player |
-| `Camera::SphereOverlapsSolid` | `main+0x7e820`; word `0xd503237f` | — | verified | (float&#42; sphere &#123;x,y,z at &#91;0..2&#93;, radius at &#91;4&#93;&#125;, u32 flags) -&gt; bool: sphere overlaps solid block geometry (cells via 0x9ed1c, shapes 1/6/10 via 0x111c4c4 |
-| `Camera::StepVerticalTargetOffset` | `main+0x7ad30`; word `0xd503237f` | — | verified | (P, player, ground_flag, dt) -&gt; float: vertical target offset at P+slot&#42;0xb0+0xb0 from tuning +0x84..+0x94, scaled by dt |
-| `Camera::SyncFollowCameraView` | `main+0x87140`; word `0xd503237f` | — | likely | sync helper used by the view-block write 0x88aac |
-| `Camera::Update` | `main+0x1f11e78`; word `0xd503237f` | — | — | x0 = a camera: its view is built again from eye, target and up when they changed (the call at +0x30) |
-| `Camera::UpdateCachedTargetDelta` | `main+0x7be24`; word `0x9001a048` | — | verified | updates the placement manager's per-slot cached target delta |
-| `Camera::UpdateFollowCameraTurn` | `main+0x87840`; word `0xd503237f` | — | verified | follow camera input/turn update: right-stick pitch/yaw rates, turn lock, strafe twin angles, auto-recentre timer |
-| `Camera::UpdateViewMatrix` | `main+0x10f9270`; word `0x39490008` | — | verified | (view block) view matrix update; goes on to 0x11013fc when +0x240 is set |
-| `Camera::UpdateViewMatrixLeaf` | `main+0x11013fc`; word `0xd503237f` | — | verified | leaf of the view matrix update, reached from 0x10f9270 when view +0x240 is set |
-| `Camera::WriteFollowCameraView` | `main+0x88aac`; word `0xd503237f` | — | verified | follow camera view write (x0 = follow camera): copies eye/look-at into the render view block, then calls the view matrix update |
-| `Player::GetActionCategory` | `main+0x71cba0`; word `0x12003c08` | — | likely | (arg) -&gt; action category 0..4 used to pick the camera deadzone pair; argument 0xffff used by the preview timers |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Camera::ApplyTargetDeadzone` | `main+0x8101c`; word `0x1e202008` | `main+0x7bca0`; word `0x1e202008` | — | verified | (h_dz, v_dz, alpha, out, prev, desired, enable_vdz, slow_h): horizontal elliptical (XZ) and vertical (Y) deadzone on the follow target |
+| `Camera::AutoRecenterBehindPlayer` | `main+0x81440`; word `0xd503237f` | `main+0x7c0c0`; word `0xd503237f` | — | verified | horizontal auto-recentre behind the moving player (dt in s0) while the manual stick flag +0xff is 0 |
+| `Camera::BuildProjection` | `main+0x20583b4`; word `0xd503237f` | `main+0x1f12114`; word `0xd503237f` | `main+0x1e225d4`; word `0xd503237f` | — | x0 = the camera; builds its projection from fov, aspect, near, far |
+| `Camera::BuildUncollidedEye` | `main+0x8126c`; word `0xd503237f` | `main+0x7bef0`; word `0xd503237f` | — | verified | out_eye = target + R(pitch, yaw) &#42; distance (before wall/terrain collision) |
+| `Camera::CameraDistanceTarget` | `main+0x81cec`; word `0xb4000203` | `main+0x7c96c`; word `0xb4000203` | — | verified | distance target and wall/ceiling push-in (dt in s1; ray/sphere flags 0x1180) |
+| `Camera::CameraMgrCtor` | `main+0x88e14`; word `0xd503237f` | `main+0x835b4`; word `0xd503237f` | — | verified | camera manager constructor: sets up the mode table (evidence for the mode field at +0xcc8) |
+| `Camera::CameraMode1Update` | `main+0x8b194`; word `0xd503237f` | `main+0x85810`; word `0xd503237f` | — | verified | mode 1 update: reads the right stick plus zoom and roll bytes; nothing ever sets mode 1 |
+| `Camera::CameraPitchAutoFollow` | `main+0x81fa0`; word `0x3985c008` | `main+0x7cc20`; word `0x3985c008` | — | verified | pitch auto-follow of the follow camera |
+| `Camera::CameraPostCollisionEaseOut` | `main+0x845c0`; word `0xd503237f` | `main+0x7f240`; word `0xd503237f` | — | verified | post-collision distance ease-out using the 30-step counter at follow_cam+0x138 |
+| `Camera::CameraSlopeAlign` | `main+0x82aa0`; word `0xd503237f` | `main+0x7d720`; word `0xd503237f` | — | verified | slope alignment of the follow camera |
+| `Camera::CameraSphereRayCollision` | `main+0x83760`; word `0xd503237f` | `main+0x7e3e0`; word `0xd503237f` | — | verified | sphere/ray collision step of the follow camera, using the block overlap test 0x7e820 |
+| `Camera::CameraViewPass` | `main+0x893a0`; word `0x39742808` | `main+0x83b40`; word `0x39732808` | — | verified | camera view update pass; the follow view write 0x88aac runs inside it; also reads the vectors to save angles |
+| `Camera::CameraWallPushIn` | `main+0x81d68`; word `0xd503237f` | `main+0x7c9e8`; word `0xd503237f` | — | verified | second half of the distance target / wall push-in pair with 0x7c96c |
+| `Camera::CameraWaterSurfaceClamp` | `main+0x82f80`; word `0xd503237f` | `main+0x7dc00`; word `0xd503237f` | — | verified | water-surface eye clamp |
+| `Camera::CommitFollowCameraResult` | `main+0x85120`; word `0xd503237f` | `main+0x7fc80`; word `0xd503237f` | — | verified | final commit into follow_cam+0x50 (look-at) and +0x60 (eye) |
+| `Camera::ComputeFollowTarget` | `main+0x8050c`; word `0xd503237f` | `main+0x7b190`; word `0xd503237f` | — | verified | (P, out_target, run_dz, enable_vdz, follow_cam, player, prev_target, desired_target, alpha): lerps to desired, transition overrides, airborne Y catch-up |
+| `Camera::FinalViewBlend` | `main+0x89560`; word `0xd503237f` | `main+0x83d00`; word `0xd503237f` | — | likely | final view update blending/manager helper after the active camera's virtual +0x38 |
+| `Camera::FollowBlendFactor` | `main+0x803a0`; word `0x1e204002` | `main+0x7b024`; word `0x1e204002` | — | verified | (blend_t, follow_cam, dt) -&gt; clamp(dt&#42;60&#42;rate, 0, 1); 1.0 if no camera or snap flag +0x148, 0 if dt &lt;= 0 |
+| `Camera::GetPlayerCameraTarget` | `main+0x80410`; word `0xd503237f` | `main+0x7b094`; word `0xd503237f` | — | verified | (P, player) -&gt; packed vec2: base player world target (player vtable +0x308) plus mount/action Y adjustments (-70.0 Y) |
+| `Camera::InitFollowCamera` | `main+0x8c964`; word `0xd503237f` | `main+0x86fe4`; word `0xd503237f` | — | verified | initialises the follow camera: distance state, pitch limits from the tuning block (+0xec/+0xf0), follow rates (+0xe4/+0xe8 = 1.0) |
+| `Camera::InteractionCount` | `main+0x89350`; word `0xd001b2c8` | `main+0x83af0`; word `0xd001a6e8` | — | verified | counts two when T or ending; supplies the count for the interaction tick 0x475e40 |
+| `Camera::LookAt` | `main+0x2058608`; word `0xd503237f` | `main+0x1f12368`; word `0xd503237f` | `main+0x1e22828`; word `0xd503237f` | — | (camera x0, eye&#42; x1, target&#42; x2, up&#42; x3; s1 fov, s2 near, s3 far, s4 aspect); +0x6c: the view is built |
+| `Camera::LookupDeadzone` | `main+0x80a88`; word `0xb4002c84` | `main+0x7b70c`; word `0xb4002c84` | — | verified | (P, out_h_dz, out_v_dz, action_cat, follow_cam, blend_t): picks (horiz, vert) deadzone from tuning +0x1b4..+0x2f8 by action category, distance mode, preset |
+| `Camera::OrbitAngularVelocity` | `main+0x458d98`; word `0xd503237f` | `main+0x410bd4`; word `0xd503237f` | — | likely | camera orbit angular velocity and damping (tuning +0x858/+0x85c/+0x860 x100) |
+| `Camera::PlaceFollowCamera` | `main+0x7d7a0`; word `0xd503237f` | `main+0x78440`; word `0xd503237f` | — | verified | (P, slot, dt): follow target, deadzone, eye orbit, auto-recentre, terrain/water collision; keeps dt in s8 throughout |
+| `Camera::PlaceFollowCameraExtra` | `main+0x7f370`; word `0xd503237f` | `main+0x7a010`; word `0xf001a728` | — | likely | second per-slot camera step run right after 0x78440 by 0x783c0 (role not studied) |
+| `Camera::PlaceFollowCamerasAll` | `main+0x7d720`; word `0xd503237f` | `main+0x783c0`; word `0xd503237f` | — | verified | (P, dt): runs 0x78440 and 0x7a010 for player 0, and for player 1 in split screen |
+| `Camera::RecomputePitchYawFromEye` | `main+0x81380`; word `0xbd400040` | `main+0x7c004`; word `0xbd400040` | — | verified | recomputes pitch and yaw from eye - target |
+| `Camera::ResetCameraForEntry` | `main+0x891ec`; word `0xd503237f` | `main+0x8398c`; word `0xd503237f` | — | likely | (camera manager, entry mode GM+0x24): camera reset after the arrival placing |
+| `Camera::SetCameraMode` | `main+0x8a8b0`; word `0x12001c48` | `main+0x85050`; word `0x12001c48` | — | verified | writes the active camera mode at mgr+0xcc8+player |
+| `Camera::SphereOverlapsSolid` | `main+0x83ba0`; word `0xd503237f` | `main+0x7e820`; word `0xd503237f` | — | verified | (float&#42; sphere &#123;x,y,z at &#91;0..2&#93;, radius at &#91;4&#93;&#125;, u32 flags) -&gt; bool: sphere overlaps solid block geometry (cells via 0x9ed1c, shapes 1/6/10 via 0x111c4c4 |
+| `Camera::StepVerticalTargetOffset` | `main+0x800ac`; word `0xd503237f` | `main+0x7ad30`; word `0xd503237f` | — | verified | (P, player, ground_flag, dt) -&gt; float: vertical target offset at P+slot&#42;0xb0+0xb0 from tuning +0x84..+0x94, scaled by dt |
+| `Camera::SyncFollowCameraView` | `main+0x8cac0`; word `0xd503237f` | `main+0x87140`; word `0xd503237f` | — | likely | sync helper used by the view-block write 0x88aac |
+| `Camera::Update` | `main+0x2058118`; word `0xd503237f` | `main+0x1f11e78`; word `0xd503237f` | — | — | x0 = a camera: its view is built again from eye, target and up when they changed (the call at +0x30) |
+| `Camera::UpdateCachedTargetDelta` | `main+0x811a0`; word `0xb001abc8` | `main+0x7be24`; word `0x9001a048` | — | verified | updates the placement manager's per-slot cached target delta |
+| `Camera::UpdateFollowCameraTurn` | `main+0x8d1c0`; word `0xd503237f` | `main+0x87840`; word `0xd503237f` | — | verified | follow camera input/turn update: right-stick pitch/yaw rates, turn lock, strafe twin angles, auto-recentre timer |
+| `Camera::UpdateViewMatrix` | `main+0x123d0ac`; word `0x39490008` | `main+0x10f9270`; word `0x39490008` | — | verified | (view block) view matrix update; goes on to 0x11013fc when +0x240 is set |
+| `Camera::UpdateViewMatrixLeaf` | `main+0x12470bc`; word `0xd503237f` | `main+0x11013fc`; word `0xd503237f` | — | verified | leaf of the view matrix update, reached from 0x10f9270 when view +0x240 is set |
+| `Camera::WriteFollowCameraView` | `main+0x8e42c`; word `0xd503237f` | `main+0x88aac`; word `0xd503237f` | — | verified | follow camera view write (x0 = follow camera): copies eye/look-at into the render view block, then calls the view matrix update |
+| `Player::GetActionCategory` | `main+0x7a13c0`; word `0x12003c08` | `main+0x71cba0`; word `0x12003c08` | — | likely | (arg) -&gt; action category 0..4 used to pick the camera deadzone pair; argument 0xffff used by the preview timers |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `CameraMgr` | `main+0x3561948` | — | verified | camera manager pointer: +0x10+slot&#42;0x1b0 embedded follow camera, active pointer at +0xc58+slot&#42;0x38+signedbyte(+0xcc8+slot)&#42;8, +0xcca enabled |
-| `CameraMgrGot` | `main+0x3483df8` | — | verified | GOT slot that resolves to the camera manager pointer (main+0x3561948) |
-| `FollowCameraVtable` | `main+0x322cd58` | — | likely | vtable of the follow camera object; its update function is 0x87840 |
-| `FollowPlacementMgr` | `main+0x3561750` | — | verified | pointer to the follow-camera placement/collision manager (per-slot state stride 0xb0, active slot s8 at +0x170); GOT slot 0x3483e08 |
-| `RenderViewRootGot` | `main+0x3483e18` | — | verified | GOT slot of the render view root: view block of slot p at root + p&#42;0x260 + 0x49b0 (eye +0x10, look-at +0x20, up +0x30 of the block) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `CameraMgr` | `main+0x36e3e90` | `main+0x3561948` | — | verified | camera manager pointer: +0x10+slot&#42;0x1b0 embedded follow camera, active pointer at +0xc58+slot&#42;0x38+signedbyte(+0xcc8+slot)&#42;8, +0xcca enabled |
+| `CameraMgrGot` | `main+0x35fa820` | `main+0x3483df8` | — | verified | GOT slot that resolves to the camera manager pointer (main+0x3561948) |
+| `FollowCameraVtable` | `main+0x3396d78` | `main+0x322cd58` | — | likely | vtable of the follow camera object; its update function is 0x87840 |
+| `FollowPlacementMgr` | `main+0x36e3c90` | `main+0x3561750` | — | verified | pointer to the follow-camera placement/collision manager (per-slot state stride 0xb0, active slot s8 at +0x170); GOT slot 0x3483e08 |
+| `RenderViewRootGot` | `main+0x35fa840` | `main+0x3483e18` | — | verified | GOT slot of the render view root: view block of slot p at root + p&#42;0x260 + 0x49b0 (eye +0x10, look-at +0x20, up +0x30 of the block) |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Camera.aspect` | `+0x14c`; 4 bytes | `+0x14c`; 4 bytes | — | 16:9 = 1.7778 |
-| `Camera.eye` | `+0x10`; 16 bytes | — | — | x, y, z (floats), as Camera::LookAt stored them |
-| `Camera.far` | `+0x144`; 4 bytes | `+0x144`; 4 bytes | — |  |
-| `Camera.fov` | `+0x148`; 4 bytes | `+0x148`; 4 bytes | — | vertical, radians |
-| `Camera.near` | `+0x140`; 4 bytes | `+0x140`; 4 bytes | — |  |
-| `Camera.target` | `+0x20`; 16 bytes | — | — |  |
-| `Camera.up` | `+0x30`; 16 bytes | — | — |  |
-| `CameraFollow.eye` | `+0x60`; 16 bytes | — | verified | eye vec4 (xyz floats); look-at target at +0x50; direction = normalize(target-eye) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `CameraFollow.follow_rate_a` | `+0xe4`; 4 bytes | — | verified | follow rate (1.0 in the glide form); +0xe8 the second rate; 0x7b024 blends these &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `CameraFollow.look_at` | `+0x50`; 16 bytes | — | verified | look-at target vec4 &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `CameraFollow.pitch` | `+0xa0`; 4 bytes | — | verified | pitch radians &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `CameraFollow.yaw` | `+0xa4`; 4 bytes | — | verified | yaw radians (pitch float at +0xa0); the real eye already includes corrections &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `CameraMgr.active_camera_slots` | `+0xc58`; 8 bytes | — | verified | active camera pointer for slot i at +0xc58 + i&#42;0x38 + s8(+0xcc8+i)&#42;8; enabled byte at +0xcca+i &#91;&#42;(main+0x3561948)&#93; |
-| `CameraMgr.enabled` | `+0xcca`; 1 bytes | — | verified | enabled byte per slot (+0xcca+i); must be set before using the active camera pointer &#91;&#42;(main+0x3561948)&#93; |
-| `CameraMgr.mode_per_player` | `+0xcc8`; 1 bytes | — | verified | active camera mode 0..6 per player (byte at mgr+0xcc8+player); NOTE offset is in the camera manager (&#42;0x3561948), not the camera object &#91;CameraMgrPtr (main+0x3561948) + 0xcc8 + player&#93; |
-| `CameraMgr.screen_mode_index` | `+0xccc`; 2 bytes | — | verified | byte per player read by 0x2f43ec (screen picker mode) with save+0x1718b5c / +0x1718b64 and input bytes +0x23e/+0x23f; camera manager enabled byte at +0xcca &#91;&#42;(main+0x3561948)&#93; |
-| `FollowCamera.cached_target_y` | `+0xf0`; 4 bytes | — | verified | cached target Y written during transition A (-1.0 reset on entry to 0x7b190) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.deadzone_blend_timer` | `+0x34`; 8 bytes | — | verified | deadzone blend timer: f32 total, f32 remaining (+0x38); (total-rem)/total goes to 0x7b70c as blend_t |
-| `FollowCamera.deadzone_preset` | `+0x11a`; 2 bytes | — | verified | previous (s8 +0x11a) and current (s8 +0x11b) deadzone preset index, 0..3 &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.distance_preset` | `+0x120`; 4 bytes | — | verified | camera spacing preset 0..4 (4 = wide/far) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.distance_state` | `+0xb0`; 16 bytes | — | verified | camera spacing state: current, target, base, min/max floats (+0xb0..+0xc0) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.eye` | `+0x60`; 16 bytes | — | verified | eye position (x, y, z, w = 1) floats &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.follow_rates` | `+0xe4`; 8 bytes | — | verified | target follow rates f32 +0xe4 and +0xe8 (tuning +0x118/+0x11c divided by 100 = 1.0 in the shipped data) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.local_slot` | `+0x8`; 1 bytes | — | verified | local player slot (0 or 1) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.look_at` | `+0x50`; 16 bytes | — | verified | look-at target (x, y, z, w = 1) floats &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.manual_stick_active` | `+0xff`; 1 bytes | — | verified | manual right-stick active flag; auto-recentre runs only while 0 &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.pitch` | `+0xa0`; 4 bytes | — | verified | pitch in radians (range between +0xd8 and +0xd4); yaw is the f32 at +0xa4, 0..2pi &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.pitch_limits` | `+0xd4`; 8 bytes | — | verified | max pitch (f32 +0xd4) and min pitch (f32 +0xd8), radians, from tuning +0xec/+0xf0 (80 and -70 degrees) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.recenter_idle_timer` | `+0x13c`; 4 bytes | — | verified | auto-recentre idle timer &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.snap_flag` | `+0x148`; 1 bytes | — | verified | snap/cut flag: when nonzero the follow blend factor returns 1.0 at once &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.stick_rates` | `+0xcc`; 8 bytes | — | verified | right-stick pitch rate (f32 at +0xcc) and yaw rate (f32 at +0xd0), rad/s &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.strafe_twin_angles` | `+0x124`; 8 bytes | — | verified | twin pitch (f32 +0x124) and yaw (f32 +0x128) used when the strafe camera style is on &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.transition_a` | `+0xc`; 8 bytes | — | verified | target transition timer A: f32 total duration, f32 remaining (s) at +0x10; active while total &gt; 0 &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.transition_b` | `+0x1c`; 8 bytes | — | verified | target transition timer B: f32 total, f32 remaining (+0x20); active while total &gt; 0; clears the deadzone pass |
-| `FollowCamera.transition_c` | `+0x2c`; 8 bytes | — | verified | target transition timer C: f32 total, f32 remaining (+0x30); active while total &gt; 0; clears the deadzone pass |
-| `FollowCamera.turn_lock` | `+0xfe`; 1 bytes | — | verified | turn lock flag; the byte at +0xff is the manual right-stick-active flag (auto-recentre only when 0) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.wall_zoom_recovery` | `+0x134`; 8 bytes | — | verified | wall-collision zoom recovery distance (f32 +0x134) and frame counter (u32 +0x138), up to tuning +0x138 = 30 &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowCamera.yaw` | `+0xa4`; 4 bytes | — | verified | yaw in radians (0..2pi) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
-| `FollowPlacementSlot.cached_deadzone_preset` | `+0xbc`; 1 bytes | — | verified | cached deadzone preset index &#91;FollowPlacementMgr + slot&#42;0xb0&#93; |
-| `FollowPlacementSlot.cleared_byte` | `+0x91`; 1 bytes | — | verified | byte cleared at 0x78760 (role unknown) &#91;FollowPlacementMgr + slot&#42;0xb0&#93; |
-| `FollowPlacementSlot.deadzone_radii` | `+0xa0`; 8 bytes | — | verified | active horizontal (f32 +0xa0) and vertical (f32 +0xa4) deadzone radii in cm, written before 0x7bca0 &#91;FollowPlacementMgr + slot&#42;0xb0&#93; |
-| `FollowPlacementSlot.placement_flags` | `+0xbd`; 2 bytes | — | verified | unaligned u16 flags: bit0 clear vdz enable, bit5 freeze out=prev, bit6 eye-adjust mode, bit8 (0x100) airborne Y catch-up active, bit9 (0x200) armed &#91;FollowPlacementMgr + slot&#42;0xb0&#93; |
-| `FollowPlacementSlot.target_source_mode` | `+0x90`; 1 bytes | — | verified | target source mode (1 = carried/mount offset via player+0x27fe in 0x7b094, minus 70.0 Y) &#91;FollowPlacementMgr + slot&#42;0xb0&#93; |
-| `FollowPlacementSlot.vertical_target_offset` | `+0xb0`; 4 bytes | — | verified | smoothed vertical target offset (cm), stepped by 0x7ad30 (dt scaled) &#91;FollowPlacementMgr + slot&#42;0xb0&#93; |
-| `RenderView.eye` | `+0x49c0`; 16 bytes | — | verified | render eye vec4 at root+slot&#42;0x260+0x49c0 (view block +0x10) &#91;RenderViewRoot (&#42;(main+0x3561758))&#93; |
-| `RenderView.look_at` | `+0x49d0`; 16 bytes | — | verified | render look-at vec4 at root+slot&#42;0x260+0x49d0 (view block +0x20) &#91;RenderViewRoot (&#42;(main+0x3561758))&#93; |
-| `ViewBlock.eye` | `+0x10`; 16 bytes | — | verified | render eye vec4 (root +0x49c0 of slot 0) &#91;&#42;(GOT 0x3483e18) + player&#42;0x260 + 0x49b0&#93; |
-| `ViewBlock.look_at` | `+0x20`; 16 bytes | — | verified | render look-at vec4 (root +0x49d0 of slot 0); the up vec4 follows at +0x30 &#91;&#42;(GOT 0x3483e18) + player&#42;0x260 + 0x49b0&#93; |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Camera.aspect` | — | `+0x14c`; 4 bytes | `+0x14c`; 4 bytes | — | 16:9 = 1.7778 |
+| `Camera.eye` | `+0x10`; 16 bytes | `+0x10`; 16 bytes | — | — | x, y, z (floats), stored by Camera::LookAt |
+| `Camera.far` | — | `+0x144`; 4 bytes | `+0x144`; 4 bytes | — |  |
+| `Camera.fov` | `+0x148`; 4 bytes | `+0x148`; 4 bytes | `+0x148`; 4 bytes | — | vertical, radians, stored by Camera::LookAt |
+| `Camera.near` | — | `+0x140`; 4 bytes | `+0x140`; 4 bytes | — |  |
+| `Camera.target` | `+0x20`; 16 bytes | `+0x20`; 16 bytes | — | — | x, y, z (floats), stored by Camera::LookAt |
+| `Camera.up` | `+0x30`; 16 bytes | `+0x30`; 16 bytes | — | — | x, y, z (floats), stored by Camera::LookAt |
+| `CameraFollow.eye` | — | `+0x60`; 16 bytes | — | verified | eye vec4 (xyz floats); look-at target at +0x50; direction = normalize(target-eye) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `CameraFollow.follow_rate_a` | — | `+0xe4`; 4 bytes | — | verified | follow rate (1.0 in the glide form); +0xe8 the second rate; 0x7b024 blends these &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `CameraFollow.look_at` | — | `+0x50`; 16 bytes | — | verified | look-at target vec4 &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `CameraFollow.pitch` | — | `+0xa0`; 4 bytes | — | verified | pitch radians &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `CameraFollow.yaw` | — | `+0xa4`; 4 bytes | — | verified | yaw radians (pitch float at +0xa0); the real eye already includes corrections &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `CameraMgr.active_camera_slots` | — | `+0xc58`; 8 bytes | — | verified | active camera pointer for slot i at +0xc58 + i&#42;0x38 + s8(+0xcc8+i)&#42;8; enabled byte at +0xcca+i &#91;&#42;(main+0x3561948)&#93; |
+| `CameraMgr.enabled` | — | `+0xcca`; 1 bytes | — | verified | enabled byte per slot (+0xcca+i); must be set before using the active camera pointer &#91;&#42;(main+0x3561948)&#93; |
+| `CameraMgr.mode_per_player` | — | `+0xcc8`; 1 bytes | — | verified | active camera mode 0..6 per player (byte at mgr+0xcc8+player); NOTE offset is in the camera manager (&#42;0x3561948), not the camera object &#91;CameraMgrPtr (main+0x3561948) + 0xcc8 + player&#93; |
+| `CameraMgr.screen_mode_index` | — | `+0xccc`; 2 bytes | — | verified | byte per player read by 0x2f43ec (screen picker mode) with save+0x1718b5c / +0x1718b64 and input bytes +0x23e/+0x23f; camera manager enabled byte at +0xcca &#91;&#42;(main+0x3561948)&#93; |
+| `FollowCamera.cached_target_y` | — | `+0xf0`; 4 bytes | — | verified | cached target Y written during transition A (-1.0 reset on entry to 0x7b190) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.deadzone_blend_timer` | — | `+0x34`; 8 bytes | — | verified | deadzone blend timer: f32 total, f32 remaining (+0x38); (total-rem)/total goes to 0x7b70c as blend_t |
+| `FollowCamera.deadzone_preset` | — | `+0x11a`; 2 bytes | — | verified | previous (s8 +0x11a) and current (s8 +0x11b) deadzone preset index, 0..3 &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.distance_preset` | — | `+0x120`; 4 bytes | — | verified | camera spacing preset 0..4 (4 = wide/far) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.distance_state` | — | `+0xb0`; 16 bytes | — | verified | camera spacing state: current, target, base, min/max floats (+0xb0..+0xc0) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.eye` | — | `+0x60`; 16 bytes | — | verified | eye position (x, y, z, w = 1) floats &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.follow_rates` | — | `+0xe4`; 8 bytes | — | verified | target follow rates f32 +0xe4 and +0xe8 (tuning +0x118/+0x11c divided by 100 = 1.0 in the shipped data) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.local_slot` | — | `+0x8`; 1 bytes | — | verified | local player slot (0 or 1) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.look_at` | — | `+0x50`; 16 bytes | — | verified | look-at target (x, y, z, w = 1) floats &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.manual_stick_active` | — | `+0xff`; 1 bytes | — | verified | manual right-stick active flag; auto-recentre runs only while 0 &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.pitch` | — | `+0xa0`; 4 bytes | — | verified | pitch in radians (range between +0xd8 and +0xd4); yaw is the f32 at +0xa4, 0..2pi &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.pitch_limits` | — | `+0xd4`; 8 bytes | — | verified | max pitch (f32 +0xd4) and min pitch (f32 +0xd8), radians, from tuning +0xec/+0xf0 (80 and -70 degrees) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.recenter_idle_timer` | — | `+0x13c`; 4 bytes | — | verified | auto-recentre idle timer &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.snap_flag` | — | `+0x148`; 1 bytes | — | verified | snap/cut flag: when nonzero the follow blend factor returns 1.0 at once &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.stick_rates` | — | `+0xcc`; 8 bytes | — | verified | right-stick pitch rate (f32 at +0xcc) and yaw rate (f32 at +0xd0), rad/s &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.strafe_twin_angles` | — | `+0x124`; 8 bytes | — | verified | twin pitch (f32 +0x124) and yaw (f32 +0x128) used when the strafe camera style is on &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.transition_a` | — | `+0xc`; 8 bytes | — | verified | target transition timer A: f32 total duration, f32 remaining (s) at +0x10; active while total &gt; 0 &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.transition_b` | — | `+0x1c`; 8 bytes | — | verified | target transition timer B: f32 total, f32 remaining (+0x20); active while total &gt; 0; clears the deadzone pass |
+| `FollowCamera.transition_c` | — | `+0x2c`; 8 bytes | — | verified | target transition timer C: f32 total, f32 remaining (+0x30); active while total &gt; 0; clears the deadzone pass |
+| `FollowCamera.turn_lock` | — | `+0xfe`; 1 bytes | — | verified | turn lock flag; the byte at +0xff is the manual right-stick-active flag (auto-recentre only when 0) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.wall_zoom_recovery` | — | `+0x134`; 8 bytes | — | verified | wall-collision zoom recovery distance (f32 +0x134) and frame counter (u32 +0x138), up to tuning +0x138 = 30 &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowCamera.yaw` | — | `+0xa4`; 4 bytes | — | verified | yaw in radians (0..2pi) &#91;CameraMgr+0x10+slot&#42;0x1b0&#93; |
+| `FollowPlacementSlot.cached_deadzone_preset` | — | `+0xbc`; 1 bytes | — | verified | cached deadzone preset index &#91;FollowPlacementMgr + slot&#42;0xb0&#93; |
+| `FollowPlacementSlot.cleared_byte` | — | `+0x91`; 1 bytes | — | verified | byte cleared at 0x78760 (role unknown) &#91;FollowPlacementMgr + slot&#42;0xb0&#93; |
+| `FollowPlacementSlot.deadzone_radii` | — | `+0xa0`; 8 bytes | — | verified | active horizontal (f32 +0xa0) and vertical (f32 +0xa4) deadzone radii in cm, written before 0x7bca0 &#91;FollowPlacementMgr + slot&#42;0xb0&#93; |
+| `FollowPlacementSlot.placement_flags` | — | `+0xbd`; 2 bytes | — | verified | unaligned u16 flags: bit0 clear vdz enable, bit5 freeze out=prev, bit6 eye-adjust mode, bit8 (0x100) airborne Y catch-up active, bit9 (0x200) armed &#91;FollowPlacementMgr + slot&#42;0xb0&#93; |
+| `FollowPlacementSlot.target_source_mode` | — | `+0x90`; 1 bytes | — | verified | target source mode (1 = carried/mount offset via player+0x27fe in 0x7b094, minus 70.0 Y) &#91;FollowPlacementMgr + slot&#42;0xb0&#93; |
+| `FollowPlacementSlot.vertical_target_offset` | — | `+0xb0`; 4 bytes | — | verified | smoothed vertical target offset (cm), stepped by 0x7ad30 (dt scaled) &#91;FollowPlacementMgr + slot&#42;0xb0&#93; |
+| `RenderView.eye` | `+0x49c0`; 16 bytes | `+0x49c0`; 16 bytes | — | verified | render eye vec4 at root+slot&#42;0x260+0x49c0 (view block +0x10) &#91;RenderViewRoot (&#42;(main+0x3561758))&#93; |
+| `RenderView.look_at` | `+0x49d0`; 16 bytes | `+0x49d0`; 16 bytes | — | verified | render look-at vec4 at root+slot&#42;0x260+0x49d0 (view block +0x20) &#91;RenderViewRoot (&#42;(main+0x3561758))&#93; |
+| `ViewBlock.eye` | — | `+0x10`; 16 bytes | — | verified | render eye vec4 (root +0x49c0 of slot 0) &#91;&#42;(GOT 0x3483e18) + player&#42;0x260 + 0x49b0&#93; |
+| `ViewBlock.look_at` | — | `+0x20`; 16 bytes | — | verified | render look-at vec4 (root +0x49d0 of slot 0); the up vec4 follows at +0x30 &#91;&#42;(GOT 0x3483e18) + player&#42;0x260 + 0x49b0&#93; |
 
 [Back to all topics](../mappings-reference.html)

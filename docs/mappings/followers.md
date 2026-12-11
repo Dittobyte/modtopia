@@ -23,70 +23,70 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Contents::ActCharaJoinLeaveDF4` | `main+0x12d09c`; word `0xb9400401` | — | verified | contents action 0xdf4 &#123;data id, mode,..&#125;: mode 1 releases the creature at the partner id (record +0x11f2) via 0x2a1f44 + 0x2a1dc0 + 0x291fcc + 0x29205c; mode 2 -&gt; 0x2b... |
-| `Contents::ActFollowDAC` | `main+0x12c940`; word `0xaa0003e8` | — | verified | contents action 0xdac &#123;data id, mode&#125;: returns without effect when mode == 2 or mode not in &#123;1, 3..0x1e&#125;; else 0x117b18(data id, mode, 0, 1, 0) |
-| `Contents::ActJoinFollowerDB1` | `main+0x12ca8c`; word `0xb9400401` | — | verified | contents action 0xdb1 &#123;data id&#125;: join follower via 0x404e34 -&gt; 0x657a20 |
-| `Contents::ActReleaseFollowerDED` | `main+0x12cfb0`; word `0xb9400401` | — | verified | contents action 0xded &#123;data id&#125;: release follower (= mode 1 fixed) via 0x117b18 |
-| `Event::CbWalkWithMeAnswer` | `main+0x4a4ec0`; word `0x79400008` | — | likely | event callback slot 141: 'walk with me' answer: 0x45a0e0 invite count + party list count (party manager +0x170) == 5 -&gt; refusal event 0x12e; else sets bit 0x200 of cre... |
-| `Follow::AnyFollowerIn170` | `main+0x4da0e0`; word `0xd0017d48` | — | verified | any of the u16 ids (bit 11 clear, kind 1..4) in party manager +0x170; no role test; 0x4e7a40 counts them |
-| `Follow::AttachToPartyList` | `main+0x6587e0`; word `0xd503237f` | — | verified | (pg, &amp;leader, &amp;npc): needs an empty entry in list&#91;slot&#93; (and list 10 at +0x198 when the leader is own/B3); writes npc into both; slot from leader vt+0x3f0 -&gt; vt+0x4a8... |
-| `Follow::CanAttachLocalFollower` | `main+0x6599c0`; word `0xd503237f` | — | verified | attach predicate: leader must be local (vt+0x1e0) and both lists (+0x170 / +0x198) need a free slot |
-| `Follow::CanCreatureJoinPlayer` | `main+0x16570`; word `0xd503237f` | — | likely | (&amp;player id, &amp;npc, 0, &amp;msg, 1) will this creature come with this player: data table field +0x12 == 114/331 refuses, then AI-state legs; which leg refuses an escort is... |
-| `Follow::CanFollowerComeAlong` | `main+0x4b1558`; word `0xd503237f` | — | verified | (&amp;u16 actor id) -&gt; bit 0: can this follower go to the next area; town flag/house branch -&gt; can, lives false -&gt; cannot, home record +0x16 in 1..31 -&gt; cannot, data id 21... |
-| `Follow::CountPartyFollowers` | `main+0x4e7a40`; word `0xb0017ce8` | — | likely | counts the followers of the local player's party list +0x170 (any follower counts) |
-| `Follow::CountSlotList` | `main+0x4e4500`; word `0xd503237f` | — | verified | (leader) count of valid ids in the leader's slot list; &gt; 4 refuses invites, 0 goes straight to attach, 1..4 sum lists 0..3 (each counts max(n,1)) and refuse at &gt;= 10 |
-| `Follow::FollowOrReleaseCreature` | `main+0x117b18`; word `0xd503237f` | — | verified | (data id, mode, 0, 1, 0) mode 3 = start following: creature via 0x28cc60(PlayerMgr, id) then leader = local player through 0x2a1ed4 -&gt; 0x659280; modes 1 and 0xb releas... |
-| `Follow::FollowerOwnTest` | `main+0x3af938`; word `0xd503237f` | — | verified | (&amp;id) own test for data ids 215 and 206 in 0x4b1558; true -&gt; cannot come |
-| `Follow::FollowerRefusalCallback54` | `main+0x49bb60`; word `0xd503237f` | — | verified | callback 0x54 of event 0xe5f: releases the follower and tail-enters the gate 0x7b0d80 at 0x49be44 |
-| `Follow::GateCallback4E` | `main+0x49a380`; word `0xd503237f` | — | verified | event callback slot 0x4e (table 0x34c20a0): online rule - any town-creature follower (the story follower with data id 0x2c excepted) stops the passage and offers event... |
-| `Follow::GateCallback50` | `main+0x49b060`; word `0xd503237f` | — | verified | twin of 0x49a380 over the leaving player's slot list; online rule at 0x49b584; pick -&gt; event 0xe59, no pick -&gt; event 0x107b |
-| `Follow::GetFollowerList` | `main+0x373f58`; word `0xb0018888` | — | verified | returns &#91;&#91;main+0x3484170&#93;&#93; + 0x198 (or fallback main+0x3567cc0), process-wide follower list read by Contents::CondFollowerInList (0x1273a0) |
-| `Follow::HostHandleRequestPartyNpc` | `main+0x5519bc`; word `0xd503237f` | — | verified | host handler of RequestPartyNPC: +0x3a set -&gt; 0x551b40; +0x38 set -&gt; 0x657a20 attach to +0x34; else detach the npc from its current leader on the host (+0x34 unused) |
-| `Follow::InviteFollower` | `main+0x657a20`; word `0xd503237f` | — | verified | (PM, &amp;leader, &amp;npc, w3, w4) invite a creature to follow: returns if already in a slot list (0x659f40) or the story list (+0x170); leader cap via 0x4e4500; attach via 0... |
-| `Follow::IsInAnySlotList` | `main+0x659f40`; word `0xd503237f` | — | verified | scans party lists 0..3 online (+0x148 offline) and returns 1 if the creature is in one |
-| `Follow::IsStoryFollowMarked` | `main+0x4dc0f4`; word `0xd503237f` | — | likely | mark reader refusing the talk stop-following of a marked creature |
-| `Follow::IsTownResident` | `main+0x116114`; word `0xd503237f` | — | verified | (&amp;id): town flag = 0x286de4, not a visitor, not shared island (0x77ecb0), data id 1..0x3ff, bit 0 of R+0x4a27cc+data id |
-| `Follow::JoinFollowerSlot` | `main+0x404e34`; word `0xb0018ae8` | — | verified | picks PlayerMgr+0x30 (else +0x38) by w0 and reads its actor id at +0x27fe; calls 0x657a20 |
-| `Follow::LeaveParty` | `main+0x659588`; word `0xd503237f` | — | verified | follow leave helper (w4, w5 flags): w4 = 1 scripted release, w5 = 1 coop-style leave; called by 0x2a1dc0 at 0x2a1ea4 (return 0x2a1ea8) and by Part Ways (return 0x2df514) |
-| `Follow::MapTripCallback84` | `main+0x4a59e0`; word `0xd503237f` | — | verified | map-trip callback 0x84: walks followers with 0x4b1558 and calls 0x465840 -&gt; event 0xe5f |
-| `Follow::OfferFollow` | `main+0x3ba100`; word `0xd503237f` | — | likely | tail of talk condition 0x4e: likely offers the follow |
-| `Follow::OfflineCarryArrival` | `main+0x6571a0`; word `0x52800028` | — | likely | (PM) arrival side of the follower carry (from 0xb4240 at 0xb4398): per entry finds or spawns (0x658028) the creature and invites it (0x657a20); offline-gated, then cle... |
-| `Follow::OnlinePartyTick` | `main+0x656200`; word `0xd503237f` | — | verified | online authority's per-frame party tick: per player slot and listed creature, if part+0x1e is set and part+0x10 is not a valid leader asks 0x16570; yes sets part+0x10,... |
-| `Follow::PartyAttachFollower` | `main+0x659280`; word `0x79400028` | — | verified | (party mgr, &amp;leader, &amp;npc, flag): detaches first (0x659588 w4=0,w5=1), 0x45a0e0 refresh; if the local list (+0x170) holds 5 followers detaches the oldest; predicate 0x... |
-| `Follow::PartyReleaseLocal` | `main+0x659bf8`; word `0xd503237f` | — | verified | requires the leader actor to be local; 0x659d80 writes the invalid constant over the creature id in lists +0x170 and +0x198, sets part +0x35e0+0x10 invalid and follow... |
-| `Follow::RemoveFromPartyList` | `main+0x658560`; word `0xd503237f` | — | verified | (pg, &amp;player, &amp;npc) takes a creature out of the slot list; NOT the leave 0x659588 (no journal line) |
-| `Follow::RemoveFromStoryLists` | `main+0x659d80`; word `0xd503237f` | — | verified | story leave's list part: removes the npc from +0x170 then +0x198; returns 0 without touching +0x198 when not in +0x170 |
-| `Follow::ResidentLivesHere` | `main+0x115fe4`; word `0xd503237f` | — | verified | (&amp;id) false -&gt; the follower cannot come (branch of 0x4b1558) |
-| `Follow::SetFollowFlag` | `main+0x3f0ef0`; word `0xd503237f` | — | verified | (npc part, on, &amp;leader) sets part+0x1e = follow flag; old leader read from part+8 |
-| `Follow::SpawnFollower` | `main+0x658028`; word `0xd503237f` | — | verified | (unused x0, &amp;leader actor id, data id, mode, &amp;16 bytes, out id via x8): spawns a creature next to its leader; mode 0/2 offline carry, 1 online tick; mode 1 may use ind... |
-| `Player::AnyPlayerBusyTest` | `main+0x267c4`; word `0xd503237f` | — | likely | (&#91;&#91;0x3483b90&#93;&#93;, 0xff): walks 0x2815c4 players, reads +0x27fe then 0x2817c4 +0x10; the offer needs 0 |
-| `Quest::CompletionEscortEnd` | `main+0x617d98`; word `0xd503237f` | — | verified | piece #8 of the request completion: calls 0x659588 directly with x1=0, w4=0, w5=0 (return 0x617e94); not routed through 0x2a1dc0 |
-| `Talk::StopFollowingTalk` | `main+0x551b40`; word `0xd503237f` | — | verified | talk stop-following handler (leave call at 0x551e60) |
-| `Talk::TalkCond4e` | `main+0x4d2f98`; word `0xd503237f` | — | likely | talk condition 0x4e (talk table slot 77, tail 0x3ba100): likely the come-along offer; needs every term below |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Contents::ActCharaJoinLeaveDF4` | `main+0x13f7a0`; word `0xb9400401` | `main+0x12d09c`; word `0xb9400401` | — | verified | contents action 0xdf4 &#123;data id, mode,..&#125;: mode 1 releases the creature at the partner id (record +0x11f2) via 0x2a1f44 + 0x2a1dc0 + 0x291fcc + 0x29205c; mode 2 -&gt; 0x2b... |
+| `Contents::ActFollowDAC` | `main+0x13ec20`; word `0xaa0003e8` | `main+0x12c940`; word `0xaa0003e8` | — | verified | contents action 0xdac &#123;data id, mode&#125;: returns without effect when mode == 2 or mode not in &#123;1, 3..0x1e&#125;; else 0x117b18(data id, mode, 0, 1, 0) |
+| `Contents::ActJoinFollowerDB1` | `main+0x13ed80`; word `0xd503237f` | `main+0x12ca8c`; word `0xb9400401` | — | verified | contents action 0xdb1 &#123;data id&#125;: join follower via 0x404e34 -&gt; 0x657a20 |
+| `Contents::ActReleaseFollowerDED` | — | `main+0x12cfb0`; word `0xb9400401` | — | verified | contents action 0xded &#123;data id&#125;: release follower (= mode 1 fixed) via 0x117b18 |
+| `Event::CbWalkWithMeAnswer` | `main+0x4faa80`; word `0x79400008` | `main+0x4a4ec0`; word `0x79400008` | — | likely | event callback slot 141: 'walk with me' answer: 0x45a0e0 invite count + party list count (party manager +0x170) == 5 -&gt; refusal event 0x12e; else sets bit 0x200 of cre... |
+| `Follow::AnyFollowerIn170` | `main+0x53bd80`; word `0xf00185e8` | `main+0x4da0e0`; word `0xd0017d48` | — | verified | any of the u16 ids (bit 11 clear, kind 1..4) in party manager +0x170; no role test; 0x4e7a40 counts them |
+| `Follow::AttachToPartyList` | `main+0x6d3fe0`; word `0xd503237f` | `main+0x6587e0`; word `0xd503237f` | — | verified | (pg, &amp;leader, &amp;npc): needs an empty entry in list&#91;slot&#93; (and list 10 at +0x198 when the leader is own/B3); writes npc into both; slot from leader vt+0x3f0 -&gt; vt+0x4a8... |
+| `Follow::CanAttachLocalFollower` | `main+0x6d51e0`; word `0xd503237f` | `main+0x6599c0`; word `0xd503237f` | — | verified | attach predicate: leader must be local (vt+0x1e0) and both lists (+0x170 / +0x198) need a free slot |
+| `Follow::CanCreatureJoinPlayer` | `main+0x16be0`; word `0xd503237f` | `main+0x16570`; word `0xd503237f` | — | likely | (&amp;player id, &amp;npc, 0, &amp;msg, 1) will this creature come with this player: data table field +0x12 == 114/331 refuses, then AI-state legs; which leg refuses an escort is... |
+| `Follow::CanFollowerComeAlong` | `main+0x50f3b8`; word `0xd503237f` | `main+0x4b1558`; word `0xd503237f` | — | verified | (&amp;u16 actor id) -&gt; bit 0: can this follower go to the next area; town flag/house branch -&gt; can, lives false -&gt; cannot, home record +0x16 in 1..31 -&gt; cannot, data id 21... |
+| `Follow::CountPartyFollowers` | `main+0x54a4e0`; word `0x90018588` | `main+0x4e7a40`; word `0xb0017ce8` | — | likely | counts the followers of the local player's party list +0x170 (any follower counts) |
+| `Follow::CountSlotList` | `main+0x547020`; word `0xd503237f` | `main+0x4e4500`; word `0xd503237f` | — | verified | (leader) count of valid ids in the leader's slot list; &gt; 4 refuses invites, 0 goes straight to attach, 1..4 sum lists 0..3 (each counts max(n,1)) and refuse at &gt;= 10 |
+| `Follow::FollowOrReleaseCreature` | `main+0x127a98`; word `0xd503237f` | `main+0x117b18`; word `0xd503237f` | — | verified | (data id, mode, 0, 1, 0) mode 3 = start following: creature via 0x28cc60(PlayerMgr, id) then leader = local player through 0x2a1ed4 -&gt; 0x659280; modes 1 and 0xb releas... |
+| `Follow::FollowerOwnTest` | `main+0x3ebc70`; word `0xd503237f` | `main+0x3af938`; word `0xd503237f` | — | verified | (&amp;id) own test for data ids 215 and 206 in 0x4b1558; true -&gt; cannot come |
+| `Follow::FollowerRefusalCallback54` | `main+0x4f1360`; word `0xd503237f` | `main+0x49bb60`; word `0xd503237f` | — | verified | callback 0x54 of event 0xe5f: releases the follower and tail-enters the gate 0x7b0d80 at 0x49be44 |
+| `Follow::GateCallback4E` | `main+0x4efb80`; word `0xd503237f` | `main+0x49a380`; word `0xd503237f` | — | verified | event callback slot 0x4e (table 0x34c20a0): online rule - any town-creature follower (the story follower with data id 0x2c excepted) stops the passage and offers event... |
+| `Follow::GateCallback50` | `main+0x4f0860`; word `0xd503237f` | `main+0x49b060`; word `0xd503237f` | — | verified | twin of 0x49a380 over the leaving player's slot list; online rule at 0x49b584; pick -&gt; event 0xe59, no pick -&gt; event 0x107b |
+| `Follow::GetFollowerList` | — | `main+0x373f58`; word `0xb0018888` | — | verified | returns &#91;&#91;main+0x3484170&#93;&#93; + 0x198 (or fallback main+0x3567cc0), process-wide follower list read by Contents::CondFollowerInList (0x1273a0) |
+| `Follow::HostHandleRequestPartyNpc` | `main+0x5b651c`; word `0xd503237f` | `main+0x5519bc`; word `0xd503237f` | — | verified | host handler of RequestPartyNPC: +0x3a set -&gt; 0x551b40; +0x38 set -&gt; 0x657a20 attach to +0x34; else detach the npc from its current leader on the host (+0x34 unused) |
+| `Follow::InviteFollower` | `main+0x6d3220`; word `0xd503237f` | `main+0x657a20`; word `0xd503237f` | — | verified | (PM, &amp;leader, &amp;npc, w3, w4) invite a creature to follow: returns if already in a slot list (0x659f40) or the story list (+0x170); leader cap via 0x4e4500; attach via 0... |
+| `Follow::IsInAnySlotList` | `main+0x6d5760`; word `0xd503237f` | `main+0x659f40`; word `0xd503237f` | — | verified | scans party lists 0..3 online (+0x148 offline) and returns 1 if the creature is in one |
+| `Follow::IsStoryFollowMarked` | `main+0x53e12c`; word `0xd503237f` | `main+0x4dc0f4`; word `0xd503237f` | — | likely | mark reader refusing the talk stop-following of a marked creature |
+| `Follow::IsTownResident` | `main+0x1256ec`; word `0xd503237f` | `main+0x116114`; word `0xd503237f` | — | verified | (&amp;id): town flag = 0x286de4, not a visitor, not shared island (0x77ecb0), data id 1..0x3ff, bit 0 of R+0x4a27cc+data id |
+| `Follow::JoinFollowerSlot` | `main+0x44c8f4`; word `0xf00194a8` | `main+0x404e34`; word `0xb0018ae8` | — | verified | picks PlayerMgr+0x30 (else +0x38) by w0 and reads its actor id at +0x27fe; calls 0x657a20 |
+| `Follow::LeaveParty` | `main+0x6d4da8`; word `0xd503237f` | `main+0x659588`; word `0xd503237f` | — | verified | follow leave helper (w4, w5 flags): w4 = 1 scripted release, w5 = 1 coop-style leave; called by 0x2a1dc0 at 0x2a1ea4 (return 0x2a1ea8) and by Part Ways (return 0x2df514) |
+| `Follow::MapTripCallback84` | `main+0x4fb5a0`; word `0xd503237f` | `main+0x4a59e0`; word `0xd503237f` | — | verified | map-trip callback 0x84: walks followers with 0x4b1558 and calls 0x465840 -&gt; event 0xe5f |
+| `Follow::OfferFollow` | `main+0x3f70d4`; word `0xd503237f` | `main+0x3ba100`; word `0xd503237f` | — | likely | tail of talk condition 0x4e: likely offers the follow |
+| `Follow::OfflineCarryArrival` | `main+0x6d29a0`; word `0x52800028` | `main+0x6571a0`; word `0x52800028` | — | likely | (PM) arrival side of the follower carry (from 0xb4240 at 0xb4398): per entry finds or spawns (0x658028) the creature and invites it (0x657a20); offline-gated, then cle... |
+| `Follow::OnlinePartyTick` | `main+0x6d1a00`; word `0xd503237f` | `main+0x656200`; word `0xd503237f` | — | verified | online authority's per-frame party tick: per player slot and listed creature, if part+0x1e is set and part+0x10 is not a valid leader asks 0x16570; yes sets part+0x10,... |
+| `Follow::PartyAttachFollower` | `main+0x6d4aa0`; word `0x79400028` | `main+0x659280`; word `0x79400028` | — | verified | (party mgr, &amp;leader, &amp;npc, flag): detaches first (0x659588 w4=0,w5=1), 0x45a0e0 refresh; if the local list (+0x170) holds 5 followers detaches the oldest; predicate 0x... |
+| `Follow::PartyReleaseLocal` | `main+0x6d5418`; word `0xd503237f` | `main+0x659bf8`; word `0xd503237f` | — | verified | requires the leader actor to be local; 0x659d80 writes the invalid constant over the creature id in lists +0x170 and +0x198, sets part +0x35e0+0x10 invalid and follow... |
+| `Follow::RemoveFromPartyList` | `main+0x6d3d60`; word `0xd503237f` | `main+0x658560`; word `0xd503237f` | — | verified | (pg, &amp;player, &amp;npc) takes a creature out of the slot list; NOT the leave 0x659588 (no journal line) |
+| `Follow::RemoveFromStoryLists` | `main+0x6d55a0`; word `0xd503237f` | `main+0x659d80`; word `0xd503237f` | — | verified | story leave's list part: removes the npc from +0x170 then +0x198; returns 0 without touching +0x198 when not in +0x170 |
+| `Follow::ResidentLivesHere` | `main+0x1255bc`; word `0xd503237f` | `main+0x115fe4`; word `0xd503237f` | — | verified | (&amp;id) false -&gt; the follower cannot come (branch of 0x4b1558) |
+| `Follow::SetFollowFlag` | `main+0x4357dc`; word `0xd503237f` | `main+0x3f0ef0`; word `0xd503237f` | — | verified | (npc part, on, &amp;leader) sets part+0x1e = follow flag; old leader read from part+8 |
+| `Follow::SpawnFollower` | `main+0x6d3828`; word `0xd503237f` | `main+0x658028`; word `0xd503237f` | — | verified | (unused x0, &amp;leader actor id, data id, mode, &amp;16 bytes, out id via x8): spawns a creature next to its leader; mode 0/2 offline carry, 1 online tick; mode 1 may use ind... |
+| `Player::AnyPlayerBusyTest` | `main+0x26f80`; word `0xd503237f` | `main+0x267c4`; word `0xd503237f` | — | likely | (&#91;&#91;0x3483b90&#93;&#93;, 0xff): walks 0x2815c4 players, reads +0x27fe then 0x2817c4 +0x10; the offer needs 0 |
+| `Quest::CompletionEscortEnd` | `main+0x68fef8`; word `0xd503237f` | `main+0x617d98`; word `0xd503237f` | — | verified | piece #8 of the request completion: calls 0x659588 directly with x1=0, w4=0, w5=0 (return 0x617e94); not routed through 0x2a1dc0 |
+| `Talk::StopFollowingTalk` | `main+0x5b66a0`; word `0xd503237f` | `main+0x551b40`; word `0xd503237f` | — | verified | talk stop-following handler (leave call at 0x551e60) |
+| `Talk::TalkCond4e` | `main+0x533d78`; word `0xd503237f` | `main+0x4d2f98`; word `0xd503237f` | — | likely | talk condition 0x4e (talk table slot 77, tail 0x3ba100): likely the come-along offer; needs every term below |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `PartyFollowerMgrGot` | `main+0x3484170` | — | verified | GOT pointer whose &#91;&#91;+0&#93;&#93; + 0x198 is the process-wide follower list returned by Follow::GetFollowerList (0x373f58) |
-| `TalkGlobalFlags` | `main+0x3565138` | — | guess | pointer to a flags object; talk condition 0x4e requires &#91;&#91;ptr&#93;&#93; bit 2 clear (not named) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `PartyFollowerMgrGot` | — | `main+0x3484170` | — | verified | GOT pointer whose &#91;&#91;+0&#93;&#93; + 0x198 is the process-wide follower list returned by Follow::GetFollowerList (0x373f58) |
+| `TalkGlobalFlags` | `main+0x36e8038` | `main+0x3565138` | — | guess | pointer to a flags object; talk condition 0x4e requires &#91;&#91;ptr&#93;&#93; bit 2 clear (not named) |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `FollowPart.follow_flag` | `+0x1e`; 1 bytes | — | verified | follow flag written by 0x3f0ef0; the party tick undoes an attach whose creature fails 0x16570 &#91;actor vt+0x408 -&gt; +0x35e0&#93; |
-| `FollowPart.invited_flag` | `+0x1d`; 1 bytes | — | verified | set by the invite (0x657a20 w3) and by the story attach; cleared by the party tick on a no &#91;actor vt+0x408 -&gt; +0x35e0&#93; |
-| `FollowPart.leader_id` | `+0x10`; 2 bytes | — | verified | u16 valid leader id, written only by the party tick's yes (or the visitor tick) &#91;actor vt+0x408 -&gt; +0x35e0&#93; |
-| `PartyManager.all_followers` | `+0x198`; 40 bytes | — | verified | entry 10: every follower of the local player (5 u16 ids) &#91;&#42;&#42;(0x3484170)&#93; |
-| `PartyManager.offline_invites` | `+0x148`; 40 bytes | — | verified | entry 8: local invite party offline (entries 0..3 = invite party of net slot n; 4..7 = a visitor's receive buffer) &#91;&#42;&#42;(0x3484170)&#93; |
-| `PartyManager.story_followers` | `+0x170`; 40 bytes | — | verified | entry 9: story followers of this process's player (5 u16 ids; never replicated); entry 8 (+0x148) offline invite party; entry 10 (+0x198) every follower of the local player; records of 0x28 from +8... |
-| `Save.follower_carry_table` | `+0x7400f4`; 100 bytes | — | likely | offline follower carry table: 5 x 0x14 &#123;u16 data id, 16 bytes parent bytes, byte flag&#125;; written by the trip executor, consumed and cleared by the arrival step 0x6571a0 |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `FollowPart.follow_flag` | — | `+0x1e`; 1 bytes | — | verified | follow flag written by 0x3f0ef0; the party tick undoes an attach whose creature fails 0x16570 &#91;actor vt+0x408 -&gt; +0x35e0&#93; |
+| `FollowPart.invited_flag` | — | `+0x1d`; 1 bytes | — | verified | set by the invite (0x657a20 w3) and by the story attach; cleared by the party tick on a no &#91;actor vt+0x408 -&gt; +0x35e0&#93; |
+| `FollowPart.leader_id` | — | `+0x10`; 2 bytes | — | verified | u16 valid leader id, written only by the party tick's yes (or the visitor tick) &#91;actor vt+0x408 -&gt; +0x35e0&#93; |
+| `PartyManager.all_followers` | — | `+0x198`; 40 bytes | — | verified | entry 10: every follower of the local player (5 u16 ids) &#91;&#42;&#42;(0x3484170)&#93; |
+| `PartyManager.offline_invites` | — | `+0x148`; 40 bytes | — | verified | entry 8: local invite party offline (entries 0..3 = invite party of net slot n; 4..7 = a visitor's receive buffer) &#91;&#42;&#42;(0x3484170)&#93; |
+| `PartyManager.story_followers` | — | `+0x170`; 40 bytes | — | verified | entry 9: story followers of this process's player (5 u16 ids; never replicated); entry 8 (+0x148) offline invite party; entry 10 (+0x198) every follower of the local player; records of 0x28 from +8... |
+| `Save.follower_carry_table` | — | `+0x7400f4`; 100 bytes | — | likely | offline follower carry table: 5 x 0x14 &#123;u16 data id, 16 bytes parent bytes, byte flag&#125;; written by the trip executor, consumed and cleared by the arrival step 0x6571a0 |
 
 [Back to all topics](../mappings-reference.html)

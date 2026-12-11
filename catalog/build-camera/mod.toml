@@ -1,11 +1,11 @@
 id = "build_camera"
 name = "Build Camera"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "A view from above for building: one key (or a button) lifts the camera over your character and looks down. Press it again for the game's own camera."
 license = "MIT"
 loader = ">=0.2.0 <1.0.0"
-game = ["2.0.1"]
+game = ["2.0.1", "3.0.0"]
 affects = "visual"
 scope = "client"
 tags = ["camera"]
@@ -49,6 +49,20 @@ word = 0x94000024
 kind = "take_over"
 
 [[hooks."2.0.1"]]
+name = "cam_after"
+target = "Camera::Update"
+offset = 0x34
+word = 0x39458668
+kind = "take_over"
+
+[[hooks."3.0.0"]]
+name = "cam_before"
+target = "Camera::Update"
+offset = 0x30
+word = 0x94000024
+kind = "take_over"
+
+[[hooks."3.0.0"]]
 name = "cam_after"
 target = "Camera::Update"
 offset = 0x34

@@ -11,6 +11,7 @@ MT_DECLARE_MOD()
 
 static const MtHost *H;
 static uint64_t g_env, g_save, g_set, g_mgr;
+static uint64_t g_permissions_offset, g_weather_offset;
 static int g_said;
 
 /* the weather's id in the game's table, from the choice's text ("<name> (<id>)"); 0: the game decides */
@@ -25,9 +26,9 @@ static int on_frame(MtMod *mod, const MtEvent *ev, void *user) {
     uint64_t mgr = 0, env = 0, save = 0;
     uint32_t perms = 0;
     uint8_t cur = 0;
-    if (H->mem_read(g_mgr, &mgr, 8) != MT_OK || !mgr || H->mem_read(mgr + 0x8c, &perms, 4) != MT_OK || !perms) return MT_EVENT_CONTINUE;   /* the world is not up */
+    if (H->mem_read(g_mgr, &mgr, 8) != MT_OK || !mgr || H->mem_read(mgr + g_permissions_offset, &perms, 4) != MT_OK || !perms) return MT_EVENT_CONTINUE;   /* the world is not up */
     if (H->mem_read(g_env, &env, 8) != MT_OK || !env || H->mem_read(g_save, &save, 8) != MT_OK || !save) return MT_EVENT_CONTINUE;
-    if (H->mem_read(save + 0x13d3a56, &cur, 1) != MT_OK || cur == want) return MT_EVENT_CONTINUE;
+    if (H->mem_read(save + g_weather_offset, &cur, 1) != MT_OK || cur == want) return MT_EVENT_CONTINUE;
     MtCall c;
     float delay = 0, fade = (float)H->config_number(mod, "fade");
     memset(&c, 0, sizeof c);
@@ -45,6 +46,9 @@ static void on_config(MtMod *mod, const char *key, void *user) {
 
 MT_EXPORT int mod_init(const MtHost *host, MtMod *mod) {
     H = host;
+    if (!strcmp(host->game_version, "2.0.1")) g_permissions_offset = 0x8c, g_weather_offset = 0x13d3a56;
+    else if (!strcmp(host->game_version, "3.0.0")) g_permissions_offset = 0xac, g_weather_offset = 0x1400f1e;
+    else return MT_ERR;
     g_env = host->resolve(mod, "EnvMgr"), g_save = host->resolve(mod, "SaveRoot"), g_set = host->resolve(mod, "Weather::Set"), g_mgr = host->resolve(mod, "GameMgr");
     if (!g_env || !g_save || !g_set || !g_mgr) { mt_logf(host, mod, MT_LOG_WARN, "this game version's weather is not in the mappings"); return MT_ERR; }
     host->subscribe(mod, "FrameStart", MT_PRIORITY_NORMAL, on_frame, NULL);

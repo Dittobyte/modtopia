@@ -322,7 +322,7 @@ Rough sizes: M2 about 1–2 weeks, M3 about 2–4 weeks, M4 about 1–2 weeks.
     is straightforward.
 - **Their hook points today are 2.0.1 only.** Mods packaged for the loader can add 1.0.5 points, and the mappings make that easier.
 - **Mappings:** who curates them, and how names are agreed.
-- **Game versions:** 2.0.1 and 1.0.5 at first; what to do with future updates.
+- **Game versions:** 3.0.0, 2.0.1 and 1.0.5 have mappings; future updates need their own verified build-specific catalogs.
 
 ## 19. What v0 implements
 

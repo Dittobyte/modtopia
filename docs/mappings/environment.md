@@ -23,43 +23,43 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Clock::SetNow` | `main+0x1129004`; word `0xd503237f` | `main+0x1039844`; word `0xd503237f` | — | x0 = a date-time: the real clock as six s32 (year, month, day, hour, minute, second) |
-| `Contents::ActEnvPreset8fc` | `main+0x12bb94`; word `0xd001a1a8` | — | verified | contents action 0x8fc: environment preset (0x1f8604 / 0x1f8840 on &#42;(0x35616f8)+0x10), clears R+0x13d3630 bit1 |
-| `Env::EnvironmentLevelFromPoints` | `main+0x64e040`; word `0xd503237f` | — | verified | (points, stage, down): level = count of u16 thresholds (+0..+0x12) &lt;= points in the table 516 row for the stage; down=1 uses the lower set +0x14..+0x24 |
-| `Env::GetEnvironmentLevel` | `main+0x58042c`; word `0xd503237f` | — | verified | (stage 1..31) -&gt; m_developmentLevel from the right copy (stage 0x11, visitor, own); 14 callers (UI, quests, traces) |
-| `Env::GetEnvironmentPoints` | `main+0x64de60`; word `0xd503237f` | — | verified | (stage): sum over valid residents whose m_Home stage == stage of 0x28407c(idx), plus a facility bonus from table 1105 |
-| `Env::SetEnvironmentLevel` | `main+0x5804ec`; word `0xd503237f` | — | verified | (stage, level): writes m_developmentLevel |
-| `Env::UpdateEnvironmentLevel` | `main+0x63d32c`; word `0xd503237f` | — | verified | (stage): points -&gt; level; on a rise calls 0xb530c(GM) (likely the level-up event), stores, raises game event kind 0x16 when host online |
-| `TimeMgr::ReadStageClock` | `main+0x4248c`; word `0xb001a208` | — | likely | reads the stage clock of &#42;(main+0x35616f8)+0x58 |
-| `TimeMgr::SplitGameClock` | `main+0x1145fc`; word `0xf0019b68` | — | likely | (_, x1 out u16&#91;6&#93;) splits the game clock at R+0x13d363c: +4 u16, +6 u8, +7 u8, hours = min(f32 +0 / 3600, 23), minutes, seconds; 24 callers |
-| `TimeMgr::Sync` | `main+0x1f9140`; word `0xd503237f` | — | — | the game's clock is set by the real one (every 10 s and at loads) |
-| `TimeMgr::Update` | `main+0x1f79b8`; word `0xd503237f` | — | — | x0 = the time manager, s0 = the frame's time: the game's clock moves on |
-| `Weather::Set` | `main+0x1f8604`; word `0xd503237f` | — | — | (weather manager x0, id w1: 1 clear, 2 cloudy, 3 rain; lock w2; s0 delay, s1 fade seconds or -1) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Clock::SetNow` | `main+0x126f0e4`; word `0xd503237f` | `main+0x1129004`; word `0xd503237f` | `main+0x1039844`; word `0xd503237f` | — | x0 = a date-time: the real clock as six s32 (year, month, day, hour, minute, second) |
+| `Contents::ActEnvPreset8fc` | `main+0x13de64`; word `0xd001ad28` | `main+0x12bb94`; word `0xd001a1a8` | — | verified | contents action 0x8fc: environment preset (0x1f8604 / 0x1f8840 on &#42;(0x35616f8)+0x10), clears R+0x13d3630 bit1 |
+| `Env::EnvironmentLevelFromPoints` | `main+0x6c8360`; word `0xd503237f` | `main+0x64e040`; word `0xd503237f` | — | verified | (points, stage, down): level = count of u16 thresholds (+0..+0x12) &lt;= points in the table 516 row for the stage; down=1 uses the lower set +0x14..+0x24 |
+| `Env::GetEnvironmentLevel` | `main+0x5e75c0`; word `0xd503237f` | `main+0x58042c`; word `0xd503237f` | — | verified | (stage 1..31) -&gt; m_developmentLevel from the right copy (stage 0x11, visitor, own); 14 callers (UI, quests, traces) |
+| `Env::GetEnvironmentPoints` | `main+0x6c8180`; word `0xd503237f` | `main+0x64de60`; word `0xd503237f` | — | verified | (stage): sum over valid residents whose m_Home stage == stage of 0x28407c(idx), plus a facility bonus from table 1105 |
+| `Env::SetEnvironmentLevel` | `main+0x5e7668`; word `0xd503237f` | `main+0x5804ec`; word `0xd503237f` | — | verified | (stage, level): writes m_developmentLevel |
+| `Env::UpdateEnvironmentLevel` | `main+0x6b754c`; word `0xd503237f` | `main+0x63d32c`; word `0xd503237f` | — | verified | (stage): points -&gt; level; on a rise calls 0xb530c(GM) (likely the level-up event), stores, raises game event kind 0x16 when host online |
+| `TimeMgr::ReadStageClock` | `main+0x451cc`; word `0xb001ada8` | `main+0x4248c`; word `0xb001a208` | — | likely | reads the stage clock of &#42;(main+0x35616f8)+0x58 |
+| `TimeMgr::SplitGameClock` | `main+0x122ffc`; word `0x9001a6c8` | `main+0x1145fc`; word `0xf0019b68` | — | likely | (_, x1 out u16&#91;6&#93;) splits the game clock at R+0x13d363c: +4 u16, +6 u8, +7 u8, hours = min(f32 +0 / 3600, 23), minutes, seconds; 24 callers |
+| `TimeMgr::Sync` | `main+0x20fa80`; word `0xd503237f` | `main+0x1f9140`; word `0xd503237f` | — | — | the game's clock is set by the real one (every 10 s and at loads) |
+| `TimeMgr::Update` | `main+0x20e2b8`; word `0xd503237f` | `main+0x1f79b8`; word `0xd503237f` | — | — | x0 = the time manager, s0 = the frame's time: the game's clock moves on |
+| `Weather::Set` | `main+0x20ef60`; word `0xd503237f` | `main+0x1f8604`; word `0xd503237f` | — | — | (weather manager x0, id w1: 1 clear, 2 cloudy, 3 rain; lock w2; s0 delay, s1 fade seconds or -1) |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `EnvMgr` | `main+0x35616f8` | — | — | a pointer to the environment manager: the weather manager is at +0x10, the time manager at +0x58 |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `EnvMgr` | `main+0x36e3c38` | `main+0x35616f8` | — | — | a pointer to the environment manager: the weather manager is at +0x10, the time manager at +0x58 |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Save.clock_flags` | `+0x13d3630`; 4 bytes | — | — | bit 1: the weather is locked (no new draw) |
-| `Save.cloud_environment_level` | `+0xfd84a7`; 1 bytes | — | verified | m_CloudDevelopmentLevel: one byte for the whole island (own R+0x741494 is u8&#91;32&#93; by stage) |
-| `Save.cloud_offering_effect` | `+0xfd8496`; 1 bytes | — | verified | Cloud offering effect type (own R+0x7416db, visitor R+0x17184b0) |
-| `Save.development_level` | `+0x741494`; 32 bytes | — | verified | m_developmentLevel (environment rank): u8&#91;32&#93; indexed by stage id (CMNDAT); max level array m_maxDevelopmentLevel at +0x7414b4 |
-| `Save.fast_forward_state` | `+0x4a4404`; 1 bytes | — | verified | u8: 1 run until rollover then 2, 2 run until target then 3 frozen; target f32 seconds at +0x4a4408, rate f32 at +0x4a440c |
-| `Save.last_rollover_year` | `+0x13d3640`; 2 bytes | — | verified | u16 year of the last day rollover; month byte at +0x13d3642, day byte at +0x13d3643 |
-| `Save.time_of_day` | `+0x13d363c`; 4 bytes | — | — | a float, seconds since midnight (0 to 86400) |
-| `Save.time_zone_override` | `+0x4a4403`; 1 bytes | — | verified | m_eTimeZone (story byte, m_advanceSaveData +0x1d63); +0x4a4402 is m_eTimeZoneDirectionPhase (+0x1d62) |
-| `Save.weather` | `+0x13d3a56`; 1 bytes | — | — | the current weather's id, 0 for none |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Save.clock_flags` | — | `+0x13d3630`; 4 bytes | — | — | bit 1: the weather is locked (no new draw) |
+| `Save.cloud_environment_level` | — | `+0xfd84a7`; 1 bytes | — | verified | m_CloudDevelopmentLevel: one byte for the whole island (own R+0x741494 is u8&#91;32&#93; by stage) |
+| `Save.cloud_offering_effect` | — | `+0xfd8496`; 1 bytes | — | verified | Cloud offering effect type (own R+0x7416db, visitor R+0x17184b0) |
+| `Save.development_level` | `+0x75f34c`; 32 bytes | `+0x741494`; 32 bytes | — | verified | m_developmentLevel (environment rank): u8&#91;32&#93; indexed by stage id (CMNDAT); max level array m_maxDevelopmentLevel at +0x7414b4 |
+| `Save.fast_forward_state` | — | `+0x4a4404`; 1 bytes | — | verified | u8: 1 run until rollover then 2, 2 run until target then 3 frozen; target f32 seconds at +0x4a4408, rate f32 at +0x4a440c |
+| `Save.last_rollover_year` | `+0x1400b08`; 2 bytes | `+0x13d3640`; 2 bytes | — | verified | u16 year of the last day rollover; month byte at +0x13d3642, day byte at +0x13d3643 |
+| `Save.time_of_day` | `+0x1400b04`; 4 bytes | `+0x13d363c`; 4 bytes | — | — | a float, seconds since midnight (0 to 86400) |
+| `Save.time_zone_override` | — | `+0x4a4403`; 1 bytes | — | verified | m_eTimeZone (story byte, m_advanceSaveData +0x1d63); +0x4a4402 is m_eTimeZoneDirectionPhase (+0x1d62) |
+| `Save.weather` | `+0x1400f1e`; 1 bytes | `+0x13d3a56`; 1 bytes | — | — | the current weather's id, 0 for none |
 
 [Back to all topics](../mappings-reference.html)

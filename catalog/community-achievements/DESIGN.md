@@ -1,6 +1,6 @@
 # Community Achievements: design
 
-State: both halves work in the game on 2.0.1 (seen on Windows; Linux has the same loader calls from Pokopia Native 1.5.0). The service runs at https://achievements.pokopia-native.workers.dev since
+State: both halves work in the game on 2.0.1 (seen on Windows; Linux has the same loader calls from Pokopia Native 1.5.0). On 3.0.0, only counters with mapped save fields are enabled; position-based tracking and achievements with unverified save offsets are hidden. The service runs at https://achievements.pokopia-native.workers.dev since
 2026-11-11, and a game run reported to it and got the counts back.
 
 ## What it is
@@ -12,6 +12,9 @@ Achievements for things the game itself keeps count of, and, for players who tur
 
 - A table of counters read from the loaded save: a number (things crafted, days in a row), or how many entries of one of the save's
   history lists are filled (Pokedex, habitats, recipes, relics). The offsets come from the save's own serializer, per game version.
+  The 3.0.0 profile currently enables mapped habitat, recipe, town-level, memory-piece, tutorial and story-scene counters. The story-scene
+  bitset is confirmed by the 3.0.0 `Event::SetSceneMarkedPlayed` writer; other counters remain disabled until their offsets and meanings
+  are confirmed.
 - A table of achievements: an id, a name, a sentence, a counter and the amount that earns it.
 - The mod only reads. It checks 15 seconds after the save is loaded, every 10 seconds, and at each save.
 - What is earned is kept in the mod's own folder (`earned.tsv`), with a page (`achievements.html`) showing progress on the rest.

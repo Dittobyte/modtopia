@@ -24,7 +24,7 @@ static MtMod *M;
 static char g_area[96] = "At the title";
 static _Atomic int g_dirty = 1, g_online;
 static time_t g_start;
-static uint64_t g_mgr;
+static uint64_t g_mgr, g_online_offset;
 
 /* ---------------------------------------------------------------- the connection */
 #ifdef _WIN32
@@ -144,7 +144,7 @@ static int on_frame(MtMod *mod, const MtEvent *ev, void *user) {
     if (f->frame % 120 || !g_mgr) return MT_EVENT_CONTINUE;
     uint64_t mgr = 0;
     uint8_t online = 0;
-    if (H->mem_read(g_mgr, &mgr, 8) == MT_OK && mgr) H->mem_read(mgr + 0x90, &online, 1);   /* GameMgr.online, bit 0 (mappings 2.0.1) */
+    if (H->mem_read(g_mgr, &mgr, 8) == MT_OK && mgr) H->mem_read(mgr + g_online_offset, &online, 1);
     if (atomic_exchange(&g_online, online & 1) != (online & 1)) atomic_store(&g_dirty, 1);
     return MT_EVENT_CONTINUE;
 }
@@ -157,7 +157,8 @@ MT_EXPORT int mod_init(const MtHost *host, MtMod *mod) {
         return MT_OK;
     }
     g_start = time(NULL);
-    if (!strcmp(host->game_version, "2.0.1")) g_mgr = host->resolve(mod, "GameMgr");   /* Link Play state: the 2.0.1 mappings' GameMgr.online */
+    if (!strcmp(host->game_version, "2.0.1")) g_mgr = host->resolve(mod, "GameMgr"), g_online_offset = 0x90;
+    else if (!strcmp(host->game_version, "3.0.0")) g_mgr = host->resolve(mod, "GameMgr"), g_online_offset = 0xb0;
     host->subscribe(mod, "AreaEntered", MT_PRIORITY_LOW, on_area, NULL);
     host->subscribe(mod, "FrameStart", MT_PRIORITY_LOWEST, on_frame, NULL);
     host->on_config_changed(mod, on_config, NULL);

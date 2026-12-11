@@ -35,7 +35,7 @@ The core is C11 with no dependencies (Windows, Linux, macOS). A host can compile
 
 ```c
 MtBackend be = {.size = sizeof be};
-be.host_name = "Recompia 1.0"; be.game_version = "2.0.1"; be.game_build_id = "<main's build id, hex>";
+be.host_name = "Recompia 1.0"; be.game_version = "3.0.0"; be.game_build_id = "<main's build id, hex>";
 be.platform = mt_platform();          /* "windows-x64", "linux-x64", ... */
 be.log = ...;                         /* one line, with a level */
 be.mem_read = ...; be.mem_write = ...;      /* guest address, bytes; MT_ERR_FAULT outside the guest's memory or on a fault */

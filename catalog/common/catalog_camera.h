@@ -1,7 +1,7 @@
 /* The world's view, for the catalog's camera mods. MIT.
 
    A camera object keeps its eye, target and up hint (three floats each) at +0x10, +0x20, +0x30. Once a frame Camera::Update rebuilds each
-   camera's view from them: the stop "cam_before" sits right before that (main+0x1f11ea8 in 2.0.1, the camera in x19), "cam_after" right
+   camera's view from them: the stop "cam_before" sits right before that (main+0x1f11ea8 in 2.0.1, main+0x2058148 in 3.0.0; the camera in x19), "cam_after" right
    after. A mod changes the three values before, and takes its change out again after, so the view is built from the mod's values while the
    game's own logic keeps reading its own.
 
@@ -18,6 +18,7 @@
 
 #include <math.h>
 #include <stdatomic.h>
+#include <string.h>
 
 typedef struct { float x, y, z; } V3;
 static inline V3 v3(float x, float y, float z) { V3 a = {x, y, z}; return a; }
@@ -35,12 +36,14 @@ static inline V3 v_rot(V3 a, V3 k, float angle) {
 }
 
 #define CAM_GAME_201 0x8cc574ull   /* in main: where the game's own camera gets back from Camera::Update (game 2.0.1) */
+#define CAM_GAME_300 0x986e74ull   /* same call site in Render::PopulateSceneTargets (game 3.0.0) */
 #define CAM_SLOTS 8
 
 typedef struct { uint64_t cam; V3 d_eye, d_target, d_up; } CamSlot;
 static CamSlot cam_slots[CAM_SLOTS];
 static atomic_flag cam_lock = ATOMIC_FLAG_INIT;
 static uint64_t cam_game_site, cam_game_mgr;
+static uint64_t cam_permissions_offset;
 static _Atomic int cam_in_world, cam_ref_ok;
 static V3 cam_ref_eye, cam_ref_target;
 static float cam_ref_fov;
@@ -49,7 +52,7 @@ static int cam_frame(MtMod *mod, const MtEvent *ev, void *user) {
     const MtHost *h = user;
     uint64_t mgr = 0;
     uint32_t perms = 0;
-    if (h->mem_read(cam_game_mgr, &mgr, 8) == MT_OK && mgr) h->mem_read(mgr + 0x8c, &perms, 4);
+    if (h->mem_read(cam_game_mgr, &mgr, 8) == MT_OK && mgr) h->mem_read(mgr + cam_permissions_offset, &perms, 4);
     if (!perms) atomic_store(&cam_ref_ok, 0);
     atomic_store(&cam_in_world, perms != 0);
     return MT_EVENT_CONTINUE;
@@ -59,7 +62,9 @@ static int cam_init(const MtHost *h, MtMod *mod) {
     uint64_t base = h->module_base("main");
     cam_game_mgr = h->resolve(mod, "GameMgr");
     if (!base || !cam_game_mgr) return MT_ERR;
-    cam_game_site = base + CAM_GAME_201;
+    if (!strcmp(h->game_version, "2.0.1")) cam_game_site = base + CAM_GAME_201, cam_permissions_offset = 0x8c;
+    else if (!strcmp(h->game_version, "3.0.0")) cam_game_site = base + CAM_GAME_300, cam_permissions_offset = 0xac;
+    else return MT_ERR;
     h->subscribe(mod, "FrameStart", MT_PRIORITY_HIGH, cam_frame, (void *)h);
     return MT_OK;
 }

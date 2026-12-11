@@ -32,23 +32,23 @@ assert.deepEqual((await call('GET', '/api/stats')).body, { players: 0, earned: {
 }
 
 // a first report: counted; ids the mod does not have are left out, repeats count once
-let r = await call('POST', '/api/report', { player: A, game: '2.0.1', earned: ['dex_5', 'town_2', 'town_2', 'made_up', 7] });
+let r = await call('POST', '/api/report', { player: A, game: '2.0.1', earned: ['first_friend', 'island_rating_3', 'island_rating_3', 'made_up', 7] });
 assert.equal(r.status, 200);
-assert.deepEqual(r.body, { players: 1, earned: { dex_5: 1, town_2: 1 } });
+assert.deepEqual(r.body, { players: 1, earned: { first_friend: 1, island_rating_3: 1 } });
 
 // the same player again at once: too soon, and nothing changes
-r = await call('POST', '/api/report', { player: A, game: '2.0.1', earned: ['dex_5', 'dex_25'] });
+r = await call('POST', '/api/report', { player: A, game: '2.0.1', earned: ['first_friend', 'growing_community'] });
 assert.equal(r.status, 429);
-assert.deepEqual(r.body.earned, { dex_5: 1, town_2: 1 });
+assert.deepEqual(r.body.earned, { first_friend: 1, island_rating_3: 1 });
 
 // later: only what is new is added
 clock += 60000;
-r = await call('POST', '/api/report', { player: A, game: '2.0.1', earned: ['dex_5', 'dex_25'] });
-assert.deepEqual(r.body, { players: 1, earned: { dex_5: 1, town_2: 1, dex_25: 1 } });
+r = await call('POST', '/api/report', { player: A, game: '2.0.1', earned: ['first_friend', 'growing_community'] });
+assert.deepEqual(r.body, { players: 1, earned: { first_friend: 1, island_rating_3: 1, growing_community: 1 } });
 
 // another player
-r = await call('POST', '/api/report', { player: B, game: '2.0.1', earned: ['dex_5'] });
-assert.deepEqual(r.body, { players: 2, earned: { dex_5: 2, town_2: 1, dex_25: 1 } });
+r = await call('POST', '/api/report', { player: B, game: '2.0.1', earned: ['first_friend'] });
+assert.deepEqual(r.body, { players: 2, earned: { first_friend: 2, island_rating_3: 1, growing_community: 1 } });
 assert.deepEqual((await call('GET', '/api/stats')).body, r.body);
 
 // a player with nothing earned still counts as a player
@@ -68,7 +68,7 @@ assert.equal((await call('GET', '/api/stats')).body.players, 3);
 const seen = [];
 const limited = { DB: env.DB, LIMITER: { limit: async ({ key }) => { seen.push(key); return { success: seen.length < 2 }; } } };
 const viaLimiter = () => worker.fetch(new Request('https://service.test/api/report', { method: 'POST', headers: { 'cf-connecting-ip': '192.0.2.7' },
-  body: JSON.stringify({ player: 'd'.repeat(32), game: '2.0.1', earned: ['dex_5'] }) }), limited);
+  body: JSON.stringify({ player: 'd'.repeat(32), game: '2.0.1', earned: ['first_friend'] }) }), limited);
 assert.equal((await viaLimiter()).status, 200);
 const refused = await viaLimiter();
 assert.equal(refused.status, 429);

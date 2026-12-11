@@ -23,7 +23,7 @@ the mod fits, what it needs, its settings and its hook points all come from here
 | Field | | |
 |---|---|---|
 | `loader` | | the Modtopia versions it works with, a range: `">=0.1.0 <1.0.0"`, `"^0.1"` |
-| `game` | | the game versions it works with: `["2.0.1", "1.0.5"]`. Left out: any. Another version turns it off with a message |
+| `game` | | the game versions it works with: `["3.0.0", "2.0.1", "1.0.5"]`. Left out: any. Another version turns it off with a message |
 | `platforms` | | `["windows-x64", "linux-x64", "macos-arm64"]`. Left out: all |
 | `scope` | | Who must have the mod in Link Play: `"all"` (every player in the session needs it), `"host"` (only the host needs it; guests follow the host, e.g. clock or weather mods), or `"client"` (only you; never blocks Link Play). When omitted, inferred from `affects` / `tags` |
 | `tags` / `affects` | | What the mod changes, using tags from [`hub/tags.json`](../hub/tags.json): `gameplay`, `camera`, `visual`, `texture`, `model`, `audio`, `ui`, `hud`, `time`, `weather`, `inventory`, `economy`, `map`, `dialogue`, `data`, `save`, `progress`, `net`, `integration` (a string or list of strings). Unknown tags produce a warning and are kept so newer tags never break older builds. Legacy single strings `affects = "gameplay"`, `"visual"`, and `"local"` remain valid aliases (`"gameplay"` → `scope = "all"`, `"visual"` → `scope = "client"`, `"local"` → `scope = "client"` + tag `"gameplay"`) |
@@ -132,12 +132,17 @@ disabled = ["old_mod"]          # switched off
 Per game version, a list of points. The code asks for each by its `name`, so one library serves every version the manifest covers:
 
 ```toml
-[[hooks."2.0.1"]]
+[[hooks."3.0.0"]]
 name = "fov"                       # what the code calls it
 target = "Camera::BuildProjection" # a mapped name (mappings/<version>.toml) ...
-offset = 0x34                      # ... and optionally an instruction inside it
-word = 0x1e210800                  # the instruction expected there
-kind = "take_over"                 # observe, take_over (or redirect), replace
+kind = "observe"                   # observe, take_over (or redirect), replace
+
+[[hooks."2.0.1"]]
+name = "fov"
+target = "Camera::BuildProjection"
+offset = 0x34
+word = 0x1e210800
+kind = "observe"
 
 [[hooks."1.0.5"]]
 name = "fov"

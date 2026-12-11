@@ -23,72 +23,72 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Action::ActionPickup` | `main+0x31347c`; word `0xd503237f` | — | verified | action-button pickup: guest pickup branches plus a guest-only denial for trace investigation (host falls to 0x1c1e60, guest gets notice 0x11e) |
-| `Action::ClearReservations` | `main+0xbf2b4`; word `0xb0019e28` | — | verified | clears both record sets of the contended-object managers |
-| `Action::InteractionTick` | `main+0x475e40`; word `0xd503237f` | — | verified | per-slot interaction tick of the two 0x2010-byte slot machines; while ending its guest branch uses the allow table |
-| `Action::ObjectReservation` | `main+0xbf39c`; word `0xd503237f` | — | verified | one of four managers (0xbf39c, 0xbf61c, 0xbf7a8, 0xbf8c8) of two 0x28-byte records of object id and packed target position (other player's reservation checked) |
-| `Env::AppFrame` | `main+0xbfbf2c`; word `0xd503237f` | — | verified | app frame (vtable slot 0x32d9a58), game thread, once per presented frame: early-out when 0x87ced0() (bit 0 of atomic main+0x35ae92c) is set; dt = &#42;(main+0x34c03f0)/60;... |
-| `Env::FrameStep` | `main+0xbfc404`; word `0xd503237f` | — | verified | per-frame step run after the whole app frame on the game thread whether or not the simulation (0x231890) runs; contains 0xbfc4fc |
-| `Env::IsAppFrameSuspended` | `main+0x87ced0`; word `0x2a1f03e8` | — | likely | returns bit 0 of the atomic flag main+0x35ae92c; when set the whole app frame (net tick, UI) is skipped; writer not found, likely a system suspend flag |
-| `Env::MainFrameFunction` | `main+0x89df20`; word `0xd503237f` | — | verified | frame function: calls the app frame 0xbfbf2c at 0x89e1c8 then the frame step 0xbfc404 at 0x89e330 (0x89e27c is the frame-period point inside it) |
-| `Event::CbIslandTravelGate` | `main+0x4a5828`; word `0x900185e8` | — | likely | event callback slot 144: island travel gate (mode &#91;runner+0x17fc&#93;, destination +0x1800): island unlocked (0x9b9ca0: Cloud mask, online 0x538148, offline 0x1154a0) and... |
-| `GameShare::ShareStateMachine` | `main+0x1132f60`; word `0xd503237f` | — | verified | second-player (GameShare) state machine, state at obj+0x1c; state 4 starts the guest bag, state 8 ends it; called from the game frame at 0x231b68 |
-| `Gimmick::ApplyBuildState` | `main+0x862ee0`; word `0xd503237f` | — | verified | building vtable +0x428 (obj, state, force, sender): applies a state change; host accepts a member's state 0xc and reaches SetBuildState; raises no kind-23 notice |
-| `Gimmick::CompleteBuildingClass2` | `main+0x85ec8c`; word `0xd503237f` | — | verified | vtable +0x4b8 of class 0x327d8d8: visitor sets +0x51=0xb and tail-calls vt+0x4f8(obj,0xc); else state 0xc, notice 0x136308, +0x61=1 |
-| `Gimmick::CompleteBuildingStep` | `main+0x863d48`; word `0xd503237f` | — | verified | building vtable +0x6b8: visitor sets state 0xb and asks the host; non-visitor sets state 0xc, posts notice 0x136308(SC, type), sets +0x61=1 |
-| `Gimmick::HandleSyncGimmickParam` | `main+0x54d7e4`; word `0xd503237f` | — | verified | handler of the gimmick-parameter sync message: finds the object (0x766780) by key at msg+0x34, checks vt+0x50 vs msg+0x38, then calls vt+0x428 with state msg+0x3c |
-| `Item::ConstructAddOnManager` | `main+0x13b358`; word `0xd503237f` | — | verified | ctor of the add-on manager singleton &#42;(main+0x3561790) (size 0x38, vtable 0x32d9ba8): +0x10 entry array (32-byte entries), +0x18 u16 capacity 0x20, +0x1a count, +0x20... |
-| `Item::InitAddOnEntries` | `main+0x13b3d4`; word `0xd503237f` | — | verified | adds entries for add-on index 1, 2, 3: +0 u32 index, +0x18 u32 owned, +0x1c u16 next |
-| `Item::IsAddOnOwnedHere` | `main+0x1154a0`; word `0x79403408` | — | verified | (mgr, idx) -&gt; entry with +0 == idx -&gt; +0x18 owned, else 0; local only; 51 call sites |
-| `Item::IsAddOnUsableInWorld` | `main+0xabbf08`; word `0xd503237f` | — | verified | (idx) idx 0 or &gt; 15 -&gt; 1; Cloud -&gt; the island's bits; offline -&gt; 0x1154a0; online -&gt; 0x538148 (host's bits on a visitor); 0x3ba064 same |
-| `Item::RefreshAddOns` | `main+0x13b680`; word `0xd503237f` | — | verified | refresh (vtable slot 0x13b630, runs when +0x20 == 1): CountAddOnContent and ListAddOnContent, sets +0x18 = 1 on each listed index |
-| `Misc::AllocSize` | `main+0x2045994`; word `0xd503237f` | — | likely | allocator taking size in x0 |
-| `Misc::AllocThisSize` | `main+0x1178c34`; word `0xd503237f` | — | likely | allocator (this, size x1) |
-| `Misc::AllocWithFn` | `main+0x1372ea0`; word `0xd503237f` | — | likely | (fn, size x1) allocator: calls fn = 0x1372e14, which goes through a function pointer in &#91;0x34c4118&#93; |
-| `Misc::GuestAlloc` | `main+0x1121ee8`; word `0x8b214c08` | — | verified | guest heap alloc (alloc &#91;0x3483d58&#93;, 3, size, align, &amp;&#123;0x35,0&#125;) |
-| `Misc::GuestFree` | `main+0x1121b18`; word `0x8b214c08` | — | verified | guest heap free (alloc &#91;0x3483d58&#93;, 3, ptr) |
-| `Misc::NoOpReturnZero` | `main+0x112fdc8`; word `0xaa1f03e0` | — | verified | a function that just returns 0 |
-| `Misc::OperatorNew` | `main+0x27460a0`; word `0xf0006b90` | — | likely | operator new (PLT stub for the standard allocation symbol) |
-| `Misc::PlacementNew` | `main+0x177087c`; word `0xaa0103e0` | — | likely | placement new: returns x1 |
-| `Misc::RecursiveHelper` | `main+0x66aff0`; word `0xb40001e0` | — | verified | 0xfc-byte recursive function with callers 0x55d2e0, 0x1b84de0, 0x1bda830 |
-| `Misc::SmallHelperC` | `main+0x8f870`; word `0xd503237f` | — | verified | 0x60-byte function with 177 callers |
-| `Player::IsFeatureUnlocked` | `main+0x377cc`; word `0x52801fe1` | — | verified | (id) -&gt; bool: feature flag check (data table at 0x528); the jump ability unlock is one of these ids (id not identified) |
-| `Session::IsAddOnOwnedForSession` | `main+0x538148`; word `0xd503237f` | — | verified | (idx) online host -&gt; local test 0x1154a0; online visitor -&gt; the session owner's member record bit idx (record +0xb9, 16-bit owned set); 13 callers |
-| `Story::SetTutorialHistory` | `main+0x5d1620`; word `0xd503237f` | — | verified | (player block, id, w2): sets (w2 bit 0) or clears tutorial history at Save+0x6d7df5+id&#42;2 and linked rows; all 20 direct callers pass 1 |
-| `Travel::CreateSequence` | `main+0x113b314`; word `0xd503237f` | — | verified | (tm, kind &lt;= 5) jump table 0x284959f: 0 boot/splash (vtable 0x322eec8, ctor 0x244968, update 0x244a80), 1 save load + title (0x322ef08, ctor 0x245454, update 0x245740)... |
-| `Travel::FileSequenceWithParam` | `main+0x113b490`; word `0xd503237f` | — | verified | (tm, kind, param&#42;) like 0x113b460 and copies a 0x1c-byte param to tm+0x20..+0x38 |
-| `Travel::TripManagerTick` | `main+0x113b4dc`; word `0xd503237f` | — | verified | swaps in the pending sequence tm+0x18 (old destroyed) and calls its vt+0x20(dt); only caller 0x2319ac inside 0x231890; boot, save load + title and stage loader all run... |
-| `Travel::TripRequestAct` | `main+0xbcde0`; word `0xd503237f` | — | verified | record act step (phase 3, only caller 0xbb22c): clears lock 0xf on &#42;(main+0x3483bd0)+0x30; kinds 3, 4, 7..10, 0xE and &gt; 0xE call the teardown 0xbcbb0; writes the trip... |
-| `Travel::TripRequestRecordStep` | `main+0xbaf54`; word `0xd503237f` | — | verified | request-record step (phases); phase 3 calls the act step 0xbcde0 (at 0xbb22c); at phase &gt; 4 tail-branches to the drop check 0xbca8c at 0xbafe8 |
-| `Ui::MapPageMayGo` | `main+0xfbacd0`; word `0x51000428` | — | verified | (player, stage) 0 when stage not 1..31, a follower and stage != current, 0x459020 queued event, or trip guards 0xbde04 / 0xbf220 |
-| `Ui::MapPageRefusalNotice` | `main+0xfbaea0`; word `0xd503237f` | — | verified | (screen, code 0..17) map page refusal notice via jump table 0x283c450; most codes post a generic 'can't access this right now' text (bank 5123 id 0x11) |
-| `Ui::MapPageRowSelectable` | `main+0xfc6c38`; word `0xd503237f` | — | verified | (stage) row selectable: current stage, shared island rules, host needs home bit 0xabe940, else 0xfc7170 |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Action::ActionPickup` | `main+0x3432a8`; word `0xd503237f` | `main+0x31347c`; word `0xd503237f` | — | verified | action-button pickup: guest pickup branches plus a guest-only denial for trace investigation (host falls to 0x1c1e60, guest gets notice 0x11e) |
+| `Action::ClearReservations` | `main+0xc9854`; word `0xb001a988` | `main+0xbf2b4`; word `0xb0019e28` | — | verified | clears both record sets of the contended-object managers |
+| `Action::InteractionTick` | `main+0x4c7ee0`; word `0xd503237f` | `main+0x475e40`; word `0xd503237f` | — | verified | per-slot interaction tick of the two 0x2010-byte slot machines; while ending its guest branch uses the allow table |
+| `Action::ObjectReservation` | `main+0xc993c`; word `0xd503237f` | `main+0xbf39c`; word `0xd503237f` | — | verified | one of four managers (0xbf39c, 0xbf61c, 0xbf7a8, 0xbf8c8) of two 0x28-byte records of object id and packed target position (other player's reservation checked) |
+| `Env::AppFrame` | `main+0xcf04ac`; word `0xd503237f` | `main+0xbfbf2c`; word `0xd503237f` | — | verified | app frame (vtable slot 0x32d9a58), game thread, once per presented frame: early-out when 0x87ced0() (bit 0 of atomic main+0x35ae92c) is set; dt = &#42;(main+0x34c03f0)/60;... |
+| `Env::FrameStep` | `main+0xcf0984`; word `0xd503237f` | `main+0xbfc404`; word `0xd503237f` | — | verified | per-frame step run after the whole app frame on the game thread whether or not the simulation (0x231890) runs; contains 0xbfc4fc |
+| `Env::IsAppFrameSuspended` | `main+0x9374f0`; word `0x2a1f03e8` | `main+0x87ced0`; word `0x2a1f03e8` | — | likely | returns bit 0 of the atomic flag main+0x35ae92c; when set the whole app frame (net tick, UI) is skipped; writer not found, likely a system suspend flag |
+| `Env::MainFrameFunction` | `main+0x958880`; word `0xd503237f` | `main+0x89df20`; word `0xd503237f` | — | verified | frame function: calls the app frame 0xbfbf2c at 0x89e1c8 then the frame step 0xbfc404 at 0x89e330 (0x89e27c is the frame-period point inside it) |
+| `Event::CbIslandTravelGate` | `main+0x4fb3e8`; word `0x90018f48` | `main+0x4a5828`; word `0x900185e8` | — | likely | event callback slot 144: island travel gate (mode &#91;runner+0x17fc&#93;, destination +0x1800): island unlocked (0x9b9ca0: Cloud mask, online 0x538148, offline 0x1154a0) and... |
+| `GameShare::ShareStateMachine` | `main+0x1279440`; word `0xd503237f` | `main+0x1132f60`; word `0xd503237f` | — | verified | second-player (GameShare) state machine, state at obj+0x1c; state 4 starts the guest bag, state 8 ends it; called from the game frame at 0x231b68 |
+| `Gimmick::ApplyBuildState` | `main+0x91cf60`; word `0xd503237f` | `main+0x862ee0`; word `0xd503237f` | — | verified | building vtable +0x428 (obj, state, force, sender): applies a state change; host accepts a member's state 0xc and reaches SetBuildState; raises no kind-23 notice |
+| `Gimmick::CompleteBuildingClass2` | `main+0x918c48`; word `0xd503237f` | `main+0x85ec8c`; word `0xd503237f` | — | verified | vtable +0x4b8 of class 0x327d8d8: visitor sets +0x51=0xb and tail-calls vt+0x4f8(obj,0xc); else state 0xc, notice 0x136308, +0x61=1 |
+| `Gimmick::CompleteBuildingStep` | `main+0x91dda8`; word `0xd503237f` | `main+0x863d48`; word `0xd503237f` | — | verified | building vtable +0x6b8: visitor sets state 0xb and asks the host; non-visitor sets state 0xc, posts notice 0x136308(SC, type), sets +0x61=1 |
+| `Gimmick::HandleSyncGimmickParam` | `main+0x5b2244`; word `0xd503237f` | `main+0x54d7e4`; word `0xd503237f` | — | verified | handler of the gimmick-parameter sync message: finds the object (0x766780) by key at msg+0x34, checks vt+0x50 vs msg+0x38, then calls vt+0x428 with state msg+0x3c |
+| `Item::ConstructAddOnManager` | `main+0x14db98`; word `0xd503237f` | `main+0x13b358`; word `0xd503237f` | — | verified | ctor of the add-on manager singleton &#42;(main+0x3561790) (size 0x38, vtable 0x32d9ba8): +0x10 entry array (32-byte entries), +0x18 u16 capacity 0x20, +0x1a count, +0x20... |
+| `Item::InitAddOnEntries` | `main+0x14dc14`; word `0xd503237f` | `main+0x13b3d4`; word `0xd503237f` | — | verified | adds entries for add-on index 1, 2, 3: +0 u32 index, +0x18 u32 owned, +0x1c u16 next |
+| `Item::IsAddOnOwnedHere` | `main+0x1243c0`; word `0x12001c29` | `main+0x1154a0`; word `0x79403408` | — | verified | (mgr, idx) -&gt; entry with +0 == idx -&gt; +0x18 owned, else 0; local only; 51 call sites |
+| `Item::IsAddOnUsableInWorld` | `main+0xba1c08`; word `0xd503237f` | `main+0xabbf08`; word `0xd503237f` | — | verified | (idx) idx 0 or &gt; 15 -&gt; 1; Cloud -&gt; the island's bits; offline -&gt; 0x1154a0; online -&gt; 0x538148 (host's bits on a visitor); 0x3ba064 same |
+| `Item::RefreshAddOns` | `main+0x14dec0`; word `0xd503237f` | `main+0x13b680`; word `0xd503237f` | — | verified | refresh (vtable slot 0x13b630, runs when +0x20 == 1): CountAddOnContent and ListAddOnContent, sets +0x18 = 1 on each listed index |
+| `Misc::AllocSize` | `main+0x218bc34`; word `0xd503237f` | `main+0x2045994`; word `0xd503237f` | — | likely | allocator taking size in x0 |
+| `Misc::AllocThisSize` | `main+0x12beed4`; word `0xd503237f` | `main+0x1178c34`; word `0xd503237f` | — | likely | allocator (this, size x1) |
+| `Misc::AllocWithFn` | `main+0x14b9140`; word `0xd503237f` | `main+0x1372ea0`; word `0xd503237f` | — | likely | (fn, size x1) allocator: calls fn = 0x1372e14, which goes through a function pointer in &#91;0x34c4118&#93; |
+| `Misc::GuestAlloc` | `main+0x1267d68`; word `0x8b214c08` | `main+0x1121ee8`; word `0x8b214c08` | — | verified | guest heap alloc (alloc &#91;0x3483d58&#93;, 3, size, align, &amp;&#123;0x35,0&#125;) |
+| `Misc::GuestFree` | `main+0x1267998`; word `0x8b214c08` | `main+0x1121b18`; word `0x8b214c08` | — | verified | guest heap free (alloc &#91;0x3483d58&#93;, 3, ptr) |
+| `Misc::NoOpReturnZero` | `main+0x1276298`; word `0xaa1f03e0` | `main+0x112fdc8`; word `0xaa1f03e0` | — | verified | a function that just returns 0 |
+| `Misc::OperatorNew` | — | `main+0x27460a0`; word `0xf0006b90` | — | likely | operator new (PLT stub for the standard allocation symbol) |
+| `Misc::PlacementNew` | `main+0x18b6b1c`; word `0xaa0103e0` | `main+0x177087c`; word `0xaa0103e0` | — | likely | placement new: returns x1 |
+| `Misc::RecursiveHelper` | `main+0x6e8090`; word `0xb40001e0` | `main+0x66aff0`; word `0xb40001e0` | — | verified | 0xfc-byte recursive function with callers 0x55d2e0, 0x1b84de0, 0x1bda830 |
+| `Misc::SmallHelperC` | `main+0x957ac`; word `0xd503237f` | `main+0x8f870`; word `0xd503237f` | — | verified | 0x60-byte function with 177 callers |
+| `Player::IsFeatureUnlocked` | `main+0x34484`; word `0x52801fe1` | `main+0x377cc`; word `0x52801fe1` | — | verified | (id) -&gt; bool: feature flag check (data table at 0x528); the jump ability unlock is one of these ids (id not identified) |
+| `Session::IsAddOnOwnedForSession` | `main+0x59c918`; word `0xd503237f` | `main+0x538148`; word `0xd503237f` | — | verified | (idx) online host -&gt; local test 0x1154a0; online visitor -&gt; the session owner's member record bit idx (record +0xb9, 16-bit owned set); 13 callers |
+| `Story::SetTutorialHistory` | `main+0x63f980`; word `0xd503237f` | `main+0x5d1620`; word `0xd503237f` | — | verified | (player block, id, w2): sets (w2 bit 0) or clears tutorial history at Save+0x6d7df5+id&#42;2 and linked rows; all 20 direct callers pass 1 |
+| `Travel::CreateSequence` | `main+0x12816b4`; word `0xd503237f` | `main+0x113b314`; word `0xd503237f` | — | verified | (tm, kind &lt;= 5) jump table 0x284959f: 0 boot/splash (vtable 0x322eec8, ctor 0x244968, update 0x244a80), 1 save load + title (0x322ef08, ctor 0x245454, update 0x245740)... |
+| `Travel::FileSequenceWithParam` | `main+0x1281830`; word `0xd503237f` | `main+0x113b490`; word `0xd503237f` | — | verified | (tm, kind, param&#42;) like 0x113b460 and copies a 0x1c-byte param to tm+0x20..+0x38 |
+| `Travel::TripManagerTick` | `main+0x128187c`; word `0xd503237f` | `main+0x113b4dc`; word `0xd503237f` | — | verified | swaps in the pending sequence tm+0x18 (old destroyed) and calls its vt+0x20(dt); only caller 0x2319ac inside 0x231890; boot, save load + title and stage loader all run... |
+| `Travel::TripRequestAct` | `main+0xc7320`; word `0xd503237f` | `main+0xbcde0`; word `0xd503237f` | — | verified | record act step (phase 3, only caller 0xbb22c): clears lock 0xf on &#42;(main+0x3483bd0)+0x30; kinds 3, 4, 7..10, 0xE and &gt; 0xE call the teardown 0xbcbb0; writes the trip... |
+| `Travel::TripRequestRecordStep` | `main+0xc4ff4`; word `0xd503237f` | `main+0xbaf54`; word `0xd503237f` | — | verified | request-record step (phases); phase 3 calls the act step 0xbcde0 (at 0xbb22c); at phase &gt; 4 tail-branches to the drop check 0xbca8c at 0xbafe8 |
+| `Ui::MapPageMayGo` | `main+0x10d3170`; word `0x51000428` | `main+0xfbacd0`; word `0x51000428` | — | verified | (player, stage) 0 when stage not 1..31, a follower and stage != current, 0x459020 queued event, or trip guards 0xbde04 / 0xbf220 |
+| `Ui::MapPageRefusalNotice` | `main+0x10d3340`; word `0xd503237f` | `main+0xfbaea0`; word `0xd503237f` | — | verified | (screen, code 0..17) map page refusal notice via jump table 0x283c450; most codes post a generic 'can't access this right now' text (bank 5123 id 0x11) |
+| `Ui::MapPageRowSelectable` | `main+0x10df0d8`; word `0xd503237f` | `main+0xfc6c38`; word `0xd503237f` | — | verified | (stage) row selectable: current stage, shared island rules, host needs home bit 0xabe940, else 0xfc7170 |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `AddOnManager` | `main+0x3561790` | — | verified | pointer to the add-on content manager (size 0x38, vtable 0x32d9ba8; GOT 0x34840b8) |
-| `AllocFnPointerSlot` | `main+0x34c4118` | — | likely | function pointer slot used by allocator helper 0x1372e14 |
-| `BootSequenceVtable` | `main+0x322eec8` | — | verified | vtable of the initial boot sequence (enter 0x244994, ctor 0x244968, step 0x244a80) |
-| `LoadSequenceVtable` | `main+0x322ef08` | — | verified | scene sequence kind 1 (save load + title): slots 2/3/4 = 0x2454ac / 0x245680 / 0x245740 |
-| `SyncGimmickParamVtable` | `main+0x3256180` | — | likely | vtable of the gimmick-parameter sync message; its handler is 0x54d7e4 |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `AddOnManager` | `main+0x36e3cd8` | `main+0x3561790` | — | verified | pointer to the add-on content manager (size 0x38, vtable 0x32d9ba8; GOT 0x34840b8) |
+| `AllocFnPointerSlot` | `main+0x3644778` | `main+0x34c4118` | — | likely | function pointer slot used by allocator helper 0x1372e14 |
+| `BootSequenceVtable` | `main+0x3398ee8` | `main+0x322eec8` | — | verified | vtable of the initial boot sequence (enter 0x244994, ctor 0x244968, step 0x244a80) |
+| `LoadSequenceVtable` | `main+0x3398f28` | `main+0x322ef08` | — | verified | scene sequence kind 1 (save load + title): slots 2/3/4 = 0x2454ac / 0x245680 / 0x245740 |
+| `SyncGimmickParamVtable` | `main+0x33c2110` | `main+0x3256180` | — | likely | vtable of the gimmick-parameter sync message; its handler is 0x54d7e4 |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `AddOnEntry.owned` | `+0x18`; 4 bytes | — | verified | u32 owned flag of an add-on entry (entry +0 u32 index, +0x1c u16 next) &#91;AddOnManager+0x10 + i&#42;0x20&#93; |
-| `AddOnManager.capacity` | `+0x18`; 2 bytes | — | verified | u16 capacity (0x20) &#91;&#42;(main+0x3561790)&#93; |
-| `AddOnManager.count` | `+0x1a`; 2 bytes | — | verified | u16 entry count &#91;&#42;(main+0x3561790)&#93; |
-| `AddOnManager.entries` | `+0x10`; 8 bytes | — | verified | pointer to the array of 32-byte entries &#91;&#42;(main+0x3561790)&#93; |
-| `AddOnManager.refresh_flag` | `+0x20`; 4 bytes | — | verified | u32; 1 makes the vtable refresh (0x13b630 -&gt; 0x13b680) re-list add-ons &#91;&#42;(main+0x3561790)&#93; |
-| `GameMgr.game_state` | `+0x84828`; 4 bytes | — | verified | game state value; stayed 5 with the bag menu open |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `AddOnEntry.owned` | — | `+0x18`; 4 bytes | — | verified | u32 owned flag of an add-on entry (entry +0 u32 index, +0x1c u16 next) &#91;AddOnManager+0x10 + i&#42;0x20&#93; |
+| `AddOnManager.capacity` | — | `+0x18`; 2 bytes | — | verified | u16 capacity (0x20) &#91;&#42;(main+0x3561790)&#93; |
+| `AddOnManager.count` | — | `+0x1a`; 2 bytes | — | verified | u16 entry count &#91;&#42;(main+0x3561790)&#93; |
+| `AddOnManager.entries` | — | `+0x10`; 8 bytes | — | verified | pointer to the array of 32-byte entries &#91;&#42;(main+0x3561790)&#93; |
+| `AddOnManager.refresh_flag` | — | `+0x20`; 4 bytes | — | verified | u32; 1 makes the vtable refresh (0x13b630 -&gt; 0x13b680) re-list add-ons &#91;&#42;(main+0x3561790)&#93; |
+| `GameMgr.game_state` | `+0x84870`; 4 bytes | `+0x84828`; 4 bytes | — | verified | game state value; stayed 5 with the bag menu open |
 
 [Back to all topics](../mappings-reference.html)

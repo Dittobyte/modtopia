@@ -23,199 +23,199 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Contents::ActTip834` | `main+0x12b8a0`; word `0xb9400408` | — | verified | contents action 0x834: tip (0x25ab40 unless R+0x6d7df5 bit0; 0xa8cc30 / 0xa8cd70); 0x835 0x12b904, 0x836 0x12b94c (persistent HUD guide: mode 1 show, 2 hide, mode 2 cl... |
-| `Event::IsEventSlotReady` | `main+0xa89480`; word `0x2a1f03e8` | — | verified | (slot, w1) ready test of flag bit 15: same stack-top read; free when 0xeaf900(2) ? 0 : !0xeaf900(1); else busy unless w1 and the layer says it is not playing |
-| `KeyGuide::FillCrossKeyGuideA` | `main+0xe77900`; word `0xd503237f` | — | verified | fills the cross key guide: text elements 9/0x12/0x1c, button code from 0xa7dd54, set from table 0x283eb30; stores set at +0xa4 then 0xf626bc |
-| `KeyGuide::FillCrossKeyGuideB` | `main+0xe77dc0`; word `0xd503237f` | — | verified | second fill of the cross key guide (same layout as 0xe77900) |
-| `KeyGuide::FillKeyGuideSet` | `main+0xec5de0`; word `0x72001c3f` | — | verified | (widget, set id): fills the key guide widget with a set; writing a new entry into set 26's free slot here shows an extra prompt |
-| `KeyGuide::HideKeyGuide` | `main+0xe577e4`; word `0xa941a009` | — | verified | (mgr, player, flag): hides through 0xe74780(widget, 1) when widget state +0x90 is 1..2 |
-| `KeyGuide::KeyGuideClear` | `main+0xec4fc0`; word `0xd503237f` | — | verified | key guide widget vtable 0x3333740 slot 11: clears +0xb8 and +0xf0 |
-| `KeyGuide::KeyGuideFillFromEntries` | `main+0xec61e0`; word `0xd503237f` | — | verified | (widget, w1, entries): memcpy's 0x88-byte entries into the widget, stores 0x01ff0000 at +0xf0 (set byte 0) |
-| `KeyGuide::KeyGuideFillPart` | `main+0xec6800`; word `0xd503237f` | — | verified | (part, id, flag) one prompt: icon 0xa7dbcc(part+0x30, 3, action), text 0xa801c0(part+0x68, 4/5, request type 5); end at 0xec69b4 (x19 part, w20 slot, x21 row) |
-| `KeyGuide::KeyGuideFillTail` | `main+0xec5160`; word `0xd503237f` | — | verified | 0x340-byte function called from 0xec510c / 0xec5de0; calls 0xa6fd58, 0xa7b894, 0xa7b920 |
-| `KeyGuide::KeyGuideLayout` | `main+0xec54a0`; word `0xd503237f` | — | verified | (widget) sorts and lays out parts (max 6 entries), calls part vfunc +0x88 = 0xec6800 with the widget in x19 |
-| `KeyGuide::KeyGuidePartFinish` | `main+0xec6640`; word `0xd503237f` | — | likely | called at the end of FillKeyGuidePart with the part |
-| `KeyGuide::KeyGuidePromptCtor` | `main+0xec643c`; word `0xd503237f` | — | verified | class 0x4 ctor (0xb0 bytes, vtable 0x33337d0): one key guide prompt (+0x88 = the prompt part) |
-| `KeyGuide::KeyGuideWidgetCtor` | `main+0xec4958`; word `0xd503237f` | — | verified | widget ctor; +0xf0 set id, +0x90 state (1..2 shown), +0xb0/+0xb8/+0xc0 entry vector (0x360 each) |
-| `KeyGuide::SetKeyIconLarge` | `main+0xa7ca28`; word `0xd503237f` | — | likely | alternative to 0xa7dbcc used for actions &gt;= 0x200 / 0xff |
-| `KeyGuide::ShowKeyGuideSet` | `main+0xe60be4`; word `0x72001c5f` | — | verified | (mgr, player, set, flag, flag): calls 0xec5de0 on the player's widget, or defers when a 0xde request is pending |
-| `Save::ClearStoredTipId` | `main+0x5fa260`; word `0x79031c1f` | — | verified | clears W+0x18e |
-| `Save::GetStoredTipId` | `main+0x5fa258`; word `0x79431c00` | — | verified | getter of the stored waiting tip id W+0x18e (u16) |
-| `Save::SetStoredTipId` | `main+0x5fa240`; word `0x12003c28` | — | verified | setter (id 1..0x1f3) of W+0x18e |
-| `Talk::TalkMenuOptionsBagScan` | `main+0x4b3b80`; word `0xd503237f` | — | likely | option builder T8: scans the player's bag (0x2e7efc); any item whose row byte +0x3f is 1..6 -&gt; options &#123;0x14e, 0x14f&#125; |
-| `Talk::TalkMenuOptionsCreature` | `main+0x4b48e4`; word `0xd503237f` | — | likely | option builder T15 for a creature: options &#123;0xd2, 0xcd&#125; unless the creature already follows this process's local player (party block +0x1e or save byte +9, leader hand... |
-| `Talk::TalkMenuOptionsCreatureNear` | `main+0x4b4ad4`; word `0xd503237f` | — | likely | option builder T16: as T15 plus 0x16570(player, creature) (near / visible) when it is not the local player's follower |
-| `Talk::TalkMenuOptionsHeldItem` | `main+0x4b3988`; word `0xd503237f` | — | verified | talk-menu option builder T7: held item 0xf9d / 0xf9e / 0x2d3 and 0x48564 (GM+0x8d bit4) -&gt; options &#123;0xe9, 0xcd&#125; else &#123;0xd4, 0xd5&#125; |
-| `Ui::AddScreenAction` | `main+0xa85ab0`; word `0xa9412408` | — | verified | (list, action, mode, &amp;&#123;fn, this, flag&#125;, s24, s26): appends an action entry (callback, press/hold mode, sound and text shorts) to a screen's action list; does not add a... |
-| `Ui::AppMissionRowBuilder` | `main+0xe8efe0`; word `0x51000408` | — | verified | requests app: unique-via-table 1209 rows (kind 3) use 0x10f180; 0xe8e9e0 builds kind 4 rows (own record 3 / 4, tab == +0x60) |
-| `Ui::BagFamilyClass166Ctor` | `main+0xfeb5c4`; word `0xd503237f` | — | verified | class 0x166 ctor (bag screen family) |
-| `Ui::BagFamilyClass9aCtor` | `main+0xfead88`; word `0xd503237f` | — | verified | class 0x9a ctor: parents 43..68 elements; one screen family next to the bag (0xfe.. code); the other family members: 0x9c 0xfea13c, 0x9e 0xfe55a4, 0x9f 0xfe7838, 0x166... |
-| `Ui::BagFamilyClass9cCtor` | `main+0xfea13c`; word `0xd503237f` | — | verified | class 0x9c ctor (bag screen family) |
-| `Ui::BagFamilyClass9eCtor` | `main+0xfe55a4`; word `0xd503237f` | — | verified | class 0x9e ctor (bag screen family) |
-| `Ui::BagFamilyClass9fCtor` | `main+0xfe7838`; word `0xd503237f` | — | verified | class 0x9f ctor (bag screen family) |
-| `Ui::BigScreen84Ctor` | `main+0x1039300`; word `0xd503237f` | — | verified | class 0x84 ctor (0x48d0 bytes, vtable 0x333cd40): parent of 97 elements, a large screen with many panes |
-| `Ui::BigUiClass3Ctor` | `main+0xebd9f8`; word `0xd503237f` | — | verified | class 0x3 ctor (0x3b48 bytes, vtable 0x3333078) |
-| `Ui::BuildCreatureLogList` | `main+0xa97ba0`; word `0xd503237f` | — | verified | creature log list builder: kind 1..2 listed; kind 3 needs R+0x6cfdde bit 1, then add-on idx 1..15 needs R+0x74199c&#91;idx&#93; != 0 or 0x1154a0; 0xa98f40 / 0xa992c0 share the... |
-| `Ui::BuildCustomKeyboard` | `main+0x1142190`; word `0xd503237f` | — | verified | (char&#42; inout, u64 size, u32 flag) -&gt; bool: options from block 0x36cbb30; keyboard mode from per-language table 0x2849878; text-check callback from &#91;0x34a6000+0x168&#93;; r... |
-| `Ui::BuildMissionList` | `main+0xfaa240`; word `0xd503237f` | — | likely | mission list builder; calls 0x11598c so request-wait quests end their wait when the menu is built |
-| `Ui::BuildPresetKeyboard` | `main+0x1141f00`; word `0xd503237f` | — | verified | (u8 header_id 1..10, char&#42; inout, u64 size, u32 flags, u32 flags2) -&gt; bool: preset keyboard with a header text; flags bit0 numeric; max len = size-1 (flags2 bit0: max... |
-| `Ui::ClearPcLockBit` | `main+0xf01770`; word `0x71001c3f` | — | verified | leaf: &#91;menu+0x1289&#93; &amp;= ~(1 &lt;&lt; n) for n &lt; 8 |
-| `Ui::CloseTipById` | `main+0xa8cd70`; word `0x72001c1f` | — | verified | (0, id) closes a persistent tip by id: -&gt; 0xf6adb0 -&gt; 0xf6ae20 (sets close flag +0x104 when +0xf8 == id, removes queued entries) |
-| `Ui::CloseTopScreenMessage` | `main+0xa89120`; word `0x12001c08` | — | verified | closes the message of the top screen (0xe74780(screen, 0)) |
-| `Ui::CountUtf8Chars` | `main+0xe90b20`; word `0x3940000a` | — | verified | counts UTF-8 characters; the custom keyboard uses it to check the header (&lt;= 64) |
-| `Ui::CreateUiElement` | `main+0x1031be0`; word `0xb4029fc1` | — | verified | UI element factory (mgr, element&#42;): class u16 &#91;element+0&#93;, class-1 &lt;= 364 indexes u16 jump table 0x283c740; each case allocates and calls the class ctor |
-| `Ui::CreatureLogScreenCtor` | `main+0xf99270`; word `0xd503237f` | — | likely | class 0xc3, the creature log screen (registers action 0xe9 = key guide 158 and the plus button) |
-| `Ui::FindChildElement` | `main+0xa6f92c`; word `0x51000429` | — | verified | (screen+0x48, element, u16&#42; class_out) child element lookup (front one of a swapped pair); class written to &#42;class_out |
-| `Ui::FirstTimeMapGate` | `main+0xfc7170`; word `0x12001c08` | — | verified | loops stages 0..0x1f testing type 1 (32 constant-stage calls fc71b8..fc74b0); the single place calling 0x98c7f0 with constants |
-| `Ui::GameShareLayoutVariant` | `main+0xed4620`; word `0xd503237f` | — | verified | sole indexed caller of the playing predicate 0xbf09c; chooses layout/text variant 0x37 when Link Play 0x531e64 or GameShare is playing, else 0x38 |
-| `Ui::GetGridListModel` | `main+0xa86c5c`; word `0x37f80161` | — | verified | (grid+0x80 value, 0) -&gt; the grid's list model |
-| `Ui::GetHudSlotObject` | `main+0xff121c`; word `0x12001c28` | — | likely | (hud, slot) returns the item-bar object for a local slot or null |
-| `Ui::GetMissionValue` | `main+0x10f180`; word `0xd503237f` | — | verified | (row b 1..200) mission UI value 0 hidden, 2 offered, 3 active, 4 in progress, 5 done, from table 1209 and quest states |
-| `Ui::GetScreenPlayerIndex` | `main+0xa6fd58`; word `0xf9400408` | — | verified | (screen+0x30) -&gt; player index for a UI screen |
-| `Ui::GetSpriteRecord` | `main+0x24ec2c0`; word `0xf9400808` | — | verified | (sheet, sprite id) -&gt; sprite record: follows +0x10 -&gt; +0x28 to the root, then finds the id in the 0x58-byte record array |
-| `Ui::GetSpriteSheet` | `main+0x9125e0`; word `0xd503237f` | — | verified | (u16&#42; sheet id) -&gt; sprite sheet object |
-| `Ui::GridCellCtor` | `main+0xed18bc`; word `0xd503237f` | — | verified | class 0x38 ctor (0xe0 bytes, vtable 0x33342b0): grid cell; 196 elements use it as a child |
-| `Ui::IsFadeUp` | `main+0xa9ff4c`; word `0x12001c08` | — | guess | (layer 0 / 1) tests whether a fade is up (not a player) |
-| `Ui::IsKeyboardDoneOk` | `main+0x11316e0`; word `0xb0012cc8` | — | verified | () -&gt; u8: result &#91;0x36cae10&#93; != 0 and not busy |
-| `Ui::IsPcTileUnlocked` | `main+0xeff9a8`; word `0x7100143f` | — | verified | (tile) jump table 0x283bbe6 = &#91;0,35,6,10,22,41&#93;: tile 0 ability 27, tile 1 (Shop) ability 30, tile 2 ability 28, tile 3 R+0x6cfddc bit 4, tile 4 ability 108 + byte, ti... |
-| `Ui::IsScreenBusy` | `main+0xa88ff0`; word `0xd503237f` | — | verified | (slot) screen busy: 0xeaf900(layer, 2) or (layer, 1) on the stack top (clamp 0x157) |
-| `Ui::ItemBarUpdate` | `main+0xe72100`; word `0xd503237f` | — | likely | (obj, w1, w2) item-bar refresh |
-| `Ui::KeyboardFinish` | `main+0x1131680`; word `0xb0012cc8` | — | verified | (): if not busy ends worker job 0x11 (0x75568), clears result 0x36cae10 and the buf/size globals; call after reading the result |
-| `Ui::KeyboardIsBusy` | `main+0x11316d0`; word `0xb0012cc8` | — | verified | true while the async keyboard job runs |
-| `Ui::KeyboardResultPostProcess` | `main+0xe90e80`; word `0xd503237f` | — | verified | (buf, size, buf) post-processes the custom keyboard's result in place |
-| `Ui::KeyboardStartAsync` | `main+0x11314b0`; word `0xd503237f` | — | verified | (mode 6, buf, size, opts&#42;) non-blocking keyboard: returns 1 when started, 0 when a keyboard is already busy; poll 0x11316d0 (busy), 0x11316e0 (done and OK), finish wit... |
-| `Ui::LinkPlayMenuMode` | `main+0xf27f54`; word `0xd503237f` | — | verified | selects menu mode 4 while T is set; End GameShare choice compares the requesting UI player with 0xbde18() in 0xf2ac44 |
-| `Ui::LinkPlayScreenCloseHandler` | `main+0xf2a0d4`; word `0xd503237f` | — | verified | state 0x46 close handler: picks a message by previous state 7..0x45, then goes to state 2; does not close the screen |
-| `Ui::LinkPlayScreenStateEntry` | `main+0xf282a8`; word `0xd503237f` | — | verified | PC Link Play screen state entry; jump table 0x283bdcc base 0xf28344, states 1..0x46; only caller is set-state 0xf266d0 (+0xa4 state, +0xa8 previous); state 1 consumes... |
-| `Ui::ListRowClass6aCtor` | `main+0xfec2e8`; word `0xd503237f` | — | likely | class 0x6a ctor (0xc8 bytes, vtable 0x333b950): child of 267 elements, the most used element class (list row / button kind guess) |
-| `Ui::ListSetCursor` | `main+0xe993a0`; word `0x37f81f01` | — | verified | generic list (model, index, 0): sets the cursor (clamped, keeps +0x9c, scrolls) |
-| `Ui::ListSetFirstRow` | `main+0xe99784`; word `0x37f80401` | — | verified | generic list (model, row): sets the first visible row |
-| `Ui::ListSetupWithCapacity` | `main+0xa86a64`; word `0x37f80762` | — | likely | (list, capacity, 0): list setup with a capacity; the options screen passes 0x14 (20 entries, likely) |
-| `Ui::MainMenuUpdate` | `main+0xfc97fc`; word `0xd503237f` | — | verified | main menu update; uses the UI player index; 0xfc9588 -&gt; 0xfcc54c passes the PM actor's +0x53c0 to enter photo mode |
-| `Ui::MemberScreenCtor` | `main+0xfb7438`; word `0xd503237f` | — | verified | constructor of UI class 0xba (vtable 0x333a560) |
-| `Ui::MpMenuReadResult` | `main+0xf26824`; word `0xd503237f` | — | verified | multiplayer screen: reads the request result |
-| `Ui::MpMenuSetState` | `main+0xf266d0`; word `0xd503237f` | — | verified | (screen, state) stores state and previous state +0xa8, runs request 0xf282a8 |
-| `Ui::MultiplayerMenuBuildRows` | `main+0xf25560`; word `0xd503237f` | — | verified | builds rows of entries 1..16 (callers 0xf24a20, 0xf252c0, 0xf25d5c, 0xf28b60); 0xf2ac44 drives 0xf266d0, the multiplayer screen state setter (LinkMenu site 0xf282a8 re... |
-| `Ui::MultiplayerMenuEntries14to16Available` | `main+0xf25d8c`; word `0xd503237f` | — | verified | availability of entries 14 (ordered-items take-out), 15 (creature gifts take-out), 16 (special rewards); 14/15 offline -&gt; 0xe8d4a0(0/1); online: IsHost, not Cloud, mas... |
-| `Ui::MultiplayerMenuEntryAvailable` | `main+0xf25e60`; word `0xd503237f` | — | verified | availability of entries 1..13 (1 = available; caller greys with !result, 0xf256f0 -&gt; 0xf22840); jump table 0x283bd0d; 5 offline 1, own-world host 1 else 0xe7b1c0 / 0xb... |
-| `Ui::PCMenuList` | `main+0xefee60`; word `0xd503237f` | — | guess | PC menu list builder; entry/tile path only for stages &#123;5, 0xc, 0x11&#125; (bit set 0x21020, sites 0xefefa0 / 0xeffa7c); 0xeff9a8 is the tile; meaning not read |
-| `Ui::PauseMenuDialogResult` | `main+0xfbbfe0`; word `0xd503237f` | — | verified | dialog result by previous state: 0x13 + yes -&gt; 0xf; 0x14 + yes -&gt; 0x11 if 0xe7f678 else 0x10; 0x15 + yes -&gt; 0x12 |
-| `Ui::PauseMenuSetState` | `main+0xfb8f58`; word `0xd503237f` | — | verified | (menu, state, w2) +0xa4 = state, +0xa8 = previous, then calls 0xfb9ea0 |
-| `Ui::PauseMenuStateEntry` | `main+0xfb9ea0`; word `0xd503237f` | — | verified | pause menu state entry (UI class 0xba, ctor 0xfb7438, vtable 0x333a560), jump table 0x283c3ee base 0xfb9efc; also reached by b at 0xfb9e9c; states: 2 solo save-and-qui... |
-| `Ui::PcMenuTileTest` | `main+0xeff7a0`; word `0xd503237f` | — | verified | (this, tile) PC menu tile test: 0xeff9a8 unlocked, then lock byte &#91;0x3561780&#93;+0x1289 (bit 2 leaves only tile 0, bit 3 only tile 1), then for tile 1 a loop over entries... |
-| `Ui::PcTopMenuCtor` | `main+0xefd128`; word `0xd503237f` | — | verified | PC top menu constructor (vtable 0x33359b0, GOT 0x34a4388); 0xefd660 is open |
-| `Ui::PlayCueById` | `main+0xb5960`; word `0x12001c08` | — | likely | (0, cue id): plays a UI cue from the list at the UI owner +0x18; cue 0x30 is the area level-up cue |
-| `Ui::PlayReportMission` | `main+0x655564`; word `0x12001c02` | — | likely | (b, flag) play report entry for a mission row (no save write) |
-| `Ui::PointerSpriteFrame` | `main+0xebf7e0`; word `0xd503237f` | — | verified | pointer sprite frame (el x0, pane holder el+0x30): input side from ch+0xaa7c, state via 0x1134060 + 0x11340c0; x,y = s32 at buf+0x28/+0x2c treated as 1920x1080 canvas... |
-| `Ui::PointerUiIsShown` | `main+0xa8c910`; word `0xd503237f` | — | verified | pointer UI shown test via 0xeaf900(el, 2) |
-| `Ui::PointerUiSetState` | `main+0xa8c8b4`; word `0xb00156a8` | — | verified | pointer UI element: calls 0xe74780(el, 1) |
-| `Ui::PointerUiSetVisible` | `main+0xa8c9b8`; word `0xb00156a8` | — | verified | pointer UI element visibility via 0xebfbcc(el, w0) |
-| `Ui::PointerUiShow` | `main+0xa8c828`; word `0xd503237f` | — | verified | pointer UI element = slot 42 of the UI element array &#91;&#91;0x3561780&#93;+0x18&#93; (count at +0x20): show (0xebfbcc then 0xe75028) |
-| `Ui::PumpSystemNotifications` | `main+0x1131840`; word `0xd503237f` | — | verified | (object at &#91;0x366cb10&#93;): system notification pump (focus, operation mode), no rendering; called in a loop by the blocking keyboard |
-| `Ui::RefreshGrid` | `main+0xe75028`; word `0xd503237f` | — | verified | (grid): after the entry vector is edited, makes the cells show the new entries |
-| `Ui::RefreshItemBar` | `main+0xa8e724`; word `0xd503237f` | — | likely | (w0 local slot, 0, 0) refreshes the HUD item bar after a whole-bag write; null-safe; slot &gt; 1 is null |
-| `Ui::RefreshMap` | `main+0x1042fa8`; word `0xd503237f` | — | verified | (q = &#42;(&#42;(main+0x3561780)+0x1200)) map refresh; also called by 0x4589e0 (UI sync, caller 0x444fd8) and temporary trip island go / leave machines 0x99ae98 / 0x99bea8 |
-| `Ui::RemoveScreenAction` | `main+0xa85ce0`; word `0xf9400808` | — | verified | (list, action, mode): removes an action entry from a screen's action list |
-| `Ui::RequestQueueIdlePredicate` | `main+0x6f59bc`; word `0xd503237f` | — | verified | slot 82 of the 111-entry pointer-to-member table 0x325f3c8 (16-byte entries &#123;fn,0&#125;); f(this, w1): ready XOR (w1 != 1); read-only; calls 0x313418 at 0x6f59d4 |
-| `Ui::RequestsAppBuilder` | `main+0xfa9d20`; word `0xd503237f` | — | verified | Requests app list builder (with 0xfaa240); in a town-type stage a visitor (T3 and not Cloud and not busy 0xabb16c) gets the reduced 0x115570-only list, Cloud and story... |
-| `Ui::SaveAndQuitAction` | `main+0xfc7fac`; word `0xb940a408` | — | verified | Save &amp; Quit button action: 0xa host -&gt; state 0x13, 0xb visitor -&gt; 0x14, 0xc B3 -&gt; 0x16, 0xd GameShare -&gt; 0x15, 0xe solo -&gt; 2; action -&gt; state map 0xfc6f68 (table 0x283... |
-| `Ui::SaveQuitAvailable` | `main+0xfba958`; word `0xd503237f` | — | verified | availability and Yes recheck for Save and Quit: menu flag +0xa1 bit 2 clear, GM+0x8f bits 4/5, ready task, idle AS step, readiness 0x5ae060 (at 0xfbacbc) |
-| `Ui::ScreenMgrGuestStep` | `main+0x103de34`; word `0xd503237f` | — | verified | screen-manager step GameShare calls after starting streaming; tests 0xa8cb44(1) to select the slot-1 entry range |
-| `Ui::SelectSlotEntryRange` | `main+0xa8cb44`; word `0x2a1f03e8` | — | verified | (slot) selects the slot's entry range using two counts at +0x8/+0xa |
-| `Ui::SelectSlotViewBlock` | `main+0xa074c0`; word `0xd503237f` | — | verified | selects a slot-sized view block through 0xbf0e0 |
-| `Ui::SelectorPageRequest` | `main+0xe980c0`; word `0xd503237f` | — | verified | (selector x0, w1 2 previous / 3 next, w2 repeat flag): request before the selection changes; w0 = 1 from an entry hook lets the native change run |
-| `Ui::SetItemWidgetCount` | `main+0xfec780`; word `0xd503237f` | — | verified | item widget count text: 32-bit argument, shown when &gt; 1 |
-| `Ui::SetKeyGuideIcon` | `main+0xa7dbcc`; word `0xd503237f` | — | verified | (part+0x30, 3, action 0x97): swaps a key guide entry's button icon to another action's icon (e.g. Y) |
-| `Ui::SetPaneIconById` | `main+0xa7c05c`; word `0xd503237f` | — | verified | (holder, slot, icon id 1..500): looks up the icon table row, then calls 0xa7bba0 to set the pane's sprite |
-| `Ui::SetPanePhotoFromLayout` | `main+0xa7e4c0`; word `0xd503237f` | — | verified | 0x1a0-byte function with 8 callers in menu code; calls 0x9132fc (layout from source), 0xa72644, 0x1f55c4c; used by the title photo slots |
-| `Ui::SetPanePictureB` | `main+0xa7cc40`; word `0xf9400808` | — | verified | sibling of 0xa7cb48 (picture pane from table id) |
-| `Ui::SetPaneSprite` | `main+0xa7bba0`; word `0xd503237f` | — | verified | (holder, slot, sheet, sprite): copies the sprite's four corner UVs into the pane's own texture record (pane +0x1b0, UVs at +8 TL TR BL BR) |
-| `Ui::SetPaneVisible` | `main+0xa7b720`; word `0xd503237f` | — | verified | (holder, slot, visible) pane visibility by holder slot |
-| `Ui::SetPcLockBit` | `main+0xefe124`; word `0x71001c3f` | — | verified | sets a bit of &#91;0x3561780&#93;+0x1289 (action 0x852 with arg 1) |
-| `Ui::ShopPane` | `main+0xf0f870`; word `0xd503237f` | — | verified | shop pane; when +0xa4 == 1, +0xe8 == 0 and lock bit 3 set it clears the lock (0xa86ea4(0)) and fires the kind-28 notice (ret 0xf0f9d4) |
-| `Ui::ShowKeyboardBlocking` | `main+0x1131700`; word `0xd503237f` | — | verified | (u8 mode, char&#42; buf, u64 size, opts32&#42; or 0) -&gt; bool OK; copies opts to 0x36cbb30 (null -&gt; &#123;0,0,0, min 1/max 1&#125;), starts the job, pumps 0x1131840 and sleeps 10 ms unti... |
-| `Ui::ShowNotice` | `main+0xa8fba0`; word `0xd503237f` | — | verified | (&amp;&#123;kind 0x44, text id&#125;) shows a notice line (e.g. text table 5123 line 0x10d); also used for the NPC busy line 0xf1 |
-| `Ui::ShowSystemError` | `main+0x112e4e0`; word `0xd503237f` | — | verified | shows the system error viewer for an nn::Result; used for any online status other than 0 / 5 |
-| `Ui::ShowTipMessageBox` | `main+0xa8a8b0`; word `0x72001c1f` | — | verified | (flag, id, w2, mark): message-box form of a tip; returns 0 when flag&amp;0xff!=0 or (GM+0x90 bit 3 set and history bit 0 of the tip is clear) |
-| `Ui::ShowTipQueued` | `main+0xa8cc30`; word `0x72001c1f` | — | verified | (flag, id, duration, mark): tip popup via the tip UI queue; returns at once when (flag&amp;0xff)!=0; tip id &lt;0x200 indexes the tutorial history; mark bit 0 sets history bit 0 |
-| `Ui::StartFade` | `main+0xa9fcc4`; word `0x12001c08` | — | verified | fade: sets the HUD fade object +0xc6, then 0xec1d80 state +0xa4..+0xc4 |
-| `Ui::TextEntryRequestObject` | `main+0x104e4e0`; word `0xd503237f` | — | verified | generic text-entry request user of the async keyboard 0x11314b0; text buffer obj+0x54 (0x1000 bytes), state obj+0x1054 (bit0 running, bit1 ok, bit2 cancelled); mode 6,... |
-| `Ui::TipReshowTick` | `main+0x10d16c`; word `0xd0019f08` | — | verified | every 12th call re-shows pending tip id P (u16 main+0x34efd5c, 1..500) when GM+0x8c bit0, !0x538750, P == stored |
-| `Ui::UiBaseCtor` | `main+0xeade5c`; word `0xd503237f` | — | verified | UI base class constructor (0xa8 bytes, vtable 0x33329b8) |
-| `Ui::UiLayerTest` | `main+0xeaf900`; word `0xb9409008` | — | likely | (stack top, layer kind) UI layer test on the UI manager stack |
-| `Ui::UiSceneFrame` | `main+0x9154a8`; word `0xd503237f` | — | verified | UI/scene frame on &#42;(main+0x3561738): 0x103a7e0 on the UI root &#42;(main+0x3483fb8) (ticks the Link Play session manager 0xe7bd54) and the scene/layout update 0x909fc0; se... |
-| `Ui::UiSecondBaseCtor` | `main+0x1039090`; word `0xd503237f` | — | verified | second UI base ctor (vtable 0x333ce98, 0x378 bytes): classes 0x37 and 0x133 |
-| `Ui::UnlockAreaListReader` | `main+0xabe560`; word `0xd503237f` | — | likely | area unlock list reader; a town-stage visitor's list collapses to the current area (unless busy), story consults current plus unlocked type-3 areas (sites 0xabe59c, 0x... |
-| `Ui::WorldToScreen` | `main+0x10fc06c`; word `0x93401c48` | `main+0x100c60c`; word `0x93401c48` | — | a world point to 1920x1080 pixels at x1, through a view (w2) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Contents::ActTip834` | `main+0x13db70`; word `0xb9400408` | `main+0x12b8a0`; word `0xb9400408` | — | verified | contents action 0x834: tip (0x25ab40 unless R+0x6d7df5 bit0; 0xa8cc30 / 0xa8cd70); 0x835 0x12b904, 0x836 0x12b94c (persistent HUD guide: mode 1 show, 2 hide, mode 2 cl... |
+| `Event::IsEventSlotReady` | `main+0xb6c7a8`; word `0x2a1f03e8` | `main+0xa89480`; word `0x2a1f03e8` | — | verified | (slot, w1) ready test of flag bit 15: same stack-top read; free when 0xeaf900(2) ? 0 : !0xeaf900(1); else busy unless w1 and the layer says it is not playing |
+| `KeyGuide::FillCrossKeyGuideA` | `main+0xf6c540`; word `0xd503237f` | `main+0xe77900`; word `0xd503237f` | — | verified | fills the cross key guide: text elements 9/0x12/0x1c, button code from 0xa7dd54, set from table 0x283eb30; stores set at +0xa4 then 0xf626bc |
+| `KeyGuide::FillCrossKeyGuideB` | `main+0xf6ca00`; word `0xd503237f` | `main+0xe77dc0`; word `0xd503237f` | — | verified | second fill of the cross key guide (same layout as 0xe77900) |
+| `KeyGuide::FillKeyGuideSet` | `main+0xfc11c0`; word `0x72001c3f` | `main+0xec5de0`; word `0x72001c3f` | — | verified | (widget, set id): fills the key guide widget with a set; writing a new entry into set 26's free slot here shows an extra prompt |
+| `KeyGuide::HideKeyGuide` | `main+0xf4be84`; word `0xa941a009` | `main+0xe577e4`; word `0xa941a009` | — | verified | (mgr, player, flag): hides through 0xe74780(widget, 1) when widget state +0x90 is 1..2 |
+| `KeyGuide::KeyGuideClear` | `main+0xfc03a0`; word `0xd503237f` | `main+0xec4fc0`; word `0xd503237f` | — | verified | key guide widget vtable 0x3333740 slot 11: clears +0xb8 and +0xf0 |
+| `KeyGuide::KeyGuideFillFromEntries` | `main+0xfc15c0`; word `0xd503237f` | `main+0xec61e0`; word `0xd503237f` | — | verified | (widget, w1, entries): memcpy's 0x88-byte entries into the widget, stores 0x01ff0000 at +0xf0 (set byte 0) |
+| `KeyGuide::KeyGuideFillPart` | `main+0xfc1be0`; word `0xd503237f` | `main+0xec6800`; word `0xd503237f` | — | verified | (part, id, flag) one prompt: icon 0xa7dbcc(part+0x30, 3, action), text 0xa801c0(part+0x68, 4/5, request type 5); end at 0xec69b4 (x19 part, w20 slot, x21 row) |
+| `KeyGuide::KeyGuideFillTail` | `main+0xfc0540`; word `0xd503237f` | `main+0xec5160`; word `0xd503237f` | — | verified | 0x340-byte function called from 0xec510c / 0xec5de0; calls 0xa6fd58, 0xa7b894, 0xa7b920 |
+| `KeyGuide::KeyGuideLayout` | `main+0xfc0880`; word `0xd503237f` | `main+0xec54a0`; word `0xd503237f` | — | verified | (widget) sorts and lays out parts (max 6 entries), calls part vfunc +0x88 = 0xec6800 with the widget in x19 |
+| `KeyGuide::KeyGuidePartFinish` | `main+0xfc1a20`; word `0xd503237f` | `main+0xec6640`; word `0xd503237f` | — | likely | called at the end of FillKeyGuidePart with the part |
+| `KeyGuide::KeyGuidePromptCtor` | `main+0xfc181c`; word `0xd503237f` | `main+0xec643c`; word `0xd503237f` | — | verified | class 0x4 ctor (0xb0 bytes, vtable 0x33337d0): one key guide prompt (+0x88 = the prompt part) |
+| `KeyGuide::KeyGuideWidgetCtor` | `main+0xfbfd3c`; word `0xd503237f` | `main+0xec4958`; word `0xd503237f` | — | verified | widget ctor; +0xf0 set id, +0x90 state (1..2 shown), +0xb0/+0xb8/+0xc0 entry vector (0x360 each) |
+| `KeyGuide::SetKeyIconLarge` | `main+0xb5f9ac`; word `0xd503237f` | `main+0xa7ca28`; word `0xd503237f` | — | likely | alternative to 0xa7dbcc used for actions &gt;= 0x200 / 0xff |
+| `KeyGuide::ShowKeyGuideSet` | `main+0xf552a4`; word `0x72001c5f` | `main+0xe60be4`; word `0x72001c5f` | — | verified | (mgr, player, set, flag, flag): calls 0xec5de0 on the player's widget, or defers when a 0xde request is pending |
+| `Save::ClearStoredTipId` | `main+0x66ba80`; word `0x79031c1f` | `main+0x5fa260`; word `0x79031c1f` | — | verified | clears W+0x18e |
+| `Save::GetStoredTipId` | `main+0x66ba78`; word `0x79431c00` | `main+0x5fa258`; word `0x79431c00` | — | verified | getter of the stored waiting tip id W+0x18e (u16) |
+| `Save::SetStoredTipId` | `main+0x66ba60`; word `0x12003c28` | `main+0x5fa240`; word `0x12003c28` | — | verified | setter (id 1..0x1f3) of W+0x18e |
+| `Talk::TalkMenuOptionsBagScan` | `main+0x512b00`; word `0xd503237f` | `main+0x4b3b80`; word `0xd503237f` | — | likely | option builder T8: scans the player's bag (0x2e7efc); any item whose row byte +0x3f is 1..6 -&gt; options &#123;0x14e, 0x14f&#125; |
+| `Talk::TalkMenuOptionsCreature` | `main+0x513864`; word `0xd503237f` | `main+0x4b48e4`; word `0xd503237f` | — | likely | option builder T15 for a creature: options &#123;0xd2, 0xcd&#125; unless the creature already follows this process's local player (party block +0x1e or save byte +9, leader hand... |
+| `Talk::TalkMenuOptionsCreatureNear` | `main+0x513a54`; word `0xd503237f` | `main+0x4b4ad4`; word `0xd503237f` | — | likely | option builder T16: as T15 plus 0x16570(player, creature) (near / visible) when it is not the local player's follower |
+| `Talk::TalkMenuOptionsHeldItem` | `main+0x5128f8`; word `0xd503237f` | `main+0x4b3988`; word `0xd503237f` | — | verified | talk-menu option builder T7: held item 0xf9d / 0xf9e / 0x2d3 and 0x48564 (GM+0x8d bit4) -&gt; options &#123;0xe9, 0xcd&#125; else &#123;0xd4, 0xd5&#125; |
+| `Ui::AddScreenAction` | `main+0xb68a30`; word `0xa9412408` | `main+0xa85ab0`; word `0xa9412408` | — | verified | (list, action, mode, &amp;&#123;fn, this, flag&#125;, s24, s26): appends an action entry (callback, press/hold mode, sound and text shorts) to a screen's action list; does not add a... |
+| `Ui::AppMissionRowBuilder` | `main+0xf84b00`; word `0x51000408` | `main+0xe8efe0`; word `0x51000408` | — | verified | requests app: unique-via-table 1209 rows (kind 3) use 0x10f180; 0xe8e9e0 builds kind 4 rows (own record 3 / 4, tab == +0x60) |
+| `Ui::BagFamilyClass166Ctor` | `main+0x11046e4`; word `0xd503237f` | `main+0xfeb5c4`; word `0xd503237f` | — | verified | class 0x166 ctor (bag screen family) |
+| `Ui::BagFamilyClass9aCtor` | `main+0x1103ea8`; word `0xd503237f` | `main+0xfead88`; word `0xd503237f` | — | verified | class 0x9a ctor: parents 43..68 elements; one screen family next to the bag (0xfe.. code); the other family members: 0x9c 0xfea13c, 0x9e 0xfe55a4, 0x9f 0xfe7838, 0x166... |
+| `Ui::BagFamilyClass9cCtor` | `main+0x11031bc`; word `0xd503237f` | `main+0xfea13c`; word `0xd503237f` | — | verified | class 0x9c ctor (bag screen family) |
+| `Ui::BagFamilyClass9eCtor` | `main+0x10fe604`; word `0xd503237f` | `main+0xfe55a4`; word `0xd503237f` | — | verified | class 0x9e ctor (bag screen family) |
+| `Ui::BagFamilyClass9fCtor` | `main+0x11008b8`; word `0xd503237f` | `main+0xfe7838`; word `0xd503237f` | — | verified | class 0x9f ctor (bag screen family) |
+| `Ui::BigScreen84Ctor` | `main+0x11587c0`; word `0xd503237f` | `main+0x1039300`; word `0xd503237f` | — | verified | class 0x84 ctor (0x48d0 bytes, vtable 0x333cd40): parent of 97 elements, a large screen with many panes |
+| `Ui::BigUiClass3Ctor` | `main+0xfb8ed8`; word `0xd503237f` | `main+0xebd9f8`; word `0xd503237f` | — | verified | class 0x3 ctor (0x3b48 bytes, vtable 0x3333078) |
+| `Ui::BuildCreatureLogList` | `main+0xb7b920`; word `0xd503237f` | `main+0xa97ba0`; word `0xd503237f` | — | verified | creature log list builder: kind 1..2 listed; kind 3 needs R+0x6cfdde bit 1, then add-on idx 1..15 needs R+0x74199c&#91;idx&#93; != 0 or 0x1154a0; 0xa98f40 / 0xa992c0 share the... |
+| `Ui::BuildCustomKeyboard` | `main+0x12884f0`; word `0xd503237f` | `main+0x1142190`; word `0xd503237f` | — | verified | (char&#42; inout, u64 size, u32 flag) -&gt; bool: options from block 0x36cbb30; keyboard mode from per-language table 0x2849878; text-check callback from &#91;0x34a6000+0x168&#93;; r... |
+| `Ui::BuildMissionList` | `main+0x10c20c0`; word `0xd503237f` | `main+0xfaa240`; word `0xd503237f` | — | likely | mission list builder; calls 0x11598c so request-wait quests end their wait when the menu is built |
+| `Ui::BuildPresetKeyboard` | `main+0x1288260`; word `0xd503237f` | `main+0x1141f00`; word `0xd503237f` | — | verified | (u8 header_id 1..10, char&#42; inout, u64 size, u32 flags, u32 flags2) -&gt; bool: preset keyboard with a header text; flags bit0 numeric; max len = size-1 (flags2 bit0: max... |
+| `Ui::ClearPcLockBit` | `main+0xffd8f0`; word `0x71001c3f` | `main+0xf01770`; word `0x71001c3f` | — | verified | leaf: &#91;menu+0x1289&#93; &amp;= ~(1 &lt;&lt; n) for n &lt; 8 |
+| `Ui::CloseTipById` | `main+0xb707e0`; word `0x72001c1f` | `main+0xa8cd70`; word `0x72001c1f` | — | verified | (0, id) closes a persistent tip by id: -&gt; 0xf6adb0 -&gt; 0xf6ae20 (sets close flag +0x104 when +0xf8 == id, removes queued entries) |
+| `Ui::CloseTopScreenMessage` | `main+0xb6c448`; word `0x12001c08` | `main+0xa89120`; word `0x12001c08` | — | verified | closes the message of the top screen (0xe74780(screen, 0)) |
+| `Ui::CountUtf8Chars` | `main+0xf86760`; word `0x3940000a` | `main+0xe90b20`; word `0x3940000a` | — | verified | counts UTF-8 characters; the custom keyboard uses it to check the header (&lt;= 64) |
+| `Ui::CreateUiElement` | `main+0x1150d20`; word `0xb402c2a1` | `main+0x1031be0`; word `0xb4029fc1` | — | verified | UI element factory (mgr, element&#42;): class u16 &#91;element+0&#93;, class-1 &lt;= 364 indexes u16 jump table 0x283c740; each case allocates and calls the class ctor |
+| `Ui::CreatureLogScreenCtor` | `main+0x10afa70`; word `0xd503237f` | `main+0xf99270`; word `0xd503237f` | — | likely | class 0xc3, the creature log screen (registers action 0xe9 = key guide 158 and the plus button) |
+| `Ui::FindChildElement` | `main+0xb51f6c`; word `0x51000429` | `main+0xa6f92c`; word `0x51000429` | — | verified | (screen+0x48, element, u16&#42; class_out) child element lookup (front one of a swapped pair); class written to &#42;class_out |
+| `Ui::FirstTimeMapGate` | `main+0x10df614`; word `0x12001c08` | `main+0xfc7170`; word `0x12001c08` | — | verified | loops stages 0..0x1f testing type 1 (32 constant-stage calls fc71b8..fc74b0); the single place calling 0x98c7f0 with constants |
+| `Ui::GameShareLayoutVariant` | `main+0xfcfa00`; word `0xd503237f` | `main+0xed4620`; word `0xd503237f` | — | verified | sole indexed caller of the playing predicate 0xbf09c; chooses layout/text variant 0x37 when Link Play 0x531e64 or GameShare is playing, else 0x38 |
+| `Ui::GetGridListModel` | `main+0xb69bdc`; word `0x37f80161` | `main+0xa86c5c`; word `0x37f80161` | — | verified | (grid+0x80 value, 0) -&gt; the grid's list model |
+| `Ui::GetHudSlotObject` | `main+0x110a59c`; word `0x12001c28` | `main+0xff121c`; word `0x12001c28` | — | likely | (hud, slot) returns the item-bar object for a local slot or null |
+| `Ui::GetMissionValue` | `main+0x11d820`; word `0xd503237f` | `main+0x10f180`; word `0xd503237f` | — | verified | (row b 1..200) mission UI value 0 hidden, 2 offered, 3 active, 4 in progress, 5 done, from table 1209 and quest states |
+| `Ui::GetScreenPlayerIndex` | `main+0xb52398`; word `0xf9400408` | `main+0xa6fd58`; word `0xf9400408` | — | verified | (screen+0x30) -&gt; player index for a UI screen |
+| `Ui::GetSpriteRecord` | `main+0x2632440`; word `0xf9400808` | `main+0x24ec2c0`; word `0xf9400808` | — | verified | (sheet, sprite id) -&gt; sprite record: follows +0x10 -&gt; +0x28 to the root, then finds the id in the 0x58-byte record array |
+| `Ui::GetSpriteSheet` | `main+0x9d4efc`; word `0xd503237f` | `main+0x9125e0`; word `0xd503237f` | — | verified | (u16&#42; sheet id) -&gt; sprite sheet object |
+| `Ui::GridCellCtor` | `main+0xfccc9c`; word `0xd503237f` | `main+0xed18bc`; word `0xd503237f` | — | verified | class 0x38 ctor (0xe0 bytes, vtable 0x33342b0): grid cell; 196 elements use it as a child |
+| `Ui::IsFadeUp` | `main+0xb8454c`; word `0x12001c08` | `main+0xa9ff4c`; word `0x12001c08` | — | guess | (layer 0 / 1) tests whether a fade is up (not a player) |
+| `Ui::IsKeyboardDoneOk` | `main+0x1277bb0`; word `0xf0012ec8` | `main+0x11316e0`; word `0xb0012cc8` | — | verified | () -&gt; u8: result &#91;0x36cae10&#93; != 0 and not busy |
+| `Ui::IsPcTileUnlocked` | `main+0xffb828`; word `0x7100143f` | `main+0xeff9a8`; word `0x7100143f` | — | verified | (tile) jump table 0x283bbe6 = &#91;0,35,6,10,22,41&#93;: tile 0 ability 27, tile 1 (Shop) ability 30, tile 2 ability 28, tile 3 R+0x6cfddc bit 4, tile 4 ability 108 + byte, ti... |
+| `Ui::IsScreenBusy` | `main+0xb6c318`; word `0xd503237f` | `main+0xa88ff0`; word `0xd503237f` | — | verified | (slot) screen busy: 0xeaf900(layer, 2) or (layer, 1) on the stack top (clamp 0x157) |
+| `Ui::ItemBarUpdate` | `main+0xf66b20`; word `0xd503237f` | `main+0xe72100`; word `0xd503237f` | — | likely | (obj, w1, w2) item-bar refresh |
+| `Ui::KeyboardFinish` | `main+0x1277b50`; word `0xf0012ec8` | `main+0x1131680`; word `0xb0012cc8` | — | verified | (): if not busy ends worker job 0x11 (0x75568), clears result 0x36cae10 and the buf/size globals; call after reading the result |
+| `Ui::KeyboardIsBusy` | `main+0x1277ba0`; word `0xf0012ec8` | `main+0x11316d0`; word `0xb0012cc8` | — | verified | true while the async keyboard job runs |
+| `Ui::KeyboardResultPostProcess` | `main+0xf86ac0`; word `0xd503237f` | `main+0xe90e80`; word `0xd503237f` | — | verified | (buf, size, buf) post-processes the custom keyboard's result in place |
+| `Ui::KeyboardStartAsync` | `main+0x1277980`; word `0xd503237f` | `main+0x11314b0`; word `0xd503237f` | — | verified | (mode 6, buf, size, opts&#42;) non-blocking keyboard: returns 1 when started, 0 when a keyboard is already busy; poll 0x11316d0 (busy), 0x11316e0 (done and OK), finish wit... |
+| `Ui::LinkPlayMenuMode` | `main+0x10252ec`; word `0xd503237f` | `main+0xf27f54`; word `0xd503237f` | — | verified | selects menu mode 4 while T is set; End GameShare choice compares the requesting UI player with 0xbde18() in 0xf2ac44 |
+| `Ui::LinkPlayScreenCloseHandler` | `main+0x1027ad0`; word `0xd503237f` | `main+0xf2a0d4`; word `0xd503237f` | — | verified | state 0x46 close handler: picks a message by previous state 7..0x45, then goes to state 2; does not close the screen |
+| `Ui::LinkPlayScreenStateEntry` | `main+0x102563c`; word `0xd503237f` | `main+0xf282a8`; word `0xd503237f` | — | verified | PC Link Play screen state entry; jump table 0x283bdcc base 0xf28344, states 1..0x46; only caller is set-state 0xf266d0 (+0xa4 state, +0xa8 previous); state 1 consumes... |
+| `Ui::ListRowClass6aCtor` | `main+0x1105408`; word `0xd503237f` | `main+0xfec2e8`; word `0xd503237f` | — | likely | class 0x6a ctor (0xc8 bytes, vtable 0x333b950): child of 267 elements, the most used element class (list row / button kind guess) |
+| `Ui::ListSetCursor` | `main+0xf8efe0`; word `0x37f81f01` | `main+0xe993a0`; word `0x37f81f01` | — | verified | generic list (model, index, 0): sets the cursor (clamped, keeps +0x9c, scrolls) |
+| `Ui::ListSetFirstRow` | `main+0xf8f3c4`; word `0x37f80401` | `main+0xe99784`; word `0x37f80401` | — | verified | generic list (model, row): sets the first visible row |
+| `Ui::ListSetupWithCapacity` | `main+0xb699e4`; word `0x37f80762` | `main+0xa86a64`; word `0x37f80762` | — | likely | (list, capacity, 0): list setup with a capacity; the options screen passes 0x14 (20 entries, likely) |
+| `Ui::MainMenuUpdate` | `main+0x10e1d10`; word `0xd503237f` | `main+0xfc97fc`; word `0xd503237f` | — | verified | main menu update; uses the UI player index; 0xfc9588 -&gt; 0xfcc54c passes the PM actor's +0x53c0 to enter photo mode |
+| `Ui::MemberScreenCtor` | `main+0x10cf8d8`; word `0xd503237f` | `main+0xfb7438`; word `0xd503237f` | — | verified | constructor of UI class 0xba (vtable 0x333a560) |
+| `Ui::MpMenuReadResult` | `main+0x1023ba0`; word `0xd503237f` | `main+0xf26824`; word `0xd503237f` | — | verified | multiplayer screen: reads the request result |
+| `Ui::MpMenuSetState` | `main+0x1023a4c`; word `0xd503237f` | `main+0xf266d0`; word `0xd503237f` | — | verified | (screen, state) stores state and previous state +0xa8, runs request 0xf282a8 |
+| `Ui::MultiplayerMenuBuildRows` | `main+0x10227c0`; word `0xd503237f` | `main+0xf25560`; word `0xd503237f` | — | verified | builds rows of entries 1..16 (callers 0xf24a20, 0xf252c0, 0xf25d5c, 0xf28b60); 0xf2ac44 drives 0xf266d0, the multiplayer screen state setter (LinkMenu site 0xf282a8 re... |
+| `Ui::MultiplayerMenuEntries14to16Available` | `main+0x1022fec`; word `0xd503237f` | `main+0xf25d8c`; word `0xd503237f` | — | verified | availability of entries 14 (ordered-items take-out), 15 (creature gifts take-out), 16 (special rewards); 14/15 offline -&gt; 0xe8d4a0(0/1); online: IsHost, not Cloud, mas... |
+| `Ui::MultiplayerMenuEntryAvailable` | `main+0x10230c0`; word `0xd503237f` | `main+0xf25e60`; word `0xd503237f` | — | verified | availability of entries 1..13 (1 = available; caller greys with !result, 0xf256f0 -&gt; 0xf22840); jump table 0x283bd0d; 5 offline 1, own-world host 1 else 0xe7b1c0 / 0xb... |
+| `Ui::PCMenuList` | `main+0xfface0`; word `0xd503237f` | `main+0xefee60`; word `0xd503237f` | — | guess | PC menu list builder; entry/tile path only for stages &#123;5, 0xc, 0x11&#125; (bit set 0x21020, sites 0xefefa0 / 0xeffa7c); 0xeff9a8 is the tile; meaning not read |
+| `Ui::PauseMenuDialogResult` | `main+0x10d4480`; word `0xd503237f` | `main+0xfbbfe0`; word `0xd503237f` | — | verified | dialog result by previous state: 0x13 + yes -&gt; 0xf; 0x14 + yes -&gt; 0x11 if 0xe7f678 else 0x10; 0x15 + yes -&gt; 0x12 |
+| `Ui::PauseMenuSetState` | `main+0x10d13f8`; word `0xd503237f` | `main+0xfb8f58`; word `0xd503237f` | — | verified | (menu, state, w2) +0xa4 = state, +0xa8 = previous, then calls 0xfb9ea0 |
+| `Ui::PauseMenuStateEntry` | `main+0x10d2340`; word `0xd503237f` | `main+0xfb9ea0`; word `0xd503237f` | — | verified | pause menu state entry (UI class 0xba, ctor 0xfb7438, vtable 0x333a560), jump table 0x283c3ee base 0xfb9efc; also reached by b at 0xfb9e9c; states: 2 solo save-and-qui... |
+| `Ui::PcMenuTileTest` | `main+0xffb620`; word `0xd503237f` | `main+0xeff7a0`; word `0xd503237f` | — | verified | (this, tile) PC menu tile test: 0xeff9a8 unlocked, then lock byte &#91;0x3561780&#93;+0x1289 (bit 2 leaves only tile 0, bit 3 only tile 1), then for tile 1 a loop over entries... |
+| `Ui::PcTopMenuCtor` | `main+0xff9028`; word `0xd503237f` | `main+0xefd128`; word `0xd503237f` | — | verified | PC top menu constructor (vtable 0x33359b0, GOT 0x34a4388); 0xefd660 is open |
+| `Ui::PlayCueById` | `main+0xbf740`; word `0x12001c08` | `main+0xb5960`; word `0x12001c08` | — | likely | (0, cue id): plays a UI cue from the list at the UI owner +0x18; cue 0x30 is the area level-up cue |
+| `Ui::PlayReportMission` | `main+0x6d0d58`; word `0x12001c02` | `main+0x655564`; word `0x12001c02` | — | likely | (b, flag) play report entry for a mission row (no save write) |
+| `Ui::PointerSpriteFrame` | `main+0xfbacc0`; word `0xd503237f` | `main+0xebf7e0`; word `0xd503237f` | — | verified | pointer sprite frame (el x0, pane holder el+0x30): input side from ch+0xaa7c, state via 0x1134060 + 0x11340c0; x,y = s32 at buf+0x28/+0x2c treated as 1920x1080 canvas... |
+| `Ui::PointerUiIsShown` | `main+0xb70380`; word `0xd503237f` | `main+0xa8c910`; word `0xd503237f` | — | verified | pointer UI shown test via 0xeaf900(el, 2) |
+| `Ui::PointerUiSetState` | `main+0xb70324`; word `0xf0015b88` | `main+0xa8c8b4`; word `0xb00156a8` | — | verified | pointer UI element: calls 0xe74780(el, 1) |
+| `Ui::PointerUiSetVisible` | `main+0xb70428`; word `0xf0015b88` | `main+0xa8c9b8`; word `0xb00156a8` | — | verified | pointer UI element visibility via 0xebfbcc(el, w0) |
+| `Ui::PointerUiShow` | `main+0xb70298`; word `0xd503237f` | `main+0xa8c828`; word `0xd503237f` | — | verified | pointer UI element = slot 42 of the UI element array &#91;&#91;0x3561780&#93;+0x18&#93; (count at +0x20): show (0xebfbcc then 0xe75028) |
+| `Ui::PumpSystemNotifications` | `main+0x1277d20`; word `0xd503237f` | `main+0x1131840`; word `0xd503237f` | — | verified | (object at &#91;0x366cb10&#93;): system notification pump (focus, operation mode), no rendering; called in a loop by the blocking keyboard |
+| `Ui::RefreshGrid` | `main+0xf69a68`; word `0xd503237f` | `main+0xe75028`; word `0xd503237f` | — | verified | (grid): after the entry vector is edited, makes the cells show the new entries |
+| `Ui::RefreshItemBar` | `main+0xb72344`; word `0xd503237f` | `main+0xa8e724`; word `0xd503237f` | — | likely | (w0 local slot, 0, 0) refreshes the HUD item bar after a whole-bag write; null-safe; slot &gt; 1 is null |
+| `Ui::RefreshMap` | `main+0x1162368`; word `0xd503237f` | `main+0x1042fa8`; word `0xd503237f` | — | verified | (q = &#42;(&#42;(main+0x3561780)+0x1200)) map refresh; also called by 0x4589e0 (UI sync, caller 0x444fd8) and temporary trip island go / leave machines 0x99ae98 / 0x99bea8 |
+| `Ui::RemoveScreenAction` | `main+0xb68c60`; word `0xf9400808` | `main+0xa85ce0`; word `0xf9400808` | — | verified | (list, action, mode): removes an action entry from a screen's action list |
+| `Ui::RequestQueueIdlePredicate` | `main+0x778450`; word `0xd503237f` | `main+0x6f59bc`; word `0xd503237f` | — | verified | slot 82 of the 111-entry pointer-to-member table 0x325f3c8 (16-byte entries &#123;fn,0&#125;); f(this, w1): ready XOR (w1 != 1); read-only; calls 0x313418 at 0x6f59d4 |
+| `Ui::RequestsAppBuilder` | `main+0x10c1ba0`; word `0xd503237f` | `main+0xfa9d20`; word `0xd503237f` | — | verified | Requests app list builder (with 0xfaa240); in a town-type stage a visitor (T3 and not Cloud and not busy 0xabb16c) gets the reduced 0x115570-only list, Cloud and story... |
+| `Ui::SaveAndQuitAction` | `main+0x10e044c`; word `0xb940a408` | `main+0xfc7fac`; word `0xb940a408` | — | verified | Save &amp; Quit button action: 0xa host -&gt; state 0x13, 0xb visitor -&gt; 0x14, 0xc B3 -&gt; 0x16, 0xd GameShare -&gt; 0x15, 0xe solo -&gt; 2; action -&gt; state map 0xfc6f68 (table 0x283... |
+| `Ui::SaveQuitAvailable` | `main+0x10d2df8`; word `0xd503237f` | `main+0xfba958`; word `0xd503237f` | — | verified | availability and Yes recheck for Save and Quit: menu flag +0xa1 bit 2 clear, GM+0x8f bits 4/5, ready task, idle AS step, readiness 0x5ae060 (at 0xfbacbc) |
+| `Ui::ScreenMgrGuestStep` | `main+0x115d334`; word `0xd503237f` | `main+0x103de34`; word `0xd503237f` | — | verified | screen-manager step GameShare calls after starting streaming; tests 0xa8cb44(1) to select the slot-1 entry range |
+| `Ui::SelectSlotEntryRange` | `main+0xb705b4`; word `0x2a1f03e8` | `main+0xa8cb44`; word `0x2a1f03e8` | — | verified | (slot) selects the slot's entry range using two counts at +0x8/+0xa |
+| `Ui::SelectSlotViewBlock` | `main+0xae72e0`; word `0xd503237f` | `main+0xa074c0`; word `0xd503237f` | — | verified | selects a slot-sized view block through 0xbf0e0 |
+| `Ui::SelectorPageRequest` | `main+0xf8dd00`; word `0xd503237f` | `main+0xe980c0`; word `0xd503237f` | — | verified | (selector x0, w1 2 previous / 3 next, w2 repeat flag): request before the selection changes; w0 = 1 from an entry hook lets the native change run |
+| `Ui::SetItemWidgetCount` | `main+0x11059c0`; word `0xd503237f` | `main+0xfec780`; word `0xd503237f` | — | verified | item widget count text: 32-bit argument, shown when &gt; 1 |
+| `Ui::SetKeyGuideIcon` | `main+0xb60b54`; word `0xd503237f` | `main+0xa7dbcc`; word `0xd503237f` | — | verified | (part+0x30, 3, action 0x97): swaps a key guide entry's button icon to another action's icon (e.g. Y) |
+| `Ui::SetPaneIconById` | `main+0xb5efdc`; word `0xd503237f` | `main+0xa7c05c`; word `0xd503237f` | — | verified | (holder, slot, icon id 1..500): looks up the icon table row, then calls 0xa7bba0 to set the pane's sprite |
+| `Ui::SetPanePhotoFromLayout` | `main+0xb61440`; word `0xd503237f` | `main+0xa7e4c0`; word `0xd503237f` | — | verified | 0x1a0-byte function with 8 callers in menu code; calls 0x9132fc (layout from source), 0xa72644, 0x1f55c4c; used by the title photo slots |
+| `Ui::SetPanePictureB` | `main+0xb5fbc0`; word `0xf9400808` | `main+0xa7cc40`; word `0xf9400808` | — | verified | sibling of 0xa7cb48 (picture pane from table id) |
+| `Ui::SetPaneSprite` | `main+0xb5eae0`; word `0xd503237f` | `main+0xa7bba0`; word `0xd503237f` | — | verified | (holder, slot, sheet, sprite): copies the sprite's four corner UVs into the pane's own texture record (pane +0x1b0, UVs at +8 TL TR BL BR) |
+| `Ui::SetPaneVisible` | `main+0xb5e660`; word `0xd503237f` | `main+0xa7b720`; word `0xd503237f` | — | verified | (holder, slot, visible) pane visibility by holder slot |
+| `Ui::SetPcLockBit` | `main+0xffa024`; word `0x71001c3f` | `main+0xefe124`; word `0x71001c3f` | — | verified | sets a bit of &#91;0x3561780&#93;+0x1289 (action 0x852 with arg 1) |
+| `Ui::ShopPane` | `main+0x100c4b4`; word `0xd503237f` | `main+0xf0f870`; word `0xd503237f` | — | verified | shop pane; when +0xa4 == 1, +0xe8 == 0 and lock bit 3 set it clears the lock (0xa86ea4(0)) and fires the kind-28 notice (ret 0xf0f9d4) |
+| `Ui::ShowKeyboardBlocking` | `main+0x1277be0`; word `0xd503237f` | `main+0x1131700`; word `0xd503237f` | — | verified | (u8 mode, char&#42; buf, u64 size, opts32&#42; or 0) -&gt; bool OK; copies opts to 0x36cbb30 (null -&gt; &#123;0,0,0, min 1/max 1&#125;), starts the job, pumps 0x1131840 and sleeps 10 ms unti... |
+| `Ui::ShowNotice` | `main+0xb737c0`; word `0xd503237f` | `main+0xa8fba0`; word `0xd503237f` | — | verified | (&amp;&#123;kind 0x44, text id&#125;) shows a notice line (e.g. text table 5123 line 0x10d); also used for the NPC busy line 0xf1 |
+| `Ui::ShowSystemError` | `main+0x12749b0`; word `0xd503237f` | `main+0x112e4e0`; word `0xd503237f` | — | verified | shows the system error viewer for an nn::Result; used for any online status other than 0 / 5 |
+| `Ui::ShowTipMessageBox` | `main+0xb6dbd4`; word `0x72001c1f` | `main+0xa8a8b0`; word `0x72001c1f` | — | verified | (flag, id, w2, mark): message-box form of a tip; returns 0 when flag&amp;0xff!=0 or (GM+0x90 bit 3 set and history bit 0 of the tip is clear) |
+| `Ui::ShowTipQueued` | `main+0xb706a0`; word `0x72001c1f` | `main+0xa8cc30`; word `0x72001c1f` | — | verified | (flag, id, duration, mark): tip popup via the tip UI queue; returns at once when (flag&amp;0xff)!=0; tip id &lt;0x200 indexes the tutorial history; mark bit 0 sets history bit 0 |
+| `Ui::StartFade` | `main+0xb842c4`; word `0x12001c08` | `main+0xa9fcc4`; word `0x12001c08` | — | verified | fade: sets the HUD fade object +0xc6, then 0xec1d80 state +0xa4..+0xc4 |
+| `Ui::TextEntryRequestObject` | `main+0x11717a0`; word `0xd503237f` | `main+0x104e4e0`; word `0xd503237f` | — | verified | generic text-entry request user of the async keyboard 0x11314b0; text buffer obj+0x54 (0x1000 bytes), state obj+0x1054 (bit0 running, bit1 ok, bit2 cancelled); mode 6,... |
+| `Ui::TipReshowTick` | `main+0x11b7f0`; word `0xf001aaa8` | `main+0x10d16c`; word `0xd0019f08` | — | verified | every 12th call re-shows pending tip id P (u16 main+0x34efd5c, 1..500) when GM+0x8c bit0, !0x538750, P == stored |
+| `Ui::UiBaseCtor` | `main+0xfa49dc`; word `0xd503237f` | `main+0xeade5c`; word `0xd503237f` | — | verified | UI base class constructor (0xa8 bytes, vtable 0x33329b8) |
+| `Ui::UiLayerTest` | `main+0xfa6480`; word `0xb9409008` | `main+0xeaf900`; word `0xb9409008` | — | likely | (stack top, layer kind) UI layer test on the UI manager stack |
+| `Ui::UiSceneFrame` | `main+0x9d7d88`; word `0xd503237f` | `main+0x9154a8`; word `0xd503237f` | — | verified | UI/scene frame on &#42;(main+0x3561738): 0x103a7e0 on the UI root &#42;(main+0x3483fb8) (ticks the Link Play session manager 0xe7bd54) and the scene/layout update 0x909fc0; se... |
+| `Ui::UiSecondBaseCtor` | `main+0x1158554`; word `0xd503237f` | `main+0x1039090`; word `0xd503237f` | — | verified | second UI base ctor (vtable 0x333ce98, 0x378 bytes): classes 0x37 and 0x133 |
+| `Ui::UnlockAreaListReader` | `main+0xba5820`; word `0xd503237f` | `main+0xabe560`; word `0xd503237f` | — | likely | area unlock list reader; a town-stage visitor's list collapses to the current area (unless busy), story consults current plus unlocked type-3 areas (sites 0xabe59c, 0x... |
+| `Ui::WorldToScreen` | `main+0x123fe8c`; word `0x93401c48` | `main+0x10fc06c`; word `0x93401c48` | `main+0x100c60c`; word `0x93401c48` | — | a world point to 1920x1080 pixels at x1, through a view (w2) |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `BigScreen84Vtable` | `main+0x333cd40` | — | verified | class 0x84 vtable |
-| `BigUiClass11cVtable` | `main+0x3337c18` | — | verified | class 0x11c vtable |
-| `BigUiClass3Vtable` | `main+0x3333078` | — | verified | class 0x3 vtable |
-| `BigUiClass72Vtable` | `main+0x33386c8` | — | verified | class 0x72 vtable |
-| `BigUiClass9Vtable` | `main+0x3338b48` | — | verified | class 0x9 vtable |
-| `CreatureLogScreenVtable` | `main+0x3339bd0` | — | verified | class 0xc3 vtable (creature log screen, 0x128 bytes, ctor 0xf99270) |
-| `CrossKeyGuideButtonToSet` | `main+0x283eb30` | — | verified | u32&#91;3&#93; indexed by input button code minus 4: codes 4 (Y), 5 (A), 6 (X) give sets 2, 1, 3; B (7) and others give 0 |
-| `CrossKeyGuideVtable` | `main+0x3338368` | — | verified | cross key guide widget (UI class 0x73, 0xb0 bytes, ctor 0xf627c8): prompt beside the player showing the action button large and the other three face buttons around it |
-| `GridCellVtable` | `main+0x33342b0` | — | verified | class 0x38 vtable (grid cell; +0x48 per frame) |
-| `KeyGuidePromptVtable` | `main+0x33337d0` | — | verified | class 0x4 vtable (key guide prompt) |
-| `KeyGuideWidgetVtable` | `main+0x33336a8` | — | verified | class 0x7 vtable (key guide widget, 0xa8 bytes, ctor 0xec4958) |
-| `KeyGuideWidgetVtable_3333740` | `main+0x3333740` | — | verified | vtable of the key guide widget; slot 11 resets entries and set byte |
-| `KeyboardBufferPtr` | `main+0x36cae58` | — | verified | text buffer pointer of the running keyboard job; size at 0x36cae60; cleared on return of 0x1131700 and by 0x1131680 |
-| `KeyboardBusyFlag` | `main+0x36cae0e` | — | verified | busy flag (bit 0) of the keyboard; cleared by the job when done; read by 0x11316d0 |
-| `KeyboardMode` | `main+0x34c3830` | — | verified | s8 keyboard mode read by the keyboard job; set by the request functions |
-| `KeyboardModePerLanguageTable` | `main+0x2849878` | — | verified | keyboard mode per language, indexed by &#91;0x36ca680&#93;; 2 default |
-| `KeyboardModeSwitchTable` | `main+0x2849573` | — | verified | switch table of the keyboard job on mode s8 &#91;0x34c3830&#93;: modes 0..7; mode 6 takes a caller's own header/guide/max length |
-| `KeyboardOptionsBlock` | `main+0x36cbb30` | — | verified | 32-byte options block of the custom keyboard: +0 header, +8 sub text, +0x10 guide, +0x18 min, +0x1a max, +0x1c and +0x1d bytes |
-| `KeyboardResult` | `main+0x36cae10` | — | verified | result bool written by the keyboard job (nonzero = OK); read by 0x11316e0, cleared by 0x1131680 |
-| `KeyboardSize` | `main+0x36cae60` | — | verified | keyboard buffer size |
-| `KeyboardTextCheckHolder` | `main+0x34a6000` | — | verified | &#91;0x34a6000+0x168&#93; is the text check callback (NG-word check) the custom keyboard passes to SetTextCheckCallback; it also refuses an empty answer |
-| `LargestUiClassVtable` | `main+0x3337430` | — | verified | class 0x12c vtable |
-| `ListRowClass6aVtable` | `main+0x333b950` | — | verified | class 0x6a vtable |
-| `MapStatePtr` | `main+0x3561960` | — | likely | pointer whose +0x16b4 byte is set to 1 when ability 0x95 or 0x96 is set (map refresh flag) |
-| `MemberScreenVtable` | `main+0x333a560` | — | verified | vtable of UI class 0xba (member / save-and-quit screen, ctor 0xfb7438, step 0xfb9ea0) |
-| `MissionManagerPtr` | `main+0x3565168` | — | likely | pointer to the mission manager of the requests app (mission rows ids 1..0x63) |
-| `MpMenuAnswerStateTable` | `main+0x283bfd2` | — | verified | multiplayer screen: answer -&gt; next state, keyed by previous state |
-| `MpMenuCloseMessageTable` | `main+0x283be70` | — | verified | multiplayer screen: previous state (7..0x45) -&gt; message id picked by the close handler 0xf2a0d4 |
-| `MpMenuMessageTextTable` | `main+0x283bf5e` | — | verified | multiplayer screen message id -&gt; text id in bank 2324 (kind 0x43) |
-| `PcTileAbilityJumpTable` | `main+0x283bbe6` | — | verified | jump table of 0xeff9a8: &#91;0, 35, 6, 10, 22, 41&#93; |
-| `PcTileElementIds` | `main+0x34a43c0` | — | verified | PC tile element ids 794..799 for tiles 0..5, then 513, 1286 (via 0x283d6cc) |
-| `PcTileTextIds` | `main+0x283d6d8` | — | verified | u8 per PC tile 0..5 = text id in bank table 4880: &#91;1, 2, 6, 5, 7, 8&#93; = challenges, shop, link play (tile 2), take-out of purchases and gifts (tile 3), stamp card (tile... |
-| `PendingTipId` | `main+0x34efd5c` | — | likely | u16 remembered pending tip id compared by the re-show tick |
-| `QuantityPickerVtable` | `main+0x33332b8` | — | verified | class 0x2d vtable (quantity picker, 0xc8 bytes) |
-| `TabBarStateAnimationTable` | `main+0x283d314` | — | verified | state animation table indexed by tab count - 1 (GOT 0x34a3c68) |
-| `TravelVoteUiVtable` | `main+0x3337e98` | — | verified | vtable of the travel vote UI; method 0xf5e598 votes yes only when ui+0xc9 is set |
-| `UiBaseClassVtable` | `main+0x33329b8` | — | verified | UI base class vtable (16 slots, 0xa8-byte object, ctor 0xeade5c); classes 0x47, 0x122, 0x123, 0x143, 0x162, 0x164 are this base as-is (shared factory case 0x1032c64) |
-| `UiClassB5Vtable` | `main+0x3339a20` | — | verified | class 0xb5 vtable |
-| `UiFactoryJumpTable` | `main+0x283c740` | — | verified | u16 per UI class (365 classes); case target = 0x1031c6c + 4&#42;entry |
-| `UiManagerPtrPtr` | `main+0x3483fb8` | — | verified | &#91;0x3483fb8&#93; -&gt; main+0x3561780 -&gt; a UI manager-like object (vtable 0x333cca0; 0xe60be4 / 0xec5160 use +0x10f0 / +0x10f8); its +0x18 is not a simple widget list |
-| `UiSecondBaseVtable` | `main+0x333ce98` | — | verified | vtable of the second UI base (0x378-byte objects) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `BigScreen84Vtable` | `main+0x34b3618` | `main+0x333cd40` | — | verified | class 0x84 vtable |
+| `BigUiClass11cVtable` | `main+0x34adc38` | `main+0x3337c18` | — | verified | class 0x11c vtable |
+| `BigUiClass3Vtable` | `main+0x34a9080` | `main+0x3333078` | — | verified | class 0x3 vtable |
+| `BigUiClass72Vtable` | `main+0x34aec70` | `main+0x33386c8` | — | verified | class 0x72 vtable |
+| `BigUiClass9Vtable` | `main+0x34af180` | `main+0x3338b48` | — | verified | class 0x9 vtable |
+| `CreatureLogScreenVtable` | `main+0x34b0298` | `main+0x3339bd0` | — | verified | class 0xc3 vtable (creature log screen, 0x128 bytes, ctor 0xf99270) |
+| `CrossKeyGuideButtonToSet` | `main+0x2987860` | `main+0x283eb30` | — | verified | u32&#91;3&#93; indexed by input button code minus 4: codes 4 (Y), 5 (A), 6 (X) give sets 2, 1, 3; B (7) and others give 0 |
+| `CrossKeyGuideVtable` | `main+0x34ae370` | `main+0x3338368` | — | verified | cross key guide widget (UI class 0x73, 0xb0 bytes, ctor 0xf627c8): prompt beside the player showing the action button large and the other three face buttons around it |
+| `GridCellVtable` | `main+0x34aa2b8` | `main+0x33342b0` | — | verified | class 0x38 vtable (grid cell; +0x48 per frame) |
+| `KeyGuidePromptVtable` | `main+0x34a97d8` | `main+0x33337d0` | — | verified | class 0x4 vtable (key guide prompt) |
+| `KeyGuideWidgetVtable` | `main+0x34a96b0` | `main+0x33336a8` | — | verified | class 0x7 vtable (key guide widget, 0xa8 bytes, ctor 0xec4958) |
+| `KeyGuideWidgetVtable_3333740` | `main+0x34a9748` | `main+0x3333740` | — | verified | vtable of the key guide widget; slot 11 resets entries and set byte |
+| `KeyboardBufferPtr` | `main+0x3852d48` | `main+0x36cae58` | — | verified | text buffer pointer of the running keyboard job; size at 0x36cae60; cleared on return of 0x1131700 and by 0x1131680 |
+| `KeyboardBusyFlag` | `main+0x3852cfe` | `main+0x36cae0e` | — | verified | busy flag (bit 0) of the keyboard; cleared by the job when done; read by 0x11316d0 |
+| `KeyboardMode` | `main+0x3643e90` | `main+0x34c3830` | — | verified | s8 keyboard mode read by the keyboard job; set by the request functions |
+| `KeyboardModePerLanguageTable` | — | `main+0x2849878` | — | verified | keyboard mode per language, indexed by &#91;0x36ca680&#93;; 2 default |
+| `KeyboardModeSwitchTable` | — | `main+0x2849573` | — | verified | switch table of the keyboard job on mode s8 &#91;0x34c3830&#93;: modes 0..7; mode 6 takes a caller's own header/guide/max length |
+| `KeyboardOptionsBlock` | `main+0x3853a20` | `main+0x36cbb30` | — | verified | 32-byte options block of the custom keyboard: +0 header, +8 sub text, +0x10 guide, +0x18 min, +0x1a max, +0x1c and +0x1d bytes |
+| `KeyboardResult` | `main+0x3852d00` | `main+0x36cae10` | — | verified | result bool written by the keyboard job (nonzero = OK); read by 0x11316e0, cleared by 0x1131680 |
+| `KeyboardSize` | — | `main+0x36cae60` | — | verified | keyboard buffer size |
+| `KeyboardTextCheckHolder` | `main+0x361dd00` | `main+0x34a6000` | — | verified | &#91;0x34a6000+0x168&#93; is the text check callback (NG-word check) the custom keyboard passes to SetTextCheckCallback; it also refuses an empty answer |
+| `LargestUiClassVtable` | `main+0x34ad438` | `main+0x3337430` | — | verified | class 0x12c vtable |
+| `ListRowClass6aVtable` | `main+0x34b2018` | `main+0x333b950` | — | verified | class 0x6a vtable |
+| `MapStatePtr` | `main+0x36e3ea8` | `main+0x3561960` | — | likely | pointer whose +0x16b4 byte is set to 1 when ability 0x95 or 0x96 is set (map refresh flag) |
+| `MemberScreenVtable` | `main+0x34b0c28` | `main+0x333a560` | — | verified | vtable of UI class 0xba (member / save-and-quit screen, ctor 0xfb7438, step 0xfb9ea0) |
+| `MissionManagerPtr` | `main+0x36e8068` | `main+0x3565168` | — | likely | pointer to the mission manager of the requests app (mission rows ids 1..0x63) |
+| `MpMenuAnswerStateTable` | — | `main+0x283bfd2` | — | verified | multiplayer screen: answer -&gt; next state, keyed by previous state |
+| `MpMenuCloseMessageTable` | — | `main+0x283be70` | — | verified | multiplayer screen: previous state (7..0x45) -&gt; message id picked by the close handler 0xf2a0d4 |
+| `MpMenuMessageTextTable` | — | `main+0x283bf5e` | — | verified | multiplayer screen message id -&gt; text id in bank 2324 (kind 0x43) |
+| `PcTileAbilityJumpTable` | — | `main+0x283bbe6` | — | verified | jump table of 0xeff9a8: &#91;0, 35, 6, 10, 22, 41&#93; |
+| `PcTileElementIds` | `main+0x361be68` | `main+0x34a43c0` | — | verified | PC tile element ids 794..799 for tiles 0..5, then 513, 1286 (via 0x283d6cc) |
+| `PcTileTextIds` | — | `main+0x283d6d8` | — | verified | u8 per PC tile 0..5 = text id in bank table 4880: &#91;1, 2, 6, 5, 7, 8&#93; = challenges, shop, link play (tile 2), take-out of purchases and gifts (tile 3), stamp card (tile... |
+| `PendingTipId` | — | `main+0x34efd5c` | — | likely | u16 remembered pending tip id compared by the re-show tick |
+| `QuantityPickerVtable` | `main+0x34a92c0` | `main+0x33332b8` | — | verified | class 0x2d vtable (quantity picker, 0xc8 bytes) |
+| `TabBarStateAnimationTable` | — | `main+0x283d314` | — | verified | state animation table indexed by tab count - 1 (GOT 0x34a3c68) |
+| `TravelVoteUiVtable` | `main+0x34ae440` | `main+0x3337e98` | — | verified | vtable of the travel vote UI; method 0xf5e598 votes yes only when ui+0xc9 is set |
+| `UiBaseClassVtable` | `main+0x34a89c0` | `main+0x33329b8` | — | verified | UI base class vtable (16 slots, 0xa8-byte object, ctor 0xeade5c); classes 0x47, 0x122, 0x123, 0x143, 0x162, 0x164 are this base as-is (shared factory case 0x1032c64) |
+| `UiClassB5Vtable` | `main+0x34afa28` | `main+0x3339a20` | — | verified | class 0xb5 vtable |
+| `UiFactoryJumpTable` | — | `main+0x283c740` | — | verified | u16 per UI class (365 classes); case target = 0x1031c6c + 4&#42;entry |
+| `UiManagerPtrPtr` | `main+0x35fa898` | `main+0x3483fb8` | — | verified | &#91;0x3483fb8&#93; -&gt; main+0x3561780 -&gt; a UI manager-like object (vtable 0x333cca0; 0xe60be4 / 0xec5160 use +0x10f0 / +0x10f8); its +0x18 is not a simple widget list |
+| `UiSecondBaseVtable` | `main+0x34b3770` | `main+0x333ce98` | — | verified | vtable of the second UI base (0x378-byte objects) |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `CrossKeyGuide.set_shown` | `+0xa4`; 4 bytes | — | verified | u32: 0 none, 1 A set (button at right), 2 Y set (left), 3 X set (top); stored by the two fill functions every frame the prompt is up &#91;cross key guide widget (vtable 0x3338368)&#93; |
-| `KeyGuideWidget.entries` | `+0xb0`; 24 bytes | — | verified | entry vector: +0xb0 entries (0x360 bytes each), +0xb8 count, +0xc0 capacity (6); part handles u16 at +0xa4..+0xae &#91;per-player widget&#93; |
-| `KeyGuideWidget.set_byte` | `+0xf0`; 1 bytes | — | verified | key guide widget set byte: cleared (with count +0xb8) about 7 ms after the layout while parts stay shown; not 'the set on screen'; 0xec61e0 sets it 0 when filling from an entry list &#91;key guide widg... |
-| `Pane.kind` | `+0x112`; 1 bytes | — | verified | u8 pane kind: 2 text box; 1 and 3 picture kinds that SetPaneSprite works on (Settings tab icons are 1) &#91;any layout pane object&#93; |
-| `Pane.texture_record` | `+0x1b0`; 8 bytes | — | verified | the pane's own texture record; its UVs sit at +8 (TL, TR, BL, BR) &#91;any picture pane&#93; |
-| `Save.effect_command_record` | `+0x972ba0`; 512 bytes | — | verified | effect command record W: W+0x18e u16 = stored waiting tip id (getter 0x5fa258) |
-| `Save.mission_ui_pre_state` | `+0x4a4200`; 256 bytes | — | likely | m_storyQuestUIPreStateForUI: mission UI badge state (likely the 'new' badges) |
-| `Save.pre_mission_for_ui` | `+0x4a4300`; 256 bytes | — | likely | m_PreMissionForUI: mission UI badge state |
-| `Save.tutorial_history` | `+0x6d7df5`; 1004 bytes | — | verified | m_tutorialHistory: u16 per tip id (1..0x1f3) at +id&#42;2: bit 0 shown, bit 1 read in the tutorial list (0xf75ad0), bit 2 set after 0xa8cc30 shows, bit 3 linked |
-| `SpriteRecord.id` | `+0x48`; 2 bytes | — | verified | sprite id used by the lookup &#91;GetSpriteRecord(sheet, id)&#93; |
-| `SpriteRecord.name` | `+0x0`; 64 bytes | — | verified | sprite name, 64 bytes &#91;GetSpriteRecord(sheet, id) (record size 0x58)&#93; |
-| `SpriteRecord.quad_ptr` | `+0x50`; 8 bytes | — | verified | pointer to the quad; the UVs are at quad +0x18 &#91;GetSpriteRecord(sheet, id)&#93; |
-| `SpriteRecord.size_x` | `+0x42`; 2 bytes | — | verified | u16 sprite width; height u16 at +0x44 &#91;GetSpriteRecord(sheet, id)&#93; |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `CrossKeyGuide.set_shown` | — | `+0xa4`; 4 bytes | — | verified | u32: 0 none, 1 A set (button at right), 2 Y set (left), 3 X set (top); stored by the two fill functions every frame the prompt is up &#91;cross key guide widget (vtable 0x3338368)&#93; |
+| `KeyGuideWidget.entries` | — | `+0xb0`; 24 bytes | — | verified | entry vector: +0xb0 entries (0x360 bytes each), +0xb8 count, +0xc0 capacity (6); part handles u16 at +0xa4..+0xae &#91;per-player widget&#93; |
+| `KeyGuideWidget.set_byte` | — | `+0xf0`; 1 bytes | — | verified | key guide widget set byte: cleared (with count +0xb8) about 7 ms after the layout while parts stay shown; not 'the set on screen'; 0xec61e0 sets it 0 when filling from an entry list &#91;key guide widg... |
+| `Pane.kind` | — | `+0x112`; 1 bytes | — | verified | u8 pane kind: 2 text box; 1 and 3 picture kinds that SetPaneSprite works on (Settings tab icons are 1) &#91;any layout pane object&#93; |
+| `Pane.texture_record` | — | `+0x1b0`; 8 bytes | — | verified | the pane's own texture record; its UVs sit at +8 (TL, TR, BL, BR) &#91;any picture pane&#93; |
+| `Save.effect_command_record` | `+0x994e60`; 512 bytes | `+0x972ba0`; 512 bytes | — | verified | effect command record W: W+0x18e u16 = stored waiting tip id (getter 0x5fa258) |
+| `Save.mission_ui_pre_state` | `+0x4b0b04`; 256 bytes | `+0x4a4200`; 256 bytes | — | likely | m_storyQuestUIPreStateForUI: mission UI badge state (likely the 'new' badges) |
+| `Save.pre_mission_for_ui` | `+0x4b0c04`; 256 bytes | `+0x4a4300`; 256 bytes | — | likely | m_PreMissionForUI: mission UI badge state |
+| `Save.tutorial_history` | `+0x6f5a4d`; 1004 bytes | `+0x6d7df5`; 1004 bytes | — | verified | m_tutorialHistory: u16 per tip id (1..0x1f3) at +id&#42;2: bit 0 shown, bit 1 read in the tutorial list (0xf75ad0), bit 2 set after 0xa8cc30 shows, bit 3 linked |
+| `SpriteRecord.id` | — | `+0x48`; 2 bytes | — | verified | sprite id used by the lookup &#91;GetSpriteRecord(sheet, id)&#93; |
+| `SpriteRecord.name` | — | `+0x0`; 64 bytes | — | verified | sprite name, 64 bytes &#91;GetSpriteRecord(sheet, id) (record size 0x58)&#93; |
+| `SpriteRecord.quad_ptr` | — | `+0x50`; 8 bytes | — | verified | pointer to the quad; the UVs are at quad +0x18 &#91;GetSpriteRecord(sheet, id)&#93; |
+| `SpriteRecord.size_x` | — | `+0x42`; 2 bytes | — | verified | u16 sprite width; height u16 at +0x44 &#91;GetSpriteRecord(sheet, id)&#93; |
 
 [Back to all topics](../mappings-reference.html)

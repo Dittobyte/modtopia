@@ -1,11 +1,11 @@
 id = "hide_hud"
 name = "Hide HUD"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "One key hides everything the game draws over its picture (HUD, markers, menus and text), for clean screenshots and videos. Press it again to bring it back."
 license = "MIT"
 loader = ">=0.3.0 <1.0.0"
-game = ["2.0.1", "1.0.5"]
+game = ["2.0.1", "1.0.5", "3.0.0"]
 affects = "visual"
 scope = "client"
 tags = ["hud", "ui"]

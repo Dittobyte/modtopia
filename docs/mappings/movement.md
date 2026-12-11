@@ -23,57 +23,57 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Action::BuildActionMoveVector` | `main+0x6dcc20`; word `0x12003c08` | — | verified | (x0 = action id, x1 = vec at sp+32): builds the jump move vector, then the caller turns it by the facing |
-| `Action::JumpAirMotion` | `main+0x6daf30`; word `0xd503237f` | — | verified | jump/air motion of the action: builds the move vector at sp+32 and calls controller vf+0x40 at 0x6db9d0, 0x6dbb78, 0x6dbbb8 |
-| `Action::JumpKeepYResult` | `main+0x6dcdf0`; word `0x12003c08` | — | likely | optional keep-y result used to retain the vertical component of the move vector |
-| `Body::ControllerAddMove` | `main+0x70bc44`; word `0x39439008` | — | verified | controller vf+0x40 (x0 = controller at component+0xbc0, x1 = vec3 move): controller+0xf0 += move; y clamped -100..15000. Only the jump uses it |
-| `Body::ControllerSpeedStep` | `main+0x6dfdcc`; word `0xd503237f` | — | verified | intermediate caller between 0x6cad44 and the controller speed zeroing 0x6e0bc0 |
-| `Body::ControllerSpeedStepOuter` | `main+0x6cad44`; word `0xd503237f` | — | verified | caller of 0x6dfdcc; itself called from 0x713d4c |
-| `Body::CopyPositionToController` | `main+0x9df7c8`; word `0xf9400428` | — | verified | writes the 16-byte position into controller+0xf0; runs every frame (from 0x713ee4) |
-| `Body::GetControllerAirPosition` | `main+0x9df830`; word `0x9103c000` | — | verified | controller vf+0x50: returns the airborne position stored at controller+0xf0 |
-| `Body::MovementTickCaller` | `main+0x718680`; word `0xd503237f` | — | verified | caller of 0x713d4c (the controller sync), upstream of 0x6d8274 |
-| `Body::WriteControllerAirPositionB` | `main+0x9df820`; word `0xbd40f401` | — | likely | rare writer of controller+0xf0 (return site 0x6e1490) |
-| `Body::WriteControllerAirPositionC` | `main+0x9df7dc`; word `0xbd00f400` | — | likely | rare writer of controller+0xf0 (return site 0x6e1590) |
-| `Body::ZeroControllerSpeed` | `main+0x6e0bc0`; word `0xf9403c08` | — | verified | sets controller+0x8 to 0 every frame (called from 0x6dfdcc &lt;- 0x6cad44 &lt;- 0x713d4c) |
-| `Movement::ControllerSync` | `main+0x713d4c`; word `0xd503237f` | — | verified | per-frame controller sync (x19 = movement component): ground branch sets controller+0x20; air branch 0x714094; 0x713ee4 sets +0xf0 via 0x9df7c8 |
-| `Movement::PlayerMovementUpdate` | `main+0x714628`; word `0xd503237f` | — | verified | per-frame player movement update; calls SetMovementStep at 0x714aac; early-out zeroes the step; then 0x273d10 moves the character |
-| `Player::RequestMotionPack` | `main+0x8d20a0`; word `0xd503237f` | — | verified | requests a character's motion pack (pack id per character number at +0x4e08 of &#42;(0x3561738)+0x8c830); 0x8d2420 release, 0x8d1130 ready |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Action::BuildActionMoveVector` | `main+0x75f3e0`; word `0x12003c08` | `main+0x6dcc20`; word `0x12003c08` | — | verified | (x0 = action id, x1 = vec at sp+32): builds the jump move vector, then the caller turns it by the facing |
+| `Action::JumpAirMotion` | `main+0x75d670`; word `0xd503237f` | `main+0x6daf30`; word `0xd503237f` | — | verified | jump/air motion of the action: builds the move vector at sp+32 and calls controller vf+0x40 at 0x6db9d0, 0x6dbb78, 0x6dbbb8 |
+| `Action::JumpKeepYResult` | `main+0x75f5b0`; word `0x12003c08` | `main+0x6dcdf0`; word `0x12003c08` | — | likely | optional keep-y result used to retain the vertical component of the move vector |
+| `Body::ControllerAddMove` | `main+0x790364`; word `0x39439008` | `main+0x70bc44`; word `0x39439008` | — | verified | controller vf+0x40 (x0 = controller at component+0xbc0, x1 = vec3 move): controller+0xf0 += move; y clamped -100..15000. Only the jump uses it |
+| `Body::ControllerSpeedStep` | `main+0x76260c`; word `0xd503237f` | `main+0x6dfdcc`; word `0xd503237f` | — | verified | intermediate caller between 0x6cad44 and the controller speed zeroing 0x6e0bc0 |
+| `Body::ControllerSpeedStepOuter` | `main+0x74cf04`; word `0xd503237f` | `main+0x6cad44`; word `0xd503237f` | — | verified | caller of 0x6dfdcc; itself called from 0x713d4c |
+| `Body::CopyPositionToController` | `main+0xabe0b0`; word `0xf9400428` | `main+0x9df7c8`; word `0xf9400428` | — | verified | writes the 16-byte position into controller+0xf0; runs every frame (from 0x713ee4) |
+| `Body::GetControllerAirPosition` | `main+0xabe118`; word `0x9103c000` | `main+0x9df830`; word `0x9103c000` | — | verified | controller vf+0x50: returns the airborne position stored at controller+0xf0 |
+| `Body::MovementTickCaller` | `main+0x79ce00`; word `0xd503237f` | `main+0x718680`; word `0xd503237f` | — | verified | caller of 0x713d4c (the controller sync), upstream of 0x6d8274 |
+| `Body::WriteControllerAirPositionB` | `main+0xabe108`; word `0xbd40f401` | `main+0x9df820`; word `0xbd40f401` | — | likely | rare writer of controller+0xf0 (return site 0x6e1490) |
+| `Body::WriteControllerAirPositionC` | `main+0xabe0c4`; word `0xbd00f400` | `main+0x9df7dc`; word `0xbd00f400` | — | likely | rare writer of controller+0xf0 (return site 0x6e1590) |
+| `Body::ZeroControllerSpeed` | `main+0x763480`; word `0xf9403c08` | `main+0x6e0bc0`; word `0xf9403c08` | — | verified | sets controller+0x8 to 0 every frame (called from 0x6dfdcc &lt;- 0x6cad44 &lt;- 0x713d4c) |
+| `Movement::ControllerSync` | `main+0x79848c`; word `0xd503237f` | `main+0x713d4c`; word `0xd503237f` | — | verified | per-frame controller sync (x19 = movement component): ground branch sets controller+0x20; air branch 0x714094; 0x713ee4 sets +0xf0 via 0x9df7c8 |
+| `Movement::PlayerMovementUpdate` | `main+0x798d68`; word `0xd503237f` | `main+0x714628`; word `0xd503237f` | — | verified | per-frame player movement update; calls SetMovementStep at 0x714aac; early-out zeroes the step; then 0x273d10 moves the character |
+| `Player::RequestMotionPack` | `main+0x98d4a0`; word `0xd503237f` | `main+0x8d20a0`; word `0xd503237f` | — | verified | requests a character's motion pack (pack id per character number at +0x4e08 of &#42;(0x3561738)+0x8c830); 0x8d2420 release, 0x8d1130 ready |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `BodyPool` | `main+0x3561770` | — | verified | body (mover/collider) pool manager: vtable 0x322f288, 75 bodies of 0xd0 bytes from +0x20, list at +0x92d38 (u16 count +0x92d42, cap +0x92d40) |
-| `BodyVtable` | `main+0x322ef78` | — | verified | body vtable (final; base 0x325b918); only tiny methods, so the body is passive data |
-| `MovementComponentVtable` | `main+0x3287178` | — | likely | vtable of the player movement component (x19 in 0x714628) |
-| `MovementComponents` | `main+0x356a778` | — | verified | pointer to movement components by actor index at +0x58 (8 bytes each, index 0 = the local player) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `BodyPool` | `main+0x36e3cb8` | `main+0x3561770` | — | verified | body (mover/collider) pool manager: vtable 0x322f288, 75 bodies of 0xd0 bytes from +0x20, list at +0x92d38 (u16 count +0x92d42, cap +0x92d40) |
+| `BodyVtable` | — | `main+0x322ef78` | — | verified | body vtable (final; base 0x325b918); only tiny methods, so the body is passive data |
+| `MovementComponentVtable` | `main+0x33f7dc8` | `main+0x3287178` | — | likely | vtable of the player movement component (x19 in 0x714628) |
+| `MovementComponents` | `main+0x36ee2a8` | `main+0x356a778` | — | verified | pointer to movement components by actor index at +0x58 (8 bytes each, index 0 = the local player) |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Body.flags` | `+0xb8`; 2 bytes | — | verified | u16 flags: 0x2 grounded, 0xb take-off frame, 0xf airborne, 0x6 landing frame; bit3 airborne, bit2 not-grounded incl. landing; bit0 net remote moving; bit2 cleared on teleport &#91;Player+0x18a8&#93; |
-| `Body.impulse` | `+0x10`; 16 bytes | — | verified | push/impulse vec4; written only through AddImpulse (player vtable +0x310) &#91;&#42;(player+0x18a8)&#93; |
-| `Body.movement_step` | `+0x30`; 16 bytes | — | verified | vec4 per-frame movement step (displacement this frame, Y up), written only by 0x2778cc and the push solver &#91;Player+0x18a8&#93; |
-| `Body.owner_actor` | `+0xc0`; 8 bytes | — | verified | owner actor pointer (pool index byte at +0xc8) &#91;Player+0x18a8&#93; |
-| `Body.pool_index` | `+0xc8`; 1 bytes | — | verified | byte pool index &#91;Player+0x18a8&#93; |
-| `Body.position` | `+0x70`; 16 bytes | — | verified | current position; +0x80 previous position; SetPosition (player vtable +0x130) writes both &#91;&#42;(player+0x18a8)&#93; |
-| `Body.prev_position` | `+0x80`; 16 bytes | — | verified | previous position &#91;&#42;(player+0x18a8)&#93; |
-| `Body.velocity` | `+0x40`; 16 bytes | — | likely | vec4 velocity; zeroed by reset 0x2f0d4c; moving tests use x&#42;x+z&#42;z &gt;= 0.01; mostly 0 for the player; only 0x668c54 writes y &#91;Player+0x18a8&#93; |
-| `MoveController.air_position` | `+0xf0`; 16 bytes | — | verified | airborne position: = character position each frame, the jump adds its moves here via vf+0x40; air motion then copies it to +0x20 &#91;movement component + 0xbc0&#93; |
-| `MoveController.ground_speed` | `+0x8`; 4 bytes | — | verified | float speed over the ground per 60th of a second; +0xc float rise speed (negative sinks); +0x18 float (6.283 at rest) &#91;movement component (&#42;(main+0x356a778)+0x58 + actor&#42;8) + 0xbc0&#93; |
-| `MoveController.rise_speed` | `+0xc`; 4 bytes | — | verified | rise speed, negative sinks &#91;movement component + 0xbc0&#93; |
-| `MoveController.target_position` | `+0x20`; 16 bytes | — | verified | position target (+0x24 = height); the step is this minus the character position; +0x30 holds a second copy &#91;movement component + 0xbc0&#93; |
-| `MovementController.air_move_accum` | `+0xf0`; 16 bytes | — | verified | air move accumulator: AddAirMove adds here (y clamped -100..15000; if +0xe4 bit0 only y) &#91;movement component + 0xbc0&#93; |
-| `MovementController.position` | `+0x20`; 16 bytes | — | verified | authoritative position vec4 while moving; +0x24 y clamped to &#91;-100,15000&#93;; +0x60/+0x64/+0x68 Euler angles &#91;movement component + 0xbc0 (getter 0xa06e48)&#93; |
-| `Player.body` | `+0x18a8`; 8 bytes | — | verified | pointer to the player's body (pool entry of 0x3561770) &#91;player object&#93; |
-| `Player.impulse_lock_timer` | `+0x190c`; 4 bytes | — | verified | float timer: while &gt; 0 impulses are ignored &#91;player object&#93; |
-| `Player.physics_push_active` | `+0x2431`; 1 bytes | — | likely | byte: physics/push active (gates impulses) &#91;player object&#93; |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Body.flags` | — | `+0xb8`; 2 bytes | — | verified | u16 flags: 0x2 grounded, 0xb take-off frame, 0xf airborne, 0x6 landing frame; bit3 airborne, bit2 not-grounded incl. landing; bit0 net remote moving; bit2 cleared on teleport &#91;Player+0x18a8&#93; |
+| `Body.impulse` | — | `+0x10`; 16 bytes | — | verified | push/impulse vec4; written only through AddImpulse (player vtable +0x310) &#91;&#42;(player+0x18a8)&#93; |
+| `Body.movement_step` | — | `+0x30`; 16 bytes | — | verified | vec4 per-frame movement step (displacement this frame, Y up), written only by 0x2778cc and the push solver &#91;Player+0x18a8&#93; |
+| `Body.owner_actor` | — | `+0xc0`; 8 bytes | — | verified | owner actor pointer (pool index byte at +0xc8) &#91;Player+0x18a8&#93; |
+| `Body.pool_index` | — | `+0xc8`; 1 bytes | — | verified | byte pool index &#91;Player+0x18a8&#93; |
+| `Body.position` | — | `+0x70`; 16 bytes | — | verified | current position; +0x80 previous position; SetPosition (player vtable +0x130) writes both &#91;&#42;(player+0x18a8)&#93; |
+| `Body.prev_position` | — | `+0x80`; 16 bytes | — | verified | previous position &#91;&#42;(player+0x18a8)&#93; |
+| `Body.velocity` | — | `+0x40`; 16 bytes | — | likely | vec4 velocity; zeroed by reset 0x2f0d4c; moving tests use x&#42;x+z&#42;z &gt;= 0.01; mostly 0 for the player; only 0x668c54 writes y &#91;Player+0x18a8&#93; |
+| `MoveController.air_position` | — | `+0xf0`; 16 bytes | — | verified | airborne position: = character position each frame, the jump adds its moves here via vf+0x40; air motion then copies it to +0x20 &#91;movement component + 0xbc0&#93; |
+| `MoveController.ground_speed` | — | `+0x8`; 4 bytes | — | verified | float speed over the ground per 60th of a second; +0xc float rise speed (negative sinks); +0x18 float (6.283 at rest) &#91;movement component (&#42;(main+0x356a778)+0x58 + actor&#42;8) + 0xbc0&#93; |
+| `MoveController.rise_speed` | — | `+0xc`; 4 bytes | — | verified | rise speed, negative sinks &#91;movement component + 0xbc0&#93; |
+| `MoveController.target_position` | — | `+0x20`; 16 bytes | — | verified | position target (+0x24 = height); the step is this minus the character position; +0x30 holds a second copy &#91;movement component + 0xbc0&#93; |
+| `MovementController.air_move_accum` | — | `+0xf0`; 16 bytes | — | verified | air move accumulator: AddAirMove adds here (y clamped -100..15000; if +0xe4 bit0 only y) &#91;movement component + 0xbc0&#93; |
+| `MovementController.position` | — | `+0x20`; 16 bytes | — | verified | authoritative position vec4 while moving; +0x24 y clamped to &#91;-100,15000&#93;; +0x60/+0x64/+0x68 Euler angles &#91;movement component + 0xbc0 (getter 0xa06e48)&#93; |
+| `Player.body` | `+0x19c8`; 8 bytes | `+0x18a8`; 8 bytes | — | verified | pointer to the player's body (pool entry of 0x3561770) &#91;player object&#93; |
+| `Player.impulse_lock_timer` | `+0x190c`; 4 bytes | `+0x190c`; 4 bytes | — | verified | float timer: while &gt; 0 impulses are ignored &#91;player object&#93; |
+| `Player.physics_push_active` | `+0x25db`; 1 bytes | `+0x2431`; 1 bytes | — | likely | byte: physics/push active (gates impulses) &#91;player object&#93; |
 
 [Back to all topics](../mappings-reference.html)

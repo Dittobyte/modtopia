@@ -23,206 +23,206 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Online::AdHocDeviceUpTask` | `main+0x1ac4660`; word `0xd503237f` | — | verified | online task for ad-hoc device-up (0x1ac3f54); chain to the LDN job builder 0x1ac59c0 -&gt; 0x1ac694c -&gt; 0x1ac6f60 |
-| `Online::AttachBytesToDocument` | `main+0x169da4c`; word `0x91008000` | — | verified | attaches bytes to a document through a reader callback (-&gt; 0x16cda74) |
-| `Online::AttachmentUploader` | `main+0x16b6488`; word `0xd503237f` | — | verified | attachment uploader (tag 'ugcstore.upload'): IssueUploadUri, HTTP upload via libcurl, then CommitDocuments import_attachment |
-| `Online::BeginTransactionRequestSite` | `main+0x1d07f54`; word `0xd503237f` | — | verified | Gamesync BeginTransaction request site (response 0x1d082a0) |
-| `Online::BeginTransactionResponseSite` | `main+0x1d082a0`; word `0xd503237f` | — | verified | Gamesync BeginTransaction response site |
-| `Online::BuildCreationTicketName` | `main+0x1c2bb00`; word `0xd503237f` | — | verified | builds a ticket name with tenant 'current'; used to rebuild the track request name |
-| `Online::BuildDocumentShortAliasName` | `main+0x16ced60`; word `0xd503237f` | — | likely | builds a '.../documentShortAliases/&lt;alias&gt;' name |
-| `Online::BuildGameSessionName` | `main+0x1c2be80`; word `0xd503237f` | — | verified | builds tenants/&lt;t&gt;/gameSessions/&lt;id&gt; |
-| `Online::BuildLdnJob` | `main+0x1ac6f60`; word `0xd503237f` | — | verified | (dev, mode, count) builds LDN jobs; chain 0x1ac6f60 &lt;- 0x1ac694c &lt;- 0x1ac59c0 &lt;- task 0x1ac4660 (ad-hoc device-up 0x1ac3f54) |
-| `Online::BuildMailboxDocName` | `main+0x1d4baf0`; word `0xd503237f` | — | verified | builds the __stu mailbox document name |
-| `Online::BuildMatchmakingConfigName` | `main+0x1c2b940`; word `0xd503237f` | — | likely | builds a tenants/&lt;t&gt;/matchmakingConfigs or gameSessionSearchConfigs name (client to server only) |
-| `Online::BuildOwnUserSessionDocName` | `main+0x1d4c16c`; word `0xd503237f` | — | verified | builds the client's own user-session document name __us/&lt;uss&gt; |
-| `Online::BuildParticipantDocName` | `main+0x1d4b5ec`; word `0xd503237f` | — | verified | builds '__pgn/'+group+'/__pus' (or plain '__pus') |
-| `Online::BuildRpcOperation` | `main+0x1d281c0`; word `0xd503237f` | — | verified | builds the unary RPC operation: allocates a 0x180 client context, copies metadata, sets deadline, calls the stub's PrepareAsync directly; no connectivity pre-check |
-| `Online::BuildSearchConfigName` | `main+0x1c2b780`; word `0xd503237f` | — | likely | builds a tenants/&lt;t&gt;/gameSessionSearchConfigs or matchmakingConfigs name (client to server only); which of 0x1c2b780 / 0x1c2b940 builds which is not stated |
-| `Online::BuildSessionDefermentName` | `main+0x1cd1cf0`; word `0xd503237f` | — | verified | builder of a Gamesync relative name (deferments family) |
-| `Online::BuildSessionDocName` | `main+0x1cd19b0`; word `0xd503237f` | — | verified | builder of a Gamesync relative name (docs/&lt;path&gt; family) |
-| `Online::BuildSessionName` | `main+0x1cd1830`; word `0xd503237f` | — | verified | builder of a Gamesync relative name (userSessions / targets / deferments / docs) |
-| `Online::BuildSessionTargetName` | `main+0x1cd1b30`; word `0xd503237f` | — | verified | builder of a Gamesync relative name (targets family) |
-| `Online::BuildTenantCurrentPrefix` | `main+0x16ceba0`; word `0xd503237f` | — | verified | builds the tenants/current/... prefix used for document references |
-| `Online::BuildTrackTicketRequest` | `main+0x1bf9dc0`; word `0xd503237f` | — | verified | builds the TrackGameSessionCreationTicket request (name rebuilt with tenant 'current') |
-| `Online::BuildUserResourceName` | `main+0x133e7e0`; word `0xd503237f` | — | verified | builds tenants/&lt;t&gt;/users/&lt;id&gt; |
-| `Online::CallHookPerformOpsThunk` | `main+0x141634c`; word `0xf9400028` | — | verified | CallHook::PerformOpsOnCall thunk (secondary vtable), reached from StartCall; leads to start_batch |
-| `Online::ChannelCreateCall` | `main+0x1416330`; word `0xaa1f03e4` | — | verified | grpc Channel::CreateCall (channel vtable slot 3): x1 = method &#123;path ptr +0, type +8: 0 unary, 3 bidi&#125;, x2 = client context, x3 = completion queue |
-| `Online::ChannelCreateCallInternal` | `main+0x1415f60`; word `0xd503237f` | — | verified | grpc Channel::CreateCallInternal; creates the core call; called by CreateCall |
-| `Online::ChannelGetState` | `main+0x1416394`; word `0xf9402400` | — | verified | grpc Channel::GetState (vtable slot 2); no NPLN caller found |
-| `Online::ChannelWaitForStateChange` | `main+0x141641c`; word `0xd503237f` | — | verified | grpc Channel::WaitForStateChangeImpl (vtable slot 7) |
-| `Online::ClientAsyncCallInit` | `main+0x1ce12dc`; word `0xd503237f` | — | verified | constructs the 0x3f0-byte async call object with start=false |
-| `Online::ClientContextAddMetadata` | `main+0x16257cc`; word `0xd503237f` | — | verified | adds one metadata key/value to the client context; called in a loop over the client's metadata map |
-| `Online::ClientContextInit` | `main+0x162524c`; word `0xd503237f` | — | verified | constructs a 0x180-byte grpc::ClientContext; client rpc info at ctx+0x138 |
-| `Online::CommitDocumentsCall` | `main+0x169db70`; word `0xd503237f` | — | likely | starts the document-store CommitDocuments call |
-| `Online::CommitTransactionRequestSite` | `main+0x1d0f6e0`; word `0xd503237f` | — | verified | Gamesync CommitTransaction request site (response 0x1d0f9e0) |
-| `Online::CommitTransactionResponseSite` | `main+0x1d0f9e0`; word `0xd503237f` | — | verified | Gamesync CommitTransaction response site |
-| `Online::ConvertGameSession` | `main+0x1ca00c0`; word `0xd503237f` | — | verified | converts a matchmaking GameSession message to the client struct |
-| `Online::ConvertMatchUserSession` | `main+0x1ca052c`; word `0xd503237f` | — | verified | converts a matchmaking UserSession message |
-| `Online::ConvertMatchedUserSession` | `main+0x1c9f1d8`; word `0xd503237f` | — | verified | converts a MatchedUserSession (user definition, user session name, id token string copied verbatim) |
-| `Online::ConvertSucceededTicket` | `main+0x1c9f340`; word `0xd503237f` | — | verified | converts the final ticket's game session (name, host, port, two counts) and matched user sessions into the create result |
-| `Online::ConvertUserDefinition` | `main+0x1c2c040`; word `0xd503237f` | — | verified | converts a matchmaking UserDefinition (user, attributes, latency_data, team) to the client struct |
-| `Online::CoreCodegenStartBatch` | `main+0x1624f54`; word `0xaa0103e0` | — | verified | CoreCodegen::grpc_call_start_batch (CoreCodegen vtable 0x3385900 slot 33); all gRPC C++ templates reach core through it |
-| `Online::CreateDocumentShortAliasCall` | `main+0x169e7c8`; word `0xd503237f` | — | verified | starts CreateDocumentShortAlias (-&gt; 0x16a59c4) for the MetaData document, scope length8 |
-| `Online::CreateDocumentShortAliasImpl` | `main+0x16a59c4`; word `0xd503237f` | — | verified | implementation under 0x169e7c8 |
-| `Online::CreateGameSessionTask` | `main+0x1bf3f80`; word `0xd503237f` | — | verified | matchmaking create task: takes ticket name from the create reply, starts the track stream, reads it to its end, then acts on the last ticket state (2 = success) |
-| `Online::DocumentAttachmentOpNoData` | `main+0x16b5048`; word `0xd503237f` | — | likely | op on a document's attachment with no data, issued at 'make this island' (likely clears it) |
-| `Online::DocumentCommitPath` | `main+0x169e5b0`; word `0xd503237f` | — | verified | between the MetaData writer 0x578910 and 0x169db70 |
-| `Online::FormatKtglErrorMessage` | `main+0x1afa060`; word `0xd503237f` | — | verified | formats the KTGL error message at an error site (KTGL result-to-text pair with 0x1af9de0) |
-| `Online::FormatUserId` | `main+0x1634d90`; word `0xd503237f` | — | verified | inverse of ParseUserId (binary id -&gt; string), used for the report user-id key |
-| `Online::GetCachedUserId` | `main+0x538818`; word `0xb0018149` | — | verified | returns the cached 17-byte user id; 46 callers |
-| `Online::GetCachedUserIdAlt` | `main+0x538840`; word `0xd503237f` | — | verified | second reader of the cached user id |
-| `Online::GetClientUserIdString` | `main+0x1641a3c`; word `0xd503237f` | — | verified | (client+0x40) returns the online client's user id string |
-| `Online::GetDocumentCallBlocking` | `main+0x169dff0`; word `0xd503237f` | — | verified | starts the document-store GetDocument call (-&gt; 0x16a0af8); result read through the future's vtable +0x38 (blocking) |
-| `Online::GetDocumentCallImpl` | `main+0x16a0af8`; word `0xd503237f` | — | verified | implementation under 0x169dff0 |
-| `Online::GetDocumentRequestSite` | `main+0x1d27e94`; word `0xd503237f` | — | verified | Gamesync GetDocument request site: copies the request, calls the shared helper |
-| `Online::GetDocumentShortAliasCall` | `main+0x16af880`; word `0xaa1f03e9` | — | verified | resolves an 8-char island short ID to its MetaData document (visit mode) |
-| `Online::GetOwnOnlineUserId` | `main+0x541298`; word `0xd503237f` | — | verified | gets the online client's user id string and parses it into the 17-byte binary id |
-| `Online::GetRejectSameUserIdCode` | `main+0x66a844`; word `0x529e00a0` | — | verified | code getter of the join-reject-same-user-id error (0xf005 form of 0x87f7f005) |
-| `Online::GetRejectSameUserIdName` | `main+0x66a838`; word `0xb0010b60` | — | verified | name getter of the join-reject-same-user-id error (code 0x87f7f005 = application error 9005) |
-| `Online::GrpcClientStatusOp` | `main+0x167c480`; word `0xd503237f` | — | verified | client status op used by every call template; copies the grpc-status-details-bin trailer value into the status's binary details |
-| `Online::GrpcCoreStartBatch` | `main+0x141c7a0`; word `0xd503237f` | — | verified | gRPC core grpc_call_start_batch; drains the application callback context so callback code runs on the posting thread; with 0 ops reaches 0x141c9f0 |
-| `Online::GrpcCoreStartBatchZeroOps` | `main+0x141c9f0`; word `0xd503237f` | — | verified | core start_batch zero-ops path: only begins and ends a completion-queue op, completing the tag |
-| `Online::GrpcFillOps` | `main+0x167a12c`; word `0xd503237f` | — | verified | one of 93 start_batch sites; builds the op array &#123;u32 op @0, u32 flags @4, reserved @8, data @0x10&#125;, 0x50 bytes each |
-| `Online::HttpUploadStepA` | `main+0x16c21f0`; word `0xd503237f` | — | verified | libcurl upload helper (resumable-style Content-Range handling is present in the code) |
-| `Online::HttpUploadStepB` | `main+0x16c2700`; word `0xd503237f` | — | verified | libcurl upload helper |
-| `Online::HttpUploadStepC` | `main+0x16c2c20`; word `0xd503237f` | — | verified | libcurl upload helper |
-| `Online::HttpUploadStepD` | `main+0x16cc630`; word `0xd503237f` | — | verified | libcurl upload helper |
-| `Online::IsNetOnline` | `main+0x537844`; word `0xb0017a68` | — | likely | returns NM+0xadde8 (online flag) |
-| `Online::JoinWithCode` | `main+0x536cd4`; word `0xd0017a68` | — | verified | (index, link code) join step: leads to 0x536cf0, engine command 2, result 4 |
-| `Online::KeepSessionRawSlot34` | `main+0x1cd6098`; word `0xd503237f` | — | likely | raw slot 34 of the Gamesync stub vtable (KeepUserSession callback path) |
-| `Online::KeepSessionRawSlot35` | `main+0x1cd61b4`; word `0xd503237f` | — | likely | raw slot 35 of the Gamesync stub vtable |
-| `Online::KeepSessionRawSlot36` | `main+0x1cd624c`; word `0xd503237f` | — | likely | raw slot 36 of the Gamesync stub vtable |
-| `Online::KeepSessionRequestSiteA` | `main+0x1d18494`; word `0xd503237f` | — | likely | KeepUserSession request site (bidi stream write path) |
-| `Online::KeepSessionRequestSiteB` | `main+0x1d210ac`; word `0xd503237f` | — | likely | KeepUserSession request site |
-| `Online::KeepSessionResponseSiteB` | `main+0x1d22868`; word `0xd503237f` | — | likely | KeepUserSession response site |
-| `Online::KeepSessionStreamCallback` | `main+0x1cd60f4`; word `0xd503237f` | — | likely | callback of the KeepUserSession bidi stream; calls 0x1cfdeb0 |
-| `Online::KeepSessionStreamTarget` | `main+0x1cfdeb0`; word `0xd503237f` | — | likely | target reached from the KeepUserSession stream callback |
-| `Online::KtglErrorCodeString` | `main+0x1af9ec4`; word `0xd503237f` | — | verified | turns a result class into a code string ('Z-%03X' for class 0x7f7f) |
-| `Online::KtglOnlineDocumentLayer` | `main+0x1b234a8`; word `0xd503237f` | — | verified | KTGL online-document layer (strings UserDocument, SessionMutableData, KTGLOnlineDocument); calls ListDocuments |
-| `Online::KtglOnlineUpdate` | `main+0x1bbfa28`; word `0xd503237f` | — | likely | calls &#42;(main+0x3cfecc0) vt+0x10 inline on the calling thread every NM tick; off its owner thread &#42;(main+0x3cfed28) it only wraps the call in a ref-counted object 0x1bb... |
-| `Online::KtglP2pUpdate` | `main+0x1b9a0c0`; word `0xd503237f` | — | verified | KTGL P2P session update (reached through vtable 0x33cb728); enters SessionLost via 0x1b99edc with reasons 5, 6/7/8, 10; 0x1b99edc sets session+0xe78 = 2 and +0xe80 = 3... |
-| `Online::KtglResultCode` | `main+0x66a97c`; word `0x529e0300` | — | verified | code function of the KTGL result registry |
-| `Online::KtglResultName` | `main+0x66a970`; word `0xb0010880` | — | verified | name function of the KTGL result registry (application class 0x87f7fxxx) |
-| `Online::KtglTransactionRetry` | `main+0x1b2dcc0`; word `0xd503237f` | — | verified | KTGL layer that retries session transactions; builds the write-operation messages and reads the commit response; reports cancel / max-retry errors |
-| `Online::LdnClearAdvertiseData` | `main+0x1b54c10`; word `0xd503237f` | — | verified | clears the LDN advertise data (SetAdvertiseData) |
-| `Online::LdnGetNetworkInfo` | `main+0x1b553dc`; word `0xd503237f` | — | verified | GetIpv4Address + GetNetworkInfo, result stored at session+0x1160 |
-| `Online::LdnScan` | `main+0x1ac9370`; word `0xd503237f` | — | verified | nn::ldn Scan with 24 result entries |
-| `Online::LdnWorkerThread` | `main+0x1ac59a0`; word `0xd503237f` | — | verified | LDN worker thread entry; calls the CreateNetwork job function 0x1ac5e20 at 0x1ac59b0; pointer lives in table 0x34b1aa0 |
-| `Online::ListDocumentsRequestSite` | `main+0x1d2d248`; word `0xd503237f` | — | verified | Gamesync ListDocuments request site (response 0x1d2d5c0); called by the KTGL online-document layer |
-| `Online::ListDocumentsResponseSite` | `main+0x1d2d5c0`; word `0xd503237f` | — | verified | Gamesync ListDocuments response site |
-| `Online::LogOnlineResult` | `main+0x1632760`; word `0xd503237f` | — | verified | adds TraceId / Location to the log text and goes on to the error viewer |
-| `Online::MakeDocumentReference` | `main+0x16af700`; word `0xd503237f` | — | verified | wraps a relative document name into tenants/current/documents/&lt;name&gt; (0x16ceba0 supplies 'current') |
-| `Online::MapValueSetBool` | `main+0x130bd40`; word `0xd503237f` | — | verified | sets a bool field in an online document map |
-| `Online::MapValueSetInt` | `main+0x169da44`; word `0x17f1b936` | — | verified | sets an integer field in an online document map |
-| `Online::MapValueSetString` | `main+0x169da48`; word `0x17f1ba9b` | — | verified | sets a string field in an online document map |
-| `Online::MapValueSetTimestamp` | `main+0x130b75c`; word `0xd503237f` | — | verified | sets a timestamp field in an online document map (e.g. forceClosedTime) |
-| `Online::MatchmakingStubInit` | `main+0x1c3efdc`; word `0xd503237f` | — | verified | GameSessionService stub constructor with 15 RPC methods |
-| `Online::MemberDeleteDispatch` | `main+0x66aa9c`; word `0xd503237f` | — | verified | calls 0x535c80 with member id - 1 |
-| `Online::MoveRpcResultToStatus` | `main+0x1d2bc88`; word `0xd503237f` | — | verified | moves the RPC result into the loop's status: code u32 @0, message string @8, optional details map @0x28 |
-| `Online::OnSessionClosed` | `main+0x66aa40`; word `0xd503237f` | — | verified | SessionClosed handler: play report 0x53bb3c then KTGL 0x1ba30f0 |
-| `Online::OnlineErrorDelegateHandler` | `main+0x69309c`; word `0xd503237f` | — | verified | delegate slot 2 handler of the KTGL error event; calls 0x547278 |
-| `Online::OnlineJoinReply` | `main+0x1b68440`; word `0xd503237f` | — | verified | online join reply 8 produces FULL_MEMBER; not used by the local connection |
-| `Online::OnlineLoginStep` | `main+0x1ac34c0`; word `0xd503237f` | — | likely | entry in the online job table named as the login step |
-| `Online::OnlineShowError` | `main+0x1bba6f4`; word `0xd503237f` | — | likely | KTGL online error display (error applet), likely |
-| `Online::OpenWriteBatch` | `main+0x16af874`; word `0xaa0003e1` | — | verified | opens the document write batch used by 0x57bbcc |
-| `Online::P2pStartupTask` | `main+0x1d45f40`; word `0xd503237f` | — | verified | P2P start-up task: waits on session futures, registers the participant document, further steps; reports start-up failure when the session drops |
-| `Online::ParseCreationTicketName` | `main+0x1c2a3e0`; word `0xd503237f` | — | verified | parses tenants/&lt;t&gt;/gameSessionCreationTickets/&lt;id&gt;; empty fails; wrapper 0x1c2a390 aborts on failure |
-| `Online::ParseCreationTicketNameChecked` | `main+0x1c2a390`; word `0xd503237f` | — | verified | calls 0x1c2a3e0 and aborts on failure |
-| `Online::ParseDocumentShortAliasName` | `main+0x16ce560`; word `0xd503237f` | — | verified | parses tenants/&lt;t&gt;/scopes/&lt;s&gt;/documentShortAliases/&lt;code&gt;; a missing scopes segment or a code letter outside the alphabet aborts |
-| `Online::ParseErrorDetail` | `main+0x13432a0`; word `0xd503237f` | — | verified | _InternalParse of the error-detail message |
-| `Online::ParseGameSessionName` | `main+0x1c2b2e0`; word `0xd503237f` | — | verified | parses tenants/&lt;t&gt;/gameSessions/&lt;id&gt;; empty allowed; wrapper 0x1c2b5d0 |
-| `Online::ParseGameSessionNameChecked` | `main+0x1c2b5d0`; word `0xd503237f` | — | verified | wrapper of 0x1c2b2e0 (aborts on failure) |
-| `Online::ParseMatchUserSessionName` | `main+0x1c2a800`; word `0xd503237f` | — | verified | parses tenants/&lt;t&gt;/gameSessions/&lt;gs&gt;/userSessions/&lt;id&gt;; empty allowed; wrapper 0x1c2ac20 |
-| `Online::ParseMatchUserSessionNameChecked` | `main+0x1c2ac20`; word `0xd503237f` | — | verified | wrapper of 0x1c2a800 (aborts on failure) |
-| `Online::ParseMatchmakingTicketName` | `main+0x1c2aec0`; word `0xd503237f` | — | verified | parses tenants/&lt;t&gt;/matchmakingTickets/&lt;id&gt; (Matchmaker service); empty aborts; wrapper 0x1c2ae70 |
-| `Online::ParseMatchmakingTicketNameChecked` | `main+0x1c2ae70`; word `0xd503237f` | — | verified | wrapper of 0x1c2aec0 (aborts on failure) |
-| `Online::ParseSessionDocName` | `main+0x1cd15e0`; word `0xd503237f` | — | verified | parses Gamesync document names docs/&lt;path&gt; |
-| `Online::ParseSessionRelativeName` | `main+0x1cd12a0`; word `0xd503237f` | — | likely | parses Gamesync relative names userSessions/&lt;id&gt;&#91;/targets/&lt;t&gt; &#124; /deferments/&lt;d&gt;&#93;; no tenant segment |
-| `Online::ParseUserId` | `main+0x1633460`; word `0xd503237f` | — | verified | user id string -&gt; 17-byte binary id: accepts 'u-' + lower base32 (a-z2-7), total length &lt; 29, else empty result |
-| `Online::ParseUserResourceName` | `main+0x133e1c0`; word `0xd503237f` | — | verified | parses tenants/&lt;t&gt;/users/&lt;id&gt;; empty allowed; wrapper 0x133e4b0 |
-| `Online::ParseUserResourceNameChecked` | `main+0x133e4b0`; word `0xd503237f` | — | verified | wrapper of 0x133e1c0 |
-| `Online::QueueOnlineErrorReport` | `main+0x1138c04`; word `0xd503237f` | — | verified | queues an online_error play report at the error site |
-| `Online::RaiseNoUserIdErrorB` | `main+0x5386a0`; word `0xd503237f` | — | verified | one of the sites that build KTGL result 0x87f7f018 |
-| `Online::ReadMailboxDocument` | `main+0x1d4b7dc`; word `0xd503237f` | — | verified | reader of the __stu mailbox document (suid, susid, sussid, suscid, pl, mp) |
-| `Online::ReadParticipantTransformResult` | `main+0x1d4a4f8`; word `0xd503237f` | — | verified | reads WriteResult.transform_result.results back after the participant write |
-| `Online::ReadSessionDataDocument` | `main+0x1d4bfec`; word `0xd503237f` | — | verified | reads the session-data document: gsid, addr, p, mcn, maxu, rs (rs through the bytes getter) |
-| `Online::ReadUserSessionDocument` | `main+0x1d4c2bc`; word `0x900053e0` | — | verified | reads uid, ussid, ucsid, att, ltc from the own docs/__us/&lt;uss&gt; document (around 0x1d4c2bc..0x1d4c2f8) |
-| `Online::RecursiveNetHelper` | `main+0x1adbd20`; word `0xd503237f` | — | verified | 0xc0-byte recursive function in the engine/network region with 28 callers in 0x1ae..0x1bb |
-| `Online::RefreshCachedUserId` | `main+0x5454ec`; word `0xd503237f` | — | verified | second writer of the cached user id; calls 0x5373b8 with argument 9 when the id comes back invalid |
-| `Online::RegisterErrorDetailType` | `main+0x13424c0`; word `0xb0010c00` | — | verified | registers the error-detail message type name (for Any unpacking of status details) |
-| `Online::RegisterSessionTarget` | `main+0x1d270f0`; word `0xd503237f` | — | verified | registers a KeepUserSession target (for the client's own __us document) |
-| `Online::ReportKtglError` | `main+0x1bba7a0`; word `0x39400028` | — | likely | reports 'Error' for the site; sits in the KTGL online error-display routine 0x1bba6f4 |
-| `Online::ResultToNnResult` | `main+0x1631d40`; word `0xd503237f` | — | verified | converts the online result to nn::Result: NnResult key -&gt; its 4 bytes, else table&#91;status code&#93; plus decimal Code key added to the description |
-| `Online::RollbackTransactionRequestSite` | `main+0x1d0bf80`; word `0xd503237f` | — | verified | Gamesync RollbackTransaction request site (response 0x1d0c280, an empty message) |
-| `Online::RollbackTransactionResponseSite` | `main+0x1d0c280`; word `0xd503237f` | — | verified | Gamesync RollbackTransaction response site |
-| `Online::RpcCallHelper` | `main+0x1ca8118`; word `0xd503237f` | — | verified | shared helper every RPC request site calls after copying its request; followed by an RPC-specific task builder |
-| `Online::RpcCoordinatorThunk` | `main+0x1d2b700`; word `0xd503237f` | — | verified | slot 1 of coordinator vtable 0x33dbd60; thunk to 0x1d2b7f0 then the retry loop |
-| `Online::RpcFiberCoordinator` | `main+0x1d2b0bc`; word `0xd503237f` | — | verified | fiber task coordinator for an RPC task |
-| `Online::RpcRetryDecision` | `main+0x1d2be20`; word `0xd503237f` | — | verified | decides whether to retry by status code and the retry policy at task+0xa8 |
-| `Online::RpcRetryLoop` | `main+0x1d2b8c0`; word `0xd503237f` | — | verified | retry loop with MT19937 backoff jitter; status starts as UNKNOWN; stops on OK or when the retry policy at task+0xa8 says stop |
-| `Online::RpcTaskBuilderA` | `main+0x1d2ac30`; word `0xd503237f` | — | verified | task builder for GetDocument (future state 0x118 + executable 0x2f0) |
-| `Online::RpcTaskBuilderB` | `main+0x1d2ad94`; word `0xd503237f` | — | verified | second task builder variant for GetDocument |
-| `Online::SessionCollectionWordUs` | `main+0x1d4c160`; word `0xd0005480` | — | verified | supplies the collection word '__us' used to build __us/&lt;uss&gt; |
-| `Online::SessionConnect` | `main+0x1ca2fc4`; word `0xd503237f` | — | likely | after the token step opens KeepUserSession, builds the own __us/&lt;uss&gt; name (0x1d4c16c), registers a target (0x1d270f0) and waits for that document |
-| `Online::SessionConnectTask` | `main+0x1ca2fa4`; word `0xd503237f` | — | verified | connect task of the Gamesync session; reports timeout / failure / disconnect-while-connecting errors; calls 0x1ca2ec8 |
-| `Online::SessionConnectWait` | `main+0x1ca2ec8`; word `0xd503237f` | — | likely | wait condition of the Gamesync connect task ('got my user session'); waits for its own user-session document via a target, not for a field in the first stream reply |
-| `Online::SessionRefreshRequestSite` | `main+0x1cac64c`; word `0xd503237f` | — | likely | request site of the session refresh RPC (response site 0x1cac940) |
-| `Online::SessionRefreshResponseSite` | `main+0x1cac940`; word `0xd503237f` | — | likely | response site of the session refresh RPC |
-| `Online::SessionStubInit` | `main+0x1cd1ef8`; word `0xd503237f` | — | verified | Gamesync gRPC stub constructor: 12 RpcMethods (name at stub+40+24k, type at stub+48+24k); only KeepUserSession is type 3 (bidi, at stub+288) |
-| `Online::SessionStubPrepareAsync` | `main+0x1cd3364`; word `0xd503237f` | — | verified | stub PrepareAsync: channel CreateCall through the channel vtable, 0x3f0 bytes from the call arena, constructs the call object (0x1ce12dc) |
-| `Online::SessionTokenRequestSite` | `main+0x1ca792c`; word `0xd503237f` | — | verified | request site of the session-open RPC (copy-ctor 0x1cb2258, response class ctor 0x1cb2d4c) |
-| `Online::ShowOnlineErrorNumber` | `main+0x1bce544`; word `0xd503237f` | — | verified | KTGL error -&gt; application error number (3103 = 0x80401103 NETWORK_LOST, 9024 = 0x87f7f018), then ShowApplicationError |
-| `Online::StartLdnWorker` | `main+0x1ac42a0`; word `0xd503237f` | — | verified | online job function that starts the LDN worker thread 0x1ac59a0 at 0x1ac45e0 |
-| `Online::StoreRpcFinalResult` | `main+0x1d29a6c`; word `0xd503237f` | — | verified | stores the final result into the future state (+0x58 under the mutex at +0x38) and sets the done flag at +0xe0 |
-| `Online::UserIdFetchDone` | `main+0x6925bc`; word `0xd503237f` | — | verified | completion callback: result 0 -&gt; calls 0x541298 and stores the id in the cached slot; otherwise sets flag at +0xb33c0 |
-| `Online::WriteDocumentsRequestSite` | `main+0x1d33fbc`; word `0xd503237f` | — | verified | Gamesync WriteDocuments request site (response 0x1d342a0) |
-| `Online::WriteDocumentsResponseSite` | `main+0x1d342a0`; word `0xd503237f` | — | verified | Gamesync WriteDocuments response site |
-| `Online::WriteParticipantDocument` | `main+0x1d41dc0`; word `0xd503237f` | — | verified | writes docs/__pgn/&lt;g&gt;/__pus/&lt;uss&gt; with four field transforms on upcsid; called from the P2P start-up task |
-| `Online::WriteParticipantHelper` | `main+0x1d4b540`; word `0xd503237f` | — | verified | called by 0x1d41dc0 to write the __pus document |
-| `Resident::ChallengeSendToHost` | `main+0x633150`; word `0xd503237f` | — | verified | visitor with count != 0 (online, GM+0x11 bit0 clear): sends one message per entry &#123;id, amount, x, user id R+0x13d3a89&#125; (bl 0x53e400 at 0x6332e8), then clears the array... |
-| `Resident::HandleChallengeProgress` | `main+0x54fbc0`; word `0xd503237f` | — | verified | host handler of RequestChallengeProgress: drops the id when it matches a row +4 of table slot 0x8f (rows 1..14), else 0x54fd60 on the host's CM, then 0x550080 when the... |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Online::AdHocDeviceUpTask` | `main+0x1c0a900`; word `0xd503237f` | `main+0x1ac4660`; word `0xd503237f` | — | verified | online task for ad-hoc device-up (0x1ac3f54); chain to the LDN job builder 0x1ac59c0 -&gt; 0x1ac694c -&gt; 0x1ac6f60 |
+| `Online::AttachBytesToDocument` | `main+0x17e3cec`; word `0x91008000` | `main+0x169da4c`; word `0x91008000` | — | verified | attaches bytes to a document through a reader callback (-&gt; 0x16cda74) |
+| `Online::AttachmentUploader` | `main+0x17fc728`; word `0xd503237f` | `main+0x16b6488`; word `0xd503237f` | — | verified | attachment uploader (tag 'ugcstore.upload'): IssueUploadUri, HTTP upload via libcurl, then CommitDocuments import_attachment |
+| `Online::BeginTransactionRequestSite` | `main+0x1e4e1f4`; word `0xd503237f` | `main+0x1d07f54`; word `0xd503237f` | — | verified | Gamesync BeginTransaction request site (response 0x1d082a0) |
+| `Online::BeginTransactionResponseSite` | `main+0x1e4e540`; word `0xd503237f` | `main+0x1d082a0`; word `0xd503237f` | — | verified | Gamesync BeginTransaction response site |
+| `Online::BuildCreationTicketName` | `main+0x1d71da0`; word `0xd503237f` | `main+0x1c2bb00`; word `0xd503237f` | — | verified | builds a ticket name with tenant 'current'; used to rebuild the track request name |
+| `Online::BuildDocumentShortAliasName` | `main+0x1815000`; word `0xd503237f` | `main+0x16ced60`; word `0xd503237f` | — | likely | builds a '.../documentShortAliases/&lt;alias&gt;' name |
+| `Online::BuildGameSessionName` | `main+0x1d72120`; word `0xd503237f` | `main+0x1c2be80`; word `0xd503237f` | — | verified | builds tenants/&lt;t&gt;/gameSessions/&lt;id&gt; |
+| `Online::BuildLdnJob` | `main+0x1c0d200`; word `0xd503237f` | `main+0x1ac6f60`; word `0xd503237f` | — | verified | (dev, mode, count) builds LDN jobs; chain 0x1ac6f60 &lt;- 0x1ac694c &lt;- 0x1ac59c0 &lt;- task 0x1ac4660 (ad-hoc device-up 0x1ac3f54) |
+| `Online::BuildMailboxDocName` | `main+0x1e91d90`; word `0xd503237f` | `main+0x1d4baf0`; word `0xd503237f` | — | verified | builds the __stu mailbox document name |
+| `Online::BuildMatchmakingConfigName` | `main+0x1d71be0`; word `0xd503237f` | `main+0x1c2b940`; word `0xd503237f` | — | likely | builds a tenants/&lt;t&gt;/matchmakingConfigs or gameSessionSearchConfigs name (client to server only) |
+| `Online::BuildOwnUserSessionDocName` | `main+0x1e9240c`; word `0xd503237f` | `main+0x1d4c16c`; word `0xd503237f` | — | verified | builds the client's own user-session document name __us/&lt;uss&gt; |
+| `Online::BuildParticipantDocName` | `main+0x1e9188c`; word `0xd503237f` | `main+0x1d4b5ec`; word `0xd503237f` | — | verified | builds '__pgn/'+group+'/__pus' (or plain '__pus') |
+| `Online::BuildRpcOperation` | `main+0x1e6e460`; word `0xd503237f` | `main+0x1d281c0`; word `0xd503237f` | — | verified | builds the unary RPC operation: allocates a 0x180 client context, copies metadata, sets deadline, calls the stub's PrepareAsync directly; no connectivity pre-check |
+| `Online::BuildSearchConfigName` | `main+0x1d71a20`; word `0xd503237f` | `main+0x1c2b780`; word `0xd503237f` | — | likely | builds a tenants/&lt;t&gt;/gameSessionSearchConfigs or matchmakingConfigs name (client to server only); which of 0x1c2b780 / 0x1c2b940 builds which is not stated |
+| `Online::BuildSessionDefermentName` | `main+0x1e17f90`; word `0xd503237f` | `main+0x1cd1cf0`; word `0xd503237f` | — | verified | builder of a Gamesync relative name (deferments family) |
+| `Online::BuildSessionDocName` | `main+0x1e17c50`; word `0xd503237f` | `main+0x1cd19b0`; word `0xd503237f` | — | verified | builder of a Gamesync relative name (docs/&lt;path&gt; family) |
+| `Online::BuildSessionName` | `main+0x1e17ad0`; word `0xd503237f` | `main+0x1cd1830`; word `0xd503237f` | — | verified | builder of a Gamesync relative name (userSessions / targets / deferments / docs) |
+| `Online::BuildSessionTargetName` | `main+0x1e17dd0`; word `0xd503237f` | `main+0x1cd1b30`; word `0xd503237f` | — | verified | builder of a Gamesync relative name (targets family) |
+| `Online::BuildTenantCurrentPrefix` | `main+0x1814e40`; word `0xd503237f` | `main+0x16ceba0`; word `0xd503237f` | — | verified | builds the tenants/current/... prefix used for document references |
+| `Online::BuildTrackTicketRequest` | `main+0x1d40060`; word `0xd503237f` | `main+0x1bf9dc0`; word `0xd503237f` | — | verified | builds the TrackGameSessionCreationTicket request (name rebuilt with tenant 'current') |
+| `Online::BuildUserResourceName` | `main+0x1484a80`; word `0xd503237f` | `main+0x133e7e0`; word `0xd503237f` | — | verified | builds tenants/&lt;t&gt;/users/&lt;id&gt; |
+| `Online::CallHookPerformOpsThunk` | `main+0x155c5ec`; word `0xf9400028` | `main+0x141634c`; word `0xf9400028` | — | verified | CallHook::PerformOpsOnCall thunk (secondary vtable), reached from StartCall; leads to start_batch |
+| `Online::ChannelCreateCall` | `main+0x155c5d0`; word `0xaa1f03e4` | `main+0x1416330`; word `0xaa1f03e4` | — | verified | grpc Channel::CreateCall (channel vtable slot 3): x1 = method &#123;path ptr +0, type +8: 0 unary, 3 bidi&#125;, x2 = client context, x3 = completion queue |
+| `Online::ChannelCreateCallInternal` | `main+0x155c200`; word `0xd503237f` | `main+0x1415f60`; word `0xd503237f` | — | verified | grpc Channel::CreateCallInternal; creates the core call; called by CreateCall |
+| `Online::ChannelGetState` | `main+0x155c634`; word `0xf9402400` | `main+0x1416394`; word `0xf9402400` | — | verified | grpc Channel::GetState (vtable slot 2); no NPLN caller found |
+| `Online::ChannelWaitForStateChange` | `main+0x155c6bc`; word `0xd503237f` | `main+0x141641c`; word `0xd503237f` | — | verified | grpc Channel::WaitForStateChangeImpl (vtable slot 7) |
+| `Online::ClientAsyncCallInit` | `main+0x1e2757c`; word `0xd503237f` | `main+0x1ce12dc`; word `0xd503237f` | — | verified | constructs the 0x3f0-byte async call object with start=false |
+| `Online::ClientContextAddMetadata` | `main+0x176ba6c`; word `0xd503237f` | `main+0x16257cc`; word `0xd503237f` | — | verified | adds one metadata key/value to the client context; called in a loop over the client's metadata map |
+| `Online::ClientContextInit` | `main+0x176b4ec`; word `0xd503237f` | `main+0x162524c`; word `0xd503237f` | — | verified | constructs a 0x180-byte grpc::ClientContext; client rpc info at ctx+0x138 |
+| `Online::CommitDocumentsCall` | `main+0x17e3e10`; word `0xd503237f` | `main+0x169db70`; word `0xd503237f` | — | likely | starts the document-store CommitDocuments call |
+| `Online::CommitTransactionRequestSite` | `main+0x1e55980`; word `0xd503237f` | `main+0x1d0f6e0`; word `0xd503237f` | — | verified | Gamesync CommitTransaction request site (response 0x1d0f9e0) |
+| `Online::CommitTransactionResponseSite` | `main+0x1e55c80`; word `0xd503237f` | `main+0x1d0f9e0`; word `0xd503237f` | — | verified | Gamesync CommitTransaction response site |
+| `Online::ConvertGameSession` | `main+0x1de6360`; word `0xd503237f` | `main+0x1ca00c0`; word `0xd503237f` | — | verified | converts a matchmaking GameSession message to the client struct |
+| `Online::ConvertMatchUserSession` | `main+0x1de67cc`; word `0xd503237f` | `main+0x1ca052c`; word `0xd503237f` | — | verified | converts a matchmaking UserSession message |
+| `Online::ConvertMatchedUserSession` | `main+0x1de5478`; word `0xd503237f` | `main+0x1c9f1d8`; word `0xd503237f` | — | verified | converts a MatchedUserSession (user definition, user session name, id token string copied verbatim) |
+| `Online::ConvertSucceededTicket` | `main+0x1de55e0`; word `0xd503237f` | `main+0x1c9f340`; word `0xd503237f` | — | verified | converts the final ticket's game session (name, host, port, two counts) and matched user sessions into the create result |
+| `Online::ConvertUserDefinition` | `main+0x1d722e0`; word `0xd503237f` | `main+0x1c2c040`; word `0xd503237f` | — | verified | converts a matchmaking UserDefinition (user, attributes, latency_data, team) to the client struct |
+| `Online::CoreCodegenStartBatch` | `main+0x176b1f4`; word `0xaa0103e0` | `main+0x1624f54`; word `0xaa0103e0` | — | verified | CoreCodegen::grpc_call_start_batch (CoreCodegen vtable 0x3385900 slot 33); all gRPC C++ templates reach core through it |
+| `Online::CreateDocumentShortAliasCall` | `main+0x17e4a68`; word `0xd503237f` | `main+0x169e7c8`; word `0xd503237f` | — | verified | starts CreateDocumentShortAlias (-&gt; 0x16a59c4) for the MetaData document, scope length8 |
+| `Online::CreateDocumentShortAliasImpl` | `main+0x17ebc64`; word `0xd503237f` | `main+0x16a59c4`; word `0xd503237f` | — | verified | implementation under 0x169e7c8 |
+| `Online::CreateGameSessionTask` | `main+0x1d3a220`; word `0xd503237f` | `main+0x1bf3f80`; word `0xd503237f` | — | verified | matchmaking create task: takes ticket name from the create reply, starts the track stream, reads it to its end, then acts on the last ticket state (2 = success) |
+| `Online::DocumentAttachmentOpNoData` | `main+0x17fb2e8`; word `0xd503237f` | `main+0x16b5048`; word `0xd503237f` | — | likely | op on a document's attachment with no data, issued at 'make this island' (likely clears it) |
+| `Online::DocumentCommitPath` | `main+0x17e4850`; word `0xd503237f` | `main+0x169e5b0`; word `0xd503237f` | — | verified | between the MetaData writer 0x578910 and 0x169db70 |
+| `Online::FormatKtglErrorMessage` | `main+0x1c40300`; word `0xd503237f` | `main+0x1afa060`; word `0xd503237f` | — | verified | formats the KTGL error message at an error site (KTGL result-to-text pair with 0x1af9de0) |
+| `Online::FormatUserId` | `main+0x177b030`; word `0xd503237f` | `main+0x1634d90`; word `0xd503237f` | — | verified | inverse of ParseUserId (binary id -&gt; string), used for the report user-id key |
+| `Online::GetCachedUserId` | `main+0x59cff8`; word `0xf0018a29` | `main+0x538818`; word `0xb0018149` | — | verified | returns the cached 17-byte user id; 46 callers |
+| `Online::GetCachedUserIdAlt` | `main+0x59d020`; word `0xd503237f` | `main+0x538840`; word `0xd503237f` | — | verified | second reader of the cached user id |
+| `Online::GetClientUserIdString` | `main+0x1787cdc`; word `0xd503237f` | `main+0x1641a3c`; word `0xd503237f` | — | verified | (client+0x40) returns the online client's user id string |
+| `Online::GetDocumentCallBlocking` | `main+0x17e4290`; word `0xd503237f` | `main+0x169dff0`; word `0xd503237f` | — | verified | starts the document-store GetDocument call (-&gt; 0x16a0af8); result read through the future's vtable +0x38 (blocking) |
+| `Online::GetDocumentCallImpl` | `main+0x17e6d98`; word `0xd503237f` | `main+0x16a0af8`; word `0xd503237f` | — | verified | implementation under 0x169dff0 |
+| `Online::GetDocumentRequestSite` | `main+0x1e6e134`; word `0xd503237f` | `main+0x1d27e94`; word `0xd503237f` | — | verified | Gamesync GetDocument request site: copies the request, calls the shared helper |
+| `Online::GetDocumentShortAliasCall` | `main+0x17f5b20`; word `0xaa1f03e9` | `main+0x16af880`; word `0xaa1f03e9` | — | verified | resolves an 8-char island short ID to its MetaData document (visit mode) |
+| `Online::GetOwnOnlineUserId` | `main+0x5a59b8`; word `0xd503237f` | `main+0x541298`; word `0xd503237f` | — | verified | gets the online client's user id string and parses it into the 17-byte binary id |
+| `Online::GetRejectSameUserIdCode` | `main+0x6e78e4`; word `0x529e00a0` | `main+0x66a844`; word `0x529e00a0` | — | verified | code getter of the join-reject-same-user-id error (0xf005 form of 0x87f7f005) |
+| `Online::GetRejectSameUserIdName` | `main+0x6e78d8`; word `0xd00111a0` | `main+0x66a838`; word `0xb0010b60` | — | verified | name getter of the join-reject-same-user-id error (code 0x87f7f005 = application error 9005) |
+| `Online::GrpcClientStatusOp` | `main+0x17c2720`; word `0xd503237f` | `main+0x167c480`; word `0xd503237f` | — | verified | client status op used by every call template; copies the grpc-status-details-bin trailer value into the status's binary details |
+| `Online::GrpcCoreStartBatch` | `main+0x1562a40`; word `0xd503237f` | `main+0x141c7a0`; word `0xd503237f` | — | verified | gRPC core grpc_call_start_batch; drains the application callback context so callback code runs on the posting thread; with 0 ops reaches 0x141c9f0 |
+| `Online::GrpcCoreStartBatchZeroOps` | `main+0x1562c90`; word `0xd503237f` | `main+0x141c9f0`; word `0xd503237f` | — | verified | core start_batch zero-ops path: only begins and ends a completion-queue op, completing the tag |
+| `Online::GrpcFillOps` | `main+0x17c03cc`; word `0xd503237f` | `main+0x167a12c`; word `0xd503237f` | — | verified | one of 93 start_batch sites; builds the op array &#123;u32 op @0, u32 flags @4, reserved @8, data @0x10&#125;, 0x50 bytes each |
+| `Online::HttpUploadStepA` | `main+0x1808490`; word `0xd503237f` | `main+0x16c21f0`; word `0xd503237f` | — | verified | libcurl upload helper (resumable-style Content-Range handling is present in the code) |
+| `Online::HttpUploadStepB` | `main+0x18089a0`; word `0xd503237f` | `main+0x16c2700`; word `0xd503237f` | — | verified | libcurl upload helper |
+| `Online::HttpUploadStepC` | `main+0x1808ec0`; word `0xd503237f` | `main+0x16c2c20`; word `0xd503237f` | — | verified | libcurl upload helper |
+| `Online::HttpUploadStepD` | `main+0x18128d0`; word `0xd503237f` | `main+0x16cc630`; word `0xd503237f` | — | verified | libcurl upload helper |
+| `Online::IsNetOnline` | `main+0x59bf24`; word `0x90018308` | `main+0x537844`; word `0xb0017a68` | — | likely | returns NM+0xadde8 (online flag) |
+| `Online::JoinWithCode` | `main+0x59b3c4`; word `0x90018308` | `main+0x536cd4`; word `0xd0017a68` | — | verified | (index, link code) join step: leads to 0x536cf0, engine command 2, result 4 |
+| `Online::KeepSessionRawSlot34` | `main+0x1e1c338`; word `0xd503237f` | `main+0x1cd6098`; word `0xd503237f` | — | likely | raw slot 34 of the Gamesync stub vtable (KeepUserSession callback path) |
+| `Online::KeepSessionRawSlot35` | `main+0x1e1c454`; word `0xd503237f` | `main+0x1cd61b4`; word `0xd503237f` | — | likely | raw slot 35 of the Gamesync stub vtable |
+| `Online::KeepSessionRawSlot36` | `main+0x1e1c4ec`; word `0xd503237f` | `main+0x1cd624c`; word `0xd503237f` | — | likely | raw slot 36 of the Gamesync stub vtable |
+| `Online::KeepSessionRequestSiteA` | `main+0x1e5e734`; word `0xd503237f` | `main+0x1d18494`; word `0xd503237f` | — | likely | KeepUserSession request site (bidi stream write path) |
+| `Online::KeepSessionRequestSiteB` | `main+0x1e6734c`; word `0xd503237f` | `main+0x1d210ac`; word `0xd503237f` | — | likely | KeepUserSession request site |
+| `Online::KeepSessionResponseSiteB` | `main+0x1e68b08`; word `0xd503237f` | `main+0x1d22868`; word `0xd503237f` | — | likely | KeepUserSession response site |
+| `Online::KeepSessionStreamCallback` | `main+0x1e1c394`; word `0xd503237f` | `main+0x1cd60f4`; word `0xd503237f` | — | likely | callback of the KeepUserSession bidi stream; calls 0x1cfdeb0 |
+| `Online::KeepSessionStreamTarget` | `main+0x1e44150`; word `0xd503237f` | `main+0x1cfdeb0`; word `0xd503237f` | — | likely | target reached from the KeepUserSession stream callback |
+| `Online::KtglErrorCodeString` | `main+0x1c40164`; word `0xd503237f` | `main+0x1af9ec4`; word `0xd503237f` | — | verified | turns a result class into a code string ('Z-%03X' for class 0x7f7f) |
+| `Online::KtglOnlineDocumentLayer` | `main+0x1c69748`; word `0xd503237f` | `main+0x1b234a8`; word `0xd503237f` | — | verified | KTGL online-document layer (strings UserDocument, SessionMutableData, KTGLOnlineDocument); calls ListDocuments |
+| `Online::KtglOnlineUpdate` | `main+0x1d05cc8`; word `0xd503237f` | `main+0x1bbfa28`; word `0xd503237f` | — | likely | calls &#42;(main+0x3cfecc0) vt+0x10 inline on the calling thread every NM tick; off its owner thread &#42;(main+0x3cfed28) it only wraps the call in a ref-counted object 0x1bb... |
+| `Online::KtglP2pUpdate` | `main+0x1ce0360`; word `0xd503237f` | `main+0x1b9a0c0`; word `0xd503237f` | — | verified | KTGL P2P session update (reached through vtable 0x33cb728); enters SessionLost via 0x1b99edc with reasons 5, 6/7/8, 10; 0x1b99edc sets session+0xe78 = 2 and +0xe80 = 3... |
+| `Online::KtglResultCode` | `main+0x6e7a1c`; word `0x529e0300` | `main+0x66a97c`; word `0x529e0300` | — | verified | code function of the KTGL result registry |
+| `Online::KtglResultName` | `main+0x6e7a10`; word `0xd0010ec0` | `main+0x66a970`; word `0xb0010880` | — | verified | name function of the KTGL result registry (application class 0x87f7fxxx) |
+| `Online::KtglTransactionRetry` | `main+0x1c73f60`; word `0xd503237f` | `main+0x1b2dcc0`; word `0xd503237f` | — | verified | KTGL layer that retries session transactions; builds the write-operation messages and reads the commit response; reports cancel / max-retry errors |
+| `Online::LdnClearAdvertiseData` | `main+0x1c9aeb0`; word `0xd503237f` | `main+0x1b54c10`; word `0xd503237f` | — | verified | clears the LDN advertise data (SetAdvertiseData) |
+| `Online::LdnGetNetworkInfo` | `main+0x1c9b67c`; word `0xd503237f` | `main+0x1b553dc`; word `0xd503237f` | — | verified | GetIpv4Address + GetNetworkInfo, result stored at session+0x1160 |
+| `Online::LdnScan` | `main+0x1c0f610`; word `0xd503237f` | `main+0x1ac9370`; word `0xd503237f` | — | verified | nn::ldn Scan with 24 result entries |
+| `Online::LdnWorkerThread` | `main+0x1c0bc40`; word `0xd503237f` | `main+0x1ac59a0`; word `0xd503237f` | — | verified | LDN worker thread entry; calls the CreateNetwork job function 0x1ac5e20 at 0x1ac59b0; pointer lives in table 0x34b1aa0 |
+| `Online::ListDocumentsRequestSite` | `main+0x1e734e8`; word `0xd503237f` | `main+0x1d2d248`; word `0xd503237f` | — | verified | Gamesync ListDocuments request site (response 0x1d2d5c0); called by the KTGL online-document layer |
+| `Online::ListDocumentsResponseSite` | `main+0x1e73860`; word `0xd503237f` | `main+0x1d2d5c0`; word `0xd503237f` | — | verified | Gamesync ListDocuments response site |
+| `Online::LogOnlineResult` | `main+0x1778a00`; word `0xd503237f` | `main+0x1632760`; word `0xd503237f` | — | verified | adds TraceId / Location to the log text and goes on to the error viewer |
+| `Online::MakeDocumentReference` | `main+0x17f59a0`; word `0xd503237f` | `main+0x16af700`; word `0xd503237f` | — | verified | wraps a relative document name into tenants/current/documents/&lt;name&gt; (0x16ceba0 supplies 'current') |
+| `Online::MapValueSetBool` | `main+0x1451fe0`; word `0xd503237f` | `main+0x130bd40`; word `0xd503237f` | — | verified | sets a bool field in an online document map |
+| `Online::MapValueSetInt` | `main+0x17e3ce4`; word `0x17f1b936` | `main+0x169da44`; word `0x17f1b936` | — | verified | sets an integer field in an online document map |
+| `Online::MapValueSetString` | `main+0x17e3ce8`; word `0x17f1ba9b` | `main+0x169da48`; word `0x17f1ba9b` | — | verified | sets a string field in an online document map |
+| `Online::MapValueSetTimestamp` | `main+0x14519fc`; word `0xd503237f` | `main+0x130b75c`; word `0xd503237f` | — | verified | sets a timestamp field in an online document map (e.g. forceClosedTime) |
+| `Online::MatchmakingStubInit` | `main+0x1d8527c`; word `0xd503237f` | `main+0x1c3efdc`; word `0xd503237f` | — | verified | GameSessionService stub constructor with 15 RPC methods |
+| `Online::MemberDeleteDispatch` | `main+0x6e7b3c`; word `0xd503237f` | `main+0x66aa9c`; word `0xd503237f` | — | verified | calls 0x535c80 with member id - 1 |
+| `Online::MoveRpcResultToStatus` | `main+0x1e71f28`; word `0xd503237f` | `main+0x1d2bc88`; word `0xd503237f` | — | verified | moves the RPC result into the loop's status: code u32 @0, message string @8, optional details map @0x28 |
+| `Online::OnSessionClosed` | `main+0x6e7ae0`; word `0xd503237f` | `main+0x66aa40`; word `0xd503237f` | — | verified | SessionClosed handler: play report 0x53bb3c then KTGL 0x1ba30f0 |
+| `Online::OnlineErrorDelegateHandler` | `main+0x71545c`; word `0xd503237f` | `main+0x69309c`; word `0xd503237f` | — | verified | delegate slot 2 handler of the KTGL error event; calls 0x547278 |
+| `Online::OnlineJoinReply` | `main+0x1cae6e0`; word `0xd503237f` | `main+0x1b68440`; word `0xd503237f` | — | verified | online join reply 8 produces FULL_MEMBER; not used by the local connection |
+| `Online::OnlineLoginStep` | `main+0x1c09760`; word `0xd503237f` | `main+0x1ac34c0`; word `0xd503237f` | — | likely | entry in the online job table named as the login step |
+| `Online::OnlineShowError` | `main+0x1d00994`; word `0xd503237f` | `main+0x1bba6f4`; word `0xd503237f` | — | likely | KTGL online error display (error applet), likely |
+| `Online::OpenWriteBatch` | `main+0x17f5b14`; word `0xaa0003e1` | `main+0x16af874`; word `0xaa0003e1` | — | verified | opens the document write batch used by 0x57bbcc |
+| `Online::P2pStartupTask` | `main+0x1e8c1e0`; word `0xd503237f` | `main+0x1d45f40`; word `0xd503237f` | — | verified | P2P start-up task: waits on session futures, registers the participant document, further steps; reports start-up failure when the session drops |
+| `Online::ParseCreationTicketName` | `main+0x1d70680`; word `0xd503237f` | `main+0x1c2a3e0`; word `0xd503237f` | — | verified | parses tenants/&lt;t&gt;/gameSessionCreationTickets/&lt;id&gt;; empty fails; wrapper 0x1c2a390 aborts on failure |
+| `Online::ParseCreationTicketNameChecked` | `main+0x1d70630`; word `0xd503237f` | `main+0x1c2a390`; word `0xd503237f` | — | verified | calls 0x1c2a3e0 and aborts on failure |
+| `Online::ParseDocumentShortAliasName` | `main+0x1814800`; word `0xd503237f` | `main+0x16ce560`; word `0xd503237f` | — | verified | parses tenants/&lt;t&gt;/scopes/&lt;s&gt;/documentShortAliases/&lt;code&gt;; a missing scopes segment or a code letter outside the alphabet aborts |
+| `Online::ParseErrorDetail` | `main+0x1489540`; word `0xd503237f` | `main+0x13432a0`; word `0xd503237f` | — | verified | _InternalParse of the error-detail message |
+| `Online::ParseGameSessionName` | `main+0x1d71580`; word `0xd503237f` | `main+0x1c2b2e0`; word `0xd503237f` | — | verified | parses tenants/&lt;t&gt;/gameSessions/&lt;id&gt;; empty allowed; wrapper 0x1c2b5d0 |
+| `Online::ParseGameSessionNameChecked` | `main+0x1d71870`; word `0xd503237f` | `main+0x1c2b5d0`; word `0xd503237f` | — | verified | wrapper of 0x1c2b2e0 (aborts on failure) |
+| `Online::ParseMatchUserSessionName` | `main+0x1d70aa0`; word `0xd503237f` | `main+0x1c2a800`; word `0xd503237f` | — | verified | parses tenants/&lt;t&gt;/gameSessions/&lt;gs&gt;/userSessions/&lt;id&gt;; empty allowed; wrapper 0x1c2ac20 |
+| `Online::ParseMatchUserSessionNameChecked` | `main+0x1d70ec0`; word `0xd503237f` | `main+0x1c2ac20`; word `0xd503237f` | — | verified | wrapper of 0x1c2a800 (aborts on failure) |
+| `Online::ParseMatchmakingTicketName` | `main+0x1d71160`; word `0xd503237f` | `main+0x1c2aec0`; word `0xd503237f` | — | verified | parses tenants/&lt;t&gt;/matchmakingTickets/&lt;id&gt; (Matchmaker service); empty aborts; wrapper 0x1c2ae70 |
+| `Online::ParseMatchmakingTicketNameChecked` | `main+0x1d71110`; word `0xd503237f` | `main+0x1c2ae70`; word `0xd503237f` | — | verified | wrapper of 0x1c2aec0 (aborts on failure) |
+| `Online::ParseSessionDocName` | `main+0x1e17880`; word `0xd503237f` | `main+0x1cd15e0`; word `0xd503237f` | — | verified | parses Gamesync document names docs/&lt;path&gt; |
+| `Online::ParseSessionRelativeName` | `main+0x1e17540`; word `0xd503237f` | `main+0x1cd12a0`; word `0xd503237f` | — | likely | parses Gamesync relative names userSessions/&lt;id&gt;&#91;/targets/&lt;t&gt; &#124; /deferments/&lt;d&gt;&#93;; no tenant segment |
+| `Online::ParseUserId` | `main+0x1779700`; word `0xd503237f` | `main+0x1633460`; word `0xd503237f` | — | verified | user id string -&gt; 17-byte binary id: accepts 'u-' + lower base32 (a-z2-7), total length &lt; 29, else empty result |
+| `Online::ParseUserResourceName` | `main+0x1484460`; word `0xd503237f` | `main+0x133e1c0`; word `0xd503237f` | — | verified | parses tenants/&lt;t&gt;/users/&lt;id&gt;; empty allowed; wrapper 0x133e4b0 |
+| `Online::ParseUserResourceNameChecked` | `main+0x1484750`; word `0xd503237f` | `main+0x133e4b0`; word `0xd503237f` | — | verified | wrapper of 0x133e1c0 |
+| `Online::QueueOnlineErrorReport` | `main+0x127f304`; word `0xd503237f` | `main+0x1138c04`; word `0xd503237f` | — | verified | queues an online_error play report at the error site |
+| `Online::RaiseNoUserIdErrorB` | `main+0x59ce70`; word `0xd503237f` | `main+0x5386a0`; word `0xd503237f` | — | verified | one of the sites that build KTGL result 0x87f7f018 |
+| `Online::ReadMailboxDocument` | `main+0x1e91a7c`; word `0xd503237f` | `main+0x1d4b7dc`; word `0xd503237f` | — | verified | reader of the __stu mailbox document (suid, susid, sussid, suscid, pl, mp) |
+| `Online::ReadParticipantTransformResult` | `main+0x1e90798`; word `0xd503237f` | `main+0x1d4a4f8`; word `0xd503237f` | — | verified | reads WriteResult.transform_result.results back after the participant write |
+| `Online::ReadSessionDataDocument` | `main+0x1e9228c`; word `0xd503237f` | `main+0x1d4bfec`; word `0xd503237f` | — | verified | reads the session-data document: gsid, addr, p, mcn, maxu, rs (rs through the bytes getter) |
+| `Online::ReadUserSessionDocument` | `main+0x1e9255c`; word `0x900053e0` | `main+0x1d4c2bc`; word `0x900053e0` | — | verified | reads uid, ussid, ucsid, att, ltc from the own docs/__us/&lt;uss&gt; document (around 0x1d4c2bc..0x1d4c2f8) |
+| `Online::RecursiveNetHelper` | `main+0x1c21fc0`; word `0xd503237f` | `main+0x1adbd20`; word `0xd503237f` | — | verified | 0xc0-byte recursive function in the engine/network region with 28 callers in 0x1ae..0x1bb |
+| `Online::RefreshCachedUserId` | `main+0x5a9d6c`; word `0xd503237f` | `main+0x5454ec`; word `0xd503237f` | — | verified | second writer of the cached user id; calls 0x5373b8 with argument 9 when the id comes back invalid |
+| `Online::RegisterErrorDetailType` | `main+0x1488760`; word `0x90010de0` | `main+0x13424c0`; word `0xb0010c00` | — | verified | registers the error-detail message type name (for Any unpacking of status details) |
+| `Online::RegisterSessionTarget` | `main+0x1e6d390`; word `0xd503237f` | `main+0x1d270f0`; word `0xd503237f` | — | verified | registers a KeepUserSession target (for the client's own __us document) |
+| `Online::ReportKtglError` | `main+0x1d00a40`; word `0x39400028` | `main+0x1bba7a0`; word `0x39400028` | — | likely | reports 'Error' for the site; sits in the KTGL online error-display routine 0x1bba6f4 |
+| `Online::ResultToNnResult` | `main+0x1777fe0`; word `0xd503237f` | `main+0x1631d40`; word `0xd503237f` | — | verified | converts the online result to nn::Result: NnResult key -&gt; its 4 bytes, else table&#91;status code&#93; plus decimal Code key added to the description |
+| `Online::RollbackTransactionRequestSite` | `main+0x1e52220`; word `0xd503237f` | `main+0x1d0bf80`; word `0xd503237f` | — | verified | Gamesync RollbackTransaction request site (response 0x1d0c280, an empty message) |
+| `Online::RollbackTransactionResponseSite` | `main+0x1e52520`; word `0xd503237f` | `main+0x1d0c280`; word `0xd503237f` | — | verified | Gamesync RollbackTransaction response site |
+| `Online::RpcCallHelper` | `main+0x1dee3b8`; word `0xd503237f` | `main+0x1ca8118`; word `0xd503237f` | — | verified | shared helper every RPC request site calls after copying its request; followed by an RPC-specific task builder |
+| `Online::RpcCoordinatorThunk` | `main+0x1e719a0`; word `0xd503237f` | `main+0x1d2b700`; word `0xd503237f` | — | verified | slot 1 of coordinator vtable 0x33dbd60; thunk to 0x1d2b7f0 then the retry loop |
+| `Online::RpcFiberCoordinator` | `main+0x1e7135c`; word `0xd503237f` | `main+0x1d2b0bc`; word `0xd503237f` | — | verified | fiber task coordinator for an RPC task |
+| `Online::RpcRetryDecision` | `main+0x1e720c0`; word `0xd503237f` | `main+0x1d2be20`; word `0xd503237f` | — | verified | decides whether to retry by status code and the retry policy at task+0xa8 |
+| `Online::RpcRetryLoop` | `main+0x1e71b60`; word `0xd503237f` | `main+0x1d2b8c0`; word `0xd503237f` | — | verified | retry loop with MT19937 backoff jitter; status starts as UNKNOWN; stops on OK or when the retry policy at task+0xa8 says stop |
+| `Online::RpcTaskBuilderA` | `main+0x1e70ed0`; word `0xd503237f` | `main+0x1d2ac30`; word `0xd503237f` | — | verified | task builder for GetDocument (future state 0x118 + executable 0x2f0) |
+| `Online::RpcTaskBuilderB` | `main+0x1e71034`; word `0xd503237f` | `main+0x1d2ad94`; word `0xd503237f` | — | verified | second task builder variant for GetDocument |
+| `Online::SessionCollectionWordUs` | `main+0x404c`; word `0xd0014640` | `main+0x1d4c160`; word `0xd0005480` | — | verified | supplies the collection word '__us' used to build __us/&lt;uss&gt; |
+| `Online::SessionConnect` | `main+0x1de9264`; word `0xd503237f` | `main+0x1ca2fc4`; word `0xd503237f` | — | likely | after the token step opens KeepUserSession, builds the own __us/&lt;uss&gt; name (0x1d4c16c), registers a target (0x1d270f0) and waits for that document |
+| `Online::SessionConnectTask` | `main+0x1de9244`; word `0xd503237f` | `main+0x1ca2fa4`; word `0xd503237f` | — | verified | connect task of the Gamesync session; reports timeout / failure / disconnect-while-connecting errors; calls 0x1ca2ec8 |
+| `Online::SessionConnectWait` | `main+0x1de9168`; word `0xd503237f` | `main+0x1ca2ec8`; word `0xd503237f` | — | likely | wait condition of the Gamesync connect task ('got my user session'); waits for its own user-session document via a target, not for a field in the first stream reply |
+| `Online::SessionRefreshRequestSite` | `main+0x1df28ec`; word `0xd503237f` | `main+0x1cac64c`; word `0xd503237f` | — | likely | request site of the session refresh RPC (response site 0x1cac940) |
+| `Online::SessionRefreshResponseSite` | `main+0x1df2be0`; word `0xd503237f` | `main+0x1cac940`; word `0xd503237f` | — | likely | response site of the session refresh RPC |
+| `Online::SessionStubInit` | `main+0x1e18198`; word `0xd503237f` | `main+0x1cd1ef8`; word `0xd503237f` | — | verified | Gamesync gRPC stub constructor: 12 RpcMethods (name at stub+40+24k, type at stub+48+24k); only KeepUserSession is type 3 (bidi, at stub+288) |
+| `Online::SessionStubPrepareAsync` | `main+0x1e19604`; word `0xd503237f` | `main+0x1cd3364`; word `0xd503237f` | — | verified | stub PrepareAsync: channel CreateCall through the channel vtable, 0x3f0 bytes from the call arena, constructs the call object (0x1ce12dc) |
+| `Online::SessionTokenRequestSite` | `main+0x1dedbcc`; word `0xd503237f` | `main+0x1ca792c`; word `0xd503237f` | — | verified | request site of the session-open RPC (copy-ctor 0x1cb2258, response class ctor 0x1cb2d4c) |
+| `Online::ShowOnlineErrorNumber` | `main+0x1d147e4`; word `0xd503237f` | `main+0x1bce544`; word `0xd503237f` | — | verified | KTGL error -&gt; application error number (3103 = 0x80401103 NETWORK_LOST, 9024 = 0x87f7f018), then ShowApplicationError |
+| `Online::StartLdnWorker` | `main+0x1c0a540`; word `0xd503237f` | `main+0x1ac42a0`; word `0xd503237f` | — | verified | online job function that starts the LDN worker thread 0x1ac59a0 at 0x1ac45e0 |
+| `Online::StoreRpcFinalResult` | `main+0x1e6fd0c`; word `0xd503237f` | `main+0x1d29a6c`; word `0xd503237f` | — | verified | stores the final result into the future state (+0x58 under the mutex at +0x38) and sets the done flag at +0xe0 |
+| `Online::UserIdFetchDone` | `main+0x71497c`; word `0xd503237f` | `main+0x6925bc`; word `0xd503237f` | — | verified | completion callback: result 0 -&gt; calls 0x541298 and stores the id in the cached slot; otherwise sets flag at +0xb33c0 |
+| `Online::WriteDocumentsRequestSite` | `main+0x1e7a25c`; word `0xd503237f` | `main+0x1d33fbc`; word `0xd503237f` | — | verified | Gamesync WriteDocuments request site (response 0x1d342a0) |
+| `Online::WriteDocumentsResponseSite` | `main+0x1e7a540`; word `0xd503237f` | `main+0x1d342a0`; word `0xd503237f` | — | verified | Gamesync WriteDocuments response site |
+| `Online::WriteParticipantDocument` | `main+0x1e88060`; word `0xd503237f` | `main+0x1d41dc0`; word `0xd503237f` | — | verified | writes docs/__pgn/&lt;g&gt;/__pus/&lt;uss&gt; with four field transforms on upcsid; called from the P2P start-up task |
+| `Online::WriteParticipantHelper` | `main+0x1e917e0`; word `0xd503237f` | `main+0x1d4b540`; word `0xd503237f` | — | verified | called by 0x1d41dc0 to write the __pus document |
+| `Resident::ChallengeSendToHost` | `main+0x6ad1e8`; word `0xd503237f` | `main+0x633150`; word `0xd503237f` | — | verified | visitor with count != 0 (online, GM+0x11 bit0 clear): sends one message per entry &#123;id, amount, x, user id R+0x13d3a89&#125; (bl 0x53e400 at 0x6332e8), then clears the array... |
+| `Resident::HandleChallengeProgress` | `main+0x5b4720`; word `0xd503237f` | `main+0x54fbc0`; word `0xd503237f` | — | verified | host handler of RequestChallengeProgress: drops the id when it matches a row +4 of table slot 0x8f (rows 1..14), else 0x54fd60 on the host's CM, then 0x550080 when the... |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `ChangeHostDelegate` | `main+0x325c340` | — | verified | KTGL delegate for ChangeHost (hash 0x214377bf) plus four update events: test 0x66ab68, handler 0x66ab7c |
-| `ErrorDetailVtable` | `main+0x3351020` | — | verified | vtable of the online error-detail message class (parser 0x13432a0) |
-| `GrpcChannelCallHookVtable` | `main+0x3353b28` | — | verified | secondary vtable of Channel (CallHook); PerformOpsOnCall thunk 0x141634c |
-| `GrpcChannelVtable` | `main+0x3353ac8` | — | verified | grpc::Channel vtable: slot 2 GetState, slot 3 CreateCall, slot 7 WaitForStateChangeImpl |
-| `GrpcCoreCodegenGot` | `main+0x34a93a0` | — | verified | GOT slot holding the address of g_core_codegen_interface (0x36d5b78) |
-| `GrpcCoreCodegenInterface` | `main+0x36d5b78` | — | verified | g_core_codegen_interface pointer; all gRPC C++ templates reach core through it (GOT slot 0x34a93a0) |
-| `GrpcCoreCodegenVtable` | `main+0x3385900` | — | verified | CoreCodegen vtable: 10/11 malloc/free, 24-30 byte-buffer ops, 33 call_start_batch, 37 call_arena_alloc, 49 slice_from_copied_buffer |
-| `InvalidUserIdValue` | `main+0x3567868` | — | verified | 17-byte value set at start-up; the cached user id keeps it until a parse succeeds (its value is unknown) |
-| `KeepSessionStreamVtable` | `main+0x33d9428` | — | likely | generated callback reader/writer of the KeepUserSession bidi stream (code 0x1cfb680..0x1cfc160) |
-| `MemberAddDelegate` | `main+0x325c300` | — | verified | KTGL delegate for MemberAdd (hash 0xc4a87824): test 0x66aa70, handler 0x66aa84 -&gt; 0x546190 |
-| `MemberDeleteDelegate` | `main+0x325c320` | — | verified | KTGL delegate for MemberDelete (hash 0x3b8db582): test 0x66aa88, handler 0x66aa9c -&gt; 0x535c80 |
-| `OnlineErrorDelegate` | `main+0x325d8a8` | — | verified | KTGL error event delegate; slot 2 = 0x69309c which calls the online error display 0x547278 |
-| `OnlineJobTable` | `main+0x34b1a40` | — | likely | table (to 0x34b1aa0) of online job/thread functions: 0x1ac1e3c, 0x1ac28e0, 0x1ac3134, 0x1ac34c0 (login step), 0x1ac3660, 0x1ac42a0 (starts LDN worker), 0x1ac4660, 0x1a... |
-| `OnlineResultMapKeys` | `main+0x34c9b20` | — | verified | key strings of the online result's string map: NnResult, Code, Raw, TraceId, Binary, Location |
-| `SessionClosedDelegate` | `main+0x325c2e0` | — | verified | KTGL delegate: test 0x66aa2c, handler 0x66aa40 (SessionClosed) |
-| `SessionRpcNameTable` | `main+0x34cb0b0` | — | verified | short name / full name pairs of the Gamesync RPCs the client registers (9 of the 12) |
-| `SessionStubAsyncVtable` | `main+0x33d8300` | — | verified | vtable of the stub's async() interface |
-| `SessionStubVtable` | `main+0x33d81b8` | — | verified | vtable of the Gamesync stub; raw slots 34/35/36 are the KeepUserSession callback path |
-| `StatusDetailsTrailerKey` | `main+0x28b722f` | — | verified | rodata string of the status-details trailer key whose value holds the serialized google.rpc.Status |
-| `StatusToNnResultTable` | `main+0x28b50f4` | — | verified | rodata table: status code -&gt; nn::Result (module 321, description = (code - 1) x 384) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `ChangeHostDelegate` | `main+0x33c8b90` | `main+0x325c340` | — | verified | KTGL delegate for ChangeHost (hash 0x214377bf) plus four update events: test 0x66ab68, handler 0x66ab7c |
+| `ErrorDetailVtable` | — | `main+0x3351020` | — | verified | vtable of the online error-detail message class (parser 0x13432a0) |
+| `GrpcChannelCallHookVtable` | `main+0x34ca450` | `main+0x3353b28` | — | verified | secondary vtable of Channel (CallHook); PerformOpsOnCall thunk 0x141634c |
+| `GrpcChannelVtable` | `main+0x34ca3f0` | `main+0x3353ac8` | — | verified | grpc::Channel vtable: slot 2 GetState, slot 3 CreateCall, slot 7 WaitForStateChangeImpl |
+| `GrpcCoreCodegenGot` | `main+0x36210a0` | `main+0x34a93a0` | — | verified | GOT slot holding the address of g_core_codegen_interface (0x36d5b78) |
+| `GrpcCoreCodegenInterface` | `main+0x385e8b8` | `main+0x36d5b78` | — | verified | g_core_codegen_interface pointer; all gRPC C++ templates reach core through it (GOT slot 0x34a93a0) |
+| `GrpcCoreCodegenVtable` | `main+0x34fc228` | `main+0x3385900` | — | verified | CoreCodegen vtable: 10/11 malloc/free, 24-30 byte-buffer ops, 33 call_start_batch, 37 call_arena_alloc, 49 slice_from_copied_buffer |
+| `InvalidUserIdValue` | `main+0x36ea848` | `main+0x3567868` | — | verified | 17-byte value set at start-up; the cached user id keeps it until a parse succeeds (its value is unknown) |
+| `KeepSessionStreamVtable` | `main+0x354fd50` | `main+0x33d9428` | — | likely | generated callback reader/writer of the KeepUserSession bidi stream (code 0x1cfb680..0x1cfc160) |
+| `MemberAddDelegate` | `main+0x33c8b50` | `main+0x325c300` | — | verified | KTGL delegate for MemberAdd (hash 0xc4a87824): test 0x66aa70, handler 0x66aa84 -&gt; 0x546190 |
+| `MemberDeleteDelegate` | `main+0x33c8b70` | `main+0x325c320` | — | verified | KTGL delegate for MemberDelete (hash 0x3b8db582): test 0x66aa88, handler 0x66aa9c -&gt; 0x535c80 |
+| `OnlineErrorDelegate` | `main+0x33ca200` | `main+0x325d8a8` | — | verified | KTGL error event delegate; slot 2 = 0x69309c which calls the online error display 0x547278 |
+| `OnlineJobTable` | — | `main+0x34b1a40` | — | likely | table (to 0x34b1aa0) of online job/thread functions: 0x1ac1e3c, 0x1ac28e0, 0x1ac3134, 0x1ac34c0 (login step), 0x1ac3660, 0x1ac42a0 (starts LDN worker), 0x1ac4660, 0x1a... |
+| `OnlineResultMapKeys` | `main+0x364a180` | `main+0x34c9b20` | — | verified | key strings of the online result's string map: NnResult, Code, Raw, TraceId, Binary, Location |
+| `SessionClosedDelegate` | `main+0x33c8b30` | `main+0x325c2e0` | — | verified | KTGL delegate: test 0x66aa2c, handler 0x66aa40 (SessionClosed) |
+| `SessionRpcNameTable` | `main+0x364b710` | `main+0x34cb0b0` | — | verified | short name / full name pairs of the Gamesync RPCs the client registers (9 of the 12) |
+| `SessionStubAsyncVtable` | — | `main+0x33d8300` | — | verified | vtable of the stub's async() interface |
+| `SessionStubVtable` | — | `main+0x33d81b8` | — | verified | vtable of the Gamesync stub; raw slots 34/35/36 are the KeepUserSession callback path |
+| `StatusDetailsTrailerKey` | `main+0x29fff6f` | `main+0x28b722f` | — | verified | rodata string of the status-details trailer key whose value holds the serialized google.rpc.Status |
+| `StatusToNnResultTable` | — | `main+0x28b50f4` | — | verified | rodata table: status code -&gt; nn::Result (module 321, description = (code - 1) x 384) |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `GameMgr.poll_state` | `+0x4d25b4`; 4 bytes | — | likely | poll state read by the vote UI frame (state - 1 &gt;= 5 means the poll is over) |
-| `NetMgr.engine_status` | `+0xb33c8`; 4 bytes | — | likely | engine status mapped to SM states by 0xe7db24 &#91;net manager&#93; |
-| `NetMgr.host_member_index` | `+0xb3380`; 1 bytes | — | verified | the host's member index &#91;net manager (see global NetMgrPtr)&#93; |
-| `NetMgr.internet_session` | `+0xb330b`; 1 bytes | — | likely | copy of the create record's Internet flag; KTGL create parameter +4 = this ? 1 : 2 &#91;net manager&#93; |
-| `NetMgr.online` | `+0xadde8`; 1 bytes | — | likely | online flag (getter 0x537844) &#91;net manager&#93; |
-| `NetMgr.own_member_index` | `+0xb3381`; 1 bytes | — | verified | this machine's member index (net index of the own character) &#91;net manager&#93; |
-| `OnlineMgr.cached_user_id` | `+0xb33cd`; 17 bytes | — | verified | cached binary own online user id; starts as the invalid value; invalid at create time -&gt; result 0x87f7f018 (Z-018) &#91;&#42;(main+0x3561a20)&#93; |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `GameMgr.poll_state` | `+0x5619f4`; 4 bytes | `+0x4d25b4`; 4 bytes | — | likely | poll state read by the vote UI frame (state - 1 &gt;= 5 means the poll is over) |
+| `NetMgr.engine_status` | — | `+0xb33c8`; 4 bytes | — | likely | engine status mapped to SM states by 0xe7db24 &#91;net manager&#93; |
+| `NetMgr.host_member_index` | `+0xb6638`; 1 bytes | `+0xb3380`; 1 bytes | — | verified | the host's member index &#91;net manager (see global NetMgrPtr)&#93; |
+| `NetMgr.internet_session` | — | `+0xb330b`; 1 bytes | — | likely | copy of the create record's Internet flag; KTGL create parameter +4 = this ? 1 : 2 &#91;net manager&#93; |
+| `NetMgr.online` | — | `+0xadde8`; 1 bytes | — | likely | online flag (getter 0x537844) &#91;net manager&#93; |
+| `NetMgr.own_member_index` | `+0xb6639`; 1 bytes | `+0xb3381`; 1 bytes | — | verified | this machine's member index (net index of the own character) &#91;net manager&#93; |
+| `OnlineMgr.cached_user_id` | `+0xb6685`; 17 bytes | `+0xb33cd`; 17 bytes | — | verified | cached binary own online user id; starts as the invalid value; invalid at create time -&gt; result 0x87f7f018 (Z-018) &#91;&#42;(main+0x3561a20)&#93; |
 
 [Back to all topics](../mappings-reference.html)

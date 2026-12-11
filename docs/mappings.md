@@ -15,9 +15,9 @@ and fields together, with game versions and confidence. Start with [camera](mapp
 [items](mappings/items.html), [crafting](mappings/crafting.html) or [Link Play](mappings/link-play.html), or browse the full index.
 [Using mappings](mappings-usage.html) walks through named hooks, reading a player's position, internal hook sites and confidence tags.
 
-The expanded 2.0.1 catalog covers camera, input, players, items, crafting, storage, Link Play, title, settings, saves, stages, UI and more.
-These additions do not add support for another game version. Check the version columns and the
-[evidence notes](https://github.com/Dittobyte/modtopia/blob/main/mappings/NOTES.md) before using a name.
+The mappings cover game versions 3.0.0, 2.0.1 and 1.0.5. The 3.0.0 catalog is sourced from Recompia's mappings for main build
+`24b7f2793553d9d274609fdd0db4b90f`; its version-specific build ID is checked before any mapping is used. See the
+[evidence notes](https://github.com/Dittobyte/modtopia/blob/main/mappings/NOTES.md) and each mapping file's provenance comments.
 
 Functions have entry addresses and instruction words. Globals name addresses holding pointers, tables or other data. Fields describe
 offsets and sizes within an object; they are not names that `host->resolve` can look up. Internal hook sites and facts the format cannot
@@ -26,21 +26,21 @@ hold stay in the evidence notes. Confidence tags describe the evidence for a rol
 ## Format
 
 ```toml
-game = "2.0.1"
-build_id = "76a489f3bd3642fa5e18bd83d32c98ba"   # main's build ID (a prefix is enough): a file for another build is not used
+game = "3.0.0"
+build_id = "24b7f2793553d9d274609fdd0db4b90f"   # main's build ID (a prefix is enough): a file for another build is not used
 
 [core]                                           # what the loader itself reads (AreaEntered, SaveLoaded)
 area = { global = "GameMgr", field = "GameMgr.stage" }
 online = { global = "GameMgr", field = "GameMgr.online", bit = 0 }   # LinkPlayStarted, LinkPlayEnded: this bit of the field
 
 [functions]                                      # name = { at = "module+offset", word = the instruction at the entry }
-"Camera::BuildProjection" = { at = "main+0x1f12114", word = 0xd503237f }
+"Camera::BuildProjection" = { at = "main+0x20583b4", word = 0xd503237f }
 
 [globals]                                        # name = "module+offset" of a pointer or a table
-GameMgr = "main+0x3561710"
+GameMgr = "main+0x36e3c50"
 
 [fields]                                         # "Type.field" = { offset, size }
-"GameMgr.stage" = { offset = 0x18, size = 1 }
+"GameMgr.stage" = { offset = 0x30, size = 1 }
 
 [areas]                                          # AreaEntered's names
 "12" = "Palette Town"

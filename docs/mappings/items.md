@@ -23,74 +23,74 @@ A version column containing a dash has no mapping for that name.
 
 Addresses are function entries. The host checks the entry instruction word.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `Action::HeldItemActionStep` | `main+0x584ae0`; word `0xd503237f` | — | verified | action step: calls the held-item command's vf+0x18 (cmd, action component x19, &amp;params = action +0x988 + i&#42;0x14), then player vt+0xa8 / +0xb0 (success / fail report);... |
-| `Action::HeldItemCommandCtor` | `main+0x588d20`; word `0x52800028` | — | verified | command object constructor: kind 9 binds GOT 0x3486398 (base 0x325a5e8) + 0x10 = vtable 0x325a5f8 at command +0x730, kind byte +0x738 = 9 |
-| `Action::HeldItemFeedExecute` | `main+0x597820`; word `0xd503237f` | — | verified | execute (vf+0x18) of held-item command kind 9 (class vtable 0x325a5f8 slot 3); only runs for a local player; eats when item record byte +0x3a == 7 (food) via 0x333be0,... |
-| `Contents::ActGiveItemBEA` | `main+0x12c734`; word `0x79400808` | — | verified | contents action 0xbea &#123;item id, count&#125;: gives to the player &#42;(PlayerMgr+0x30) via the quiet add 0x2e4970; on failure drops the stack at the player (0x74f7a0) |
-| `Drops::ExpandRewardSet` | `main+0x7ab320`; word `0xd503237f` | — | verified | (manager, request at a position) expands a reward set id (table slot 0xa18, 1..0x157a) via 0x7971b0 into up to 4 item stacks |
-| `Drops::ObtainRoutine` | `main+0x9c1df8`; word `0xd503237f` | — | verified | (GM+0xb8 manager, &amp;req, w2 local slot): with req+0x43 set adds to the bag via 0x2e4ea4 then, when res+0xc == 0, shows the item-got event 0x462844; leftovers dropped (0... |
-| `Drops::RequestDropItem` | `main+0x74f7a0`; word `0xd503237f` | — | likely | spawns a world drop through the GM+0xb8 manager; on a visitor it sends the drop request to the authority (likely) |
-| `Drops::Roll` | `main+0x7971b0`; word `0xb40008a1` | — | — | (x1 four stacks of 16 bytes, x2 how many filled, x3 the drop table's id); at its exit +0x46c: x20 the stacks, &#91;x19&#93; the number |
-| `Event::SceneEndRewardItems` | `main+0x4b27e0`; word `0x12003c48` | — | verified | scene end kind 5: +2 reward set id 1..0x157a expanded by 0x7971b0; each stack added through 0x2e49c0 (notice), bag-full message, popup 0x460c40 (event 0xe9d) |
-| `Item::AdjustPartsRotationFootprint` | `main+0x40e984`; word `0xd503237f` | — | verified | special parts rotation / footprint XZ adjustment; applies only when player+0x53a8 == 2 and 0x58cce0(item) is a valid parts id (ordinary kind 1 items skip it) |
-| `Item::BuildItemStack` | `main+0x9ca7b0`; word `0xb900081f` | — | verified | (&amp;stack16, &amp;src) builds a bag stack from src &#123;vtable, u32 item id, u8 count&#125; |
-| `Item::GetItemCategory` | `main+0xabbd90`; word `0xd503237f` | — | verified | returns an item's category (used by the shop's visitor check 0xe89134; item from 0x63e3b8) |
-| `Item::GetItemNameGrammar` | `main+0xa34edc`; word `0xd503237f` | — | verified | (name_id, form): grammar byte at entry +0x18+form |
-| `Item::GetItemNameText` | `main+0xa34e1c`; word `0xd503237f` | — | verified | (name_id, form 0..5) -&gt; UTF-8: entry = 8 u32 self-relative offsets; form 0 singular lower case, 2 plural, 3/5 counted forms |
-| `Item::GetItemPartsId` | `main+0xa3dadc`; word `0xb4000140` | — | verified | (item record) -&gt; record+0xc only when the item kind is 2 (placed part), else 0 |
-| `Item::GetItemTerrainId` | `main+0xa3daa8`; word `0xb4000140` | — | verified | (item record) -&gt; record+0xc only when the item kind (byte +0x3a) is 1 (terrain block), else 0 |
-| `Item::GetItemText` | `main+0x6691d0`; word `0xd503237f` | — | verified | (u16&#42; item, int&#42; form): item id to localized text (text type 0xb); form 0 name via record +0x22 (0 if outside 1..3000) -&gt; 0xa34e1c; form 1 description via 0xa34f94 (re... |
-| `Item::GetPartsPlacementClass` | `main+0x9c2980`; word `0xd503237f` | — | verified | parts placement kind/class accessor; returns 0 immediately for parts id 0 |
-| `Item::IsItemCategory` | `main+0x616630`; word `0xd503237f` | — | verified | (item, category) pure item data test: item row +0x29 == (category &amp; 0xff) |
-| `Item::IsItemEdible` | `main+0x3a620`; word `0xd503237f` | — | verified | (item) item record byte +0x3f in 1..6; no role test |
-| `Item::ItemToPartsId` | `main+0x58cce0`; word `0xd503237f` | — | verified | (item) -&gt; valid parts id or 0; used by 0x40e984 |
-| `Item::MaxStack` | `main+0x2a7f0c`; word `0xd503237f` | — | — | -&gt; w0, the most of an item in one slot: a u16 the instruction at +0x70 reads from the row in x8 |
-| `Item::NormalizeSelectedCell` | `main+0x40eb60`; word `0xd503237f` | — | verified | selected item/part/world cell normalization; called by 0x589580 when the secondary flag is 0 |
-| `Item::PlacementHeightModeGate` | `main+0x40e754`; word `0xb4001141` | — | verified | height/input mode placement gate |
-| `Items::GiveRewardListItem` | `main+0x3bcbc0`; word `0xaa0203e8` | — | verified | character reward-list item give; calls 0x3bcdc0 (ret 0x3bcc0c) |
-| `Script::CmdGiveItem` | `main+0x43aadc`; word `0xf9400428` | — | verified | event command 0x34: gives one item to the local player (0x2e6ba0 + 0x2e5fc0 + 0x2e6420 + 0xa8e724); drop when full 0x74f7a0 -&gt; RequestDropItem on a visitor |
-| `Target::PartsFootprintQueryCaller` | `main+0x58fb38`; word `0xb4001206` | — | verified | a query caller used by the parts footprint adjust 0x3fdadc |
-| `Target::PlacementCommandUpdate` | `main+0x589580`; word `0xd503237f` | — | verified | placement command vf+0x10: 0x58aac0 -&gt; validator 0x58b100 -&gt; writes work+0xc/+0x10/+0x12; unless preview passes the cell to 0x58d220 |
-| `Target::PlacementDescriptorTest` | `main+0x3fde94`; word `0xd503237f` | — | verified | constructs a placement descriptor and calls 0x2057b8; true only when the result is 0 |
-| `Target::ValidatePlacement` | `main+0x58b100`; word `0xd503237f` | — | verified | placement validator: (x6 = player, w7 = item; candidate short XYZ&#42; at entrySP+0, status&#42; = x4, error&#42; at entrySP+0x20, aux byte&#42; at entrySP+0x28) |
-| `Terrain::PlacementValidatorHelper` | `main+0x7a2aa0`; word `0xd503237f` | — | likely | unnamed helper called by 0x58b100 |
-| `Ui::UiItemVectorCapacity99` | `main+0xefb520`; word `0xd503237f` | — | verified | UI item vector capacity; caps max at min(max, 99) |
-| `Ui::UiItemVectorMerge99` | `main+0xefa740`; word `0xd503237f` | — | verified | UI item vector merge/append; caps the max at min(max, 99); sibling 0xefb520 (capacity) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `Action::HeldItemActionStep` | `main+0x5ebc80`; word `0xd503237f` | `main+0x584ae0`; word `0xd503237f` | — | verified | action step: calls the held-item command's vf+0x18 (cmd, action component x19, &amp;params = action +0x988 + i&#42;0x14), then player vt+0xa8 / +0xb0 (success / fail report);... |
+| `Action::HeldItemCommandCtor` | `main+0x5efba0`; word `0x52800028` | `main+0x588d20`; word `0x52800028` | — | verified | command object constructor: kind 9 binds GOT 0x3486398 (base 0x325a5e8) + 0x10 = vtable 0x325a5f8 at command +0x730, kind byte +0x738 = 9 |
+| `Action::HeldItemFeedExecute` | `main+0x5fedc0`; word `0xd503237f` | `main+0x597820`; word `0xd503237f` | — | verified | execute (vf+0x18) of held-item command kind 9 (class vtable 0x325a5f8 slot 3); only runs for a local player; eats when item record byte +0x3a == 7 (food) via 0x333be0,... |
+| `Contents::ActGiveItemBEA` | `main+0x13ea14`; word `0x79400808` | `main+0x12c734`; word `0x79400808` | — | verified | contents action 0xbea &#123;item id, count&#125;: gives to the player &#42;(PlayerMgr+0x30) via the quiet add 0x2e4970; on failure drops the stack at the player (0x74f7a0) |
+| `Drops::ExpandRewardSet` | `main+0x8387e0`; word `0xd503237f` | `main+0x7ab320`; word `0xd503237f` | — | verified | (manager, request at a position) expands a reward set id (table slot 0xa18, 1..0x157a) via 0x7971b0 into up to 4 item stacks |
+| `Drops::ObtainRoutine` | `main+0xa9b258`; word `0xd503237f` | `main+0x9c1df8`; word `0xd503237f` | — | verified | (GM+0xb8 manager, &amp;req, w2 local slot): with req+0x43 set adds to the bag via 0x2e4ea4 then, when res+0xc == 0, shows the item-got event 0x462844; leftovers dropped (0... |
+| `Drops::RequestDropItem` | `main+0x7d7440`; word `0xd503237f` | `main+0x74f7a0`; word `0xd503237f` | — | likely | spawns a world drop through the GM+0xb8 manager; on a visitor it sends the drop request to the authority (likely) |
+| `Drops::Roll` | `main+0x823b38`; word `0xb40008a1` | `main+0x7971b0`; word `0xb40008a1` | — | — | (x1 four stacks of 16 bytes, x2 how many filled, x3 the drop table's id); at its exit +0x46c: x20 the stacks, &#91;x19&#93; the number |
+| `Event::SceneEndRewardItems` | `main+0x511740`; word `0x12003c48` | `main+0x4b27e0`; word `0x12003c48` | — | verified | scene end kind 5: +2 reward set id 1..0x157a expanded by 0x7971b0; each stack added through 0x2e49c0 (notice), bag-full message, popup 0x460c40 (event 0xe9d) |
+| `Item::AdjustPartsRotationFootprint` | `main+0x456a14`; word `0xd503237f` | `main+0x40e984`; word `0xd503237f` | — | verified | special parts rotation / footprint XZ adjustment; applies only when player+0x53a8 == 2 and 0x58cce0(item) is a valid parts id (ordinary kind 1 items skip it) |
+| `Item::BuildItemStack` | `main+0xaa906c`; word `0xb900081f` | `main+0x9ca7b0`; word `0xb900081f` | — | verified | (&amp;stack16, &amp;src) builds a bag stack from src &#123;vtable, u32 item id, u8 count&#125; |
+| `Item::GetItemCategory` | `main+0xba1a90`; word `0xd503237f` | `main+0xabbd90`; word `0xd503237f` | — | verified | returns an item's category (used by the shop's visitor check 0xe89134; item from 0x63e3b8) |
+| `Item::GetItemNameGrammar` | `main+0xb1505c`; word `0xd503237f` | `main+0xa34edc`; word `0xd503237f` | — | verified | (name_id, form): grammar byte at entry +0x18+form |
+| `Item::GetItemNameText` | `main+0xb14f9c`; word `0xd503237f` | `main+0xa34e1c`; word `0xd503237f` | — | verified | (name_id, form 0..5) -&gt; UTF-8: entry = 8 u32 self-relative offsets; form 0 singular lower case, 2 plural, 3/5 counted forms |
+| `Item::GetItemPartsId` | `main+0xb1e284`; word `0xb4000140` | `main+0xa3dadc`; word `0xb4000140` | — | verified | (item record) -&gt; record+0xc only when the item kind is 2 (placed part), else 0 |
+| `Item::GetItemTerrainId` | `main+0xb1e250`; word `0xb4000140` | `main+0xa3daa8`; word `0xb4000140` | — | verified | (item record) -&gt; record+0xc only when the item kind (byte +0x3a) is 1 (terrain block), else 0 |
+| `Item::GetItemText` | `main+0x6e5500`; word `0xd503237f` | `main+0x6691d0`; word `0xd503237f` | — | verified | (u16&#42; item, int&#42; form): item id to localized text (text type 0xb); form 0 name via record +0x22 (0 if outside 1..3000) -&gt; 0xa34e1c; form 1 description via 0xa34f94 (re... |
+| `Item::GetPartsPlacementClass` | `main+0xa9bf10`; word `0xd503237f` | `main+0x9c2980`; word `0xd503237f` | — | verified | parts placement kind/class accessor; returns 0 immediately for parts id 0 |
+| `Item::IsItemCategory` | `main+0x68def0`; word `0xd503237f` | `main+0x616630`; word `0xd503237f` | — | verified | (item, category) pure item data test: item row +0x29 == (category &amp; 0xff) |
+| `Item::IsItemEdible` | `main+0x3cec0`; word `0xd503237f` | `main+0x3a620`; word `0xd503237f` | — | verified | (item) item record byte +0x3f in 1..6; no role test |
+| `Item::ItemToPartsId` | `main+0x5f3f80`; word `0xd503237f` | `main+0x58cce0`; word `0xd503237f` | — | verified | (item) -&gt; valid parts id or 0; used by 0x40e984 |
+| `Item::MaxStack` | `main+0x2d1e0c`; word `0xd503237f` | `main+0x2a7f0c`; word `0xd503237f` | — | — | -&gt; w0, the most of an item in one slot: a u16 the instruction at +0x70 reads from the row in x8 |
+| `Item::NormalizeSelectedCell` | `main+0x456c00`; word `0xd503237f` | `main+0x40eb60`; word `0xd503237f` | — | verified | selected item/part/world cell normalization; called by 0x589580 when the secondary flag is 0 |
+| `Item::PlacementHeightModeGate` | `main+0x4567e4`; word `0xb4001141` | `main+0x40e754`; word `0xb4001141` | — | verified | height/input mode placement gate |
+| `Items::GiveRewardListItem` | `main+0x3f9ba0`; word `0xaa0203e8` | `main+0x3bcbc0`; word `0xaa0203e8` | — | verified | character reward-list item give; calls 0x3bcdc0 (ret 0x3bcc0c) |
+| `Script::CmdGiveItem` | `main+0x486d60`; word `0xf9400428` | `main+0x43aadc`; word `0xf9400428` | — | verified | event command 0x34: gives one item to the local player (0x2e6ba0 + 0x2e5fc0 + 0x2e6420 + 0xa8e724); drop when full 0x74f7a0 -&gt; RequestDropItem on a visitor |
+| `Target::PartsFootprintQueryCaller` | `main+0x5f6df8`; word `0xb4001206` | `main+0x58fb38`; word `0xb4001206` | — | verified | a query caller used by the parts footprint adjust 0x3fdadc |
+| `Target::PlacementCommandUpdate` | `main+0x5f0440`; word `0xd503237f` | `main+0x589580`; word `0xd503237f` | — | verified | placement command vf+0x10: 0x58aac0 -&gt; validator 0x58b100 -&gt; writes work+0xc/+0x10/+0x12; unless preview passes the cell to 0x58d220 |
+| `Target::PlacementDescriptorTest` | `main+0x445744`; word `0xd503237f` | `main+0x3fde94`; word `0xd503237f` | — | verified | constructs a placement descriptor and calls 0x2057b8; true only when the result is 0 |
+| `Target::ValidatePlacement` | `main+0x5f20e4`; word `0xd503237f` | `main+0x58b100`; word `0xd503237f` | — | verified | placement validator: (x6 = player, w7 = item; candidate short XYZ&#42; at entrySP+0, status&#42; = x4, error&#42; at entrySP+0x20, aux byte&#42; at entrySP+0x28) |
+| `Terrain::PlacementValidatorHelper` | `main+0x82fe00`; word `0xd503237f` | `main+0x7a2aa0`; word `0xd503237f` | — | likely | unnamed helper called by 0x58b100 |
+| `Ui::UiItemVectorCapacity99` | `main+0xff7420`; word `0xd503237f` | `main+0xefb520`; word `0xd503237f` | — | verified | UI item vector capacity; caps max at min(max, 99) |
+| `Ui::UiItemVectorMerge99` | `main+0xff6600`; word `0xd503237f` | `main+0xefa740`; word `0xd503237f` | — | verified | UI item vector merge/append; caps the max at min(max, 99); sibling 0xefb520 (capacity) |
 
 ## Globals
 
 A global can hold a pointer or the data itself. Follow the description to choose the right indirection.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `HeldItemFeedVtable` | `main+0x325a5f8` | — | verified | 9 slots: 0/1 0x6678a8 / 0x6678cc stubs, 2 0x597810 validate (returns 0), 3 0x597820 execute, 4..8 0x667850.. |
-| `ImportantItemTableFill` | `main+0x3484c30` | — | verified | data array filled from item row byte +0x40 by 0xa5e9a0 |
-| `ItemCategoryTable` | `main+0x283b44c` | — | likely | item category switch table used by the shop grant (categories 0x0e..0x15) |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `HeldItemFeedVtable` | `main+0x33c6b18` | `main+0x325a5f8` | — | verified | 9 slots: 0/1 0x6678a8 / 0x6678cc stubs, 2 0x597810 validate (returns 0), 3 0x597820 execute, 4..8 0x667850.. |
+| `ImportantItemTableFill` | `main+0x35fb708` | `main+0x3484c30` | — | verified | data array filled from item row byte +0x40 by 0xa5e9a0 |
+| `ItemCategoryTable` | — | `main+0x283b44c` | — | likely | item category switch table used by the shop grant (categories 0x0e..0x15) |
 
 ## Fields
 
 Offsets and sizes are relative to the named object. `resolve` does not resolve field names.
 
-| Name | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
-|---|---|---|---|---|
-| `DropEntry.claim` | `+0xc7`; 1 bytes | — | likely | claim byte; the walk-over skips online when claim != -1 &#91;&#42;(GM+0xb8) lists&#93; |
-| `DropEntry.index` | `+0xc4`; 2 bytes | — | likely | index of the entry &#91;&#42;(GM+0xb8) lists&#93; |
-| `DropEntry.list` | `+0xc6`; 1 bytes | — | likely | which list holds the entry (1 normal, 2 important, 3 fly visual) &#91;&#42;(GM+0xb8) lists&#93; |
-| `DropEntry.serial` | `+0xa0`; 4 bytes | — | likely | serial number of a drop manager entry (entry 0xd0 B) &#91;&#42;(GM+0xb8) lists&#93; |
-| `GameMgr.drop_manager` | `+0xb8`; 8 bytes | — | verified | pointer to the drop manager (lists 1, 2, 3 of 0xd0-B entries) |
-| `Item.category_like` | `+0x14`; 2 bytes | — | likely | category-like field &#91;item table row&#93; |
-| `Item.kind` | `+0x3a`; 1 bytes | — | verified | item kind byte (1 terrain block, 2 parts/decoration, 7 ...) &#91;item table row (table X=0x638, index item &amp; 0x1fff)&#93; |
-| `Item.name_id` | `+0x22`; 2 bytes | — | verified | u16 name id (1..3000); corrects the earlier per-category ordinal guess &#91;item table row&#93; |
-| `Item.use_action_id` | `+0x1e`; 2 bytes | — | likely | u16 action id to play when used &#91;item table row&#93; |
-| `ItemRecord.category_like` | `+0x14`; 2 bytes | — | guess | u16 with 205 distinct values; looks like a category &#91;item table record&#93; |
-| `ItemRecord.kind` | `+0x3a`; 1 bytes | — | verified | item kind byte (2, 15, 7, 1, 6, 13, 14, 8, 21, 18, 16 by frequency) &#91;item table (romfs table 983) record&#93; |
-| `ItemRecord.name_id` | `+0x22`; 2 bytes | — | verified | name id 1..3000 into the item name bank &#91;item table record&#93; |
-| `ItemRecord.stack_like` | `+0x8`; 2 bytes | — | guess | u16 with values 10/50/100/2000; looks stack-related &#91;item table record&#93; |
-| `ItemSlot.count` | `+0xc`; 1 bytes | — | verified | u8 stack count, clamped on copy to the max stack (99) &#91;any bag/store slot&#93; |
-| `ItemSlot.packed_item` | `+0x8`; 4 bytes | — | verified | packed item word: bits 0..12 item id (0 = empty), 13..20, 21..25, 26..30 sub-fields, bit 31 flag &#91;any bag/store slot (16-byte records, vtable 0x322c1d8)&#93; |
-| `Save.cloud_honey_item_history` | `+0xfd8564`; 10 bytes | — | verified | m_CloudHoneyItemHistory (own R+0x73b1ca, visitor R+0x17184b2) |
-| `WorldItem.item_id` | `+0x90`; 2 bytes | — | verified | u16 item id (1..0x11f7 valid, else taken from the object's table row via 0x940480) &#91;WI pool entity&#93; |
+| Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
+|---|---|---|---|---|---|
+| `DropEntry.claim` | — | `+0xc7`; 1 bytes | — | likely | claim byte; the walk-over skips online when claim != -1 &#91;&#42;(GM+0xb8) lists&#93; |
+| `DropEntry.index` | — | `+0xc4`; 2 bytes | — | likely | index of the entry &#91;&#42;(GM+0xb8) lists&#93; |
+| `DropEntry.list` | — | `+0xc6`; 1 bytes | — | likely | which list holds the entry (1 normal, 2 important, 3 fly visual) &#91;&#42;(GM+0xb8) lists&#93; |
+| `DropEntry.serial` | — | `+0xa0`; 4 bytes | — | likely | serial number of a drop manager entry (entry 0xd0 B) &#91;&#42;(GM+0xb8) lists&#93; |
+| `GameMgr.drop_manager` | — | `+0xb8`; 8 bytes | — | verified | pointer to the drop manager (lists 1, 2, 3 of 0xd0-B entries) |
+| `Item.category_like` | — | `+0x14`; 2 bytes | — | likely | category-like field &#91;item table row&#93; |
+| `Item.kind` | — | `+0x3a`; 1 bytes | — | verified | item kind byte (1 terrain block, 2 parts/decoration, 7 ...) &#91;item table row (table X=0x638, index item &amp; 0x1fff)&#93; |
+| `Item.name_id` | — | `+0x22`; 2 bytes | — | verified | u16 name id (1..3000); corrects the earlier per-category ordinal guess &#91;item table row&#93; |
+| `Item.use_action_id` | — | `+0x1e`; 2 bytes | — | likely | u16 action id to play when used &#91;item table row&#93; |
+| `ItemRecord.category_like` | — | `+0x14`; 2 bytes | — | guess | u16 with 205 distinct values; looks like a category &#91;item table record&#93; |
+| `ItemRecord.kind` | — | `+0x3a`; 1 bytes | — | verified | item kind byte (2, 15, 7, 1, 6, 13, 14, 8, 21, 18, 16 by frequency) &#91;item table (romfs table 983) record&#93; |
+| `ItemRecord.name_id` | — | `+0x22`; 2 bytes | — | verified | name id 1..3000 into the item name bank &#91;item table record&#93; |
+| `ItemRecord.stack_like` | — | `+0x8`; 2 bytes | — | guess | u16 with values 10/50/100/2000; looks stack-related &#91;item table record&#93; |
+| `ItemSlot.count` | — | `+0xc`; 1 bytes | — | verified | u8 stack count, clamped on copy to the max stack (99) &#91;any bag/store slot&#93; |
+| `ItemSlot.packed_item` | — | `+0x8`; 4 bytes | — | verified | packed item word: bits 0..12 item id (0 = empty), 13..20, 21..25, 26..30 sub-fields, bit 31 flag &#91;any bag/store slot (16-byte records, vtable 0x322c1d8)&#93; |
+| `Save.cloud_honey_item_history` | `+0x1003a2c`; 10 bytes | `+0xfd8564`; 10 bytes | — | verified | m_CloudHoneyItemHistory (own R+0x73b1ca, visitor R+0x17184b2) |
+| `WorldItem.item_id` | — | `+0x90`; 2 bytes | — | verified | u16 item id (1..0x11f7 valid, else taken from the object's table row via 0x940480) &#91;WI pool entity&#93; |
 
 [Back to all topics](../mappings-reference.html)
