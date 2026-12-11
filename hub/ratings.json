@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-11T12:42:40Z",
+ "generated": "2026-12-11T15:20:09Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 6,
@@ -75,7 +75,7 @@
    "down": 0
   },
   "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range": {
-   "up": 19,
+   "up": 20,
    "down": 0
   },
   "imhlq__pokopia-block-lens": {
