@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-09T14:54:53Z",
+  "generated": "2026-12-11T12:03:12Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
@@ -39,8 +39,7 @@
       "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.10.2",
       "warnings": [
         "native_code",
-        "replaces_functions",
-        "new_repo"
+        "replaces_functions"
       ],
       "status": "ok"
     },
@@ -81,8 +80,7 @@
       "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.10.2",
       "warnings": [
         "native_code",
-        "replaces_functions",
-        "new_repo"
+        "replaces_functions"
       ],
       "status": "ok"
     },
