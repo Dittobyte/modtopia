@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "generated": "2026-12-11T07:40:02Z",
+ "generated": "2026-12-11T12:42:40Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 6,
-   "down": 5
+   "down": 6
   },
   "Dittobyte__modtopia__bigger-stacks-v": {
-   "up": 22,
+   "up": 24,
    "down": 0
   },
   "Dittobyte__modtopia__build-camera-v": {
@@ -67,15 +67,15 @@
    "down": 0
   },
   "MelianLuthien__pokocraft": {
-   "up": 2,
+   "up": 3,
    "down": 0
   },
   "cycalo__Pokopia-Editor__recompia_play_as_pokemon": {
-   "up": 16,
+   "up": 17,
    "down": 0
   },
   "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range": {
-   "up": 18,
+   "up": 19,
    "down": 0
   },
   "imhlq__pokopia-block-lens": {
