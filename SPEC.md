@@ -83,6 +83,9 @@ icon.png, README.md, LICENSE
 - **Switch:** `enabled = false` makes a mod off until the player switches it on (default `true`). The player's choice, on or off, wins and is
   kept in `mods/modtopia.toml` (`disabled = [...]`). It counts only for a mod the player does not have yet (not in `order`).
 - **Dependencies:** `[[dependencies]]` with `id`, `version` range, `required` (true or false), and `order` (`before` or `after`).
+- **Conflicts:** `conflicts = ["id", ...]`, the mods it cannot be on together with. A pair conflicts when either mod names the other. Hosts
+  enforce it at the switch: with one of the pair on, the other stays listed but cannot be switched on, with the reason and a "switch that
+  one off and this one on" choice. Both on anyway: the earlier in the player's order runs. The hook-point check (§8) stays as the backstop.
 - **Entry:** for code mods, the native entry point's name (default `mod_init`).
 - **Settings:** each option's key, type (bool, number with range, choice, text, key), default and label, so every launcher can draw the mod's
   switches without running it (§11). `hidden = true` marks an advanced option that menus leave out.

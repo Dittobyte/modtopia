@@ -45,6 +45,7 @@ typedef struct MtManifest {
     int default_off; /* enabled = false: off until the player switches it on */
     MtDep *deps;
     int ndeps;
+    MtStrs conflicts; /* ids of the mods it cannot run with (`conflicts`): a pair conflicts when either of the two declares the other */
     MtSetting *settings;
     int nsettings;
     MtHookSet *hooks;

@@ -140,6 +140,12 @@ layout (N, Z, C, V in bits 31..28).
 8. **For Link Play:** `mt_loader_gameplay_mods(L, fn, user)` gives each mod with `scope = "all"` as `id@version` (mods with `scope = "host"` or `"client"` — including legacy `affects = "local"` and `"visual"` — are left out). Sort them, then add each to the session's
    mods fingerprint with the co-op module's `coop_mods_add`, after the host's own features. Two hosts then refuse the same mismatches.
    `mt_loader_host_mods(L, fn, user)` gives the mods with `scope = "host"` for logging or host-side notices.
+9. **In a mod list (launcher, the game's menu): conflicts** (`conflicts` in mod.toml, 0.13). A mod with `MT_MOD_BLOCKED` is off because a
+   mod it conflicts with is on. Keep it in the list, draw its switch as unavailable, and show its `message` ("incompatible with Date and Time,
+   which is on"). `mt_loader_blocker(L, id)` gives that mod's index; offer "Disable <its name> and switch this on", which is
+   `mt_loader_enable_instead(L, id)`. `mt_loader_set_enabled(L, id, 1)` on a blocked mod returns `MT_ERR_STATE` and changes nothing.
+   `MtModInfo.conflicts` lists the ids its own mod.toml names; `mt_loader_conflicts(L, a, b)` reads the pair both ways. On the command line:
+   `modtopia list --json` has `conflicts` and `blocked_by`, and `modtopia enable <mods> <id> --instead` does the swap.
 
 ## 4. Hook points: what the host must build
 

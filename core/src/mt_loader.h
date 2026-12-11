@@ -31,6 +31,7 @@ struct MtMod {
     char *data_dir;      /* config/<id>/, made when the mod first asks */
     char *net_text;      /* its hosts joined, for MtModInfo.network */
     char *tags_text;     /* its tags joined, for MtModInfo.tags */
+    char *conflicts_text; /* the ids its mod.toml conflicts with, joined, for MtModInfo.conflicts */
     MtPad hold[MT_PLAYERS];
     uint8_t holding[MT_PLAYERS];
     float cmat[12];
@@ -127,6 +128,7 @@ const char *mt_mapping_area_name(MtLoader *L, int32_t area);
 uint64_t mt_resolve_name(MtLoader *L, const char *name, uint32_t *word, char module[16], uint64_t *offset);
 void mt_mod_message(Mod *m, int state, const char *fmt, ...);
 void mt_info_refresh(Mod *m);
+void mt_conflict_marks(MtLoader *L);   /* MT_MOD_BLOCKED and its message, again after a switch changed */
 
 /* mt_config.c */
 void mt_profile_load(MtLoader *L);

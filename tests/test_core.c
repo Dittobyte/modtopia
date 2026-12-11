@@ -275,6 +275,10 @@ static void test_manifest(void) {
         {"id = \"ok\"\nversion = \"1.0.0\"\ndata = \"../x\"\n", "inside the package"},
         {"id = \"ok\"\nversion = \"1.0.0\"\nnetwork = [\"https://stats.example.org\"]\n", "names hosts only"},
         {"id = \"ok\"\nversion = \"1.0.0\"\nnetwork = [\"stats.example.org/api\"]\n", "names hosts only"},
+        {"id = \"ok\"\nversion = \"1.0.0\"\nconflicts = [\"Date Time\"]\n", "'conflicts' names mod ids"},
+        {"id = \"ok\"\nversion = \"1.0.0\"\nconflicts = [\"ok\"]\n", "conflicts with itself"},
+        {"id = \"ok\"\nversion = \"1.0.0\"\nconflicts = 3\n", "'conflicts' must be"},
+        {"id = \"ok\"\nversion = \"1.0.0\"\nconflicts = [\"lib\"]\n[[dependencies]]\nid = \"lib\"\n", "both needs and conflicts"},
         {NULL, NULL}};
     for (int i = 0; bad[i][0]; i++) {
         err[0] = 0;
@@ -349,6 +353,72 @@ static void test_default_off(void) {
     L = mt_loader_new(&o, NULL);
     mt_loader_scan(L);
     CHECK((i = info(L, "new_mod")) && i->state == MT_STATE_OK && i->enabled);
+    mt_loader_free(L);
+    free(mods), free(list);
+}
+
+/* ---------------------------------------------------------------- conflicts (#191): read both ways, refused at the switch, settled at the scan */
+static int find(MtLoader *L, const char *id);
+static void test_conflicts(void) {
+    MtManifest m;
+    char err[400];
+    CHECK(!mt_manifest_parse("id = \"coop_clock\"\nversion = \"1.0.0\"\nconflicts = [\"date_time\", \"date_time\", \"other\"]\n"
+                             "[[dependencies]]\nid = \"date_time\"\nrequired = false\n", &m, err, sizeof err));
+    CHECK(m.conflicts.n == 2 && !strcmp(m.conflicts.v[0], "date_time") && !strcmp(m.conflicts.v[1], "other"));   /* deduplicated; an optional dependency may conflict */
+    mt_manifest_free(&m);
+
+    put("conf/mods/date_time/mod.toml", "id = \"date_time\"\nversion = \"1.0.0\"\nname = \"Date and Time\"\n");
+    put("conf/mods/coop_clock/mod.toml", "id = \"coop_clock\"\nversion = \"1.0.0\"\nname = \"Co-op Clock\"\nscope = \"host\"\nconflicts = [\"date_time\"]\n");
+    put("conf/mods/needs_clock/mod.toml", "id = \"needs_clock\"\nversion = \"1.0.0\"\n[[dependencies]]\nid = \"coop_clock\"\n");
+    put("conf/mods/plain/mod.toml", "id = \"plain\"\nversion = \"1.0.0\"\n");
+    /* both on (written by hand): the earlier in the player's order runs, the other is off and blocked, its dependent with it */
+    put("conf/mods/modtopia.toml", "order = [\"date_time\", \"coop_clock\", \"needs_clock\", \"plain\"]\ndisabled = []\n");
+    char *mods = wpath("conf/mods"), *list = wpath("conf/mods/modtopia.toml");
+    MtOptions o = {mods, NULL, NULL, NULL, 1, 0};
+    MtLoader *L = mt_loader_new(&o, NULL);
+    CHECK(!mt_loader_scan(L));
+    const MtModInfo *i;
+    CHECK((i = info(L, "date_time")) && i->state == MT_STATE_OK && i->enabled && !(i->flags & MT_MOD_BLOCKED) && !i->conflicts[0]);
+    CHECK((i = info(L, "coop_clock")) && i->state == MT_STATE_OFF && !i->enabled && (i->flags & MT_MOD_BLOCKED));
+    CHECK(i && strstr(i->message, "incompatible with Date and Time"));
+    CHECKS(i->conflicts, "date_time");
+    CHECK((i = info(L, "needs_clock")) && i->state == MT_STATE_ERROR);
+    CHECK((i = info(L, "plain")) && i->state == MT_STATE_OK && !(i->flags & MT_MOD_BLOCKED));
+    CHECK(mt_loader_conflicts(L, "date_time", "coop_clock") == 1 && mt_loader_conflicts(L, "coop_clock", "date_time") == 1);   /* both ways */
+    CHECK(mt_loader_conflicts(L, "plain", "date_time") == 0 && mt_loader_conflicts(L, "nope", "date_time") == 0);
+    CHECK(mt_loader_blocker(L, "coop_clock") == find(L, "date_time") && mt_loader_blocker(L, "plain") < 0);
+    /* the backstop wrote nothing */
+    char *text = mt_read_file(list, NULL);
+    CHECK(text && strstr(text, "disabled = []"));
+    free(text);
+    mt_loader_free(L);
+
+    /* date_time switched on, coop_clock off: the switch-on is refused, nothing written; enable_instead swaps the pair */
+    put("conf/mods/modtopia.toml", "order = [\"date_time\", \"coop_clock\", \"needs_clock\", \"plain\"]\ndisabled = [\"coop_clock\"]\n");
+    L = mt_loader_new(&o, NULL);
+    CHECK(!mt_loader_scan(L));
+    CHECK((i = info(L, "coop_clock")) && i->state == MT_STATE_OFF && (i->flags & MT_MOD_BLOCKED) && strstr(i->message, "incompatible with Date and Time"));
+    CHECK(mt_loader_set_enabled(L, "coop_clock", 1) == MT_ERR_STATE && !info(L, "coop_clock")->enabled);
+    text = mt_read_file(list, NULL);
+    CHECK(text && strstr(text, "disabled = [\"coop_clock\"]"));
+    free(text);
+    CHECK(mt_loader_enable_instead(L, "nope") == MT_ERR_UNKNOWN);
+    CHECK(!mt_loader_enable_instead(L, "coop_clock"));
+    CHECK((i = info(L, "coop_clock")) && i->enabled && !(i->flags & MT_MOD_BLOCKED));
+    CHECK((i = info(L, "date_time")) && !i->enabled && (i->flags & MT_MOD_BLOCKED) && strstr(i->message, "incompatible with Co-op Clock"));
+    text = mt_read_file(list, NULL);
+    CHECK(text && strstr(text, "disabled = [\"date_time\"]"));
+    free(text);
+    mt_loader_free(L);
+    L = mt_loader_new(&o, NULL);
+    CHECK(!mt_loader_scan(L));
+    CHECK((i = info(L, "coop_clock")) && i->state == MT_STATE_OK && i->enabled);
+    CHECK((i = info(L, "needs_clock")) && i->state == MT_STATE_OK);
+    CHECK((i = info(L, "date_time")) && i->state == MT_STATE_OFF && (i->flags & MT_MOD_BLOCKED));
+    /* switching the blocker off frees the other: it can be switched on again */
+    CHECK(!mt_loader_set_enabled(L, "coop_clock", 0));
+    CHECK((i = info(L, "date_time")) && !(i->flags & MT_MOD_BLOCKED) && strstr(i->message, "switched off"));
+    CHECK(!mt_loader_set_enabled(L, "date_time", 1));
     mt_loader_free(L);
     free(mods), free(list);
 }
@@ -1352,6 +1422,7 @@ int main(void) {
     test_png();
     test_resolve();
     test_default_off();
+    test_conflicts();
     test_config();
     test_account_config();
     test_runtime();

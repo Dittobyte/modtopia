@@ -170,6 +170,22 @@ def _str_list(man, key):
     return items
 
 
+def resolve_conflicts(man):
+    """The ids of `conflicts`, deduplicated, with the same checks as core/src/mt_manifest.c."""
+    out = []
+    for c in _str_list(man, "conflicts"):
+        if not re.fullmatch(r"[a-z][a-z0-9_-]{1,63}", c):
+            raise ValueError("'conflicts' names mod ids: '%s' is not one" % c)
+        if c == man.get("id"):
+            raise ValueError("the mod conflicts with itself")
+        if c not in out:
+            out.append(c)
+    for d in man.get("dependencies", []) or []:
+        if isinstance(d, dict) and d.get("required", True) and d.get("id") in out:
+            raise ValueError("the mod both needs and conflicts with %s" % d["id"])
+    return out
+
+
 def resolve_scope_tags(man, tag_defaults=None):
     """Resolve (scope, tags, unknown_tags) using the same rules as core/src/mt_manifest.c."""
     if tag_defaults is None:
@@ -253,6 +269,7 @@ def read_package(blob):
         print("warning: %s: unknown tag '%s' (kept)" % (man["id"], u), file=sys.stderr)
     man["_scope"] = scope
     man["_tags"] = tags
+    man["_conflicts"] = resolve_conflicts(man)
     return man, inside
 
 
@@ -362,6 +379,7 @@ def resolve_legacy(entry, info, prev):
         "affects": "gameplay" if man["_scope"] == "all" else "visual",
         "platforms": man.get("platforms", ALL_PLATFORMS),
         "network": man.get("network", []),
+        "conflicts": man["_conflicts"],
         "tag": "", "published": "",
         "download": {"url": lg["url"], "file": lg["file"], "size": len(blob), "sha256": hashlib.sha256(blob).hexdigest()},
         "source": here, "page": here,
@@ -406,6 +424,7 @@ def resolve_entry(entry, prev=None):
         "affects": "gameplay" if man["_scope"] == "all" else "visual",
         "platforms": man.get("platforms", ALL_PLATFORMS),
         "network": man.get("network", []),
+        "conflicts": man["_conflicts"],
         "tag": latest["tag_name"], "published": latest.get("published_at") or "",
         "download": {"url": asset["browser_download_url"], "file": asset["name"], "size": len(blob),
                      "sha256": hashlib.sha256(blob).hexdigest()},

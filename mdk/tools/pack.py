@@ -62,6 +62,15 @@ def check(manifest):
         errors.append('scope: "all", "host" or "client"')
     _tag_list(manifest, 'affects', errors)
     _tag_list(manifest, 'tags', errors)
+    conflicts = _tag_list(manifest, 'conflicts', errors)
+    for c in conflicts:
+        if not re.fullmatch(r'[a-z][a-z0-9_-]{1,63}', c):
+            errors.append(f"conflicts: names mod ids: '{c}' is not one")
+        elif c == manifest.get('id'):
+            errors.append('conflicts: the mod conflicts with itself')
+    for d in manifest.get('dependencies', []):
+        if isinstance(d, dict) and d.get('required', True) and d.get('id') in conflicts:
+            errors.append(f"conflicts: the mod both needs and conflicts with {d['id']}")
     for game, points in manifest.get('hooks', {}).items():
         for p in points:
             if '+' in p.get('target', '') and 'word' not in p:

@@ -98,7 +98,11 @@ int mt_profile_set_enabled(MtLoader *L, const char *id, int value) {
     else mt_mod_at(L, index)->info.enabled = value < 0 ? mt_loader_global_enabled(L, id) : value;
     return rc;
 }
-int mt_loader_clear_enabled_override(MtLoader *L, const char *id) { return mt_profile_set_enabled(L, id, -1); }
+int mt_loader_clear_enabled_override(MtLoader *L, const char *id) {
+    int rc = mt_profile_set_enabled(L, id, -1);
+    mt_conflict_marks(L);   /* the global switch it falls back to may clash with a mod on now: the next scan settles which one runs */
+    return rc;
+}
 
 static int load_value(MtSetting *s, MtCfgVal *dst, MtToml *v) {
     switch (s->info.type) {

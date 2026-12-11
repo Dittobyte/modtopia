@@ -59,7 +59,24 @@ rate a mod in the Recompia launcher.</p>
     if (Array.isArray(m.tags) && m.tags.length) return m.tags;
     return m.affects ? [m.affects] : [];
   }
-  function card(m, ratings, tagLabels, onTagClick) {
+  // conflicts are a property of the pair: a mod lists the ones it names and the ones that name it
+  function conflictMap(mods) {
+    var names = {}, out = {};
+    mods.forEach(function (m) { if (m.id) names[m.id] = m.name || m.id; });
+    function add(a, b) {
+      out[a] = out[a] || [];
+      if (out[a].indexOf(b) < 0) out[a].push(b);
+    }
+    mods.forEach(function (m) {
+      if (m.status !== "ok" || !Array.isArray(m.conflicts)) return;
+      m.conflicts.forEach(function (other) { add(m.id, other); add(other, m.id); });
+    });
+    Object.keys(out).forEach(function (id) {
+      out[id] = out[id].map(function (o) { return names[o] || o; }).sort();
+    });
+    return out;
+  }
+  function card(m, ratings, tagLabels, onTagClick, conflicts) {
     var c = el("section", undefined, "mb-6");
     c.appendChild(el("h2", m.name || m.repo));
     if (m.status === "no_release") {
@@ -98,6 +115,8 @@ rate a mod in the Recompia launcher.</p>
       var ul = el("ul");
       warns.forEach(function (w) { ul.appendChild(el("li", WARNINGS[w])); });
       if (m.network && m.network.length) ul.appendChild(el("li", "Hosts it reaches: " + m.network.join(", ")));
+      var conf = conflicts && conflicts[m.id];
+      if (conf && conf.length) ul.appendChild(el("li", "Incompatible with " + conf.join(", ") + ": only one of them can be on."));
       ul.appendChild(el("li", GENERAL));
       c.appendChild(ul);
       var r = ratings && ratings.mods && ratings.mods[m.key];
@@ -127,6 +146,7 @@ rate a mod in the Recompia launcher.</p>
       var ra = a.status === "ok" ? 0 : 1, rb = b.status === "ok" ? 0 : 1;
       return ra - rb || (a.name || "").localeCompare(b.name || "");
     });
+    var conflicts = conflictMap(mods);
     var tagLabels = {};
     var knownOrder = [];
     if (res[2] && Array.isArray(res[2].tags)) {
@@ -169,7 +189,7 @@ rate a mod in the Recompia launcher.</p>
       var shown = activeTag ? mods.filter(function (m) { return m.status === "ok" && modTags(m).indexOf(activeTag) >= 0; }) : mods;
       list.innerHTML = "";
       shown.forEach(function (m) {
-        list.appendChild(card(m, res[1], tagLabels, function (tag) { activeTag = activeTag === tag ? "" : tag; renderMods(); }));
+        list.appendChild(card(m, res[1], tagLabels, function (tag) { activeTag = activeTag === tag ? "" : tag; renderMods(); }, conflicts));
       });
       statusEl.textContent = activeTag
         ? shown.length + " of " + mods.length + " mods tagged " + (tagLabels[activeTag] || activeTag) + "."

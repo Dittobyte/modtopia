@@ -258,6 +258,20 @@ int mt_manifest_parse(const char *text, MtManifest *m, char *err, size_t errn) {
             if (x->order == 2) { bad(err, errn, "the dependency %s: order must be before, after or none", did); goto out; }
         }
     }
+    MtStrs conf = {0};
+    if (str_list(t, "conflicts", &conf, err, errn)) { mt_strs_free(&conf); goto out; }
+    for (int i = 0; i < conf.n; i++) {
+        const char *cid = conf.v[i];
+        int clash = !mt_id_valid(cid) ? 1 : !strcmp(cid, m->id) ? 2 : 0;
+        for (int k = 0; !clash && k < m->ndeps; k++)
+            if (m->deps[k].required && !strcmp(m->deps[k].id, cid)) clash = 3;
+        if (clash == 1) bad(err, errn, "'conflicts' names mod ids: '%s' is not one", cid);
+        else if (clash == 2) bad(err, errn, "the mod conflicts with itself");
+        else if (clash == 3) bad(err, errn, "the mod both needs and conflicts with %s", cid);
+        if (clash) { mt_strs_free(&conf); goto out; }
+        add_unique(&m->conflicts, cid);
+    }
+    mt_strs_free(&conf);
     MtToml *sets = mt_toml_get(t, "settings");
     if (sets) {
         if (sets->type != MT_T_ARRAY) { bad(err, errn, "settings must be [[settings]] tables"); goto out; }
@@ -285,6 +299,7 @@ void mt_manifest_free(MtManifest *m) {
     mt_strs_free(&m->platforms);
     mt_strs_free(&m->network);
     mt_strs_free(&m->tags);
+    mt_strs_free(&m->conflicts);
     mt_strs_free(&m->unknown_tags);
     for (int i = 0; i < m->ndeps; i++) free(m->deps[i].id), free(m->deps[i].range);
     free(m->deps);
