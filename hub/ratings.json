@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "generated": "2026-12-12T02:39:55Z",
+ "generated": "2026-12-12T12:08:07Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
-   "up": 6,
+   "up": 5,
    "down": 6
   },
   "Dittobyte__modtopia__bigger-stacks-v": {
@@ -75,11 +75,11 @@
    "down": 1
   },
   "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range": {
-   "up": 23,
+   "up": 24,
    "down": 0
   },
   "imhlq__pokopia-block-lens": {
-   "up": 1,
+   "up": 2,
    "down": 0
   },
   "imhlq__pokopia-pace": {
