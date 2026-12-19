@@ -21,6 +21,8 @@ if(WIN32)
   set(MOD_PLATFORM windows-x64)
 elseif(APPLE)
   set(MOD_PLATFORM macos-arm64)
+elseif(ANDROID)   # before the aarch64 test: a phone does not load a desktop Linux library
+  set(MOD_PLATFORM android-arm64)
 elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
   set(MOD_PLATFORM linux-arm64)
 else()

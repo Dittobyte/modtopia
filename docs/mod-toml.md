@@ -24,7 +24,7 @@ the mod fits, what it needs, its settings and its hook points all come from here
 |---|---|---|
 | `loader` | | the Modtopia versions it works with, a range: `">=0.1.0 <1.0.0"`, `"^0.1"` |
 | `game` | | the game versions it works with: `["3.0.0", "2.0.1", "1.0.5"]`. Left out: any. Another version turns it off with a message |
-| `platforms` | | `["windows-x64", "linux-x64", "macos-arm64"]`. Left out: all |
+| `platforms` | | `["windows-x64", "linux-x64", "macos-arm64", "android-arm64"]`. Left out: all |
 | `scope` | | Who must have the mod in Link Play: `"all"` (every player in the session needs it), `"host"` (only the host needs it; guests follow the host, e.g. clock or weather mods), or `"client"` (only you; never blocks Link Play). When omitted, inferred from `affects` / `tags` |
 | `tags` / `affects` | | What the mod changes, using tags from [`hub/tags.json`](../hub/tags.json): `gameplay`, `camera`, `visual`, `texture`, `model`, `audio`, `ui`, `hud`, `time`, `weather`, `inventory`, `economy`, `map`, `dialogue`, `data`, `save`, `progress`, `net`, `integration` (a string or list of strings). Unknown tags produce a warning and are kept so newer tags never break older builds. Legacy single strings `affects = "gameplay"`, `"visual"`, and `"local"` remain valid aliases (`"gameplay"` → `scope = "all"`, `"visual"` → `scope = "client"`, `"local"` → `scope = "client"` + tag `"gameplay"`) |
 | `enabled` | | `false`: the mod is off until the player switches it on (the default is `true`). What the player chose, on or off, wins and is kept |

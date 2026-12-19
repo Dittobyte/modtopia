@@ -1,4 +1,4 @@
-# Builds the mod for Windows, Linux and macOS, then packs one .pkmod with all three (an artifact; attach it to a release by hand).
+# Builds the mod for Windows, Linux, macOS and Android, then packs one .pkmod with all four (an artifact; attach it to a release by hand).
 name: build
 on: [push, pull_request, workflow_dispatch]
 jobs:
@@ -9,6 +9,7 @@ jobs:
           - { os: windows-latest, preset: windows-x64 }
           - { os: ubuntu-22.04, preset: linux-x64 }
           - { os: macos-14, preset: macos-arm64 }
+          - { os: ubuntu-24.04, preset: android-arm64 }   # the image sets ANDROID_NDK_HOME
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
