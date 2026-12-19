@@ -25,8 +25,7 @@ Achievements for things the game itself keeps count of, and, for players who tur
 ## Each player's own (0.4.2)
 
 - On Recompia, where several people can play one game folder with their own profile, each player's achievements are their own. The
-  mod asks the host for the save identity (the selected account: Recompia's own API 0.7, the call right after `notify_image`; it is
-  taken only from a host that says exactly 0.7, since Modtopia's next API puts another call there). The key is the account's 16 bytes
+  mod asks for the selected account through Modtopia API 0.12's `save_identity`. The key is the account's 16 bytes
   in hex, as the host names its account folders (`config/accounts/<key>/` for settings).
 - The player's files are in `accounts/<key>/` of the mod's folder: `earned.tsv`, `tracked.tsv`, `achievements.html`,
   `achievements.json` and `player.id` (so each player is counted on their own by the service). Shared by all, in the mod's folder:

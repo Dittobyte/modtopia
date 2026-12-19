@@ -2,8 +2,8 @@
    each. Each row of the table below names a counter (a number in the save, or how many entries of one of its history lists are filled)
    and the amount that earns the achievement. The mod only reads the save.
    Each player's achievements are their own (0.4.2): the player's files are in data_dir/accounts/<key>/, the key being the save identity
-   (the selected account, 32 hex digits as the host's account folders name it). On a host without save identities (Modtopia's own SDK
-   ends at API 0.6) they stay in data_dir, as before. Until the identity is known no player's file is read or written. The first player
+   (the selected account, 32 hex digits as the host's account folders name it). On a host without save identities they stay in data_dir, as before.
+   Until the identity is known no player's file is read or written. The first player
    seen after the update keeps the progress so far: when no accounts/ folder exists yet, the files below are copied from data_dir into
    theirs (0.4.3; data_dir keeps them for an older version).
    The player's files: what is earned in earned.tsv ("id<TAB>unix time"), shown in achievements.html; a message appears when one is
@@ -713,6 +713,7 @@ static void write_list(MtMod *mod) {
     snprintf(tmp, sizeof tmp, "%s.new", p);
     FILE *f = fopen(tmp, "wb");   /* \n line ends on every system */
     if (!f) return;
+    fprintf(f, "# game\t%s\n", H->game_version ? H->game_version : "");
     fprintf(f, "# id\tname\ttext\tneed\tvalue\n");
     for (int i = 0; i < NLIST; i++) {
         if (!SHOWN(i)) continue;
@@ -907,18 +908,6 @@ static int recheck_places(MtMod *mod) {
     if (f) fputs("0.4.1\n", f), fclose(f), g_recheck = 0;
     return taken;
 }
-/* Whose achievements (0.4.2). Recompia's host has save_identity, the selected account, right after notify_image: API 0.7 of its own
-   copy of the SDK. This mod is built against Modtopia's SDK, which ends at notify_image (0.6); Modtopia's next API (0.9) has another
-   call in that place, so the call is taken only from a host that says exactly 0.7. */
-typedef struct { uint64_t title_id; uint8_t account_id[16]; } SaveIdentity;   /* MtSaveIdentity of Recompia's SDK */
-typedef int (*SaveIdentityFn)(MtMod *mod, SaveIdentity *out);
-#define SAVE_IDENTITY_AT (offsetof(MtHost, notify_image) + sizeof(void *))
-static int save_identity(MtMod *mod, SaveIdentity *out) {   /* MT_ERR_VERSION: the host has no such call */
-    SaveIdentityFn fn = NULL;
-    if (H->api_version != 7u || H->size < SAVE_IDENTITY_AT + sizeof fn) return MT_ERR_VERSION;
-    memcpy(&fn, (const char *)H + SAVE_IDENTITY_AT, sizeof fn);
-    return fn ? fn(mod, out) : MT_ERR_VERSION;
-}
 /* the player's own files, the same in the launcher (achievements.rs) */
 static const char *const k_own[] = {"earned.tsv", "tracked.tsv", "achievements.html", "achievements.json", "player.id"};
 /* 1 when dir has a folder in it */
@@ -1010,8 +999,8 @@ static void forget_player(void) {
    a host with them but no account selected has none, and nothing is read, written or earned until there is one. */
 static int bind(MtMod *mod) {
     char want[2048] = "", accounts[2048] = "";
-    SaveIdentity id;
-    int r = save_identity(mod, &id);
+    MtSaveIdentity id;
+    int r = CAN(save_identity) ? H->save_identity(mod, &id) : MT_ERR_VERSION;
     if (r == MT_ERR_VERSION) snprintf(want, sizeof want, "%s", H->data_dir(mod));
     else if (r == MT_OK) {
         char key[33];
@@ -1039,11 +1028,18 @@ static void check(MtMod *mod) {
     int fresh = 0, last = -1, moved = 0;
     uint32_t now[NCOUNT];
     sharing(mod);
-    if (!bind(mod) || H->mem_read(g_save, &root, 8) != MT_OK || !root) return;
+    if (!bind(mod)) return;
+    if (H->mem_read(g_save, &root, 8) != MT_OK || !root) {
+        mt_logf(H, mod, MT_LOG_WARN, "cannot read SaveRoot for achievement checks");
+        return;
+    }
     if (!g_is_300) track(root);
     for (int i = 0; i < NCOUNT; i++) {
         const Counter *counter = counter_for_game(i);
-        if (counter && !read_counter(counter, root, &now[i])) return;
+        if (counter && !read_counter(counter, root, &now[i])) {
+            mt_logf(H, mod, MT_LOG_WARN, "cannot read achievement counter %s", counter->key);
+            return;
+        }
     }
     for (int i = 0; i < NCOUNT; i++) {
         if (!counter_for_game(i)) continue;

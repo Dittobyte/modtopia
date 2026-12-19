@@ -10,7 +10,7 @@ import zipfile
 HERE = pathlib.Path(__file__).resolve().parent
 TOOL = HERE / 'modtopia_install.py'
 FOV = 'field_of_view-1.1.0.pkmod'
-ACH = 'community_achievements-0.3.0.pkmod'
+ACH = 'community_achievements-0.4.5.pkmod'
 SHIPPED = sorted([FOV, ACH])   # every package in bundled/
 
 
