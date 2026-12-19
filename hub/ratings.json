@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-19T19:13:39Z",
+ "generated": "2026-12-19T21:06:05Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 6,
@@ -112,7 +112,7 @@
   },
   "omarbenjdida97__bigger_stacks": {
    "up": 4,
-   "down": 0
+   "down": 1
   },
   "tenn6871__poch": {
    "up": 10,
