@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-19T13:00:13Z",
+ "generated": "2026-12-19T16:47:51Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 6,
@@ -71,7 +71,7 @@
    "down": 0
   },
   "John1740__modtopia-minimap": {
-   "up": 3,
+   "up": 4,
    "down": 0
   },
   "LeinHeart__Personal-Cheat": {
@@ -91,7 +91,7 @@
    "down": 0
   },
   "cycalo__Pokopia-Editor__recompia_play_as_pokemon": {
-   "up": 27,
+   "up": 28,
    "down": 1
   },
   "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range": {
