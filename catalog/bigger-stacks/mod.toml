@@ -4,7 +4,7 @@ version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "More of an item in one slot of your bag and boxes, up to 255 (the most the save can hold). Before you remove this mod, split stacks that are larger than the game's own size."
 license = "MIT"
-loader = ">=0.1.0 <1.0.0"
+loader = ">=0.12.0 <1.0.0"
 game = ["2.0.1", "3.0.0"]
 affects = "gameplay"
 scope = "all"

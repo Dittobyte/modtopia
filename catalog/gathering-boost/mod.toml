@@ -4,7 +4,7 @@ version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "More materials from what you gather and break: the extra drops the game rolls are multiplied (the one item a block itself gives stays one)."
 license = "MIT"
-loader = ">=0.1.0 <1.0.0"
+loader = ">=0.12.0 <1.0.0"
 game = ["2.0.1", "3.0.0"]
 affects = "gameplay"
 scope = "all"

@@ -4,7 +4,7 @@ version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "The game's day follows the real clock. This makes it pass faster or slower, stops it, or shifts it by hours, as if the console's clock ran differently."
 license = "MIT"
-loader = ">=0.3.0 <1.0.0"
+loader = ">=0.12.0 <1.0.0"
 game = ["2.0.1", "3.0.0"]
 affects = "gameplay"
 scope = "host"

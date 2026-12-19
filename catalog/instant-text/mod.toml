@@ -4,7 +4,7 @@ version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "Dialogue text appears at once instead of letter by letter, or several times faster than the game's fastest setting."
 license = "MIT"
-loader = ">=0.1.0 <1.0.0"
+loader = ">=0.12.0 <1.0.0"
 game = ["2.0.1", "3.0.0"]
 affects = "visual"
 scope = "client"

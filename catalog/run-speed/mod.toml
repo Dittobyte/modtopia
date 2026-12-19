@@ -4,7 +4,7 @@ version = "1.0.1"
 authors = ["The Modtopia contributors"]
 description = "Move faster (or slower): a factor on the walking speed and one on the running speed (the stick pushed all the way). Changes take effect at once."
 license = "MIT"
-loader = ">=0.2.0 <1.0.0"
+loader = ">=0.12.0 <1.0.0"
 game = ["2.0.1", "3.0.0"]
 affects = "gameplay"
 scope = "all"
