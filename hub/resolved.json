@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-20T06:21:58Z",
+  "generated": "2026-12-20T18:24:18Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
@@ -32,16 +32,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.14.0-mods",
-      "published": "2026-12-20T01:53:13Z",
+      "tag": "v1.14.1",
+      "published": "2026-12-20T17:28:35Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.0-mods/recompia_play_as_pokemon-1.9.9.pkmod",
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.1/recompia_play_as_pokemon-1.9.9.pkmod",
         "file": "recompia_play_as_pokemon-1.9.9.pkmod",
         "size": 419090,
         "sha256": "da7151fe0f29344039e64c9754b2953dce62ce0a1fbe3dc1d11a8c3cc73a9ab6"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.0-mods",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.1",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -52,9 +52,9 @@
       "repo": "cycalo/Pokopia-Editor",
       "key": "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range",
       "id": "unlimited_crafting_storage_range",
-      "name": "Unlimited Crafting Storage Range",
-      "version": "1.2.1",
-      "description": "Crafting stations use the items in every storage box, chest, crate and Portal Pod you have placed, at any distance, not only the boxes right next to them. Crafting takes the materials from whichever box holds them, and from your bag if the boxes run short. No buttons. The Pokopia Editor's Unlimited Crafting Storage Range mod, made for Recompia.",
+      "name": "Unlimited Storage Range",
+      "version": "1.4.0",
+      "description": "Craft, cook and 3D print with everything in your storage boxes, chests, crates and Portal Pods, at any distance. Items come from storage first, then your bag.",
       "authors": [
         "cycalo"
       ],
@@ -78,16 +78,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.14.0-mods",
-      "published": "2026-12-20T01:53:13Z",
+      "tag": "v1.14.1",
+      "published": "2026-12-20T17:28:35Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.0-mods/recompia_unlimited_crafting_storage_range-1.2.1.pkmod",
-        "file": "recompia_unlimited_crafting_storage_range-1.2.1.pkmod",
-        "size": 133025,
-        "sha256": "d2c98e1c97d6eeb38a5bd55a053394cf628444fb3e04182aef3e128063db3ff9"
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.1/recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
+        "file": "recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
+        "size": 160986,
+        "sha256": "e8166639acb8fabf279a156eb8b82e6254bc82c5f2c120e70e97f7b22d788e88"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.0-mods",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.1",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -1000,8 +1000,7 @@
       "source": "https://github.com/imhlq/pokopia-block-lens",
       "page": "https://github.com/imhlq/pokopia-block-lens/releases/tag/v1.3.0",
       "warnings": [
-        "native_code",
-        "new_repo"
+        "native_code"
       ],
       "status": "ok"
     },
