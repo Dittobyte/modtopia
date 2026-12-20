@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Turns open rating issues into hub/ratings/<key>.json and hub/ratings.json. Python 3.11+, standard library only.
+"""Turns rating issue history into hub/ratings/<key>.json and hub/ratings.json. Python 3.11+, standard library only.
 
     python scripts/rating.py ISSUES RESULTS
 
-ISSUES: a JSON list of {number, title, body}. RESULTS gets a list of {number, ok, message}. The workflow commits the changes, then closes
-and locks each issue (a valid one without a comment, an invalid one with the message). The body of a rating is one JSON object:
+ISSUES: a JSON list of {number, title, body, state}. RESULTS gets a list of {number, ok, message}. The workflow commits the changes, then closes
+and locks each open issue (a valid one without a comment, an invalid one with the message). The body of a rating is one JSON object:
     {"v":1,"uuid":"<uuid v4>","mod":"<key>","vote":1|-1|0,"launcher":"<version>"}   (0 takes the rating back)
 The keys are the ones in hub/resolved.json."""
 import datetime
@@ -59,6 +59,8 @@ def upsert(hub, r):
             votes = json.load(f)
     except (OSError, ValueError):
         votes = {}
+    if votes.get(r["uuid"], 0) == r["vote"]:
+        return
     if r["vote"] == 0:
         votes.pop(r["uuid"], None)
     else:
@@ -91,14 +93,17 @@ def rebuild_summary(hub):
 
 
 def process(issues, keys, hub=HUB):
+    # GitHub lists newest first. An older pending issue must never reverse a later vote or withdrawal.
     results = []
-    for issue in issues:
+    latest = {}
+    for issue in sorted(issues, key=lambda item: item["number"]):
         r, why = check(issue, keys)
         if r:
-            upsert(hub, r)
-            results.append({"number": issue["number"], "ok": True, "message": ""})
-        else:
-            results.append({"number": issue["number"], "ok": False, "message": why})
+            latest[r["mod"], r["uuid"]] = r
+        if issue.get("state", "open") == "open":
+            results.append({"number": issue["number"], "ok": r is not None, "message": why or ""})
+    for r in latest.values():
+        upsert(hub, r)
     rebuild_summary(hub)
     return results
 
