@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-19T06:14:18Z",
+  "generated": "2026-12-20T00:14:14Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
@@ -93,7 +93,7 @@
       "key": "Dittobyte__modtopia__auto-run-v",
       "id": "auto_run",
       "name": "Auto-Run",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Tap once to keep running: your character goes on forward (you still steer) until you tap again, pull the stick back or open a menu.",
       "authors": [
         "The Modtopia contributors"
@@ -101,171 +101,172 @@
       "license": "MIT",
       "game": [
         "2.0.1",
-        "1.0.5"
+        "1.0.5",
+        "3.0.0"
       ],
-      "needs": ">=0.3.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
-        "visual"
+        "gameplay"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/auto-run/1.0.0/auto_run-1.0.0.pkmod",
-        "file": "auto_run-1.0.0.pkmod",
-        "size": 77330,
-        "sha256": "e70a6ef937952a9fe23aa7847df56f787fa8164129d53a081c1bec664b228ab8"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/auto_run-1.0.1.pkmod",
+        "file": "auto_run-1.0.1.pkmod",
+        "size": 76033,
+        "sha256": "c6b749fb2d737dd9b8381ea0dab76c123aacddcc5ed16bc31968ed9c1b8f1f0a"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/auto-run",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/auto-run",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__bigger-stacks-v",
       "id": "bigger_stacks",
       "name": "Bigger Stacks",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "More of an item in one slot of your bag and boxes, up to 255 (the most the save can hold). Before you remove this mod, split stacks that are larger than the game's own size.",
       "authors": [
         "The Modtopia contributors"
       ],
       "license": "MIT",
       "game": [
-        "2.0.1"
+        "2.0.1",
+        "3.0.0"
       ],
-      "needs": ">=0.1.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "all",
       "tags": [
+        "inventory",
         "gameplay"
       ],
       "affects": "gameplay",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/bigger-stacks/1.0.0/bigger_stacks-1.0.0.pkmod",
-        "file": "bigger_stacks-1.0.0.pkmod",
-        "size": 76326,
-        "sha256": "25035bea0c69e579d2fedb711dae763bc352ee6070ed825b5957a10a8ad4575b"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/bigger_stacks-1.0.1.pkmod",
+        "file": "bigger_stacks-1.0.1.pkmod",
+        "size": 75171,
+        "sha256": "39d3d0ddf84696afb7ad5bd7fc622b496450148ae8db9eabb5239048d929d9a9"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/bigger-stacks",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/bigger-stacks",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code",
         "replaces_functions"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__build-camera-v",
       "id": "build_camera",
       "name": "Build Camera",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "A view from above for building: one key (or a button) lifts the camera over your character and looks down. Press it again for the game's own camera.",
       "authors": [
         "The Modtopia contributors"
       ],
       "license": "MIT",
       "game": [
-        "2.0.1"
+        "2.0.1",
+        "3.0.0"
       ],
-      "needs": ">=0.2.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
-        "visual"
+        "camera"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/build-camera/1.0.0/build_camera-1.0.0.pkmod",
-        "file": "build_camera-1.0.0.pkmod",
-        "size": 65774,
-        "sha256": "dac1b5e788ce689e179d92f9f017a8abfc81e12797d37b7712404f9f2eb31944"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/build_camera-1.0.1.pkmod",
+        "file": "build_camera-1.0.1.pkmod",
+        "size": 64156,
+        "sha256": "d4340a622cf2f02afde11a8acdde8cfa56c50bbf4029adf7da265b277e4f852d"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/build-camera",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/build-camera",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code",
         "replaces_functions"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__camera-distance-v",
       "id": "camera_distance",
       "name": "Camera Distance",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Pull the camera further back or bring it closer than the game's own setting allows, and raise or lower it. Changes take effect at once.",
       "authors": [
         "The Modtopia contributors"
       ],
       "license": "MIT",
       "game": [
-        "2.0.1"
+        "2.0.1",
+        "3.0.0"
       ],
-      "needs": ">=0.2.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
-        "visual"
+        "camera"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/camera-distance/1.0.0/camera_distance-1.0.0.pkmod",
-        "file": "camera_distance-1.0.0.pkmod",
-        "size": 78665,
-        "sha256": "fb74efadef4ff1b0a0cdeb0e482612a230f79c0a684655dcbdd4590adc627de2"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/camera_distance-1.0.1.pkmod",
+        "file": "camera_distance-1.0.1.pkmod",
+        "size": 78378,
+        "sha256": "06cf7c0cc5922fa0b79c3f7a54aa3ca0e8be408fcc9793f78e634109869d1f4f"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/camera-distance",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/camera-distance",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code",
         "replaces_functions"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__color-presets-v",
       "id": "color_presets",
       "name": "Color Presets",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "A look for the whole picture: Cozy, Vivid, Film, Night, Black and white or Sepia, as strong as you like. Changes take effect at once.",
       "authors": [
         "The Modtopia contributors"
@@ -273,42 +274,42 @@
       "license": "MIT",
       "game": [
         "2.0.1",
-        "1.0.5"
+        "1.0.5",
+        "3.0.0"
       ],
-      "needs": ">=0.2.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
         "visual"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/color-presets/1.0.0/color_presets-1.0.0.pkmod",
-        "file": "color_presets-1.0.0.pkmod",
-        "size": 76829,
-        "sha256": "29088933e0deedb54cabffdbbf710dd047e7ef58d6348ba42be48e24b8633873"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/color_presets-1.0.1.pkmod",
+        "file": "color_presets-1.0.1.pkmod",
+        "size": 77719,
+        "sha256": "df7c0b04ada76cee6ef714f4f7fa9648b0f9d675610d1d6fd838ab4325e16ad5"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/color-presets",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/color-presets",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__colorblind-assist-v",
       "id": "colorblind_assist",
       "name": "Colorblind Assist",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Colours easier to tell apart for red-weak, green-weak or blue-weak eyes; or a preview of how the game looks to them. Changes take effect at once.",
       "authors": [
         "The Modtopia contributors"
@@ -316,173 +317,174 @@
       "license": "MIT",
       "game": [
         "2.0.1",
-        "1.0.5"
+        "1.0.5",
+        "3.0.0"
       ],
-      "needs": ">=0.2.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
         "visual"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/colorblind-assist/1.0.0/colorblind_assist-1.0.0.pkmod",
-        "file": "colorblind_assist-1.0.0.pkmod",
-        "size": 77617,
-        "sha256": "203ede58f3f8eee3ac0b0294425d1bd07dc7ec12c6d373aee506dd33a411a5d9"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/colorblind_assist-1.0.1.pkmod",
+        "file": "colorblind_assist-1.0.1.pkmod",
+        "size": 76791,
+        "sha256": "d57aa785f255b84389fd7df26cb7c8fa251347e124c84bb92474057df1b89e79"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/colorblind-assist",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/colorblind-assist",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__community-achievements-v",
       "id": "community_achievements",
       "name": "Community Achievements",
-      "version": "0.4.2",
-      "description": "Achievements for what you do in Pokopia: your Pokedex, habitats, recipes, relics, your towns, your Cloud Island and more. A message when you earn one, a page of them all in its folder (achievements.html), and how many players have each. It only reads your save; sharing sends the list of your achievements under a random number, never your name or your save.",
+      "version": "0.4.5",
+      "description": "Achievements for what you do in Pokopia: your Pokedex, habitats, recipes, relics, your towns, your Cloud Island and more. A message when you earn one, a page of them all in its folder (achievements.html), and how many players have each. It only reads your save; sharing sends the list of your achievements under a random number, never your name or your save. On 3.0.0, only achievements with mapped save fields are enabled.",
       "authors": [
         "The Modtopia contributors"
       ],
       "license": "MIT",
       "game": [
-        "2.0.1"
+        "2.0.1",
+        "3.0.0"
       ],
-      "needs": ">=0.6.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
-        "visual"
+        "progress",
+        "net"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [
         "achievements.pokopia-native.workers.dev"
       ],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/community-achievements/0.4.2/community_achievements-0.4.2.pkmod",
-        "file": "community_achievements-0.4.2.pkmod",
-        "size": 266180,
-        "sha256": "3cac5497bbe9f0ef60b03902723e344f9b9a7ee74f8878a1c56d73938e31e763"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/community_achievements-0.4.5.pkmod",
+        "file": "community_achievements-0.4.5.pkmod",
+        "size": 270974,
+        "sha256": "8fe6848c4b834d8effb2de242d4c339d4dbbb33a1368f6025f0e6b11e805714f"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/community-achievements",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/community-achievements",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code",
         "network"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__date-time-v",
       "id": "date_time",
       "name": "Date and Time",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Your own clock for the game: skip days forward or back, move the time of day, hold it at one time, or let the day pass faster or slower. Keys jump a day or an hour while you play. The game takes it like the console's clock being set. Use it instead of Day Length.",
       "authors": [
         "The Modtopia contributors"
       ],
       "license": "MIT",
       "game": [
-        "2.0.1"
+        "2.0.1",
+        "3.0.0"
       ],
-      "needs": ">=0.3.0 <1.0.0",
-      "scope": "all",
+      "needs": ">=0.12.0 <1.0.0",
+      "scope": "host",
       "tags": [
-        "gameplay"
+        "time"
       ],
-      "affects": "gameplay",
+      "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/date-time/1.0.0/date_time-1.0.0.pkmod",
-        "file": "date_time-1.0.0.pkmod",
-        "size": 113898,
-        "sha256": "0a6caacf6cad123c7d334d76f068d19aaf9e114768b109c9c00306981187b868"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/date_time-1.0.1.pkmod",
+        "file": "date_time-1.0.1.pkmod",
+        "size": 111782,
+        "sha256": "dc2aabc7dda746c12d0a2897edb575d2df8b7b7de9189de8818c2fc4bbe886b3"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/date-time",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/date-time",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code",
         "replaces_functions"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__day-length-v",
       "id": "day_length",
       "name": "Day Length",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "The game's day follows the real clock. This makes it pass faster or slower, stops it, or shifts it by hours, as if the console's clock ran differently.",
       "authors": [
         "The Modtopia contributors"
       ],
       "license": "MIT",
       "game": [
-        "2.0.1"
+        "2.0.1",
+        "3.0.0"
       ],
-      "needs": ">=0.3.0 <1.0.0",
-      "scope": "all",
+      "needs": ">=0.12.0 <1.0.0",
+      "scope": "host",
       "tags": [
-        "gameplay"
+        "time"
       ],
-      "affects": "gameplay",
+      "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/day-length/1.0.0/day_length-1.0.0.pkmod",
-        "file": "day_length-1.0.0.pkmod",
-        "size": 90994,
-        "sha256": "cd0c9ac8f32c94f919ba8a7fc52b3c7aaffb71a2b7b3affd465803607a3ff385"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/day_length-1.0.1.pkmod",
+        "file": "day_length-1.0.1.pkmod",
+        "size": 89912,
+        "sha256": "7c9983454c76844a68528311f467d588537a9d030672da430a0e5b9068dc4334"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/day-length",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/day-length",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code",
         "replaces_functions"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__discord-status-v",
       "id": "discord_status",
       "name": "Discord Status",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Shows what you are doing in Pokopia as your Discord activity: the area you are in, playing alone or in Link Play, and for how long. Needs the Discord app running on this PC.",
       "authors": [
         "The Modtopia contributors"
@@ -490,85 +492,87 @@
       "license": "MIT",
       "game": [
         "2.0.1",
-        "1.0.5"
+        "1.0.5",
+        "3.0.0"
       ],
-      "needs": ">=0.2.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
-        "visual"
+        "integration",
+        "net"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/discord-status/1.0.0/discord_status-1.0.0.pkmod",
-        "file": "discord_status-1.0.0.pkmod",
-        "size": 80110,
-        "sha256": "6f92893f79219d60d99691d3ede6e9d7f7f17aa9252377ab6d063f4c986be8b6"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/discord_status-1.0.1.pkmod",
+        "file": "discord_status-1.0.1.pkmod",
+        "size": 78862,
+        "sha256": "0b01250511ec7f4e994ac01441381c07c93d4350129ea0f8240214d6a1e01bfc"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/discord-status",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/discord-status",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__gathering-boost-v",
       "id": "gathering_boost",
       "name": "Gathering Boost",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "More materials from what you gather and break: the extra drops the game rolls are multiplied (the one item a block itself gives stays one).",
       "authors": [
         "The Modtopia contributors"
       ],
       "license": "MIT",
       "game": [
-        "2.0.1"
+        "2.0.1",
+        "3.0.0"
       ],
-      "needs": ">=0.1.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "all",
       "tags": [
-        "gameplay"
+        "gameplay",
+        "inventory"
       ],
       "affects": "gameplay",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/gathering-boost/1.0.0/gathering_boost-1.0.0.pkmod",
-        "file": "gathering_boost-1.0.0.pkmod",
-        "size": 76129,
-        "sha256": "644b260cd9711acf13fa84a21f6f9fd33349abff72af30d27a8c7b6933fc67c0"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/gathering_boost-1.0.1.pkmod",
+        "file": "gathering_boost-1.0.1.pkmod",
+        "size": 75008,
+        "sha256": "807770213ddb454bad311d4fa9de548684b5ed16b2612a1da1bbc91005271f92"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/gathering-boost",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/gathering-boost",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code",
         "replaces_functions"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__hide-hud-v",
       "id": "hide_hud",
       "name": "Hide HUD",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "One key hides everything the game draws over its picture (HUD, markers, menus and text), for clean screenshots and videos. Press it again to bring it back.",
       "authors": [
         "The Modtopia contributors"
@@ -576,128 +580,130 @@
       "license": "MIT",
       "game": [
         "2.0.1",
-        "1.0.5"
+        "1.0.5",
+        "3.0.0"
       ],
-      "needs": ">=0.3.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
-        "visual"
+        "hud",
+        "ui"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/hide-hud/1.0.0/hide_hud-1.0.0.pkmod",
-        "file": "hide_hud-1.0.0.pkmod",
-        "size": 75818,
-        "sha256": "5aa4deed08d482af1c5650d0b8bee6c7f00b8ea3ff154b887f361d1ab06e9a0f"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/hide_hud-1.0.1.pkmod",
+        "file": "hide_hud-1.0.1.pkmod",
+        "size": 74735,
+        "sha256": "60d649d21f9d2f3fb69dd1d08b02cf1ab69460128be42d772e7ba744fd3fe706"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/hide-hud",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/hide-hud",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__instant-text-v",
       "id": "instant_text",
       "name": "Instant Text",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Dialogue text appears at once instead of letter by letter, or several times faster than the game's fastest setting.",
       "authors": [
         "The Modtopia contributors"
       ],
       "license": "MIT",
       "game": [
-        "2.0.1"
+        "2.0.1",
+        "3.0.0"
       ],
-      "needs": ">=0.1.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
-        "visual"
+        "dialogue",
+        "ui"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/instant-text/1.0.0/instant_text-1.0.0.pkmod",
-        "file": "instant_text-1.0.0.pkmod",
-        "size": 75813,
-        "sha256": "cb9a2c237c471845208e74b04a2dff7d2e8271c159320e178504a2b67bcb45a2"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/instant_text-1.0.1.pkmod",
+        "file": "instant_text-1.0.1.pkmod",
+        "size": 74845,
+        "sha256": "3c8bd2312aba3b5e685f4ea9ff1988b11e9e236ae0700f3c48b28ea2d768b630"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/instant-text",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/instant-text",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code",
         "replaces_functions"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__photo-mode-v",
       "id": "photo_mode",
       "name": "Photo Mode",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "A free camera for pictures: fly anywhere around your character, hide the HUD and save the shot. Your character stands still while it is on.",
       "authors": [
         "The Modtopia contributors"
       ],
       "license": "MIT",
       "game": [
-        "2.0.1"
+        "2.0.1",
+        "3.0.0"
       ],
-      "needs": ">=0.3.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
-        "visual"
+        "camera"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/photo-mode/1.0.0/photo_mode-1.0.0.pkmod",
-        "file": "photo_mode-1.0.0.pkmod",
-        "size": 98020,
-        "sha256": "7641d8ecd7ab73d09bdfaf750c8a6934a1af9cede7bec177f54045abdb0fd687"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/photo_mode-1.0.1.pkmod",
+        "file": "photo_mode-1.0.1.pkmod",
+        "size": 97817,
+        "sha256": "294ffb9e68809214b4b7886e4ce5172f34e1d3fd50bad03ba34b81e30dfd2515"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/photo-mode",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/photo-mode",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code",
         "replaces_functions"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__play-stats-v",
       "id": "play_stats",
       "name": "Play Stats",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Keeps your play time in each area, your sessions and saves, in a stats page in its folder (stats.html), and can say your total when your save loads.",
       "authors": [
         "The Modtopia contributors"
@@ -705,85 +711,85 @@
       "license": "MIT",
       "game": [
         "2.0.1",
-        "1.0.5"
+        "1.0.5",
+        "3.0.0"
       ],
-      "needs": ">=0.2.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
-        "visual"
+        "progress"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/play-stats/1.0.0/play_stats-1.0.0.pkmod",
-        "file": "play_stats-1.0.0.pkmod",
-        "size": 99578,
-        "sha256": "a5f318520a2a244674d3f46a7279e3bc87356726e0438f8a6e7edc420c4e2934"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/play_stats-1.0.1.pkmod",
+        "file": "play_stats-1.0.1.pkmod",
+        "size": 97196,
+        "sha256": "460a6e6321518bf76ebe26ae7ee9771e99064c971152cb6152be3af136579f20"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/play-stats",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/play-stats",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__run-speed-v",
       "id": "run_speed",
       "name": "Run Speed",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Move faster (or slower): a factor on the walking speed and one on the running speed (the stick pushed all the way). Changes take effect at once.",
       "authors": [
         "The Modtopia contributors"
       ],
       "license": "MIT",
       "game": [
-        "2.0.1"
+        "2.0.1",
+        "3.0.0"
       ],
-      "needs": ">=0.2.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "all",
       "tags": [
         "gameplay"
       ],
       "affects": "gameplay",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/run-speed/1.0.0/run_speed-1.0.0.pkmod",
-        "file": "run_speed-1.0.0.pkmod",
-        "size": 76097,
-        "sha256": "c9232d4c29d8bed25fbfd1fbb90d6a19452928861e4c9e12cc6c203d47eca4d6"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/run_speed-1.0.1.pkmod",
+        "file": "run_speed-1.0.1.pkmod",
+        "size": 75119,
+        "sha256": "f9b433495bf9a647fda03ec6713ceb8cac2437299b3e324bfb547e8dcdd6e9e6"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/run-speed",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/run-speed",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code",
         "replaces_functions"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__save-backups-v",
       "id": "save_backups",
       "name": "Save Backups",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "A copy of your save after every save, with the date and time, keeping the newest ones. To go back to one, close the game and copy it over your save folder.",
       "authors": [
         "The Modtopia contributors"
@@ -791,42 +797,42 @@
       "license": "MIT",
       "game": [
         "2.0.1",
-        "1.0.5"
+        "1.0.5",
+        "3.0.0"
       ],
-      "needs": ">=0.2.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
-        "visual"
+        "save"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/save-backups/1.0.0/save_backups-1.0.0.pkmod",
-        "file": "save_backups-1.0.0.pkmod",
-        "size": 91696,
-        "sha256": "b66a72eb7a5d1d873a7e759853e8e997881279a10b196270b12ba5fb125e7da7"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/save_backups-1.0.1.pkmod",
+        "file": "save_backups-1.0.1.pkmod",
+        "size": 91832,
+        "sha256": "2d5d2ad404cf6c3f08a81b79df176b10149bd1a48cbfaa37485ade2353f0c67d"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/save-backups",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/save-backups",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__skip-movies-v",
       "id": "skip_movies",
       "name": "Skip Movies",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "The game's two story movies become one second of black, so the story carries on at once. A data mod: the short movies are our own, made by make_movies.py.",
       "authors": [
         "The Modtopia contributors"
@@ -834,12 +840,14 @@
       "license": "MIT",
       "game": [
         "2.0.1",
-        "1.0.5"
+        "1.0.5",
+        "3.0.0"
       ],
       "needs": ">=0.1.0 <1.0.0",
       "scope": "client",
       "tags": [
-        "visual"
+        "visual",
+        "data"
       ],
       "affects": "visual",
       "platforms": [
@@ -848,70 +856,70 @@
         "macos-arm64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/skip-movies/1.0.0/skip_movies-1.0.0.pkmod",
-        "file": "skip_movies-1.0.0.pkmod",
-        "size": 2050,
-        "sha256": "339979a19bd1fe786104622ee4a678bab646631050135cf789b583f79520866c"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/skip_movies-1.0.1.pkmod",
+        "file": "skip_movies-1.0.1.pkmod",
+        "size": 2076,
+        "sha256": "55def4be7f4cc8c12cf7381376a80c7c870250e6c8071dab111d554821e8f2ce"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/skip-movies",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/skip-movies",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "patches_game_files"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__weather-control-v",
       "id": "weather_control",
       "name": "Weather Control",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Choose the weather: clear, cloudy or rain, kept until you choose another. Rain is the game's own rain: it waters the ground as usual.",
       "authors": [
         "The Modtopia contributors"
       ],
       "license": "MIT",
       "game": [
-        "2.0.1"
+        "2.0.1",
+        "3.0.0"
       ],
-      "needs": ">=0.2.0 <1.0.0",
-      "scope": "all",
+      "needs": ">=0.12.0 <1.0.0",
+      "scope": "host",
       "tags": [
-        "gameplay"
+        "weather"
       ],
-      "affects": "gameplay",
+      "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/weather-control/1.0.0/weather_control-1.0.0.pkmod",
-        "file": "weather_control-1.0.0.pkmod",
-        "size": 77324,
-        "sha256": "ca0cc7f34f7089e31a53c317bbf2c033c5efbb16834764f2347c91602cd707d5"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/weather_control-1.0.1.pkmod",
+        "file": "weather_control-1.0.1.pkmod",
+        "size": 76405,
+        "sha256": "f926e8f42b4e5ced960df6f7c6463d2c72a5289b83071079651467d98de0d72b"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/weather-control",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/weather-control",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "Dittobyte/modtopia",
       "key": "Dittobyte__modtopia__your-own-music-v",
       "id": "your_own_music",
       "name": "Your Own Music",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Plays your own songs while you play. Put them in the mod's music folder (.wav; on Windows also .mp3, .m4a, .flac, .wma). A folder music/area-<number> plays in that area. Turn the game's own music down in its options.",
       "authors": [
         "The Modtopia contributors"
@@ -919,35 +927,35 @@
       "license": "MIT",
       "game": [
         "2.0.1",
-        "1.0.5"
+        "1.0.5",
+        "3.0.0"
       ],
-      "needs": ">=0.5.0 <1.0.0",
+      "needs": ">=0.12.0 <1.0.0",
       "scope": "client",
       "tags": [
-        "visual"
+        "audio"
       ],
       "affects": "visual",
       "platforms": [
-        "windows-x64",
         "linux-x64",
-        "macos-arm64"
+        "windows-x64"
       ],
       "network": [],
-      "tag": "",
-      "published": "",
+      "conflicts": [],
+      "tag": "mods-v2026.12.19.1",
+      "published": "2026-12-20T00:14:00Z",
       "download": {
-        "url": "https://downloads.pokopia-native.workers.dev/mods/your-own-music/0.1.0/your_own_music-0.1.0.pkmod",
-        "file": "your_own_music-0.1.0.pkmod",
-        "size": 94478,
-        "sha256": "f7c0703a9b714504fe89e6ee55ba827b773fd281da8c8f3d5450a46370bd33c7"
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/your_own_music-0.1.1.pkmod",
+        "file": "your_own_music-0.1.1.pkmod",
+        "size": 94023,
+        "sha256": "bfd922b885300e3ed9c21928e6b936cfa921422ad6004c779ebe3a55c1b35307"
       },
-      "source": "https://github.com/Dittobyte/modtopia/tree/main/catalog/your-own-music",
-      "page": "https://github.com/Dittobyte/modtopia/tree/main/catalog/your-own-music",
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
       "warnings": [
         "native_code"
       ],
-      "status": "ok",
-      "legacy": true
+      "status": "ok"
     },
     {
       "repo": "imhlq/pokopia-block-lens",

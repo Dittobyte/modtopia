@@ -8,15 +8,26 @@ A list of mods made by the community, for players to browse in the Recompia laun
 - Every hour (and after each change to the list) an Action looks up each repository's **latest release**, downloads its `.pkmod`, reads the
   `mod.toml` inside, and writes the result to `resolved.json`. Launchers and the site read that file.
 - A release is the latest when it is not a draft or a pre-release. Publish a new release and the hub follows within the hour.
-- This repository's own catalog mods are an exception for now: an entry may carry a `legacy` download from the old server (only for
-  `Dittobyte/modtopia`, and only from `https://downloads.pokopia-native.workers.dev/mods/`; submissions cannot set it). It is used only while
-  there is no GitHub release for that mod's tag prefix. The first matching release takes over by itself. Such records have `"legacy": true`.
+- The first-party catalog shares one stable release per batch, tagged `mods-vYYYY.MM.DD.N`. Each listing selects one
+  `<id>-*.pkmod` asset. The optional `ratings_key` keeps existing votes when a listing moves between release layouts.
+  The loader keeps the GitHub Latest designation.
 - A repository with no release yet shows as "Coming soon". A latest release with no valid package shows as a bad package.
 - An entry may also have:
   - `tag_prefix`, for a repository that releases several mods (only the newest release whose tag starts with it counts);
   - `asset`, a pattern such as `my_mod-*.pkmod`, for a release with several files.
 
 `resolved.json` is generated. Never edit it by hand. `tags.json` holds the shared category taxonomy (synced with the loader core) used by `resolved.json`, the site, and launchers.
+
+## Publishing the official catalog
+
+1. Bump each changed mod's version in its manifest. Keep its ID and ratings key. Build the catalog on Windows and Linux with
+   CMake in Release mode. Use clean platform staging directories for the same commit.
+2. Run `python scripts/pack_catalog.py <windows/catalog-mods> <linux/catalog-mods> --out <output>`.
+   Reuse the exact published package for an unchanged version. Validate each file with `modtopia check`.
+3. Create one draft release at the source commit tagged `mods-vYYYY.MM.DD.N`. Attach every catalog package individually.
+   Check that each asset pattern selects exactly one file and that the IDs match the previous release.
+4. Publish the complete draft as a stable release with GitHub's Latest option **off**. Keep the loader as Latest.
+   The hourly resolver picks up the batch. Confirm the tag, file size and SHA-256 for each entry in `resolved.json`.
 
 ## Submit a mod
 
@@ -32,7 +43,7 @@ A submission is turned down when:
 
 A repository with one mod is one listing. If one release carries several mods, submit each with its asset pattern (such as
 `my_mod-*.pkmod`): each pattern picks its own `.pkmod`, and each mod is listed and rated on its own. A mod id is still listed only once.
-Mods released under their own tags (as this repository's catalog mods are) are added by an owner pull request with a `tag_prefix`.
+Mods released under their own tags are added by an owner pull request with a `tag_prefix`.
 
 ## The warnings
 

@@ -11,6 +11,7 @@ Format: see hub/README.md. Python 3.11+, standard library only."""
 import argparse
 import datetime
 import fnmatch
+from functools import cache
 import hashlib
 import io
 import json
@@ -30,7 +31,6 @@ API = "https://api.github.com"
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 ALL_PLATFORMS = ["windows-x64", "linux-x64", "macos-arm64"]
 MAX_PACKAGE = 100 * 1024 * 1024
-LEGACY_URL = "https://downloads.pokopia-native.workers.dev/mods/"
 CHECKS = 3 # the required boxes of the submit form
 
 
@@ -86,6 +86,11 @@ def key_of(repo, prefix="", asset=""):
     return repo.replace("/", "__") + ("__" + slug(prefix) if prefix else "") + ("__" + slug(stem) if stem else "")
 
 
+def entry_key(entry):
+    """Keep existing votes when a repository changes its release layout."""
+    return entry.get("ratings_key") or key_of(entry["repo"], entry.get("tag_prefix", ""), entry.get("asset", ""))
+
+
 def load_mods(path=MODS):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
@@ -103,6 +108,7 @@ def check_list(data):
     if not isinstance(data, dict) or data.get("schema") != 2 or not isinstance(data.get("mods"), list):
         return ["mods.json must be an object with schema 2 and a list `mods`"]
     seen = set()
+    keys = set()
     for i, m in enumerate(data["mods"]):
         where = "mods[%d]" % i
         if not isinstance(m, dict):
@@ -120,14 +126,16 @@ def check_list(data):
         if m.get("added") and not re.match(r"^\d{4}-\d\d-\d\d$", m["added"]):
             errs.append(where + ": `added` must be YYYY-MM-DD")
         if "legacy" in m:
-            lg = m["legacy"]
-            if repo.lower() != "dittobyte/modtopia" or not m.get("tag_prefix"):
-                errs.append(where + ": `legacy` is only for this repository's own mods (with a tag_prefix)")
-            elif not isinstance(lg, dict) or not all(isinstance(lg.get(f), str) for f in ("url", "file", "sha256", "version")) \
-                    or not isinstance(lg.get("size"), int):
-                errs.append(where + ": `legacy` needs url, file, size, sha256 and version")
-            elif not lg["url"].startswith(LEGACY_URL):
-                errs.append(where + ": `legacy.url` must start with " + LEGACY_URL)
+            errs.append(where + ": use a GitHub release asset instead of a legacy download")
+        if "ratings_key" in m and (not isinstance(m["ratings_key"], str)
+                                   or not re.fullmatch(r"[A-Za-z0-9_.-]{1,160}", m["ratings_key"])):
+            errs.append(where + ": invalid ratings key")
+            continue
+        if all(isinstance(m.get(f, ""), str) for f in ("tag_prefix", "asset")):
+            key = entry_key(m)
+            if key in keys:
+                errs.append(where + ": duplicate ratings key " + key)
+            keys.add(key)
         k = (repo.lower(), m.get("tag_prefix", ""), m.get("asset", ""))
         if k in seen:
             errs.append("%s: %s with that tag_prefix and asset is listed twice" % (where, repo))
@@ -296,7 +304,7 @@ def package_warnings(man, inside):
     return w
 
 
-def repo_warnings(repo, info):
+def repo_warnings(repo, info, lookup=api):
     """no_source and new_repo, from the GitHub API."""
     w = []
     limit = now() - datetime.timedelta(days=30)
@@ -307,14 +315,14 @@ def repo_warnings(repo, info):
     empty = info.get("size", 0) == 0
     if not empty:
         try:
-            top = api("/repos/%s/contents/" % repo)
+            top = lookup("/repos/%s/contents/" % repo)
             empty = not any(not re.match(r"(?i)^(readme|license|licence|copying|\.gitignore)", e["name"]) for e in top)
         except urllib.error.HTTPError:
             empty = True
     if empty:
         w.append("no_source")
     try:
-        owner = api("/users/" + info["owner"]["login"])
+        owner = lookup("/users/" + info["owner"]["login"])
         young = born(owner["created_at"]) > limit
     except urllib.error.HTTPError:
         young = False
@@ -342,9 +350,10 @@ def nice(text):
 def placeholder(entry, info, status):
     """What a listed mod with nothing to install yet shows: a name and a link."""
     prefix = entry.get("tag_prefix", "")
-    base = re.sub(r"[-_.]*v?$", "", prefix) or entry["repo"].split("/")[1]
+    stem = re.sub(r"[-_.]*\*.*$", "", entry.get("asset", ""))
+    base = stem or re.sub(r"[-_.]*v?$", "", prefix) or entry["repo"].split("/")[1]
     return {
-        "repo": entry["repo"], "key": key_of(entry["repo"], prefix, entry.get("asset", "")),
+        "repo": entry["repo"], "key": entry_key(entry),
         "id": re.sub(r"[-.]+", "_", base).lower(), "name": nice(base),
         "source": "https://github.com/" + entry["repo"],
         "page": "https://github.com/%s/releases" % entry["repo"],
@@ -352,53 +361,15 @@ def placeholder(entry, info, status):
     }
 
 
-def resolve_legacy(entry, info, prev):
-    """A project mod still served from the old server: a normal ok record from entry["legacy"]."""
-    lg, repo, prefix = entry["legacy"], entry["repo"], entry.get("tag_prefix", "")
-    if prev and prev.get("legacy") and prev.get("status") == "ok" and prev["download"]["sha256"] == lg["sha256"] and "scope" in prev and "tags" in prev:
-        return prev
-    try:
-        blob = http(lg["url"], "application/octet-stream")
-        man, inside = read_package(blob)
-    except urllib.error.HTTPError as e:
-        raise Transient("legacy download: HTTP %d" % e.code)
-    except ValueError as e:
-        out = placeholder(entry, info, "bad_package")
-        out["reason"] = str(e)
-        return out
-    folder = re.sub(r"-v$", "", prefix)
-    here = "https://github.com/%s/tree/main/catalog/%s" % (repo, folder)
-    return {
-        "repo": repo, "key": key_of(repo, prefix, entry.get("asset", "")),
-        "id": man["id"], "name": man["name"], "version": man["version"],
-        "description": man.get("description") or lg.get("description") or lg.get("summary", ""),
-        "authors": man.get("authors", []), "license": man.get("license", ""),
-        "game": man["game"], "needs": man.get("loader", ""),
-        "scope": man["_scope"],
-        "tags": man["_tags"],
-        "affects": "gameplay" if man["_scope"] == "all" else "visual",
-        "platforms": man.get("platforms", ALL_PLATFORMS),
-        "network": man.get("network", []),
-        "conflicts": man["_conflicts"],
-        "tag": "", "published": "",
-        "download": {"url": lg["url"], "file": lg["file"], "size": len(blob), "sha256": hashlib.sha256(blob).hexdigest()},
-        "source": here, "page": here,
-        "warnings": package_warnings(man, inside) + repo_warnings(repo, info),
-        "status": "ok", "legacy": True,
-    }
-
-
-def resolve_entry(entry, prev=None):
+def resolve_entry(entry, lookup=api):
     """One resolved.json record for one mods.json entry. Raises Transient when GitHub can't be reached."""
     repo, prefix = entry["repo"], entry.get("tag_prefix", "")
     try:
-        info = api("/repos/" + repo)
+        info = lookup("/repos/" + repo)
     except urllib.error.HTTPError as e:
         raise ValueError("the repository %s cannot be read (HTTP %d); it must be public" % (repo, e.code))
-    releases = api("/repos/%s/releases?per_page=100" % repo)
+    releases = lookup("/repos/%s/releases?per_page=100" % repo)
     latest = next((r for r in releases if not r["draft"] and not r["prerelease"] and r["tag_name"].startswith(prefix)), None)
-    if latest is None and entry.get("legacy"):
-        return resolve_legacy(entry, info, prev)
     if latest is None:
         return placeholder(entry, info, "no_release")
     try:
@@ -413,8 +384,9 @@ def resolve_entry(entry, prev=None):
         out["tag"] = latest["tag_name"]
         out["page"] = latest["html_url"]
         return out
+    binaries = {n.split("/")[1] for n in inside if n.startswith("bin/") and n.count("/") >= 2}
     return {
-        "repo": repo, "key": key_of(repo, prefix, entry.get("asset", "")),
+        "repo": repo, "key": entry_key(entry),
         "id": man["id"], "name": man["name"], "version": man["version"],
         "description": man.get("description", ""),
         "authors": man.get("authors", []), "license": man.get("license", ""),
@@ -422,14 +394,14 @@ def resolve_entry(entry, prev=None):
         "scope": man["_scope"],
         "tags": man["_tags"],
         "affects": "gameplay" if man["_scope"] == "all" else "visual",
-        "platforms": man.get("platforms", ALL_PLATFORMS),
+        "platforms": man.get("platforms", sorted(binaries) or ALL_PLATFORMS),
         "network": man.get("network", []),
         "conflicts": man["_conflicts"],
         "tag": latest["tag_name"], "published": latest.get("published_at") or "",
         "download": {"url": asset["browser_download_url"], "file": asset["name"], "size": len(blob),
                      "sha256": hashlib.sha256(blob).hexdigest()},
         "source": "https://github.com/" + repo, "page": latest["html_url"],
-        "warnings": package_warnings(man, inside) + repo_warnings(repo, info),
+        "warnings": package_warnings(man, inside) + repo_warnings(repo, info, lookup),
         "status": "ok",
     }
 
@@ -446,12 +418,14 @@ def read_resolved(path=RESOLVED):
 
 def resolve_all(mods, old):
     """Records for every entry. An entry whose lookup fails now keeps its earlier record."""
+    # Resolve every asset of one release against the same GitHub response.
+    lookup = cache(api)
     prev = {m["key"]: m for m in old.get("mods", [])}
     out = []
     for e in mods["mods"]:
-        k = key_of(e["repo"], e.get("tag_prefix", ""))
+        k = entry_key(e)
         try:
-            rec = resolve_entry(e, prev.get(k))
+            rec = resolve_entry(e, lookup)
         except Transient as ex:
             print("%s: %s (kept the earlier record)" % (e["repo"], ex), file=sys.stderr)
             rec = prev.get(k)
