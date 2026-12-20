@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-20T23:02:38Z",
+ "generated": "2026-12-20T23:19:58Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 7,
@@ -88,6 +88,10 @@
   },
   "Tamax71__PokoBuild": {
    "up": 3,
+   "down": 0
+  },
+  "cycalo__Pokopia-Editor__recompia_battle_stadium": {
+   "up": 1,
    "down": 0
   },
   "cycalo__Pokopia-Editor__recompia_play_as_pokemon": {
