@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "generated": "2026-12-20T18:54:06Z",
+ "generated": "2026-12-20T19:19:12Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 7,
    "down": 8
   },
   "Dittobyte__modtopia__bigger-stacks-v": {
-   "up": 31,
+   "up": 32,
    "down": 0
   },
   "Dittobyte__modtopia__build-camera-v": {
@@ -95,7 +95,7 @@
    "down": 2
   },
   "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range": {
-   "up": 45,
+   "up": 46,
    "down": 3
   },
   "imhlq__pokopia-block-lens": {
