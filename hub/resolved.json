@@ -1,7 +1,53 @@
 {
   "schema": 2,
-  "generated": "2026-12-20T20:32:15Z",
+  "generated": "2026-12-20T21:09:04Z",
   "mods": [
+    {
+      "repo": "cycalo/Pokopia-Editor",
+      "key": "cycalo__Pokopia-Editor__recompia_battle_stadium",
+      "id": "battle_stadium",
+      "name": "Resident Battle Stadium",
+      "version": "0.1.1",
+      "description": "Pokémon battles with your residents: singles or doubles, four difficulties, Life Coins for wins. Start them at the Pokémon Center's front counter.",
+      "authors": [
+        "cycalo"
+      ],
+      "license": "GPL-3.0-or-later",
+      "game": [
+        "3.0.0"
+      ],
+      "needs": ">=0.11.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "gameplay",
+        "economy"
+      ],
+      "affects": "visual",
+      "platforms": [
+        "windows-x64",
+        "linux-x64",
+        "linux-arm64",
+        "macos-arm64",
+        "android-arm64"
+      ],
+      "network": [],
+      "conflicts": [],
+      "tag": "v1.14.2",
+      "published": "2026-12-20T20:47:53Z",
+      "download": {
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.2/recompia_battle_stadium-0.1.1.pkmod",
+        "file": "recompia_battle_stadium-0.1.1.pkmod",
+        "size": 5046283,
+        "sha256": "e04e8984db3c88bb05558ee8ad04376427975e8fdc83ef1c3663239ce2488e56"
+      },
+      "source": "https://github.com/cycalo/Pokopia-Editor",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.2",
+      "warnings": [
+        "native_code",
+        "replaces_functions"
+      ],
+      "status": "ok"
+    },
     {
       "repo": "cycalo/Pokopia-Editor",
       "key": "cycalo__Pokopia-Editor__recompia_play_as_pokemon",
@@ -32,16 +78,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.14.1",
-      "published": "2026-12-20T17:28:35Z",
+      "tag": "v1.14.2",
+      "published": "2026-12-20T20:47:53Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.1/recompia_play_as_pokemon-1.9.9.pkmod",
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.2/recompia_play_as_pokemon-1.9.9.pkmod",
         "file": "recompia_play_as_pokemon-1.9.9.pkmod",
         "size": 419090,
         "sha256": "da7151fe0f29344039e64c9754b2953dce62ce0a1fbe3dc1d11a8c3cc73a9ab6"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.1",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.2",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -78,16 +124,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.14.1",
-      "published": "2026-12-20T17:28:35Z",
+      "tag": "v1.14.2",
+      "published": "2026-12-20T20:47:53Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.1/recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.2/recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
         "file": "recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
         "size": 160986,
         "sha256": "e8166639acb8fabf279a156eb8b82e6254bc82c5f2c120e70e97f7b22d788e88"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.1",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.2",
       "warnings": [
         "native_code",
         "replaces_functions"

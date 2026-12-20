@@ -14,6 +14,13 @@
       "added": "2026-12-04"
     },
     {
+      "repo": "cycalo/Pokopia-Editor",
+      "tag_prefix": "",
+      "asset": "recompia_battle_stadium-*.pkmod",
+      "added": "2026-12-20",
+      "issue": 397
+    },
+    {
       "repo": "Dittobyte/modtopia",
       "tag_prefix": "mods-v",
       "asset": "auto_run-*.pkmod",
