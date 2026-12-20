@@ -1,13 +1,13 @@
 {
   "schema": 2,
-  "generated": "2026-12-20T00:15:03Z",
+  "generated": "2026-12-20T06:21:58Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
       "key": "cycalo__Pokopia-Editor__recompia_play_as_pokemon",
       "id": "play_as_pokemon",
       "name": "Play as Pokemon",
-      "version": "1.9.8",
+      "version": "1.9.9",
       "description": "Play as any Pokémon: fly, swim, emote, use its ability. ZL + L3 or F4: transform and back. ZL + R3 or F3: Pokémon list. D-pad Down: emotes.",
       "authors": [
         "cycalo"
@@ -25,20 +25,23 @@
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
-        "linux-x64"
+        "linux-x64",
+        "linux-arm64",
+        "macos-arm64",
+        "android-arm64"
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.14.0",
-      "published": "2026-12-17T22:05:24Z",
+      "tag": "v1.14.0-mods",
+      "published": "2026-12-20T01:53:13Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.0/recompia_play_as_pokemon-1.9.8.pkmod",
-        "file": "recompia_play_as_pokemon-1.9.8.pkmod",
-        "size": 242010,
-        "sha256": "dcb0e551fdcafbb4edcabfd22cc7787ad40f7d245897a85a7745e4175d385474"
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.0-mods/recompia_play_as_pokemon-1.9.9.pkmod",
+        "file": "recompia_play_as_pokemon-1.9.9.pkmod",
+        "size": 419090,
+        "sha256": "da7151fe0f29344039e64c9754b2953dce62ce0a1fbe3dc1d11a8c3cc73a9ab6"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.0",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.0-mods",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -50,7 +53,7 @@
       "key": "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range",
       "id": "unlimited_crafting_storage_range",
       "name": "Unlimited Crafting Storage Range",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "description": "Crafting stations use the items in every storage box, chest, crate and Portal Pod you have placed, at any distance, not only the boxes right next to them. Crafting takes the materials from whichever box holds them, and from your bag if the boxes run short. No buttons. The Pokopia Editor's Unlimited Crafting Storage Range mod, made for Recompia.",
       "authors": [
         "cycalo"
@@ -68,20 +71,23 @@
       "affects": "gameplay",
       "platforms": [
         "windows-x64",
-        "linux-x64"
+        "linux-x64",
+        "linux-arm64",
+        "macos-arm64",
+        "android-arm64"
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.14.0",
-      "published": "2026-12-17T22:05:24Z",
+      "tag": "v1.14.0-mods",
+      "published": "2026-12-20T01:53:13Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.0/recompia_unlimited_crafting_storage_range-1.2.0.pkmod",
-        "file": "recompia_unlimited_crafting_storage_range-1.2.0.pkmod",
-        "size": 120078,
-        "sha256": "6ff0e954e0bfee8946f286a4739fb3cf3a6d4505dd7f482f419afa76c8e18576"
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.0-mods/recompia_unlimited_crafting_storage_range-1.2.1.pkmod",
+        "file": "recompia_unlimited_crafting_storage_range-1.2.1.pkmod",
+        "size": 133025,
+        "sha256": "d2c98e1c97d6eeb38a5bd55a053394cf628444fb3e04182aef3e128063db3ff9"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.0",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.0-mods",
       "warnings": [
         "native_code",
         "replaces_functions"
