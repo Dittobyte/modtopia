@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-20T18:24:18Z",
+  "generated": "2026-12-20T20:32:15Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
@@ -1344,6 +1344,48 @@
       },
       "source": "https://github.com/Tamax71/PokoBuild",
       "page": "https://github.com/Tamax71/PokoBuild/releases/tag/v1.2.1",
+      "warnings": [
+        "native_code",
+        "replaces_functions",
+        "new_repo"
+      ],
+      "status": "ok"
+    },
+    {
+      "repo": "Tamax71/Teleportation-depuis-le-Pokedex",
+      "key": "Tamax71__Teleportation-depuis-le-Pokedex",
+      "id": "poko_warp",
+      "name": "Téléportation depuis le Pokédex",
+      "version": "1.0.0",
+      "description": "Téléportation depuis le Pokédex, en lançant une recherche, concerne uniquement les Pokémon enregistré et présent sur votre île. Mode solo uniquement.",
+      "authors": [
+        "Lunark"
+      ],
+      "license": "MIT",
+      "game": [
+        "3.0.0"
+      ],
+      "needs": ">=0.12.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "gameplay"
+      ],
+      "affects": "gameplay",
+      "platforms": [
+        "windows-x64"
+      ],
+      "network": [],
+      "conflicts": [],
+      "tag": "v1.0.0",
+      "published": "2026-12-20T16:14:51Z",
+      "download": {
+        "url": "https://github.com/Tamax71/Teleportation-depuis-le-Pokedex/releases/download/v1.0.0/Teleportation-depuis-le-Pokedex-1.0.0.pkmod",
+        "file": "Teleportation-depuis-le-Pokedex-1.0.0.pkmod",
+        "size": 13658,
+        "sha256": "ce694002141462e7f856f7ebf12ab3a8cdfccc2f45c61523a63bf489dd5d0672"
+      },
+      "source": "https://github.com/Tamax71/Teleportation-depuis-le-Pokedex",
+      "page": "https://github.com/Tamax71/Teleportation-depuis-le-Pokedex/releases/tag/v1.0.0",
       "warnings": [
         "native_code",
         "replaces_functions",
