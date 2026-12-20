@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "generated": "2026-12-20T16:52:48Z",
+ "generated": "2026-12-20T16:53:54Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 7,
    "down": 8
   },
   "Dittobyte__modtopia__bigger-stacks-v": {
-   "up": 32,
+   "up": 31,
    "down": 0
   },
   "Dittobyte__modtopia__build-camera-v": {
@@ -111,7 +111,7 @@
    "down": 3
   },
   "omarbenjdida97__bigger_stacks": {
-   "up": 6,
+   "up": 7,
    "down": 1
   },
   "tenn6871__poch": {
