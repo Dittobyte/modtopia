@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-21T22:24:03Z",
+ "generated": "2026-12-21T22:24:25Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 7,
@@ -15,7 +15,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__camera-distance-v": {
-   "up": 3,
+   "up": 4,
    "down": 0
   },
   "Dittobyte__modtopia__color-presets-v": {
