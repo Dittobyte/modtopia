@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-21T10:23:48Z",
+ "generated": "2026-12-21T10:25:50Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 7,
@@ -83,7 +83,7 @@
    "down": 11
   },
   "LeinHeart__pokocraft": {
-   "up": 3,
+   "up": 4,
    "down": 4
   },
   "MelianLuthien__pokocraft": {
