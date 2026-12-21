@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-21T22:25:15Z",
+ "generated": "2026-12-21T22:49:20Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 7,
@@ -96,11 +96,11 @@
   },
   "Tamax71__PokoBuild": {
    "up": 3,
-   "down": 0
+   "down": 1
   },
   "Tamax71__Teleportation-depuis-le-Pokedex": {
    "up": 1,
-   "down": 0
+   "down": 1
   },
   "cycalo__Pokopia-Editor__recompia_battle_stadium": {
    "up": 2,
