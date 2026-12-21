@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-20T21:09:04Z",
+  "generated": "2026-12-21T22:38:45Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
@@ -1228,14 +1228,15 @@
       "key": "MelianLuthien__pokocraft",
       "id": "pokocraft",
       "name": "PokoCraft",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "description": "Crafting never consumes materials, and can optionally work with an empty bag. Code mod, no game files included.",
       "authors": [
         "MelianLuthien"
       ],
       "license": "MIT",
       "game": [
-        "2.0.1"
+        "2.0.1",
+        "3.0.0"
       ],
       "needs": ">=0.6.0 <1.0.0",
       "scope": "all",
@@ -1244,21 +1245,23 @@
       ],
       "affects": "gameplay",
       "platforms": [
+        "windows-x64",
         "linux-x64",
-        "windows-x64"
+        "linux-arm64",
+        "android-arm64"
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.0.1",
-      "published": "2026-11-27T20:30:21Z",
+      "tag": "v1.1.0",
+      "published": "2026-12-21T22:26:39Z",
       "download": {
-        "url": "https://github.com/MelianLuthien/pokocraft/releases/download/v1.0.1/pokocraft-1.0.1.pkmod",
-        "file": "pokocraft-1.0.1.pkmod",
-        "size": 114662,
-        "sha256": "14810325bb94bceb0bba490136968e6fd92e59d0b81ccafc57fedfff31fc4976"
+        "url": "https://github.com/MelianLuthien/pokocraft/releases/download/v1.1.0/pokocraft-1.1.0.pkmod",
+        "file": "pokocraft-1.1.0.pkmod",
+        "size": 117642,
+        "sha256": "daff8b2d402d6f3c0551283c3c9147fe9f4c7ab9a4bed7aa3f103afdc8a75995"
       },
       "source": "https://github.com/MelianLuthien/pokocraft",
-      "page": "https://github.com/MelianLuthien/pokocraft/releases/tag/v1.0.1",
+      "page": "https://github.com/MelianLuthien/pokocraft/releases/tag/v1.1.0",
       "warnings": [
         "native_code",
         "replaces_functions",
