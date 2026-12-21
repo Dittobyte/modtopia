@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-21T02:35:02Z",
+ "generated": "2026-12-21T03:25:58Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 7,
@@ -68,7 +68,7 @@
   },
   "Dittobyte__modtopia__weather-control-v": {
    "up": 3,
-   "down": 0
+   "down": 1
   },
   "Dittobyte__modtopia__your-own-music-v": {
    "up": 1,
