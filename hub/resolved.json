@@ -1,13 +1,13 @@
 {
   "schema": 2,
-  "generated": "2026-12-21T22:38:45Z",
+  "generated": "2026-12-23T22:58:12Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
       "key": "cycalo__Pokopia-Editor__recompia_battle_stadium",
       "id": "battle_stadium",
       "name": "Resident Battle Stadium",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Pokémon battles with your residents: singles or doubles, four difficulties, Life Coins for wins. Start them at the Pokémon Center's front counter.",
       "authors": [
         "cycalo"
@@ -32,16 +32,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.14.2",
-      "published": "2026-12-20T20:47:53Z",
+      "tag": "v1.15.0",
+      "published": "2026-12-23T22:22:57Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.2/recompia_battle_stadium-0.1.1.pkmod",
-        "file": "recompia_battle_stadium-0.1.1.pkmod",
-        "size": 5046283,
-        "sha256": "e04e8984db3c88bb05558ee8ad04376427975e8fdc83ef1c3663239ce2488e56"
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.15.0/recompia_battle_stadium-0.1.2.pkmod",
+        "file": "recompia_battle_stadium-0.1.2.pkmod",
+        "size": 4961721,
+        "sha256": "89dd3d783a78f68ecfd806703d7cbdf333cdeb7a828d4c0397abc37b3d3df9d5"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.2",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.15.0",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -53,7 +53,7 @@
       "key": "cycalo__Pokopia-Editor__recompia_play_as_pokemon",
       "id": "play_as_pokemon",
       "name": "Play as Pokemon",
-      "version": "1.9.9",
+      "version": "1.9.11",
       "description": "Play as any Pokémon: fly, swim, emote, use its ability. ZL + L3 or F4: transform and back. ZL + R3 or F3: Pokémon list. D-pad Down: emotes.",
       "authors": [
         "cycalo"
@@ -78,16 +78,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.14.2",
-      "published": "2026-12-20T20:47:53Z",
+      "tag": "v1.15.0",
+      "published": "2026-12-23T22:22:57Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.2/recompia_play_as_pokemon-1.9.9.pkmod",
-        "file": "recompia_play_as_pokemon-1.9.9.pkmod",
-        "size": 419090,
-        "sha256": "da7151fe0f29344039e64c9754b2953dce62ce0a1fbe3dc1d11a8c3cc73a9ab6"
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.15.0/recompia_play_as_pokemon-1.9.11.pkmod",
+        "file": "recompia_play_as_pokemon-1.9.11.pkmod",
+        "size": 425875,
+        "sha256": "b10d50320e18f5ba47c61f4ea5c5e2c164a57b9939e04985aacfc9d1c0001d6a"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.2",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.15.0",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -124,16 +124,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.14.2",
-      "published": "2026-12-20T20:47:53Z",
+      "tag": "v1.15.0",
+      "published": "2026-12-23T22:22:57Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.14.2/recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.15.0/recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
         "file": "recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
         "size": 160986,
         "sha256": "e8166639acb8fabf279a156eb8b82e6254bc82c5f2c120e70e97f7b22d788e88"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.14.2",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.15.0",
       "warnings": [
         "native_code",
         "replaces_functions"
