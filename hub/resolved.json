@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-23T22:58:12Z",
+  "generated": "2026-12-24T03:16:31Z",
   "mods": [
     {
       "repo": "cycalo/Pokopia-Editor",
@@ -1363,8 +1363,8 @@
       "key": "Tamax71__PokoBuild",
       "id": "pokopia_builder",
       "name": "PokoBuild",
-      "version": "1.2.1",
-      "description": "Construction gratuite et réduction du temps de construction en solo. Limitation expérimentale à un Pokémon avec une seule spécialité conservée. Solo uniquement.",
+      "version": "1.2.2",
+      "description": "Construction sans ressources, réduction du temps de construction jusqu’à 90 % et chantiers avec un seul Pokémon (construction, relocalisation et démolition). Solo uniquement.",
       "authors": [
         "Lunark"
       ],
@@ -1379,20 +1379,24 @@
       ],
       "affects": "gameplay",
       "platforms": [
-        "windows-x64"
+        "windows-x64",
+        "linux-x64",
+        "linux-arm64",
+        "android-arm64",
+        "macos-arm64"
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.2.1",
-      "published": "2026-12-16T05:08:17Z",
+      "tag": "v1.2.2",
+      "published": "2026-12-24T02:16:00Z",
       "download": {
-        "url": "https://github.com/Tamax71/PokoBuild/releases/download/v1.2.1/PokoBuild-1.2.1.pkmod",
-        "file": "PokoBuild-1.2.1.pkmod",
-        "size": 7600,
-        "sha256": "91f39378990f66b8824db5c490e4a528141d326aaf5f7b6064150ceb0ffe4c52"
+        "url": "https://github.com/Tamax71/PokoBuild/releases/download/v1.2.2/PokoBuild-1.2.2.pkmod",
+        "file": "PokoBuild-1.2.2.pkmod",
+        "size": 26577,
+        "sha256": "65ebd53a7ec8eaa3da23392414a1bf24d739cf166df16f8c8b2f90b4d13b8348"
       },
       "source": "https://github.com/Tamax71/PokoBuild",
-      "page": "https://github.com/Tamax71/PokoBuild/releases/tag/v1.2.1",
+      "page": "https://github.com/Tamax71/PokoBuild/releases/tag/v1.2.2",
       "warnings": [
         "native_code",
         "replaces_functions",
