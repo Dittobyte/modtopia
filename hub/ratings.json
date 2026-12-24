@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-24T02:57:42Z",
+ "generated": "2026-12-24T04:09:16Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 7,
@@ -43,7 +43,7 @@
    "down": 1
   },
   "Dittobyte__modtopia__gathering-boost-v": {
-   "up": 3,
+   "up": 4,
    "down": 0
   },
   "Dittobyte__modtopia__instant-text-v": {
