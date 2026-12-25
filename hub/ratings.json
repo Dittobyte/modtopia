@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-25T01:22:00Z",
+ "generated": "2026-12-25T08:56:26Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 7,
@@ -108,7 +108,7 @@
   },
   "cycalo__Pokopia-Editor__recompia_play_as_pokemon": {
    "up": 38,
-   "down": 2
+   "down": 3
   },
   "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range": {
    "up": 49,
