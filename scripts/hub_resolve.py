@@ -194,6 +194,18 @@ def resolve_conflicts(man):
     return out
 
 
+@cache
+def game_aliases():
+    """Another name of a game version -> the version hosts report (`aliases` in mappings/<version>.toml)."""
+    out = {}
+    for name in sorted(os.listdir(os.path.join(ROOT, "mappings"))):
+        if name.endswith(".toml"):
+            with open(os.path.join(ROOT, "mappings", name), "rb") as f:
+                data = tomllib.load(f)
+            out.update({alias: data["game"] for alias in data.get("aliases", [])})
+    return out
+
+
 def resolve_scope_tags(man, tag_defaults=None):
     """Resolve (scope, tags, unknown_tags) using the same rules as core/src/mt_manifest.c."""
     if tag_defaults is None:
@@ -390,7 +402,7 @@ def resolve_entry(entry, lookup=api):
         "id": man["id"], "name": man["name"], "version": man["version"],
         "description": man.get("description", ""),
         "authors": man.get("authors", []), "license": man.get("license", ""),
-        "game": man["game"], "needs": man.get("loader", ""),
+        "game": list(dict.fromkeys(game_aliases().get(g, g) for g in man["game"])), "needs": man.get("loader", ""),
         "scope": man["_scope"],
         "tags": man["_tags"],
         "affects": "gameplay" if man["_scope"] == "all" else "visual",
