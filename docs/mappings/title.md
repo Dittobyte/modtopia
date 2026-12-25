@@ -36,9 +36,9 @@ A global can hold a pointer or the data itself. Follow the description to choose
 
 | Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
 |---|---|---|---|---|---|
-| `TitleScreenVtable` | `main+0x34aebe0` | `main+0x3338bd8` | — | likely | class 0x65 vtable (title screen, 0xc0 bytes, ctor 0xf6f124); the ctor stores slot 0 = base 0x34a4b18+0x10 per another note |
+| `TitleScreenVtable` | `main+0x34af210` | `main+0x3338bd8` | — | likely | class 0x65 vtable (title screen, 0xc0 bytes, ctor 0xf6f124); the ctor stores slot 0 = base 0x34a4b18+0x10 per another note |
 | `TitleStateTable` | — | `main+0x283c20a` | — | verified | title screen state jump table (states 2..0xb at the screen +0xa4) |
-| `TitleVtablePtr` | `main+0x361c700` | `main+0x34a4b18` | — | verified | pointer through which the title ctor stores its vtable (+0x10) |
+| `TitleVtablePtr` | `main+0x361c768` | `main+0x34a4b18` | — | verified | pointer through which the title ctor stores its vtable (+0x10) |
 | `TitleVtableSlotShowKeyGuide` | `main+0x34af250` | `main+0x3338c18` | — | verified | title vtable slot holding 0xf6fb2c; the next slot 0x3338c20 holds the per-frame 0xf6fc28 |
 
 [Back to all topics](../mappings-reference.html)

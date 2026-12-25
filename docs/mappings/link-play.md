@@ -368,7 +368,7 @@ Offsets and sizes are relative to the named object. `resolve` does not resolve f
 | `OnlineMgr.handover_fsm` | — | `+0xb3350`; 4 bytes | — | verified | host handover FSM state; 0xffffffff idle; host sets 0, visitor 3 to start; FSM waits for every member at state 5 |
 | `OnlineMgr.startup_fsm_state` | `+0xb6604`; 4 bytes | `+0xb334c`; 4 bytes | — | verified | online start-up FSM; 0xffffffff idle; writing 0 on both sides sends both players home (restart step of sequence 0x240460) |
 | `OnlineMgr.visit_request_state` | — | `+0xb3ae4`; 4 bytes | — | verified | visit request state: 1 -&gt; 8 -&gt; 9 -&gt; idle (negative) during a queued island visit &#91;&#42;(main+0x3561a20)&#93; |
-| `Player.net_slot` | `+0x5a38`; 1 bytes | `+0x5a38`; 1 bytes | — | verified | character's network slot (host = NM+0xb3380); returned by vt+0x4a8 &#91;a player character&#93; |
+| `Player.net_slot` | `+0x6868`; 1 bytes | `+0x5a38`; 1 bytes | — | verified | character's network slot (host = NM+0xb3380); returned by vt+0x4a8 &#91;a player character&#93; |
 | `Save.guest_name_record` | — | `+0x1718b04`; 32 bytes | — | likely | runtime guest record (name; +0x1718b20 = -1 after reset; through +0x1718b6c); size of the name part is a guess |
 | `Save.member_character_id` | — | `+0x1718432`; 8 bytes | — | guess | 4 x u16 per member idx: a character id (readers check id-1 &lt;= 0x3fe, 0x6567b8); written by 0x28a198 and scripts 0x4a8270 / 0x4a96e0, cleared at member join 0x535e74; likely the member's partner / f... |
 | `Save.member_records` | `+0x1492d18`; 184 bytes | `+0x14c2a48`; 184 bytes | — | verified | 4 member records of 0xb8 bytes: name 17 B, +0x11 UUID, +0x44 int -1, +0x59 ability bits (record base R+0x14c2a40: 0xb8-byte record at +8) |

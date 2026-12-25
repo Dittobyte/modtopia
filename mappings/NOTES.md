@@ -13,6 +13,10 @@ stack-size, movement-speed, drop-roll, dialogue-speed and camera hook sites. The
 offsets were also checked in `Camera::LookAt`, and the world-camera call site was checked in `Render::PopulateSceneTargets`.
 Other entries and structure offsets remain sourced from Recompia's mapping.
 
+Later correction: twenty `Player` field offsets, eight vtables and `TitleVtablePtr` named the wrong place (old 2.0.1a offsets, or addresses
+estimated from a neighbouring name). Their values now are the ones the 3.0.0 code uses: the player class's own methods (vtable
+`main+0x3399e18`) for the fields, and the constructors' stores for the vtables. This was read from the code, not seen in a running game.
+
 ## 2.0.1 (main 76a489f3...)
 
 | Name | At | Evidence |

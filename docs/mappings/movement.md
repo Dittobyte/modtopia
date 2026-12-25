@@ -73,7 +73,7 @@ Offsets and sizes are relative to the named object. `resolve` does not resolve f
 | `MovementController.air_move_accum` | — | `+0xf0`; 16 bytes | — | verified | air move accumulator: AddAirMove adds here (y clamped -100..15000; if +0xe4 bit0 only y) &#91;movement component + 0xbc0&#93; |
 | `MovementController.position` | — | `+0x20`; 16 bytes | — | verified | authoritative position vec4 while moving; +0x24 y clamped to &#91;-100,15000&#93;; +0x60/+0x64/+0x68 Euler angles &#91;movement component + 0xbc0 (getter 0xa06e48)&#93; |
 | `Player.body` | `+0x19c8`; 8 bytes | `+0x18a8`; 8 bytes | — | verified | pointer to the player's body (pool entry of 0x3561770) &#91;player object&#93; |
-| `Player.impulse_lock_timer` | `+0x190c`; 4 bytes | `+0x190c`; 4 bytes | — | verified | float timer: while &gt; 0 impulses are ignored &#91;player object&#93; |
+| `Player.impulse_lock_timer` | `+0x1a2c`; 4 bytes | `+0x190c`; 4 bytes | — | verified | float timer: while &gt; 0 impulses are ignored &#91;player object&#93; |
 | `Player.physics_push_active` | `+0x25db`; 1 bytes | `+0x2431`; 1 bytes | — | likely | byte: physics/push active (gates impulses) &#91;player object&#93; |
 
 [Back to all topics](../mappings-reference.html)
