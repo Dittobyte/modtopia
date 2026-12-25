@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-25T15:20:26Z",
+ "generated": "2026-12-25T19:51:07Z",
  "mods": {
   "Dittobyte__modtopia__auto-run-v": {
    "up": 7,
@@ -91,15 +91,15 @@
    "down": 4
   },
   "MelianLuthien__pokocraft": {
-   "up": 4,
+   "up": 5,
    "down": 0
   },
   "Tamax71__PokoBuild": {
-   "up": 3,
+   "up": 4,
    "down": 1
   },
   "Tamax71__Teleportation-depuis-le-Pokedex": {
-   "up": 1,
+   "up": 2,
    "down": 1
   },
   "cycalo__Pokopia-Editor__recompia_battle_stadium": {
@@ -127,7 +127,7 @@
    "down": 5
   },
   "omarbenjdida97__bigger_stacks": {
-   "up": 9,
+   "up": 10,
    "down": 1
   },
   "tenn6871__poch": {
