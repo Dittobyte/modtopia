@@ -83,7 +83,7 @@ Offsets and sizes are relative to the named object. `resolve` does not resolve f
 | `Player.local_mode_byte` | — | `+0x5a34`; 1 bytes | — | verified | local mode tested by the +0x200 virtual together with +0x5a39 &#91;a player actor&#93; |
 | `Player.mode_state` | `+0x1fe0`; 16 bytes | `+0x1eb0`; 16 bytes | — | verified | mode state machine block: +0x1ec0 previous byte, +0x1ec1 current, +0x1ec2 requested/next, +0x1ee4 float delay, +0x1f04 flag &#91;player object&#93; |
 | `Player.other_player_item_records` | — | `+0x1a8`; 24 bytes | — | verified | per-other-player item records, 6 bytes per slot (4 slots); used by 0x491034, 0x491510, 0x4a9cd4 &#91;a player object&#93; |
-| `Player.pending_action_id` | `+0x3860`; 2 bytes | `+0x3860`; 2 bytes | — | likely | u16 pending action id (params at +0x3864, +0x38a8, +0x38b0); started by 0x298b20 when allowed &#91;player object&#93; |
+| `Player.pending_action_id` | — | `+0x3860`; 2 bytes | — | likely | u16 pending action id (params at +0x3864, +0x38a8, +0x38b0); started by 0x298b20 when allowed &#91;player object&#93; |
 | `Player.position` | `+0x2200`; 16 bytes | `+0x20c0`; 16 bytes | — | verified | position (x, y, z floats) returned by GetPosition (vtable slot 2); Link Play snapshots write transform words into +0x20c0..+0x2178 &#91;PlayerMgr+0x30 -&gt; player&#93; |
 | `Player.slot_mask` | — | `+0x204`; 1 bytes | — | verified | u8 slot mask in the player object; fallback object 0x3568f50 &#91;a player object&#93; |
 | `Player.transform_block` | — | `+0x20b0`; 208 bytes | — | verified | Character transform storage; model-change restoration copies 12 qword pairs starting at +0x20c0. &#91;player object&#93; |
