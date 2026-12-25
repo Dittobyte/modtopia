@@ -224,7 +224,7 @@ Offsets and sizes are relative to the named object. `resolve` does not resolve f
 | `GameMgr.notice_gate_object` | — | `+0x98`; 8 bytes | — | likely | non-zero makes 0xb530c test the slot-0 player's vt+0x148 (notices dropped while it is true); meaning not settled |
 | `Save.crosstalk_rows_seen` | `+0x758fd0`; 301 bytes | `+0x73b2f8`; 301 bytes | — | verified | m_crossTalkV2: byte per conversation row; bit 0 = seen, bit 1 set by 0x47f360 / 0x2c6bc0 |
 | `Save.m_flags_word` | `+0x6ed4b8`; 4 bytes | `+0x6cfdd8`; 4 bytes | — | verified | word of m_flags (C+0x6cfcd0) touched by event 0xe0f: bit 8 = 'event 0xe0f done' |
-| `Save.played_scene_bits` | — | `+0x4a2cec`; 500 bytes | — | verified | bit (s&amp;7) of byte (s&gt;&gt;3): scene s was played (m_playedContentsSkitFlag); only writer 0x117650 |
+| `Save.played_scene_bits` | `+0x4a2cec`; 500 bytes | `+0x4a2cec`; 500 bytes | — | verified | bit (s&amp;7) of byte (s&gt;&gt;3): scene s was played; confirmed by Event::SetSceneMarkedPlayed at main+0x126d7c (scene ids 1..2999) |
 | `Save.skit_history_counter` | — | `+0x73ce62`; 32 bytes | — | verified | m_skitHistoryV7: replay counter (capped 99) per skit row i = 1..31 (byte at +i) |
 
 [Back to all topics](../mappings-reference.html)
