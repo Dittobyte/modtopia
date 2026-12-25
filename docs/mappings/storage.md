@@ -76,7 +76,7 @@ A global can hold a pointer or the data itself. Follow the description to choose
 | `ContainerScreenStaging` | — | `main+0x36853b0` | — | verified | per player (stride 0xc98) fixed vector: +0 data ptr, +8 length, +0x10 capacity 200, +0x18 200 inline 16-byte slots |
 | `ContainerSlotCountTable` | `main+0x29531b0` | `main+0x280baf0` | — | verified | u16 slot count per container type; first slot u16 table at 0x280bb2e&#91;type&#93; |
 | `StageStoreTable` | `main+0x35fb720` | `main+0x3484c48` | — | verified | stage store table: entries of 12 bytes per container type (0x3484c48 + type&#42;12) |
-| `TakeOutScreenVtable` | `main+0x34ad558` | `main+0x33373a0` | — | verified | UI class 0x80 take-out screen vtable: +0x10 0xf53340, +0x28 0xf53744, +0x38 open 0xf53880, +0x50 0xf54838, +0x58 0xf548a0; +0xdc mode 0 ordered / 1 gifts; tabs 0xf554e... |
+| `TakeOutScreenVtable` | `main+0x34ad3a8` | `main+0x33373a0` | — | verified | UI class 0x80 take-out screen vtable: +0x10 0xf53340, +0x28 0xf53744, +0x38 open 0xf53880, +0x50 0xf54838, +0x58 0xf548a0; +0xdc mode 0 ordered / 1 gifts; tabs 0xf554e... |
 
 ## Fields
 

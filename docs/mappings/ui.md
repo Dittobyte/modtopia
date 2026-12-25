@@ -157,13 +157,13 @@ A global can hold a pointer or the data itself. Follow the description to choose
 | Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
 |---|---|---|---|---|---|
 | `BigScreen84Vtable` | `main+0x34b3618` | `main+0x333cd40` | — | verified | class 0x84 vtable |
-| `BigUiClass11cVtable` | `main+0x34adc38` | `main+0x3337c18` | — | verified | class 0x11c vtable |
+| `BigUiClass11cVtable` | `main+0x34ae1c0` | `main+0x3337c18` | — | verified | class 0x11c vtable |
 | `BigUiClass3Vtable` | `main+0x34a9080` | `main+0x3333078` | — | verified | class 0x3 vtable |
 | `BigUiClass72Vtable` | `main+0x34aec70` | `main+0x33386c8` | — | verified | class 0x72 vtable |
 | `BigUiClass9Vtable` | `main+0x34af180` | `main+0x3338b48` | — | verified | class 0x9 vtable |
 | `CreatureLogScreenVtable` | `main+0x34b0298` | `main+0x3339bd0` | — | verified | class 0xc3 vtable (creature log screen, 0x128 bytes, ctor 0xf99270) |
 | `CrossKeyGuideButtonToSet` | `main+0x2987860` | `main+0x283eb30` | — | verified | u32&#91;3&#93; indexed by input button code minus 4: codes 4 (Y), 5 (A), 6 (X) give sets 2, 1, 3; B (7) and others give 0 |
-| `CrossKeyGuideVtable` | `main+0x34ae370` | `main+0x3338368` | — | verified | cross key guide widget (UI class 0x73, 0xb0 bytes, ctor 0xf627c8): prompt beside the player showing the action button large and the other three face buttons around it |
+| `CrossKeyGuideVtable` | `main+0x34ae910` | `main+0x3338368` | — | verified | cross key guide widget (UI class 0x73, 0xb0 bytes, ctor 0xf627c8): prompt beside the player showing the action button large and the other three face buttons around it |
 | `GridCellVtable` | `main+0x34aa2b8` | `main+0x33342b0` | — | verified | class 0x38 vtable (grid cell; +0x48 per frame) |
 | `KeyGuidePromptVtable` | `main+0x34a97d8` | `main+0x33337d0` | — | verified | class 0x4 vtable (key guide prompt) |
 | `KeyGuideWidgetVtable` | `main+0x34a96b0` | `main+0x33336a8` | — | verified | class 0x7 vtable (key guide widget, 0xa8 bytes, ctor 0xec4958) |
@@ -193,7 +193,7 @@ A global can hold a pointer or the data itself. Follow the description to choose
 | `TabBarStateAnimationTable` | — | `main+0x283d314` | — | verified | state animation table indexed by tab count - 1 (GOT 0x34a3c68) |
 | `TravelVoteUiVtable` | `main+0x34ae440` | `main+0x3337e98` | — | verified | vtable of the travel vote UI; method 0xf5e598 votes yes only when ui+0xc9 is set |
 | `UiBaseClassVtable` | `main+0x34a89c0` | `main+0x33329b8` | — | verified | UI base class vtable (16 slots, 0xa8-byte object, ctor 0xeade5c); classes 0x47, 0x122, 0x123, 0x143, 0x162, 0x164 are this base as-is (shared factory case 0x1032c64) |
-| `UiClassB5Vtable` | `main+0x34afa28` | `main+0x3339a20` | — | verified | class 0xb5 vtable |
+| `UiClassB5Vtable` | `main+0x34b00e8` | `main+0x3339a20` | — | verified | class 0xb5 vtable |
 | `UiFactoryJumpTable` | — | `main+0x283c740` | — | verified | u16 per UI class (365 classes); case target = 0x1031c6c + 4&#42;entry |
 | `UiManagerPtrPtr` | `main+0x35fa898` | `main+0x3483fb8` | — | verified | &#91;0x3483fb8&#93; -&gt; main+0x3561780 -&gt; a UI manager-like object (vtable 0x333cca0; 0xe60be4 / 0xec5160 use +0x10f0 / +0x10f8); its +0x18 is not a simple widget list |
 | `UiSecondBaseVtable` | `main+0x34b3770` | `main+0x333ce98` | — | verified | vtable of the second UI base (0x378-byte objects) |

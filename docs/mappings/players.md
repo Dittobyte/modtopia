@@ -73,18 +73,18 @@ Offsets and sizes are relative to the named object. `resolve` does not resolve f
 | `ActionComponent.item_info_copy` | — | `+0x9c8`; 16 bytes | — | likely | copy of the item info (0x5876ec) &#91;Player+0x18b8&#93; |
 | `ActionComponent.start_cleared` | — | `+0x980`; 4 bytes | — | verified | u32 cleared on successful start &#91;Player+0x18b8&#93; |
 | `ActionComponent.start_params` | — | `+0x988`; 60 bytes | — | verified | copy of start params: 3 entries of 0x14 bytes &#123;4 floats, count&#125;; count at +0x9c4 &#91;Player+0x18b8&#93; |
-| `Player.action_1c_cooldown` | `+0x1934`; 4 bytes | `+0x1934`; 4 bytes | — | verified | float timer: cooldown of action 0x1c (from tuning +0x824 ms) &#91;player object&#93; |
-| `Player.action_lock_timer` | `+0x1914`; 4 bytes | `+0x1914`; 4 bytes | — | verified | float timer: while &gt; 0 StartAction fails (0.5 s after actions 0x3b6/0x3b7) &#91;player object&#93; |
-| `Player.form` | `+0x5a44`; 2 bytes | `+0x5a44`; 2 bytes | — | verified | u16: the character number of the form the player is in (1 = human form) &#91;PlayerMgr+0x30 -&gt; player&#93; |
-| `Player.form_request` | `+0x3778`; 24 bytes | `+0x3778`; 24 bytes | — | verified | form request block: +0x10 u16 form, +0x12 u16 motion played for the change (0x3b2 for the standard change), +0x14 u8 go &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.action_1c_cooldown` | `+0x1a54`; 4 bytes | `+0x1934`; 4 bytes | — | verified | float timer: cooldown of action 0x1c (from tuning +0x824 ms) &#91;player object&#93; |
+| `Player.action_lock_timer` | `+0x1a34`; 4 bytes | `+0x1914`; 4 bytes | — | verified | float timer: while &gt; 0 StartAction fails (0.5 s after actions 0x3b6/0x3b7) &#91;player object&#93; |
+| `Player.form` | `+0x6874`; 2 bytes | `+0x5a44`; 2 bytes | — | verified | u16: the character number of the form the player is in (1 = human form) &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.form_request` | `+0x3998`; 24 bytes | `+0x3778`; 24 bytes | — | verified | form request block: +0x10 u16 form, +0x12 u16 motion played for the change (0x3b2 for the standard change), +0x14 u8 go &#91;PlayerMgr+0x30 -&gt; player&#93; |
 | `Player.form_wanted` | — | `+0x5a46`; 2 bytes | — | verified | u16: the form asked for; read and written by virtuals 0x6671b0/0x6671bc &#91;PlayerMgr+0x30 -&gt; player&#93; |
 | `Player.heading` | — | `+0x2404`; 4 bytes | — | verified | character yaw in radians, same convention as atan2(dx, dz) of the movement direction &#91;PlayerMgr+0x30 -&gt; player&#93; |
 | `Player.last_item_action_ids` | — | `+0x5a6a`; 8 bytes | — | likely | last used item / action ids, +0x5a6a..+0x5a70 (written by 0x2ed280) &#91;player object&#93; |
 | `Player.local_mode_byte` | — | `+0x5a34`; 1 bytes | — | verified | local mode tested by the +0x200 virtual together with +0x5a39 &#91;a player actor&#93; |
-| `Player.mode_state` | `+0x1eb0`; 16 bytes | `+0x1eb0`; 16 bytes | — | verified | mode state machine block: +0x1ec0 previous byte, +0x1ec1 current, +0x1ec2 requested/next, +0x1ee4 float delay, +0x1f04 flag &#91;player object&#93; |
+| `Player.mode_state` | `+0x1fe0`; 16 bytes | `+0x1eb0`; 16 bytes | — | verified | mode state machine block: +0x1ec0 previous byte, +0x1ec1 current, +0x1ec2 requested/next, +0x1ee4 float delay, +0x1f04 flag &#91;player object&#93; |
 | `Player.other_player_item_records` | — | `+0x1a8`; 24 bytes | — | verified | per-other-player item records, 6 bytes per slot (4 slots); used by 0x491034, 0x491510, 0x4a9cd4 &#91;a player object&#93; |
-| `Player.pending_action_id` | `+0x3860`; 2 bytes | `+0x3860`; 2 bytes | — | likely | u16 pending action id (params at +0x3864, +0x38a8, +0x38b0); started by 0x298b20 when allowed &#91;player object&#93; |
-| `Player.position` | `+0x20c0`; 16 bytes | `+0x20c0`; 16 bytes | — | verified | position (x, y, z floats) returned by GetPosition (vtable slot 2); Link Play snapshots write transform words into +0x20c0..+0x2178 &#91;PlayerMgr+0x30 -&gt; player&#93; |
+| `Player.pending_action_id` | — | `+0x3860`; 2 bytes | — | likely | u16 pending action id (params at +0x3864, +0x38a8, +0x38b0); started by 0x298b20 when allowed &#91;player object&#93; |
+| `Player.position` | `+0x2200`; 16 bytes | `+0x20c0`; 16 bytes | — | verified | position (x, y, z floats) returned by GetPosition (vtable slot 2); Link Play snapshots write transform words into +0x20c0..+0x2178 &#91;PlayerMgr+0x30 -&gt; player&#93; |
 | `Player.slot_mask` | — | `+0x204`; 1 bytes | — | verified | u8 slot mask in the player object; fallback object 0x3568f50 &#91;a player object&#93; |
 | `Player.transform_block` | — | `+0x20b0`; 208 bytes | — | verified | Character transform storage; model-change restoration copies 12 qword pairs starting at +0x20c0. &#91;player object&#93; |
 | `PlayerMgr.handle_array_a` | — | `+0x2d0`; 2 bytes | — | verified | element 0 of a u16 handle array, capacity 75 (descriptor at +0x288); kind not named &#91;&#42;(0x3561928)&#93; |

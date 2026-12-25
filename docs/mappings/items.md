@@ -65,7 +65,7 @@ A global can hold a pointer or the data itself. Follow the description to choose
 
 | Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
 |---|---|---|---|---|---|
-| `HeldItemFeedVtable` | `main+0x33c6b18` | `main+0x325a5f8` | — | verified | 9 slots: 0/1 0x6678a8 / 0x6678cc stubs, 2 0x597810 validate (returns 0), 3 0x597820 execute, 4..8 0x667850.. |
+| `HeldItemFeedVtable` | `main+0x33c6dd8` | `main+0x325a5f8` | — | verified | 9 slots: 0/1 0x6678a8 / 0x6678cc stubs, 2 0x597810 validate (returns 0), 3 0x597820 execute, 4..8 0x667850.. |
 | `ImportantItemTableFill` | `main+0x35fb708` | `main+0x3484c30` | — | verified | data array filled from item row byte +0x40 by 0xa5e9a0 |
 | `ItemCategoryTable` | — | `main+0x283b44c` | — | likely | item category switch table used by the shop grant (categories 0x0e..0x15) |
 

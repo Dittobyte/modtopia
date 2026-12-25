@@ -50,7 +50,7 @@ Offsets and sizes are relative to the named object. `resolve` does not resolve f
 
 | Name | 3.0.0 | 2.0.1 | 1.0.5 | Confidence (2.0.1) | Description |
 |---|---|---|---|---|---|
-| `Player.photo_mode_handle` | `+0x53c0`; 8 bytes | `+0x53c0`; 8 bytes | — | likely | actor field passed to the photo mode entry &#91;a player actor&#93; |
+| `Player.photo_mode_handle` | `+0x57e0`; 8 bytes | `+0x53c0`; 8 bytes | — | likely | actor field passed to the photo mode entry &#91;a player actor&#93; |
 | `Save.photo_done_history` | `+0x7187e1`; 1 bytes | `+0x6fab09`; 1 bytes | — | verified | m_photoDoneHistory bit 0 at +id for positive ids |
 | `Save.photo_frame_history` | — | `+0x6fab89`; 1 bytes | — | verified | photo frame history bit 0 per id (1..63) (effect 1f) |
 | `Save.photo_slot_save_data` | `+0x125e800`; 8 bytes | `+0x1232b40`; 8 bytes | — | likely | stage's shared m_photoSlotSaveData (placed photos); size of the table not given |
