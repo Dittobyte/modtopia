@@ -28,6 +28,7 @@ hold stay in the evidence notes. Confidence tags describe the evidence for a rol
 ```toml
 game = "3.0.0"
 build_id = "24b7f2793553d9d274609fdd0db4b90f"   # main's build ID (a prefix is enough): a file for another build is not used
+# aliases = ["2.0.1a"]                         # optional (2.0.1.toml): other names a mod's `game` list and hook sets may use
 
 [core]                                           # what the loader itself reads (AreaEntered, SaveLoaded)
 area = { global = "GameMgr", field = "GameMgr.stage" }

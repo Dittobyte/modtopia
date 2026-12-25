@@ -143,6 +143,35 @@ static void test_mapping_300(void) {
     free(maps);
 }
 
+static const MtModInfo *info(MtLoader *L, const char *id);
+/* A mod may name a game version by another name its mappings give it (`aliases`), in `game` and in hook sets */
+static void test_game_aliases(void) {
+    put("alias-mods/listed/mod.toml", "id = \"listed\"\nversion = \"1.0.0\"\ngame = [\"2.0.1a\"]\n");
+    put("alias-mods/other/mod.toml", "id = \"other\"\nversion = \"1.0.0\"\ngame = [\"3.0.0\"]\n");
+    put("alias-mods/hooked/mod.toml", "id = \"hooked\"\nversion = \"1.0.0\"\ngame = [\"2.0.1a\"]\n"
+                                      "[[hooks.\"2.0.1a\"]]\nname = \"h\"\ntarget = \"main+0x10\"\nword = 1\nkind = \"observe\"\n");
+    put("alias-mods/both/mod.toml", "id = \"both\"\nversion = \"1.0.0\"\n"
+                                    "[[hooks.\"2.0.1a\"]]\nname = \"h\"\ntarget = \"main+0x20\"\nword = 1\nkind = \"observe\"\n"
+                                    "[[hooks.\"2.0.1\"]]\nname = \"h\"\ntarget = \"main+0x30\"\nword = 1\nkind = \"observe\"\n");
+    char *mods = wpath("alias-mods"), *maps = mt_path_join(MT_SOURCE_DIR, "mappings");
+    MtBackend be = {.size = sizeof be};
+    be.game_version = "2.0.1";
+    MtOptions o = {mods, NULL, NULL, maps, 1, 0};
+    MtLoader *L = mt_loader_new(&o, &be);
+    CHECK(!mt_loader_scan(L));
+    const MtModInfo *i;
+    CHECK((i = info(L, "listed")) && i->state == MT_STATE_OK);
+    CHECK((i = info(L, "other")) && i->state == MT_STATE_OFF && strstr(i->message, "3.0.0"));
+    CHECK((i = info(L, "hooked")) && i->state == MT_STATE_OK && i->hook_points == 1);
+    CHECK((i = info(L, "both")) && i->state == MT_STATE_OK);
+    CHECK(mt_plan_count(L) == 2);   /* the set under the version itself wins over the one under its other name */
+    CHECK(mt_plan_point(L, 0) && mt_plan_point(L, 0)->offset == 0x10);
+    CHECK(mt_plan_point(L, 1) && mt_plan_point(L, 1)->offset == 0x30);
+    mt_loader_free(L);
+    free(mods);
+    free(maps);
+}
+
 /* A comma-decimal C locale (a Linux launcher's toolkit sets it) must not change how numbers read or write. Skipped when the
    system has none of these locales. */
 static void test_numbers_ignore_locale(void) {
@@ -1461,6 +1490,7 @@ int main(void) {
     mt_mkdirs(W);
     test_toml();
     test_mapping_300();
+    test_game_aliases();
     test_numbers_ignore_locale();
     test_versions();
     test_packages();
