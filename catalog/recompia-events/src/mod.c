@@ -48,12 +48,14 @@ static const Game k_games[] = {
 #define TITLES (0x100 - TITLE_FIRST)
 #define TITLE_ROOM 104          /* a title in game memory: how far to its text (4), the text */
 #define SETTLE 900              /* frames from the save's load to the first message: the world is up, the first scenes are queued */
-#define PLAYED 900.0            /* seconds played before the first message: SaveLoaded also comes on a new game's language screen */
+#define PLAYED 900.0            /* seconds played before the titles are set and the first message: SaveLoaded also comes on a new game's language screen */
 #define SPACING 720             /* frames between two messages, so that each can be read */
 
 static const MtHost *H;
 static const Game *G;
 static uint64_t g_net, g_save, g_game_mgr, g_clear, g_parse, g_alloc, g_busy;
+_Static_assert(EV_MAX_NUMBER - EV_MIN_NUMBER + 1 == TITLES, "a title for each gift number");
+
 static uint64_t g_files;                        /* game memory for one gift of each event, kept */
 static uint64_t g_texts, g_title_memory;
 static char g_titles[TITLES][96];
@@ -89,7 +91,7 @@ static int call2(uint64_t fn, uint64_t a, uint64_t b, uint64_t *out) {
 static int call(uint64_t fn, uint64_t arg, uint64_t *out) { return call2(fn, arg, 0, out); }
 
 /* ---- the titles */
-static int title_of(const Event *e) { return (e->number - EV_MIN_NUMBER) % TITLES; }
+static int title_of(const Event *e) { return e->number - EV_MIN_NUMBER; }
 static void titles_path(MtMod *mod, char *out, size_t n, const char *end) { snprintf(out, n, "%s/titles.tsv%s", H->data_dir(mod), end); }
 static void load_titles(MtMod *mod) {
     char path[1100], line[160];
@@ -204,13 +206,17 @@ static int told(const char *id) {
     for (int i = 0; i < g_ntold; i++) if (!strcmp(g_told[i], id)) return 1;
     return 0;
 }
-/* the player's own world is up: not a new game, not in Link Play, no scene */
-static int calm(uint64_t save) {
+/* not a new game: its first screens still load texts, and its opening is no place for a message */
+static int played(void) {
+    uint64_t save = pointer_at(g_save);
+    double seconds = 0;
+    return save && H->mem_read(save + G->play_time, &seconds, 8) == MT_OK && seconds >= PLAYED;
+}
+/* the player's own world is up: not in Link Play, no scene */
+static int calm(void) {
     uint64_t gm = pointer_at(g_game_mgr), busy = 1;
-    double played = 0;
     uint8_t online = 1;
-    if (!gm || H->mem_read(save + G->play_time, &played, 8) != MT_OK || !(played >= PLAYED)) return 0;
-    if (H->mem_read(gm + G->online, &online, 1) != MT_OK || (online & 1)) return 0;
+    if (!gm || H->mem_read(gm + G->online, &online, 1) != MT_OK || (online & 1)) return 0;
     return call(g_busy, 0, &busy) && !(busy & 1);
 }
 static void tell(MtMod *mod, uint64_t frame) {
@@ -220,7 +226,7 @@ static void tell(MtMod *mod, uint64_t frame) {
     if (!save) return;
     for (int i = 0; i < n && g_ntold < EV_MAX_EVENTS; i++) {
         if (!runs(&list[i], day) || told(list[i].id) || received(save, &list[i])) continue;
-        if (!calm(save)) return;
+        if (!calm()) return;
         snprintf(g_told[g_ntold++], sizeof g_told[0], "%s", list[i].id);
         mt_logf(H, mod, MT_LOG_INFO, "%s: gift %u waits at a PC", list[i].id, list[i].number);
         if (CAN(notify)) {
@@ -245,7 +251,7 @@ static int on_frame(MtMod *mod, const MtEvent *ev, void *user) {
     answer(mod);   /* every frame: the game acts on a request in the frame after it was made */
     if (f->frame % 60) return MT_EVENT_CONTINUE;
     feed_tick(H->time_ns() / 1000000000u);
-    if (!g_ready_at) return MT_EVENT_CONTINUE;
+    if (!g_ready_at || !played()) return MT_EVENT_CONTINUE;
     put_titles(mod);
     if (f->frame >= g_ready_at) tell(mod, f->frame);
     return MT_EVENT_CONTINUE;

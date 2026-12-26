@@ -31,7 +31,7 @@ the gift's name there, and later in the list of past gifts.
 Rules:
 - `format`: `1` (item gifts only).
 - `id`: matches the filename without `.json`.
-- `number`: `1024` to `2047`, not used by any event before (the git history of this folder has them all).
+- `number`: `1024` to `1262`, not used by any event before (the git history of this folder has them all).
 - `title`: up to 95 UTF-8 bytes, no control characters, no `<` or `>`. Keep it to about 30 plain letters: the game's font has no emoji.
 - `text`: up to 255 UTF-8 bytes, shown when the player is told about the gift, no control characters.
 - `starts` and `ends`: real calendar dates (`YYYY-MM-DD`, both days included, in the player's own local date), with `ends >= starts`.

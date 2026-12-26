@@ -41,7 +41,7 @@ def test_cross_checker(exe: str) -> int:
         base = {
             "format": 1,
             "id": "sample-1",
-            "number": 1500,
+            "number": 1100,
             "title": "Spring Gift",
             "text": "Enjoy your gift!",
             "starts": "2026-03-01",
@@ -96,7 +96,7 @@ def test_cross_checker(exe: str) -> int:
     event_samples: list[tuple[str, str, bytes, int]] = [
         ("basic valid", "sample-1.json", ev_json(), ce.EV_OK),
         ("surrogate pair + unicode", "sample-1.json",
-         b'{"format":1,"id":"sample-1","number":1500,"title":"Party \\uD83C\\uDF89 Caf\\u00e9","text":"\\u3042\\u308a\\u304c\\u3068\\u3046",'
+         b'{"format":1,"id":"sample-1","number":1100,"title":"Party \\uD83C\\uDF89 Caf\\u00e9","text":"\\u3042\\u308a\\u304c\\u3068\\u3046",'
          b'"starts":"2024-02-29","ends":"2024-02-29","gifts":[{"item":1,"name":"A","count":1},{"item":5999,"name":"B","count":99}]}',
          ce.EV_OK),
         ("leap year 2000", "sample-1.json", ev_json(starts="2000-02-29", ends="2000-02-29"), ce.EV_OK),
@@ -115,26 +115,28 @@ def test_cross_checker(exe: str) -> int:
         ("spaces title", "sample-1.json", ev_json(title="   "), ce.EV_BAD),
         ("newline in text", "sample-1.json", ev_json(text="line1\nline2"), ce.EV_BAD),
         ("command in title", "sample-1.json", ev_json(title="a<b"), ce.EV_BAD),
+        ("number highest", "sample-1.json", ev_json(number=1262), ce.EV_OK),
+        ("number too high", "sample-1.json", ev_json(number=1263), ce.EV_BAD),
         ("number too low", "sample-1.json", ev_json(number=1023), ce.EV_BAD),
         ("7 gifts", "sample-1.json", ev_json(gifts=[{"item": 1, "name": "N", "count": 1}] * 7), ce.EV_BAD),
         ("tab in title", "sample-1.json", ev_json(title="a\tb"), ce.EV_BAD),
-        ("nul in title", "sample-1.json", b'{"format":1,"id":"sample-1","number":1500,"title":"a\\u0000b","text":"ok","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
+        ("nul in title", "sample-1.json", b'{"format":1,"id":"sample-1","number":1100,"title":"a\\u0000b","text":"ok","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
         ("del in text", "sample-1.json", ev_json(text="a\x7fb"), ce.EV_BAD),
         ("c1 control in title", "sample-1.json", ev_json(title="a\u0085b"), ce.EV_BAD),
         ("empty gifts", "sample-1.json", ev_json(gifts=[]), ce.EV_BAD),
         ("9 gifts", "sample-1.json", ev_json(gifts=[{"item": 1, "name": "N", "count": 1}] * 9), ce.EV_BAD),
         ("item 0", "sample-1.json", ev_json(gifts=[{"item": 0, "name": "N", "count": 1}]), ce.EV_BAD),
         ("item 6000", "sample-1.json", ev_json(gifts=[{"item": 6000, "name": "N", "count": 1}]), ce.EV_BAD),
-        ("item float", "sample-1.json", b'{"format":1,"id":"sample-1","number":1500,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1.0,"name":"N","count":1}]}', ce.EV_BAD),
+        ("item float", "sample-1.json", b'{"format":1,"id":"sample-1","number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1.0,"name":"N","count":1}]}', ce.EV_BAD),
         ("count 0", "sample-1.json", ev_json(gifts=[{"item": 1, "name": "N", "count": 0}]), ce.EV_BAD),
         ("count 100", "sample-1.json", ev_json(gifts=[{"item": 1, "name": "N", "count": 100}]), ce.EV_BAD),
-        ("dup title key", "sample-1.json", b'{"format":1,"id":"sample-1","number":1500,"title":"A","title":"B","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
-        ("dup gift item key", "sample-1.json", b'{"format":1,"id":"sample-1","number":1500,"title":"A","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"item":2,"name":"N","count":1}]}', ce.EV_BAD),
+        ("dup title key", "sample-1.json", b'{"format":1,"id":"sample-1","number":1100,"title":"A","title":"B","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
+        ("dup gift item key", "sample-1.json", b'{"format":1,"id":"sample-1","number":1100,"title":"A","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"item":2,"name":"N","count":1}]}', ce.EV_BAD),
         ("bad gift name ctrl", "sample-1.json", ev_json(gifts=[{"item": 1, "name": "A\x07B", "count": 1}]), ce.EV_BAD),
-        ("lone high surrogate", "sample-1.json", b'{"format":1,"id":"sample-1","number":1500,"title":"\\uD800","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
-        ("lone low surrogate", "sample-1.json", b'{"format":1,"id":"sample-1","number":1500,"title":"\\uDC00","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
-        ("gift nesting 32 ok", "sample-1.json", b'{"format":1,"id":"sample-1","number":1500,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1,"u":' + b"[" * 29 + b"]" * 29 + b'}]}', ce.EV_OK),
-        ("gift nesting 33 bad", "sample-1.json", b'{"format":1,"id":"sample-1","number":1500,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1,"u":' + b"[" * 30 + b"]" * 30 + b'}]}', ce.EV_BAD),
+        ("lone high surrogate", "sample-1.json", b'{"format":1,"id":"sample-1","number":1100,"title":"\\uD800","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
+        ("lone low surrogate", "sample-1.json", b'{"format":1,"id":"sample-1","number":1100,"title":"\\uDC00","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
+        ("gift nesting 32 ok", "sample-1.json", b'{"format":1,"id":"sample-1","number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1,"u":' + b"[" * 29 + b"]" * 29 + b'}]}', ce.EV_OK),
+        ("gift nesting 33 bad", "sample-1.json", b'{"format":1,"id":"sample-1","number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1,"u":' + b"[" * 30 + b"]" * 30 + b'}]}', ce.EV_BAD),
     ]
 
     for label, fname, raw, expected in event_samples:
@@ -146,7 +148,7 @@ def test_cross_checker(exe: str) -> int:
         checked += 1
 
     # Intentional difference: gift "name" is optional to parse.c, required by check_events.py
-    no_name = b'{"format":1,"id":"sample-1","number":1500,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"count":1}]}'
+    no_name = b'{"format":1,"id":"sample-1","number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"count":1}]}'
     assert run_c_checker(exe, "event", no_name, "sample-1.json") == ce.EV_OK
     assert ce.check_event_bytes(no_name, "sample-1.json", require_name=False)[0] == ce.EV_OK
     assert ce.check_event_bytes(no_name, "sample-1.json", require_name=True)[0] == ce.EV_BAD
@@ -167,7 +169,7 @@ def test_folder_checker() -> None:
         (d / "README.md").write_text("# readme\n", encoding="utf-8")
         (d / "index.json").write_text(json.dumps({"format": 1, "events": ["active.json"]}), encoding="utf-8")
         (d / "active.json").write_text(json.dumps({
-            "format": 1, "id": "active", "number": 1506, "title": "Active", "text": "Gift!",
+            "format": 1, "id": "active", "number": 1106, "title": "Active", "text": "Gift!",
             "starts": "2026-01-01", "ends": "2099-12-31",
             "gifts": [{"item": 92, "name": "Star Piece", "count": 3}],
         }), encoding="utf-8")
@@ -178,7 +180,7 @@ def test_folder_checker() -> None:
         (d / "index.json").write_text(json.dumps({"format": 1, "events": ["ended.json"]}), encoding="utf-8")
         (d / "active.json").unlink()
         (d / "ended.json").write_text(json.dumps({
-            "format": 1, "id": "ended", "number": 1505, "title": "Past", "text": "Old gift",
+            "format": 1, "id": "ended", "number": 1105, "title": "Past", "text": "Old gift",
             "starts": "2020-01-01", "ends": "2020-01-10",
             "gifts": [{"item": 1, "name": "Potion", "count": 1}],
         }), encoding="utf-8")
@@ -202,7 +204,7 @@ def test_folder_checker() -> None:
         (d / "index.json").write_text(json.dumps({"format": 1, "events": ["noname.json"]}), encoding="utf-8")
         (d / "ended.json").unlink()
         (d / "noname.json").write_text(json.dumps({
-            "format": 1, "id": "noname", "number": 1506, "title": "No Name", "text": "Gift",
+            "format": 1, "id": "noname", "number": 1106, "title": "No Name", "text": "Gift",
             "starts": "2026-01-01", "ends": "2099-12-31",
             "gifts": [{"item": 1, "count": 1}],
         }), encoding="utf-8")

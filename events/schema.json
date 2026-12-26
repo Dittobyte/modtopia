@@ -20,7 +20,7 @@
     "number": {
       "type": "integer",
       "minimum": 1024,
-      "maximum": 2047,
+      "maximum": 1262,
       "description": "The gift's number in the player's save, where 'received' is kept. Never reused."
     },
     "title": {

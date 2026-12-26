@@ -14,8 +14,9 @@
 #define EV_FORMAT 1             /* the newest event format this version understands */
 #define EV_MAX_EVENTS 32        /* in the index */
 #define EV_MAX_GIFTS 6          /* in one event: a Mystery Gift has six places */
-#define EV_MIN_NUMBER 1024      /* gift numbers: the game's save has 0 to 2047, the upper half is for these events */
-#define EV_MAX_NUMBER 2047
+#define EV_MIN_NUMBER 1024      /* gift numbers: the game's save has 0 to 2047; from here on one for each of the
+                                   239 empty titles in the game's text table (mod.c), so no two events share a title */
+#define EV_MAX_NUMBER 1262
 #define EV_MAX_COUNT 99         /* of one gift */
 #define EV_MAX_ITEM 5999        /* the highest item id of any game version; mod.c checks the running game's own */
 #define EV_MAX_FILE 16384       /* bytes of one JSON file */
