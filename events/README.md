@@ -42,14 +42,27 @@ Rules:
 - Each JSON file must be 16,384 bytes or smaller.
 3. Add `"<id>.json"` to the `"events"` array in `events/index.json` (at most 32 events, no duplicates).
 
-## Codes
+## Managing Mystery Gift codes
 
-The game answers a typed code with its own messages: before `starts` it cannot be received yet, after `ends` it has expired, and a gift the save
-already has cannot be taken again. So keep an ended code in the list for as long as players may try it: a code that is not in the list is
-"incorrect", and the game stops taking codes for a day after ten incorrect ones.
+Edit [Dittobyte/modtopia/events](https://github.com/Dittobyte/modtopia/tree/main/events) on GitHub.
+[The index](index.json) lists the files the mod loads. Each code has its own `code-*.json` file.
+Search for the code itself to find the right file. Recompia Events 0.2.0 and later read these files directly.
 
-The game's own free codes and gifts are here too (`code-*`, `ditto-rug`, `beginner-set-*`), with their own items and dates. Only codes that
-were given to everyone: none that came with something people paid for.
+- **Add a code** by copying [the picnic basket gift](code-meet-pikachu.json). Choose a unique filename, matching
+  `id`, unused gift `number` and unique `code`. Check Git history for retired numbers. Keep `format` at 2, set the
+  title, text, dates and items, then add the filename to the `events` array in [index.json](index.json). Keep the index at format 1.
+- **Edit or reopen a gift** in its existing file. Keep its `id` and `number` so saves that claimed it cannot claim it again.
+  Both dates include the entire day in the player's local time. For example, [Chansey Plant](code-pokopia-gardens.json)
+  originally ended on 2026-10-07. Recompia uses `9999-12-31` to leave it open indefinitely.
+- **Expire a code** by setting `ends` to its last claimable day. Leave it indexed so the game can say it expired.
+- **Remove a code completely** by deleting its file and its index entry together. The game counts an unlisted code
+  as incorrect. Ten incorrect attempts lock code entry for a day.
+
+Run `python scripts/check_events.py` from the Modtopia root before publishing. Commit related file and index edits together.
+Changes on `main` reach running games at the next successful refresh (normally every 30 minutes). Offline players keep
+the last successful catalog. Item and schedule changes need no launcher or mod release.
+
+Only include official codes distributed for free. Exclude codes tied to purchases.
 
 ## Testing an event locally
 

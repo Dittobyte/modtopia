@@ -4,9 +4,9 @@
   "number": 1030,
   "code": "P0K0P1AGARDENS",
   "title": "Chansey Plant Gift",
-  "text": "One of the game's own free codes, on its own dates.",
+  "text": "Missed the original giveaway? Claim a Chansey plant in Recompia.",
   "starts": "2026-03-31",
-  "ends": "2026-10-07",
+  "ends": "9999-12-31",
   "gifts": [
     { "item": 1576, "name": "Chansey plant", "count": 1 }
   ]
