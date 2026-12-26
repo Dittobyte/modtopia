@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "christmas-2026",
+  "number": 1025,
+  "title": "Merry Christmas!",
+  "text": "A late Christmas present from the Recompia team: five favorites for your town. Happy holidays!",
+  "starts": "2026-12-25",
+  "ends": "2027-01-10",
+  "gifts": [
+    { "item": 121, "name": "rare Pokémetal", "count": 10 },
+    { "item": 1564, "name": "Pikachu doll", "count": 1 },
+    { "item": 1565, "name": "Eevee doll", "count": 1 },
+    { "item": 1682, "name": "Dragonite doll", "count": 1 },
+    { "item": 1695, "name": "naptime bed", "count": 1 }
+  ]
+}

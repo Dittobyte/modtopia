@@ -1,4 +1,7 @@
 {
   "format": 1,
-  "events": []
+  "events": [
+    "christmas-2026.json",
+    "new-year-2027.json"
+  ]
 }
