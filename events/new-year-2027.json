@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "new-year-2027",
+  "number": 1024,
+  "title": "Happy New Year!",
+  "text": "Happy New Year from the Recompia team! Here is a little something to celebrate with.",
+  "starts": "2026-12-31",
+  "ends": "2027-01-14",
+  "gifts": [
+    { "item": 92, "name": "Star Piece", "count": 3 },
+    { "item": 90, "name": "party popper", "count": 5 },
+    { "item": 1830, "name": "ribbon cake", "count": 1 }
+  ]
+}
