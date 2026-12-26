@@ -1,0 +1,24 @@
+name: Events
+
+# Validates events/index.json and every event file with scripts/check_events.py.
+on:
+  pull_request:
+    paths: ["events/**", "scripts/check_events.py", ".github/workflows/events.yml"]
+  push:
+    branches: [main]
+    paths: ["events/**", "scripts/check_events.py", ".github/workflows/events.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check events
+        run: python -I scripts/check_events.py
