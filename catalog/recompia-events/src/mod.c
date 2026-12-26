@@ -46,7 +46,7 @@ static char g_dir[1024];                        /* the player's folder; empty: n
 static Claim g_claims[MAX_CLAIMS];
 static int g_nclaims, g_broken;                 /* g_broken: the player's file or the give action failed; no more gifts until the next load */
 static char g_said[EV_MAX_EVENTS][48];          /* events already logged as not for this game version */
-static int g_nsaid;
+static int g_nsaid, g_explained;
 
 #define CAN(field) (MT_HOST_HAS(H, field) && H->field)
 
@@ -133,6 +133,16 @@ static int calm(void) {
     memset(&c, 0, sizeof c);
     return H->call_guest(g_busy, &c) == MT_OK && !(c.x[0] & 1);
 }
+/* why nothing comes yet, once for each load: the first thing to look at when a player asks */
+static void explain(MtMod *mod) {
+    uint64_t save = 0;
+    double played = 0;
+    if (H->mem_read(g_save, &save, 8) != MT_OK || !save || H->mem_read(save + G->play_time, &played, 8) != MT_OK) return;
+    const Event *list = NULL;
+    int n = feed_events(&list), day = today(), runs = 0;
+    for (int i = 0; i < n; i++) runs += day >= list[i].starts && day <= list[i].ends;
+    mt_logf(H, mod, MT_LOG_INFO, "%d events known, %d run on %d; played %.0f s%s", n, runs, day, played, played >= PLAYED ? "" : " (gifts start after 900 s)");
+}
 static int give(const EvGift *g) {
     uint32_t action[4] = {ACT_GIVE_ITEM, g->item, g->count, 0};
     MtCall c;
@@ -172,7 +182,7 @@ static void run(MtMod *mod, const Event *e) {
 /* ---- the host's events */
 static int on_loaded(MtMod *mod, const MtEvent *ev, void *user) {
     (void)user;
-    g_broken = 0;
+    g_broken = 0, g_explained = 0;
     g_ready_at = ev->frame + SETTLE;
     if (bind(mod)) mt_logf(H, mod, MT_LOG_INFO, "%d event gifts received before", g_nclaims);   /* what was given and not saved is forgotten here */
     else mt_logf(H, mod, MT_LOG_WARN, "this player's list of received gifts cannot be read: no gifts now");
@@ -194,6 +204,7 @@ static int on_frame(MtMod *mod, const MtEvent *ev, void *user) {
     if (f->frame % 60) return MT_EVENT_CONTINUE;
     feed_tick(H->time_ns() / 1000000000u);
     if (!g_ready_at || f->frame < g_ready_at || g_broken || !g_dir[0]) return MT_EVENT_CONTINUE;
+    if (!g_explained) g_explained = 1, explain(mod);
     if (!g_action && !(g_action = H->guest_alloc(mod, 16))) return MT_EVENT_CONTINUE;
     int n = feed_events(&list), day = today();
     for (int i = 0; i < n && g_nclaims < MAX_CLAIMS; i++) {
