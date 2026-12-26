@@ -229,6 +229,8 @@ def check_event_bytes(raw: bytes, filename: str, *, require_name: bool = True) -
     err = _check_shown_text(fields["title"], EV_MAX_TITLE, "title")
     if err:
         return EV_BAD, None, err
+    if "<" in fields["title"] or ">" in fields["title"]:
+        return EV_BAD, None, "title has < or >"
     err = _check_shown_text(fields["text"], EV_MAX_TEXT, "text")
     if err:
         return EV_BAD, None, err

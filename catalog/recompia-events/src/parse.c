@@ -592,6 +592,7 @@ int ev_parse_event(const char *json, size_t n, const char *file, Event *out, cha
             size_t len = 0;
             if (!read_str(&p, tmp.title, sizeof tmp.title, &len, 1, NULL)) return EV_BAD;
             if (len == 0 || !has_non_space(tmp.title, len)) { fail(&p, "empty title"); return EV_BAD; }
+            if (strpbrk(tmp.title, "<>")) { fail(&p, "title has < or >"); return EV_BAD; }   /* the game reads commands there */
         } else if (key_is(key, klen, trunc, "text")) {
             if (seen & F_TEXT) { fail(&p, "duplicate key: text"); return EV_BAD; }
             seen |= F_TEXT;

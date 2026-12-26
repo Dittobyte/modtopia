@@ -4,10 +4,13 @@
    answers the request at the start of the next frame, before the game acts on it: it puts the gifts where the worker would, lets the game's
    own code read them, and marks the request as done. From there on everything is the game's: the list, "received before", a full bag, the
    past gifts, the save. Nothing is hooked and no server is asked.
-   Who got what is a bit for each gift number in the game's own save, so the mod keeps no list. MIT. */
+   Who got what is a bit for each gift number in the game's own save, so the mod keeps no list.
+   A gift names its title by a number in the game's text table. That table has 239 empty places: an event's title goes into one of them, in
+   memory only. The past gifts show it too, so the titles are kept in a file (titles.tsv) for when an event is over. MIT. */
 #include "events.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
@@ -23,12 +26,14 @@ typedef struct {
     uint32_t delivery, kind, step;              /* in net */
     uint32_t received, play_time;               /* in the save: 2048 bits; the seconds played (a double) */
     uint32_t online, top_item;                  /* in game_mgr: bit 0 = in Link Play; the highest item id */
+    uint32_t texts, tables, titles;             /* pointer to the text tables' place; in them: how many are loaded, the gift titles */
+    uint32_t loaded;                            /* the titles are there once more tables than this are loaded */
 } Game;
 static const Game k_games[] = {
     {"2.0.1", 0x3561a20, 0x3561930, 0x3561710, {0x545ec0, 0x18, 0x5288e508}, {0x583580, 4, 0xd101c3ff}, {0x11445a0, 0xc, 0xf0012c28}, {0x1176a4, 0, 0xd001a248},
-      0xade58, 0xb33c4, 0xb3afc, 0x740fc0, 0x4a5418, 0x90, 0x11f7},
+      0xade58, 0xb33c4, 0xb3afc, 0x740fc0, 0x4a5418, 0x90, 0x11f7, 0x3483ab8, 0x2b70, 0x1e88, 0x3cf},
     {"3.0.0", 0x36e3f68, 0x36e3e78, 0x36e3c50, {0x5aa740, 0x18, 0x5288e508}, {0x5ea720, 4, 0xd101c3ff}, {0x128a830, 0xc, 0xd0012e48}, {0x127630, 0, 0x9001ade8},
-      0xb1110, 0xb667c, 0xb6db8, 0x75ed08, 0x4b1d38, 0xb0, 0x176f},
+      0xb1110, 0xb667c, 0xb6db8, 0x75ed08, 0x4b1d38, 0xb0, 0x176f, 0x35fa4c0, 0x2e50, 0x20f0, 0x41c},
 };
 #define KIND_INTERNET 0x10u     /* the request "Get via Internet"; codes are 0x11 and 0x12 and are left alone */
 #define STEP_NEW 0u
@@ -38,8 +43,10 @@ static const Game k_games[] = {
 #define GIFT 0x38u              /* one gift, as the game's files have it */
 #define ONCE 1                  /* a gift's repeat rule: once for each save */
 #define ITEMS 1                 /* a gift's kind */
-#define TITLE_ONE 5             /* the game's own titles: "Item Gift", "Item Set Gift" */
-#define TITLE_SET 4
+#define TITLE_SET 4             /* the game's own title "Item Set Gift", when an event's cannot be set */
+#define TITLE_FIRST 0x11        /* the empty places in the titles: to 0xff */
+#define TITLES (0x100 - TITLE_FIRST)
+#define TITLE_ROOM 104          /* a title in game memory: how far to its text (4), the text */
 #define SETTLE 900              /* frames from the save's load to the first message: the world is up, the first scenes are queued */
 #define PLAYED 900.0            /* seconds played before the first message: SaveLoaded also comes on a new game's language screen */
 #define SPACING 720             /* frames between two messages, so that each can be read */
@@ -48,6 +55,9 @@ static const MtHost *H;
 static const Game *G;
 static uint64_t g_net, g_save, g_game_mgr, g_clear, g_parse, g_alloc, g_busy;
 static uint64_t g_files;                        /* game memory for one gift of each event, kept */
+static uint64_t g_texts, g_title_memory;
+static char g_titles[TITLES][96];
+static int g_titles_new;                        /* a title is not in the game's table or in the file yet */
 static uint64_t g_ready_at;                     /* the frame messages may start from; 0: no save is loaded */
 static char g_told[EV_MAX_EVENTS][48];          /* events the player was told about since the load */
 static int g_ntold;
@@ -68,36 +78,101 @@ static uint64_t pointer_at(uint64_t at) {
     uint64_t p = 0;
     return H->mem_read(at, &p, 8) == MT_OK ? p : 0;
 }
-static int call(uint64_t fn, uint64_t arg, uint64_t *out) {
+static int call2(uint64_t fn, uint64_t a, uint64_t b, uint64_t *out) {
     MtCall c;
     memset(&c, 0, sizeof c);
-    c.x[0] = arg;
+    c.x[0] = a, c.x[1] = b;
     if (H->call_guest(fn, &c) != MT_OK) return 0;
     if (out) *out = c.x[0];
+    return 1;
+}
+static int call(uint64_t fn, uint64_t arg, uint64_t *out) { return call2(fn, arg, 0, out); }
+
+/* ---- the titles */
+static int title_of(const Event *e) { return (e->number - EV_MIN_NUMBER) % TITLES; }
+static void titles_path(MtMod *mod, char *out, size_t n, const char *end) { snprintf(out, n, "%s/titles.tsv%s", H->data_dir(mod), end); }
+static void load_titles(MtMod *mod) {
+    char path[1100], line[160];
+    titles_path(mod, path, sizeof path, "");
+    FILE *f = fopen(path, "rb");
+    if (!f) return;
+    while (fgets(line, sizeof line, f)) {
+        char *tab = strchr(line, '\t');
+        int i = atoi(line);
+        if (!tab || i < 0 || i >= TITLES) continue;
+        tab[1 + strcspn(tab + 1, "\r\n")] = 0;
+        snprintf(g_titles[i], sizeof g_titles[i], "%s", tab + 1);
+    }
+    fclose(f);
+}
+static void store_titles(MtMod *mod) {
+    char path[1100], fresh[1110];
+    titles_path(mod, path, sizeof path, ""), titles_path(mod, fresh, sizeof fresh, ".new");
+    FILE *f = fopen(fresh, "wb");
+    if (!f) return;
+    for (int i = 0; i < TITLES; i++) if (g_titles[i][0]) fprintf(f, "%d\t%s\n", i, g_titles[i]);
+    int ok = !ferror(f);
+    if (fclose(f) || !ok) return;
+#ifdef _WIN32
+    remove(path);   /* rename does not replace a file here */
+#endif
+    rename(fresh, path);
+}
+/* the titles' table in the game's language, or 0: not loaded */
+static uint64_t title_table(void) {
+    uint64_t place = pointer_at(g_texts), tables = place ? pointer_at(place) : 0, titles, table = 0;
+    uint32_t loaded = 0;
+    if (!tables || H->mem_read(tables + G->tables, &loaded, 4) != MT_OK || loaded <= G->loaded) return 0;
+    titles = pointer_at(tables + G->titles);
+    return titles && call2(pointer_at(pointer_at(titles) + 0x38), titles, 0, &table) ? table : 0;
+}
+static uint64_t title_row(uint64_t table, int i) {
+    uint64_t row = 0;
+    return call2(pointer_at(pointer_at(table) + 0x30), table, (uint64_t)(TITLE_FIRST + i), &row) ? row : 0;
+}
+/* Once a second and before a delivery. The game loads its texts again for another language: the first place tells whether ours are in. */
+static int put_titles(MtMod *mod) {
+    const Event *list = NULL;
+    int n = feed_events(&list);
+    for (int i = 0; i < n; i++) {
+        char *t = g_titles[title_of(&list[i])];
+        if (strcmp(t, list[i].title)) snprintf(t, sizeof g_titles[0], "%s", list[i].title), g_titles_new = 1;
+    }
+    if (!g_title_memory && (!call(g_alloc, TITLES * TITLE_ROOM, &g_title_memory) || (g_title_memory & 7))) g_title_memory = 0;
+    uint64_t table = g_title_memory ? title_table() : 0, first = table ? title_row(table, 0) : 0;
+    if (!first) return 0;
+    if (!g_titles_new && pointer_at(first + 8) == g_title_memory) return 1;
+    for (int i = 0; i < TITLES; i++) {
+        uint8_t text[TITLE_ROOM] = {4};
+        uint64_t at = g_title_memory + (uint64_t)i * TITLE_ROOM, row = title_row(table, i);
+        snprintf((char *)text + 4, sizeof text - 4, "%s", g_titles[i][0] ? g_titles[i] : "Recompia");
+        if (!row || H->mem_write(at, text, sizeof text) != MT_OK || H->mem_write(row + 8, &at, 8) != MT_OK) return 0;
+    }
+    if (g_titles_new) store_titles(mod), g_titles_new = 0;
     return 1;
 }
 
 /* ---- the delivery */
 static void put16(uint8_t *p, unsigned v) { p[0] = (uint8_t)v, p[1] = (uint8_t)(v >> 8); }
-static void write_gift(const Event *e, uint8_t out[GIFT]) {
+static void write_gift(const Event *e, int titled, uint8_t out[GIFT]) {
     memset(out, 0, GIFT);
     put16(out, e->number);
-    out[2] = ONCE, out[3] = ITEMS, out[6] = 1, out[7] = e->ngifts > 1 ? TITLE_SET : TITLE_ONE;
+    out[2] = ONCE, out[3] = ITEMS, out[6] = 1, out[7] = (uint8_t)(titled ? TITLE_FIRST + title_of(e) : TITLE_SET);
     for (int i = 0; i < e->ngifts; i++) put16(out + 0xc + 6 * i, e->gifts[i].item), out[0xc + 6 * i + 2] = e->gifts[i].count;
 }
 /* The running events' gifts, one file each, read by the game's own code. The files are the mod's memory: taken out again before the game
    could free them. */
-static int deliver(uint64_t delivery) {
+static int deliver(MtMod *mod, uint64_t delivery) {
     const Event *list = NULL;
     uint8_t gift[GIFT];
     uint32_t files = 0, none = 0;
-    int n = feed_events(&list), day = today(), ok;
+    int n = feed_events(&list), day = today(), titled = put_titles(mod), ok;
     if (!g_files && (!call(g_alloc, (uint64_t)EV_MAX_EVENTS * GIFT, &g_files) || (g_files & 7))) g_files = 0;
     if (!g_files || !call(g_clear, delivery, NULL)) return -1;
     for (int i = 0; i < n && files < EV_MAX_EVENTS; i++) {
         if (!runs(&list[i], day)) continue;
         uint64_t file[2] = {g_files + (uint64_t)files * GIFT, GIFT};
-        write_gift(&list[i], gift);
+        write_gift(&list[i], titled, gift);
         if (H->mem_write(file[0], gift, GIFT) != MT_OK || H->mem_write(delivery + FILES + 16 * files, file, 16) != MT_OK) return -1;
         files++;
     }
@@ -114,7 +189,7 @@ static void answer(MtMod *mod) {
     uint32_t kind = 0, step = 0, done = STEP_DONE;
     if (!net || H->mem_read(net + G->kind, &kind, 4) != MT_OK || kind != KIND_INTERNET) return;
     if (H->mem_read(net + G->step, &step, 4) != MT_OK || step != STEP_NEW) return;
-    int n = deliver(net + G->delivery);
+    int n = deliver(mod, net + G->delivery);
     if (n < 0) { mt_logf(H, mod, MT_LOG_ERROR, "the gifts could not be handed to the game; it asks its own server"); return; }
     H->mem_write(net + G->step, &done, 4);
     mt_logf(H, mod, MT_LOG_INFO, "Mystery Gifts: %d handed to the game", n);
@@ -170,7 +245,9 @@ static int on_frame(MtMod *mod, const MtEvent *ev, void *user) {
     answer(mod);   /* every frame: the game acts on a request in the frame after it was made */
     if (f->frame % 60) return MT_EVENT_CONTINUE;
     feed_tick(H->time_ns() / 1000000000u);
-    if (g_ready_at && f->frame >= g_ready_at) tell(mod, f->frame);
+    if (!g_ready_at) return MT_EVENT_CONTINUE;
+    put_titles(mod);
+    if (f->frame >= g_ready_at) tell(mod, f->frame);
     return MT_EVENT_CONTINUE;
 }
 
@@ -190,7 +267,8 @@ MT_EXPORT int mod_init(const MtHost *host, MtMod *mod) {
         mt_logf(host, mod, MT_LOG_WARN, "this build of the game is not the %s this mod knows", G->version);
         return MT_ERR;
     }
-    g_net = base + G->net, g_save = base + G->save_root, g_game_mgr = base + G->game_mgr;
+    g_net = base + G->net, g_save = base + G->save_root, g_game_mgr = base + G->game_mgr, g_texts = base + G->texts;
+    load_titles(mod);
     host->subscribe(mod, "SaveLoaded", MT_PRIORITY_NORMAL, on_loaded, NULL);
     host->subscribe(mod, "FrameStart", MT_PRIORITY_NORMAL, on_frame, NULL);
     feed_start(host, mod);
