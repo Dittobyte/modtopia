@@ -5,7 +5,7 @@ authors = ["Dittobyte"]
 description = "Seasonal and community events made for Recompia. While an event runs, its gift waits in the game's own Mystery Gifts: at a PC, choose Get Items, Mystery Gifts, Get via Internet. Each save gets a gift once. New events arrive by themselves: the mod reads the list of events from GitHub and sends nothing about you."
 license = "MIT"
 loader = ">=0.12.0 <1.0.0"
-game = ["2.0.1", "3.0.0"]
+game = ["3.0.0"]
 affects = "gameplay"
 scope = "host"
 tags = ["inventory", "net"]

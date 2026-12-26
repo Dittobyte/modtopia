@@ -16,11 +16,11 @@
 
 MT_DECLARE_MOD()
 
-/* What differs between the game's versions. The places in main are written here, not looked up by name: a host's mappings are as old as
-   the host, and this mod is for every player. word: the instruction at the function's start + off, checked before it is ever called */
+/* Where things are in the game, 3.0.0. The places in main are written here, not looked up by name: a host's mappings are as old as the host,
+   and this mod is for every player. word: the instruction at the function's start + off, checked before it is ever called */
+#define GAME "3.0.0"
 typedef struct { uint32_t at, off, word; } Fn;
-typedef struct {
-    const char *version;
+static const struct {
     uint32_t net, save_root, game_mgr;          /* pointers to the three */
     Fn clear, parse, alloc, busy;               /* empties the delivery, reads its files into gifts, malloc, Event::IsGlobalEventBusy */
     uint32_t delivery, kind, step;              /* in net */
@@ -28,12 +28,9 @@ typedef struct {
     uint32_t online, top_item;                  /* in game_mgr: bit 0 = in Link Play; the highest item id */
     uint32_t texts, tables, titles;             /* pointer to the text tables' place; in them: how many are loaded, the gift titles */
     uint32_t loaded;                            /* the titles are there once more tables than this are loaded */
-} Game;
-static const Game k_games[] = {
-    {"2.0.1", 0x3561a20, 0x3561930, 0x3561710, {0x545ec0, 0x18, 0x5288e508}, {0x583580, 4, 0xd101c3ff}, {0x11445a0, 0xc, 0xf0012c28}, {0x1176a4, 0, 0xd001a248},
-      0xade58, 0xb33c4, 0xb3afc, 0x740fc0, 0x4a5418, 0x90, 0x11f7, 0x3483ab8, 0x2b70, 0x1e88, 0x3cf},
-    {"3.0.0", 0x36e3f68, 0x36e3e78, 0x36e3c50, {0x5aa740, 0x18, 0x5288e508}, {0x5ea720, 4, 0xd101c3ff}, {0x128a830, 0xc, 0xd0012e48}, {0x127630, 0, 0x9001ade8},
-      0xb1110, 0xb667c, 0xb6db8, 0x75ed08, 0x4b1d38, 0xb0, 0x176f, 0x35fa4c0, 0x2e50, 0x20f0, 0x41c},
+} G = {
+    0x36e3f68, 0x36e3e78, 0x36e3c50, {0x5aa740, 0x18, 0x5288e508}, {0x5ea720, 4, 0xd101c3ff}, {0x128a830, 0xc, 0xd0012e48}, {0x127630, 0, 0x9001ade8},
+    0xb1110, 0xb667c, 0xb6db8, 0x75ed08, 0x4b1d38, 0xb0, 0x176f, 0x35fa4c0, 0x2e50, 0x20f0, 0x41c,
 };
 #define KIND_INTERNET 0x10u     /* the request "Get via Internet"; codes are 0x11 and 0x12 and are left alone */
 #define STEP_NEW 0u
@@ -52,7 +49,6 @@ static const Game k_games[] = {
 #define SPACING 720             /* frames between two messages, so that each can be read */
 
 static const MtHost *H;
-static const Game *G;
 static uint64_t g_net, g_save, g_game_mgr, g_clear, g_parse, g_alloc, g_busy;
 _Static_assert(EV_MAX_NUMBER - EV_MIN_NUMBER + 1 == TITLES, "a title for each gift number");
 
@@ -73,7 +69,7 @@ static int today(void) {
 }
 static int runs(const Event *e, int day) {
     if (day < e->starts || day > e->ends) return 0;
-    for (int i = 0; i < e->ngifts; i++) if (e->gifts[i].item > G->top_item) return 0;   /* an item of a newer game version */
+    for (int i = 0; i < e->ngifts; i++) if (e->gifts[i].item > G.top_item) return 0;   /* an item of a newer game version */
     return 1;
 }
 static uint64_t pointer_at(uint64_t at) {
@@ -124,8 +120,8 @@ static void store_titles(MtMod *mod) {
 static uint64_t title_table(void) {
     uint64_t place = pointer_at(g_texts), tables = place ? pointer_at(place) : 0, titles, table = 0;
     uint32_t loaded = 0;
-    if (!tables || H->mem_read(tables + G->tables, &loaded, 4) != MT_OK || loaded <= G->loaded) return 0;
-    titles = pointer_at(tables + G->titles);
+    if (!tables || H->mem_read(tables + G.tables, &loaded, 4) != MT_OK || loaded <= G.loaded) return 0;
+    titles = pointer_at(tables + G.titles);
     return titles && call2(pointer_at(pointer_at(titles) + 0x38), titles, 0, &table) ? table : 0;
 }
 static uint64_t title_row(uint64_t table, int i) {
@@ -189,18 +185,18 @@ static int deliver(MtMod *mod, uint64_t delivery) {
 static void answer(MtMod *mod) {
     uint64_t net = pointer_at(g_net);
     uint32_t kind = 0, step = 0, done = STEP_DONE;
-    if (!net || H->mem_read(net + G->kind, &kind, 4) != MT_OK || kind != KIND_INTERNET) return;
-    if (H->mem_read(net + G->step, &step, 4) != MT_OK || step != STEP_NEW) return;
-    int n = deliver(mod, net + G->delivery);
+    if (!net || H->mem_read(net + G.kind, &kind, 4) != MT_OK || kind != KIND_INTERNET) return;
+    if (H->mem_read(net + G.step, &step, 4) != MT_OK || step != STEP_NEW) return;
+    int n = deliver(mod, net + G.delivery);
     if (n < 0) { mt_logf(H, mod, MT_LOG_ERROR, "the gifts could not be handed to the game; it asks its own server"); return; }
-    H->mem_write(net + G->step, &done, 4);
+    H->mem_write(net + G.step, &done, 4);
     mt_logf(H, mod, MT_LOG_INFO, "Mystery Gifts: %d handed to the game", n);
 }
 
 /* ---- telling the player */
 static int received(uint64_t save, const Event *e) {
     uint8_t b = 0;
-    return H->mem_read(save + G->received + (e->number >> 3), &b, 1) != MT_OK || (b >> (e->number & 7) & 1);
+    return H->mem_read(save + G.received + (e->number >> 3), &b, 1) != MT_OK || (b >> (e->number & 7) & 1);
 }
 static int told(const char *id) {
     for (int i = 0; i < g_ntold; i++) if (!strcmp(g_told[i], id)) return 1;
@@ -210,13 +206,13 @@ static int told(const char *id) {
 static int played(void) {
     uint64_t save = pointer_at(g_save);
     double seconds = 0;
-    return save && H->mem_read(save + G->play_time, &seconds, 8) == MT_OK && seconds >= PLAYED;
+    return save && H->mem_read(save + G.play_time, &seconds, 8) == MT_OK && seconds >= PLAYED;
 }
 /* the player's own world is up: not in Link Play, no scene */
 static int calm(void) {
     uint64_t gm = pointer_at(g_game_mgr), busy = 1;
     uint8_t online = 1;
-    if (!gm || H->mem_read(gm + G->online, &online, 1) != MT_OK || (online & 1)) return 0;
+    if (!gm || H->mem_read(gm + G.online, &online, 1) != MT_OK || (online & 1)) return 0;
     return call(g_busy, 0, &busy) && !(busy & 1);
 }
 static void tell(MtMod *mod, uint64_t frame) {
@@ -264,16 +260,15 @@ static uint64_t function_at(uint64_t base, Fn f) {
 
 MT_EXPORT int mod_init(const MtHost *host, MtMod *mod) {
     H = host;
-    for (size_t i = 0; i < sizeof k_games / sizeof k_games[0]; i++) if (!strcmp(host->game_version, k_games[i].version)) G = &k_games[i];
-    if (!G) { mt_logf(host, mod, MT_LOG_WARN, "game version %s is not known to this mod", host->game_version); return MT_ERR; }
+    if (strcmp(host->game_version, GAME)) { mt_logf(host, mod, MT_LOG_WARN, "this mod is for the game's " GAME ", not %s", host->game_version); return MT_ERR; }
     if (!CAN(data_dir) || !CAN(time_ns)) { mt_logf(host, mod, MT_LOG_WARN, "this game build is too old for events (Modtopia API 0.11)"); return MT_ERR; }
     uint64_t base = host->module_base("main");
-    if (!base || !(g_clear = function_at(base, G->clear)) || !(g_parse = function_at(base, G->parse)) || !(g_alloc = function_at(base, G->alloc)) ||
-        !(g_busy = function_at(base, G->busy))) {
-        mt_logf(host, mod, MT_LOG_WARN, "this build of the game is not the %s this mod knows", G->version);
+    if (!base || !(g_clear = function_at(base, G.clear)) || !(g_parse = function_at(base, G.parse)) || !(g_alloc = function_at(base, G.alloc)) ||
+        !(g_busy = function_at(base, G.busy))) {
+        mt_logf(host, mod, MT_LOG_WARN, "this build of the game is not the " GAME " this mod knows");
         return MT_ERR;
     }
-    g_net = base + G->net, g_save = base + G->save_root, g_game_mgr = base + G->game_mgr, g_texts = base + G->texts;
+    g_net = base + G.net, g_save = base + G.save_root, g_game_mgr = base + G.game_mgr, g_texts = base + G.texts;
     load_titles(mod);
     host->subscribe(mod, "SaveLoaded", MT_PRIORITY_NORMAL, on_loaded, NULL);
     host->subscribe(mod, "FrameStart", MT_PRIORITY_NORMAL, on_frame, NULL);
