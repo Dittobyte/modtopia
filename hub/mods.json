@@ -135,6 +135,12 @@
     {
       "repo": "Dittobyte/modtopia",
       "tag_prefix": "mods-v",
+      "asset": "recompia_events-*.pkmod",
+      "added": "2026-12-26"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "tag_prefix": "mods-v",
       "asset": "run_speed-*.pkmod",
       "added": "2026-12-04",
       "ratings_key": "Dittobyte__modtopia__run-speed-v"
