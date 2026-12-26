@@ -18,7 +18,9 @@ EV_NEWER = -2
 
 EV_FORMAT = 1
 EV_MAX_EVENTS = 32
-EV_MAX_GIFTS = 8
+EV_MAX_GIFTS = 6
+EV_MIN_NUMBER = 1024
+EV_MAX_NUMBER = 2047
 EV_MAX_COUNT = 99
 EV_MAX_ITEM = 5999
 EV_MAX_FILE = 16384
@@ -202,7 +204,7 @@ def check_event_bytes(raw: bytes, filename: str, *, require_name: bool = True) -
     if not isinstance(filename, str) or not _FILE_RE.fullmatch(filename):
         return EV_BAD, None, "invalid filename"
 
-    known = ("id", "title", "text", "starts", "ends", "gifts")
+    known = ("id", "number", "title", "text", "starts", "ends", "gifts")
     fields: dict[str, object] = {}
     for k, v in doc.pairs:
         if k in known:
@@ -219,6 +221,10 @@ def check_event_bytes(raw: bytes, filename: str, *, require_name: bool = True) -
         return EV_BAD, None, "invalid id"
     if f"{ev_id}.json" != filename:
         return EV_BAD, None, "id does not match filename"
+
+    number = fields["number"]
+    if type(number) is not int or number < EV_MIN_NUMBER or number > EV_MAX_NUMBER:
+        return EV_BAD, None, "number out of range"
 
     err = _check_shown_text(fields["title"], EV_MAX_TITLE, "title")
     if err:
@@ -274,6 +280,7 @@ def check_event_bytes(raw: bytes, filename: str, *, require_name: bool = True) -
 
     return EV_OK, {
         "id": ev_id,
+        "number": number,
         "title": fields["title"],
         "text": fields["text"],
         "starts": starts,
@@ -306,6 +313,7 @@ def check_folder(events_dir: Path, *, today: datetime.date | None = None) -> tup
         if fname not in listed_set:
             errors.append(f"{fname}: present in events/ but not listed in index.json")
 
+    numbers: dict[int, str] = {}
     for fname in listed:
         fpath = events_dir / fname
         if not fpath.is_file():
@@ -315,6 +323,9 @@ def check_folder(events_dir: Path, *, today: datetime.date | None = None) -> tup
         if erc != EV_OK or ev is None:
             errors.append(f"{fname}: {ewhy}")
             continue
+        if ev["number"] in numbers:
+            errors.append(f"{fname}: number {ev['number']} is already used by {numbers[ev['number']]}")
+        numbers.setdefault(ev["number"], fname)
         if ev["ends"] < today:
             warnings.append(f"{fname}: event ended on {ev['ends'].isoformat()}")
 

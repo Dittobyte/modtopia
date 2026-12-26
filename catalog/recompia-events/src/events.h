@@ -2,7 +2,7 @@
    format); the mod reads them from GitHub, so a new event needs no new version of the mod.
      parse.c   the JSON: the index and one event, checked strictly
      feed.c    gets the index and the events (GitHub, or a folder for trying one out), and keeps the last good set for offline play
-     mod.c     what happens in the game: which event runs today, what the player already got, giving it
+     mod.c     what happens in the game: hands the running events' gifts to the game's Mystery Gifts, and tells the player
    MIT. */
 #ifndef RECOMPIA_EVENTS_H
 #define RECOMPIA_EVENTS_H
@@ -13,14 +13,17 @@
 
 #define EV_FORMAT 1             /* the newest event format this version understands */
 #define EV_MAX_EVENTS 32        /* in the index */
-#define EV_MAX_GIFTS 8          /* in one event */
+#define EV_MAX_GIFTS 6          /* in one event: a Mystery Gift has six places */
+#define EV_MIN_NUMBER 1024      /* gift numbers: the game's save has 0 to 2047, the upper half is for these events */
+#define EV_MAX_NUMBER 2047
 #define EV_MAX_COUNT 99         /* of one gift */
 #define EV_MAX_ITEM 5999        /* the highest item id of any game version; mod.c checks the running game's own */
 #define EV_MAX_FILE 16384       /* bytes of one JSON file */
 
 typedef struct { uint16_t item; uint8_t count; } EvGift;
 typedef struct {
-    char id[48];                /* a-z, 0-9 and dashes, 1 to 47; the file's name without .json. Claims are kept under it: never reused */
+    char id[48];                /* a-z, 0-9 and dashes, 1 to 47; the file's name without .json */
+    uint16_t number;            /* the gift's number in the game's save, where "received" is kept: never reused */
     char title[96];             /* UTF-8 */
     char text[256];             /* UTF-8, shown with the gift */
     int32_t starts, ends;       /* yyyymmdd, the first and the last day (both included), the player's own date */

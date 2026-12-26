@@ -83,6 +83,7 @@ static const char k_good_event[] =
     "{"
     "\"format\": 1,"
     "\"id\": \"new-year-2027\","
+    "\"number\": 2047,"
     "\"title\": \"Happy New Year! \\uD83C\\uDF89\","
     "\"text\": \"Caf\\u00e9 gift for everyone!\","
     "\"starts\": \"2026-12-31\","
@@ -131,6 +132,7 @@ static void test_parse_good(void) {
     CHECKS(ev.title, "Happy New Year! \xf0\x9f\x8e\x89");
     CHECKS(ev.text, "Caf\xc3\xa9 gift for everyone!");
     CHECK(ev.starts == 20261231 && ev.ends == 20270114);
+    CHECK(ev.number == 2047);
     CHECK(ev.ngifts == 2);
     CHECK(ev.gifts[0].item == 92 && ev.gifts[0].count == 3);
     CHECK(ev.gifts[1].item == 5999 && ev.gifts[1].count == 99);
@@ -142,17 +144,17 @@ static void test_parse_good(void) {
     memset(title95, 'T', 95); title95[95] = '\0';
     memset(text255, 'X', 255); text255[255] = '\0';
     int bn = snprintf(big_ev, sizeof big_ev,
-        "{\"format\":1,\"id\":\"%s\",\"title\":\"%s\",\"text\":\"%s\","
+        "{\"format\":1,\"id\":\"%s\",\"number\":1500,\"title\":\"%s\",\"text\":\"%s\","
         "\"starts\":\"2000-02-29\",\"ends\":\"2024-02-29\","
         "\"gifts\":[{\"item\":1,\"count\":1},{\"item\":2,\"count\":2},{\"item\":3,\"count\":3},{\"item\":4,\"count\":4},"
-        "{\"item\":5,\"count\":5},{\"item\":6,\"count\":6},{\"item\":7,\"count\":7},{\"item\":8,\"count\":8}]}",
+        "{\"item\":5,\"count\":5},{\"item\":6,\"count\":6}]}",
         id47, title95, text255);
     CHECK(parse_ev_exact(big_ev, (size_t)bn, fname52, &ev, why, sizeof why) == EV_OK);
-    CHECK(ev.starts == 20000229 && ev.ends == 20240229 && ev.ngifts == 8);
+    CHECK(ev.starts == 20000229 && ev.ends == 20240229 && ev.ngifts == 6);
     CHECK(strlen(ev.id) == 47 && strlen(ev.title) == 95 && strlen(ev.text) == 255);
 
     /* Same day starts == ends */
-    const char *oneday = "{\"format\":1,\"id\":\"d\",\"title\":\"D\",\"text\":\"T\",\"starts\":\"2026-05-05\",\"ends\":\"2026-05-05\",\"gifts\":[{\"item\":1,\"count\":1}]}";
+    const char *oneday = "{\"format\":1,\"id\":\"d\",\"number\":1500,\"title\":\"D\",\"text\":\"T\",\"starts\":\"2026-05-05\",\"ends\":\"2026-05-05\",\"gifts\":[{\"item\":1,\"count\":1}]}";
     CHECK(parse_ev_exact(oneday, strlen(oneday), "d.json", &ev, why, sizeof why) == EV_OK);
     CHECK(ev.starts == 20260505 && ev.ends == 20260505);
 
@@ -249,57 +251,64 @@ static void test_parse_bad_and_hostile(void) {
     /* Bad event cases (against "ev.json") */
     static const char *const bad_ev[] = {
         /* mismatch id */
-        "{\"format\":1,\"id\":\"other\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"other\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
         /* missing fields */
         "{\"format\":1,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\"}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\"}",
         /* duplicate known keys */
-        "{\"format\":1,\"id\":\"ev\",\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1,\"name\":\"A\",\"name\":\"B\"}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1,\"name\":\"A\",\"name\":\"B\"}]}",
         /* bad dates */
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-02-29\",\"ends\":\"2026-03-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"1900-02-29\",\"ends\":\"1900-03-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2100-02-29\",\"ends\":\"2100-03-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-04-31\",\"ends\":\"2026-05-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-13-01\",\"ends\":\"2026-13-02\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"0000-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-10\",\"ends\":\"2026-01-09\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-02-29\",\"ends\":\"2026-03-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"1900-02-29\",\"ends\":\"1900-03-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2100-02-29\",\"ends\":\"2100-03-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-04-31\",\"ends\":\"2026-05-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-13-01\",\"ends\":\"2026-13-02\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"0000-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-10\",\"ends\":\"2026-01-09\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        /* number: missing, twice, outside 1024..2047, not a whole number */
+        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"number\":1501,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1023,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":2048,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":-1,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500.0,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
         /* gifts count/item bounds & floats */
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":0,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":6000,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1.0,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":0}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":100}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1e1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":0,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":6000,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1.0,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":0}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":100}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1e1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1},{\"item\":1,\"count\":1}]}",
         /* empty / whitespace / control chars / surrogates / bad escapes */
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"   \",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"A\\nB\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"A\\tB\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"A\\u0000B\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"A\\u007fB\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"A\\u0085B\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"A\xc2\x85" "B\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"A\x7f" "B\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1,\"name\":\"\"}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1,\"name\":\"bad\\u0007\"}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"\\uD800\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"\\uD800\\u0041\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"\\uDC00\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"\\x41\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"   \",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"A\\nB\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"A\\tB\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"A\\u0000B\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"A\\u007fB\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"A\\u0085B\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"A\xc2\x85" "B\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"A\x7f" "B\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1,\"name\":\"\"}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1,\"name\":\"bad\\u0007\"}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"\\uD800\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"\\uD800\\u0041\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"\\uDC00\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"\\x41\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
         /* invalid UTF-8 */
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"\xc0\xaf\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"\xed\xa0\x80\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"\xf4\x90\x80\x80\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"\x80\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"\xc0\xaf\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"\xed\xa0\x80\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"\xf4\x90\x80\x80\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"\x80\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}",
     };
     for (size_t i = 0; i < sizeof bad_ev / sizeof bad_ev[0]; i++) {
         int r = parse_ev_exact(bad_ev[i], strlen(bad_ev[i]), "ev.json", &ev, why, sizeof why);
@@ -312,10 +321,10 @@ static void test_parse_bad_and_hostile(void) {
     memset(t96, 'A', 96); t96[96] = '\0';
     memset(x256, 'B', 256); x256[256] = '\0';
     int n1 = snprintf(over_ev, sizeof over_ev,
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"%s\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}", t96);
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"%s\",\"text\":\"X\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}", t96);
     CHECK(parse_ev_exact(over_ev, (size_t)n1, "ev.json", &ev, why, sizeof why) == EV_BAD);
     int n2 = snprintf(over_ev, sizeof over_ev,
-        "{\"format\":1,\"id\":\"ev\",\"title\":\"T\",\"text\":\"%s\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}", x256);
+        "{\"format\":1,\"id\":\"ev\",\"number\":1500,\"title\":\"T\",\"text\":\"%s\",\"starts\":\"2026-01-01\",\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}", x256);
     CHECK(parse_ev_exact(over_ev, (size_t)n2, "ev.json", &ev, why, sizeof why) == EV_BAD);
 
     /* Embedded NUL byte inside input */
@@ -493,11 +502,11 @@ static MtHost make_host(void) {
 }
 
 static const char k_ev1[] =
-    "{\"format\":1,\"id\":\"ev-one\",\"title\":\"One\",\"text\":\"First gift\",\"starts\":\"2026-12-01\",\"ends\":\"2026-12-31\",\"gifts\":[{\"item\":10,\"name\":\"Potion\",\"count\":2}]}";
+    "{\"format\":1,\"id\":\"ev-one\",\"number\":1500,\"title\":\"One\",\"text\":\"First gift\",\"starts\":\"2026-12-01\",\"ends\":\"2026-12-31\",\"gifts\":[{\"item\":10,\"name\":\"Potion\",\"count\":2}]}";
 static const char k_ev2[] =
-    "{\"format\":1,\"id\":\"ev-two\",\"title\":\"Two\",\"text\":\"Second gift\",\"starts\":\"2027-01-01\",\"ends\":\"2027-01-31\",\"gifts\":[{\"item\":20,\"name\":\"Berry\",\"count\":5}]}";
-static const char k_ev_bad[] = "{\"format\":1,\"id\":\"ev-bad\",\"title\":\"Broken\",\"starts\":\"2026-02-29\"}";
-static const char k_ev_newer[] = "{\"format\":2,\"id\":\"ev-newer\",\"quests\":[]}";
+    "{\"format\":1,\"id\":\"ev-two\",\"number\":1500,\"title\":\"Two\",\"text\":\"Second gift\",\"starts\":\"2027-01-01\",\"ends\":\"2027-01-31\",\"gifts\":[{\"item\":20,\"name\":\"Berry\",\"count\":5}]}";
+static const char k_ev_bad[] = "{\"format\":1,\"id\":\"ev-bad\",\"number\":1500,\"title\":\"Broken\",\"starts\":\"2026-02-29\"}";
+static const char k_ev_newer[] = "{\"format\":2,\"id\":\"ev-newer\",\"number\":1500,\"quests\":[]}";
 
 static void test_feed(void) {
     SETENV("RECOMPIA_EVENTS_DIR", "");

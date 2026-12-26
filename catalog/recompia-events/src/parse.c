@@ -556,7 +556,7 @@ int ev_parse_event(const char *json, size_t n, const char *file, Event *out, cha
 
     enum {
         F_ID = 1 << 0, F_TITLE = 1 << 1, F_TEXT = 1 << 2,
-        F_STARTS = 1 << 3, F_ENDS = 1 << 4, F_GIFTS = 1 << 5
+        F_STARTS = 1 << 3, F_ENDS = 1 << 4, F_GIFTS = 1 << 5, F_NUMBER = 1 << 6
     };
     unsigned seen = 0;
 
@@ -579,6 +579,13 @@ int ev_parse_event(const char *json, size_t n, const char *file, Event *out, cha
             size_t len = 0;
             if (!read_str(&p, tmp.id, sizeof tmp.id, &len, 1, NULL)) return EV_BAD;
             if (!valid_id(tmp.id, len)) { fail(&p, "invalid id"); return EV_BAD; }
+        } else if (key_is(key, klen, trunc, "number")) {
+            if (seen & F_NUMBER) { fail(&p, "duplicate key: number"); return EV_BAD; }
+            seen |= F_NUMBER;
+            int32_t number = 0;
+            if (!read_int32(&p, &number)) return EV_BAD;
+            if (number < EV_MIN_NUMBER || number > EV_MAX_NUMBER) { fail(&p, "number out of range"); return EV_BAD; }
+            tmp.number = (uint16_t)number;
         } else if (key_is(key, klen, trunc, "title")) {
             if (seen & F_TITLE) { fail(&p, "duplicate key: title"); return EV_BAD; }
             seen |= F_TITLE;
@@ -628,6 +635,7 @@ int ev_parse_event(const char *json, size_t n, const char *file, Event *out, cha
     }
 
     if (!(seen & F_ID)) { fail(&p, "missing id"); return EV_BAD; }
+    if (!(seen & F_NUMBER)) { fail(&p, "missing number"); return EV_BAD; }
     if (!(seen & F_TITLE)) { fail(&p, "missing title"); return EV_BAD; }
     if (!(seen & F_TEXT)) { fail(&p, "missing text"); return EV_BAD; }
     if (!(seen & F_STARTS)) { fail(&p, "missing starts"); return EV_BAD; }
