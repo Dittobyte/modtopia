@@ -2,6 +2,13 @@
   "schema": 2,
   "mods": [
     {
+      "repo": "AlphaRyz3/RecompiaLegendaryTracker",
+      "tag_prefix": "",
+      "asset": "",
+      "added": "2026-12-26",
+      "issue": 471
+    },
+    {
       "repo": "cycalo/Pokopia-Editor",
       "tag_prefix": "",
       "asset": "recompia_unlimited_crafting_storage_range-*.pkmod",
