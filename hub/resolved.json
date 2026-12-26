@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-26T20:55:05Z",
+  "generated": "2026-12-26T22:39:04Z",
   "mods": [
     {
       "repo": "AlphaRyz3/RecompiaLegendaryTracker",
@@ -213,16 +213,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/auto_run-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/auto_run-1.0.1.pkmod",
         "file": "auto_run-1.0.1.pkmod",
         "size": 76033,
         "sha256": "c6b749fb2d737dd9b8381ea0dab76c123aacddcc5ed16bc31968ed9c1b8f1f0a"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code"
       ],
@@ -256,16 +256,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/bigger_stacks-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/bigger_stacks-1.0.1.pkmod",
         "file": "bigger_stacks-1.0.1.pkmod",
         "size": 75171,
         "sha256": "39d3d0ddf84696afb7ad5bd7fc622b496450148ae8db9eabb5239048d929d9a9"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -299,16 +299,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/build_camera-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/build_camera-1.0.1.pkmod",
         "file": "build_camera-1.0.1.pkmod",
         "size": 64156,
         "sha256": "d4340a622cf2f02afde11a8acdde8cfa56c50bbf4029adf7da265b277e4f852d"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -342,16 +342,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/camera_distance-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/camera_distance-1.0.1.pkmod",
         "file": "camera_distance-1.0.1.pkmod",
         "size": 78378,
         "sha256": "06cf7c0cc5922fa0b79c3f7a54aa3ca0e8be408fcc9793f78e634109869d1f4f"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -386,16 +386,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/color_presets-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/color_presets-1.0.1.pkmod",
         "file": "color_presets-1.0.1.pkmod",
         "size": 77719,
         "sha256": "df7c0b04ada76cee6ef714f4f7fa9648b0f9d675610d1d6fd838ab4325e16ad5"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code"
       ],
@@ -429,16 +429,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/colorblind_assist-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/colorblind_assist-1.0.1.pkmod",
         "file": "colorblind_assist-1.0.1.pkmod",
         "size": 76791,
         "sha256": "d57aa785f255b84389fd7df26cb7c8fa251347e124c84bb92474057df1b89e79"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code"
       ],
@@ -474,16 +474,16 @@
         "achievements.pokopia-native.workers.dev"
       ],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/community_achievements-0.4.5.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/community_achievements-0.4.5.pkmod",
         "file": "community_achievements-0.4.5.pkmod",
         "size": 270974,
         "sha256": "8fe6848c4b834d8effb2de242d4c339d4dbbb33a1368f6025f0e6b11e805714f"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code",
         "network"
@@ -517,16 +517,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/date_time-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/date_time-1.0.1.pkmod",
         "file": "date_time-1.0.1.pkmod",
         "size": 111782,
         "sha256": "dc2aabc7dda746c12d0a2897edb575d2df8b7b7de9189de8818c2fc4bbe886b3"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -560,16 +560,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/day_length-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/day_length-1.0.1.pkmod",
         "file": "day_length-1.0.1.pkmod",
         "size": 89912,
         "sha256": "7c9983454c76844a68528311f467d588537a9d030672da430a0e5b9068dc4334"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -605,16 +605,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/discord_status-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/discord_status-1.0.1.pkmod",
         "file": "discord_status-1.0.1.pkmod",
         "size": 78862,
         "sha256": "0b01250511ec7f4e994ac01441381c07c93d4350129ea0f8240214d6a1e01bfc"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code"
       ],
@@ -648,16 +648,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/gathering_boost-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/gathering_boost-1.0.1.pkmod",
         "file": "gathering_boost-1.0.1.pkmod",
         "size": 75008,
         "sha256": "807770213ddb454bad311d4fa9de548684b5ed16b2612a1da1bbc91005271f92"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -693,16 +693,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/hide_hud-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/hide_hud-1.0.1.pkmod",
         "file": "hide_hud-1.0.1.pkmod",
         "size": 74735,
         "sha256": "60d649d21f9d2f3fb69dd1d08b02cf1ab69460128be42d772e7ba744fd3fe706"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code"
       ],
@@ -736,19 +736,64 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/instant_text-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/instant_text-1.0.1.pkmod",
         "file": "instant_text-1.0.1.pkmod",
         "size": 74845,
         "sha256": "3c8bd2312aba3b5e685f4ea9ff1988b11e9e236ae0700f3c48b28ea2d768b630"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code",
         "replaces_functions"
+      ],
+      "status": "ok"
+    },
+    {
+      "repo": "Dittobyte/modtopia",
+      "key": "Dittobyte__modtopia__mods-v__recompia_events",
+      "id": "recompia_events",
+      "name": "Recompia Events",
+      "version": "0.2.0",
+      "description": "Seasonal and community events made for Recompia. While an event runs, its gift waits in the game's own Mystery Gifts: at a PC, choose Get Items, Mystery Gifts, Get via Internet. Codes work there too, under Get with Code/Password: the free public ones, on the days they run. Each save gets a gift once. New events arrive by themselves: the mod reads the list of events from GitHub and sends nothing about you.",
+      "authors": [
+        "Dittobyte"
+      ],
+      "license": "MIT",
+      "game": [
+        "3.0.0"
+      ],
+      "needs": ">=0.12.0 <1.0.0",
+      "scope": "host",
+      "tags": [
+        "inventory",
+        "net"
+      ],
+      "affects": "visual",
+      "platforms": [
+        "linux-x64",
+        "windows-x64"
+      ],
+      "network": [
+        "raw.githubusercontent.com"
+      ],
+      "conflicts": [],
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
+      "download": {
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/recompia_events-0.2.0.pkmod",
+        "file": "recompia_events-0.2.0.pkmod",
+        "size": 139686,
+        "sha256": "080cbdbd05ec23bca5755d191c1403292dcf9ad3932eda7fa326e52b0b7dc0c9"
+      },
+      "source": "https://github.com/Dittobyte/modtopia",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
+      "warnings": [
+        "native_code",
+        "network"
       ],
       "status": "ok"
     },
@@ -779,16 +824,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/photo_mode-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/photo_mode-1.0.1.pkmod",
         "file": "photo_mode-1.0.1.pkmod",
         "size": 97817,
         "sha256": "294ffb9e68809214b4b7886e4ce5172f34e1d3fd50bad03ba34b81e30dfd2515"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -823,16 +868,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/play_stats-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/play_stats-1.0.1.pkmod",
         "file": "play_stats-1.0.1.pkmod",
         "size": 97196,
         "sha256": "460a6e6321518bf76ebe26ae7ee9771e99064c971152cb6152be3af136579f20"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code"
       ],
@@ -865,16 +910,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/run_speed-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/run_speed-1.0.1.pkmod",
         "file": "run_speed-1.0.1.pkmod",
         "size": 75119,
         "sha256": "f9b433495bf9a647fda03ec6713ceb8cac2437299b3e324bfb547e8dcdd6e9e6"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -909,16 +954,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/save_backups-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/save_backups-1.0.1.pkmod",
         "file": "save_backups-1.0.1.pkmod",
         "size": 91832,
         "sha256": "2d5d2ad404cf6c3f08a81b79df176b10149bd1a48cbfaa37485ade2353f0c67d"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code"
       ],
@@ -954,16 +999,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/skip_movies-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/skip_movies-1.0.1.pkmod",
         "file": "skip_movies-1.0.1.pkmod",
         "size": 2076,
         "sha256": "55def4be7f4cc8c12cf7381376a80c7c870250e6c8071dab111d554821e8f2ce"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "patches_game_files"
       ],
@@ -996,16 +1041,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/weather_control-1.0.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/weather_control-1.0.1.pkmod",
         "file": "weather_control-1.0.1.pkmod",
         "size": 76405,
         "sha256": "f926e8f42b4e5ced960df6f7c6463d2c72a5289b83071079651467d98de0d72b"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code"
       ],
@@ -1039,16 +1084,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "mods-v2026.12.19.1",
-      "published": "2026-12-20T00:14:00Z",
+      "tag": "mods-v2026.12.26.1",
+      "published": "2026-12-26T22:38:29Z",
       "download": {
-        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.19.1/your_own_music-0.1.1.pkmod",
+        "url": "https://github.com/Dittobyte/modtopia/releases/download/mods-v2026.12.26.1/your_own_music-0.1.1.pkmod",
         "file": "your_own_music-0.1.1.pkmod",
         "size": 94023,
         "sha256": "bfd922b885300e3ed9c21928e6b936cfa921422ad6004c779ebe3a55c1b35307"
       },
       "source": "https://github.com/Dittobyte/modtopia",
-      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.19.1",
+      "page": "https://github.com/Dittobyte/modtopia/releases/tag/mods-v2026.12.26.1",
       "warnings": [
         "native_code"
       ],
