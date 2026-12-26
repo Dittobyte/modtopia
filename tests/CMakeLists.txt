@@ -32,9 +32,17 @@ if(MODTOPIA_NODE)
   add_test(NAME catalog.achievements_service COMMAND ${MODTOPIA_NODE} test_worker.mjs WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/catalog/community-achievements/service)
 endif()
 
+# Recompia Events: strict parser, network/cache/local-dir feed, and Python cross-checker
+add_executable(test_recompia_events test_recompia_events.c
+  ${PROJECT_SOURCE_DIR}/catalog/recompia-events/src/parse.c
+  ${PROJECT_SOURCE_DIR}/catalog/recompia-events/src/feed.c)
+target_include_directories(test_recompia_events PRIVATE ${PROJECT_SOURCE_DIR}/sdk/include ${PROJECT_SOURCE_DIR}/catalog/recompia-events/src)
+add_test(NAME recompia_events.core COMMAND test_recompia_events WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
 # the Fan Translation Kit (translation-kit/translate.py) on a made-up data bank, its patches applied by the modtopia tool
 find_package(Python3 3.9 COMPONENTS Interpreter)
 if(Python3_FOUND)
   add_test(NAME kit.translation COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/translation_kit_test.py $<TARGET_FILE:modtopia> ${CMAKE_BINARY_DIR}/test-translation)
   add_test(NAME tags.sync COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/test_tags_sync.py)
+  add_test(NAME recompia_events.checker COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/test_check_events.py $<TARGET_FILE:test_recompia_events>)
 endif()
