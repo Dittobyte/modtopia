@@ -59,9 +59,9 @@ def test_cross_checker(exe: str) -> int:
         ("duplicate unknown key", b'{"format": 1, "u": 1, "u": 2, "events": []}', ce.EV_OK),
         ("nesting depth 32 ok", b'{"format":1,"events":[],"d":' + b"[" * 31 + b"]" * 31 + b"}", ce.EV_OK),
         ("nesting depth 33 bad", b'{"format":1,"events":[],"d":' + b"[" * 32 + b"]" * 32 + b"}", ce.EV_BAD),
-        ("newer format 2", b'{"future": {"x": 1.25}, "format": 2}', ce.EV_NEWER),
-        ("newer format with broken json", b'{"format": 2, "x":', ce.EV_BAD),
-        ("newer format duplicated", b'{"format": 2, "format": 2}', ce.EV_BAD),
+        ("newer format 3", b'{"future": {"x": 1.25}, "format": 3}', ce.EV_NEWER),
+        ("newer format with broken json", b'{"format": 3, "x":', ce.EV_BAD),
+        ("newer format duplicated", b'{"format": 3, "format": 3}', ce.EV_BAD),
         ("empty input", b"", ce.EV_BAD),
         ("utf8 bom", b'\xef\xbb\xbf{"format": 1, "events": []}', ce.EV_BAD),
         ("trailing garbage", b'{"format": 1, "events": []} junk', ce.EV_BAD),
@@ -101,7 +101,7 @@ def test_cross_checker(exe: str) -> int:
          ce.EV_OK),
         ("leap year 2000", "sample-1.json", ev_json(starts="2000-02-29", ends="2000-02-29"), ce.EV_OK),
         ("max title 95B & text 255B", "sample-1.json", ev_json(title="T" * 95, text="X" * 255), ce.EV_OK),
-        ("newer format 2", "sample-1.json", b'{"quests": [1, 2], "format": 2}', ce.EV_NEWER),
+        ("newer format 3", "sample-1.json", b'{"quests": [1, 2], "format": 3}', ce.EV_NEWER),
         ("id mismatch", "other.json", ev_json(), ce.EV_BAD),
         ("ends before starts", "sample-1.json", ev_json(starts="2026-05-02", ends="2026-05-01"), ce.EV_BAD),
         ("non-leap 2026-02-29", "sample-1.json", ev_json(starts="2026-02-29", ends="2026-03-01"), ce.EV_BAD),
@@ -130,6 +130,15 @@ def test_cross_checker(exe: str) -> int:
         ("item float", "sample-1.json", b'{"format":1,"id":"sample-1","number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1.0,"name":"N","count":1}]}', ce.EV_BAD),
         ("count 0", "sample-1.json", ev_json(gifts=[{"item": 1, "name": "N", "count": 0}]), ce.EV_BAD),
         ("count 100", "sample-1.json", ev_json(gifts=[{"item": 1, "name": "N", "count": 100}]), ce.EV_BAD),
+        ("code", "sample-1.json", b'{"format":2,"id":"sample-1","code":"AB12","number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_OK),
+        ("quiet", "sample-1.json", b'{"format":2,"id":"sample-1","quiet":true,"number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_OK),
+        ("code in format 1", "sample-1.json", b'{"format":1,"id":"sample-1","code":"AB12","number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
+        ("quiet in format 1", "sample-1.json", b'{"format":1,"id":"sample-1","quiet":false,"number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
+        ("code lower case", "sample-1.json", b'{"format":2,"id":"sample-1","code":"ab","number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
+        ("code too long", "sample-1.json", b'{"format":2,"id":"sample-1","code":"ABCDEFGH123456789","number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
+        ("code empty", "sample-1.json", b'{"format":2,"id":"sample-1","code":"","number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
+        ("code twice", "sample-1.json", b'{"format":2,"id":"sample-1","code":"A","code":"A","number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
+        ("quiet number", "sample-1.json", b'{"format":2,"id":"sample-1","quiet":1,"number":1100,"title":"T","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
         ("dup title key", "sample-1.json", b'{"format":1,"id":"sample-1","number":1100,"title":"A","title":"B","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"name":"N","count":1}]}', ce.EV_BAD),
         ("dup gift item key", "sample-1.json", b'{"format":1,"id":"sample-1","number":1100,"title":"A","text":"X","starts":"2026-01-01","ends":"2026-01-01","gifts":[{"item":1,"item":2,"name":"N","count":1}]}', ce.EV_BAD),
         ("bad gift name ctrl", "sample-1.json", ev_json(gifts=[{"item": 1, "name": "A\x07B", "count": 1}]), ce.EV_BAD),
@@ -188,6 +197,18 @@ def test_folder_checker() -> None:
         assert not errs and len(warns) == 1, f"expected 1 warning: {errs} {warns}"
         cli = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "check_events.py"), str(d)], capture_output=True, text=True)
         assert cli.returncode == 0 and "warning:" in cli.stderr
+
+        # The same code twice, and an index that mod 0.1.0 would not read -> errors
+        with tempfile.TemporaryDirectory() as td2:
+            c = Path(td2)
+            for i, name in enumerate(("one", "two")):
+                (c / f"{name}.json").write_text(json.dumps({
+                    "format": 2, "id": name, "number": 1110 + i, "code": "SAME", "title": "T", "text": "X",
+                    "starts": "2026-01-01", "ends": "2099-12-31", "gifts": [{"item": 1, "name": "N", "count": 1}],
+                }), encoding="utf-8")
+            (c / "index.json").write_text(json.dumps({"format": 2, "events": ["one.json", "two.json"]}), encoding="utf-8")
+            errs, _ = ce.check_folder(c, today=datetime.date(2026, 6, 1))
+            assert len(errs) == 2 and "format must stay" in errs[0] and "SAME" in errs[1], f"unexpected: {errs}"
 
         # Unlisted file in folder -> error
         (d / "stray.json").write_text("{}", encoding="utf-8")

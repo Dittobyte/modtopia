@@ -1,0 +1,18 @@
+{
+  "format": 2,
+  "id": "beginner-set-2",
+  "number": 1033,
+  "quiet": true,
+  "title": "Beginner's Town-Building Set 2",
+  "text": "One of the game's own free gifts, on its own dates.",
+  "starts": "2026-12-18",
+  "ends": "2027-01-11",
+  "gifts": [
+    { "item": 1337, "name": "wooden bed", "count": 3 },
+    { "item": 1835, "name": "Pikachu sofa", "count": 1 },
+    { "item": 1271, "name": "pinwheels", "count": 3 },
+    { "item": 1618, "name": "balloons", "count": 1 },
+    { "item": 1367, "name": "mushroom lamp", "count": 3 },
+    { "item": 1542, "name": "wreath", "count": 1 }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "format": 2,
+  "id": "beginner-set-1",
+  "number": 1032,
+  "quiet": true,
+  "title": "Beginner's Town-Building Set 1",
+  "text": "One of the game's own free gifts, on its own dates.",
+  "starts": "2026-12-18",
+  "ends": "2027-01-11",
+  "gifts": [
+    { "item": 1985, "name": "log chair", "count": 3 },
+    { "item": 1290, "name": "log table", "count": 3 },
+    { "item": 1833, "name": "log bed", "count": 3 }
+  ]
+}

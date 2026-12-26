@@ -333,8 +333,8 @@ static int key_is(const char *key, size_t klen, int trunc, const char *lit) {
 }
 
 /* Pass 1: validates UTF-8, whole-document JSON grammar, nesting depth, and top-level "format".
-   Returns EV_OK (format <= EV_FORMAT), EV_NEWER (format > EV_FORMAT), or EV_BAD. */
-static int prescan_format(const char *json, size_t n, char *why, size_t why_n) {
+   Returns EV_OK (format <= EV_FORMAT, stored in *format), EV_NEWER (format > EV_FORMAT), or EV_BAD. */
+static int prescan_format(const char *json, size_t n, int32_t *format, char *why, size_t why_n) {
     Jp p = {(const unsigned char *)json, n, 0, why, why_n, 0};
     if (!json || n == 0) { fail(&p, "empty input"); return EV_BAD; }
     if (n > EV_MAX_FILE) { fail(&p, "file exceeds maximum size"); return EV_BAD; }
@@ -381,6 +381,7 @@ static int prescan_format(const char *json, size_t n, char *why, size_t why_n) {
         fail(&p, "format %d is newer than supported (%d)", (int)fmt, EV_FORMAT);
         return EV_NEWER;
     }
+    *format = fmt;
     return EV_OK;
 }
 
@@ -395,6 +396,13 @@ static int valid_id(const char *s, size_t len) {
 
 static int valid_filename(const char *s, size_t len) {
     return len >= 6 && len <= 52 && memcmp(s + len - 5, ".json", 5) == 0 && valid_id(s, len - 5);
+}
+
+static int valid_code(const char *s, size_t len) {
+    if (len < 1 || len > EV_MAX_CODE) return 0;
+    for (size_t i = 0; i < len; i++)
+        if (!((s[i] >= 'A' && s[i] <= 'Z') || (s[i] >= '0' && s[i] <= '9'))) return 0;
+    return 1;
 }
 
 static int has_non_space(const char *s, size_t len) {
@@ -429,7 +437,8 @@ int ev_parse_index(const char *json, size_t n, EvIndex *out, char *why, size_t w
     }
     memset(out, 0, sizeof *out);
 
-    int pre = prescan_format(json, n, why, why_n);
+    int32_t format = 0;
+    int pre = prescan_format(json, n, &format, why, why_n);
     if (pre != EV_OK) return pre;
 
     Jp p = {(const unsigned char *)json, n, 0, why, why_n, 0};
@@ -545,7 +554,8 @@ int ev_parse_event(const char *json, size_t n, const char *file, Event *out, cha
     }
     memset(out, 0, sizeof *out);
 
-    int pre = prescan_format(json, n, why, why_n);
+    int32_t format = 0;
+    int pre = prescan_format(json, n, &format, why, why_n);
     if (pre != EV_OK) return pre;
 
     Jp p = {(const unsigned char *)json, n, 0, why, why_n, 0};
@@ -556,7 +566,8 @@ int ev_parse_event(const char *json, size_t n, const char *file, Event *out, cha
 
     enum {
         F_ID = 1 << 0, F_TITLE = 1 << 1, F_TEXT = 1 << 2,
-        F_STARTS = 1 << 3, F_ENDS = 1 << 4, F_GIFTS = 1 << 5, F_NUMBER = 1 << 6
+        F_STARTS = 1 << 3, F_ENDS = 1 << 4, F_GIFTS = 1 << 5, F_NUMBER = 1 << 6,
+        F_CODE = 1 << 7, F_QUIET = 1 << 8
     };
     unsigned seen = 0;
 
@@ -599,6 +610,18 @@ int ev_parse_event(const char *json, size_t n, const char *file, Event *out, cha
             size_t len = 0;
             if (!read_str(&p, tmp.text, sizeof tmp.text, &len, 1, NULL)) return EV_BAD;
             if (len == 0 || !has_non_space(tmp.text, len)) { fail(&p, "empty text"); return EV_BAD; }
+        } else if (key_is(key, klen, trunc, "code")) {
+            if (seen & F_CODE) { fail(&p, "duplicate key: code"); return EV_BAD; }
+            seen |= F_CODE;
+            size_t len = 0;
+            if (!read_str(&p, tmp.code, sizeof tmp.code, &len, 1, NULL)) return EV_BAD;
+            if (!valid_code(tmp.code, len)) { fail(&p, "invalid code"); return EV_BAD; }
+        } else if (key_is(key, klen, trunc, "quiet")) {
+            if (seen & F_QUIET) { fail(&p, "duplicate key: quiet"); return EV_BAD; }
+            seen |= F_QUIET;
+            int yes = p.pos < p.n && p.s[p.pos] == 't';
+            if (!match_lit(&p, yes ? "true" : "false", yes ? 4 : 5)) return EV_BAD;
+            tmp.quiet = (uint8_t)yes;
         } else if (key_is(key, klen, trunc, "starts")) {
             if (seen & F_STARTS) { fail(&p, "duplicate key: starts"); return EV_BAD; }
             seen |= F_STARTS;
@@ -648,6 +671,9 @@ int ev_parse_event(const char *json, size_t n, const char *file, Event *out, cha
         fail(&p, "id does not match filename");
         return EV_BAD;
     }
+    /* a version that knows only format 1 would list such a gift under Get via Internet, or tell every player about it */
+    if (format < 2 && (seen & (F_CODE | F_QUIET))) { fail(&p, "code and quiet need format 2"); return EV_BAD; }
+    if (seen & F_CODE) tmp.quiet = 1;
     if (tmp.ends < tmp.starts) { fail(&p, "ends is before starts"); return EV_BAD; }
 
     *out = tmp;

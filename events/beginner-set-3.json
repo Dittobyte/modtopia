@@ -1,0 +1,18 @@
+{
+  "format": 2,
+  "id": "beginner-set-3",
+  "number": 1034,
+  "quiet": true,
+  "title": "Beginner's Town-Building Set 3",
+  "text": "One of the game's own free gifts, on its own dates.",
+  "starts": "2026-12-18",
+  "ends": "2027-01-11",
+  "gifts": [
+    { "item": 2045, "name": "storage box", "count": 1 },
+    { "item": 1419, "name": "sturdy stick", "count": 30 },
+    { "item": 404, "name": "stone", "count": 30 },
+    { "item": 565, "name": "leaf", "count": 30 },
+    { "item": 1206, "name": "glowing mushrooms", "count": 30 },
+    { "item": 120, "name": "Pokémetal", "count": 3 }
+  ]
+}

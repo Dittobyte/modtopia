@@ -16,7 +16,8 @@ EV_OK = 0
 EV_BAD = -1
 EV_NEWER = -2
 
-EV_FORMAT = 1
+EV_FORMAT = 2
+INDEX_FORMAT = 1  # mod 0.1.0 reads no index above it, so the index stays there
 EV_MAX_EVENTS = 32
 EV_MAX_GIFTS = 6
 EV_MIN_NUMBER = 1024
@@ -33,6 +34,7 @@ INT32_MAX = 2147483647
 _ID_RE = re.compile(r"^[a-z0-9-]{1,47}$", re.ASCII)
 _FILE_RE = re.compile(r"^[a-z0-9-]{1,47}\.json$", re.ASCII)
 _DATE_RE = re.compile(r"^([0-9]{4})-([0-9]{2})-([0-9]{2})$", re.ASCII)
+_CODE_RE = re.compile(r"^[A-Z0-9]{1,16}$", re.ASCII)
 _IGNORED_JSON = {"index.json", "schema.json"}
 
 
@@ -205,9 +207,10 @@ def check_event_bytes(raw: bytes, filename: str, *, require_name: bool = True) -
         return EV_BAD, None, "invalid filename"
 
     known = ("id", "number", "title", "text", "starts", "ends", "gifts")
+    optional = ("code", "quiet")
     fields: dict[str, object] = {}
     for k, v in doc.pairs:
-        if k in known:
+        if k in known or k in optional:
             if k in fields:
                 return EV_BAD, None, f"duplicate key: {k}"
             fields[k] = v
@@ -243,6 +246,14 @@ def check_event_bytes(raw: bytes, filename: str, *, require_name: bool = True) -
         return EV_BAD, None, err
     if ends < starts:
         return EV_BAD, None, "ends is before starts"
+
+    code = fields.get("code", "")
+    if "code" in fields and (not isinstance(code, str) or not _CODE_RE.fullmatch(code)):
+        return EV_BAD, None, "invalid code"
+    if "quiet" in fields and type(fields["quiet"]) is not bool:
+        return EV_BAD, None, "quiet must be true or false"
+    if ("code" in fields or "quiet" in fields) and dict(doc.pairs)["format"] < 2:
+        return EV_BAD, None, "code and quiet need format 2"
 
     gifts_val = fields["gifts"]
     if not isinstance(gifts_val, list):
@@ -283,6 +294,7 @@ def check_event_bytes(raw: bytes, filename: str, *, require_name: bool = True) -
     return EV_OK, {
         "id": ev_id,
         "number": number,
+        "code": code,
         "title": fields["title"],
         "text": fields["text"],
         "starts": starts,
@@ -308,6 +320,9 @@ def check_folder(events_dir: Path, *, today: datetime.date | None = None) -> tup
     if rc != EV_OK or listed is None:
         return [f"index.json: {why}"], warnings
 
+    if json.loads(index_path.read_bytes())["format"] != INDEX_FORMAT:
+        errors.append(f"index.json: format must stay {INDEX_FORMAT}")
+
     listed_set = set(listed)
     disk_json = sorted(p.name for p in events_dir.iterdir() if p.is_file() and p.suffix == ".json" and p.name not in _IGNORED_JSON)
 
@@ -316,6 +331,7 @@ def check_folder(events_dir: Path, *, today: datetime.date | None = None) -> tup
             errors.append(f"{fname}: present in events/ but not listed in index.json")
 
     numbers: dict[int, str] = {}
+    codes: dict[str, str] = {}
     for fname in listed:
         fpath = events_dir / fname
         if not fpath.is_file():
@@ -328,6 +344,9 @@ def check_folder(events_dir: Path, *, today: datetime.date | None = None) -> tup
         if ev["number"] in numbers:
             errors.append(f"{fname}: number {ev['number']} is already used by {numbers[ev['number']]}")
         numbers.setdefault(ev["number"], fname)
+        if ev["code"] and ev["code"] in codes:
+            errors.append(f"{fname}: code {ev['code']} is already used by {codes[ev['code']]}")
+        codes.setdefault(ev["code"], fname)
         if ev["ends"] < today:
             warnings.append(f"{fname}: event ended on {ev['ends'].isoformat()}")
 

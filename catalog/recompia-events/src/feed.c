@@ -24,6 +24,7 @@
 
 #define CACHE_FILE    "events.cache"
 #define CACHE_MAGIC   "RKEV"
+#define CACHE_VERSION 2u     /* 1 (mod 0.1.0) had no gift numbers: it is never read */
 #define CACHE_HDR_LEN 16u
 /* Worst-case serialized cache size: 16B header + 32 * (1+47 + 1+95 + 2+255 + 4+4 + 1 + 8*3) = 13904 bytes. */
 #define CACHE_MAX_BYTES 16384u
@@ -36,6 +37,7 @@ static MtMod *g_mod;
 /* Active set returned by feed_events() */
 static Event g_events[EV_MAX_EVENTS];
 static int g_nevents;
+static int g_known;         /* a set was read: kept, local or from GitHub */
 
 /* In-progress round state (network) */
 static EvIndex g_idx;
@@ -226,15 +228,19 @@ static void cache_save(void) {
     uint8_t buf[CACHE_MAX_BYTES];
     size_t pos = CACHE_HDR_LEN;
     memcpy(buf, CACHE_MAGIC, 4);
-    put_u32(buf + 4, (uint32_t)EV_FORMAT);
+    put_u32(buf + 4, CACHE_VERSION);
     put_u32(buf + 8, (uint32_t)g_nevents);
     put_u32(buf + 12, 0);
 
     for (int i = 0; i < g_nevents; i++) {
         const Event *e = &g_events[i];
-        size_t id_len = strlen(e->id), title_len = strlen(e->title), text_len = strlen(e->text);
-        size_t need = 1 + id_len + 1 + title_len + 2 + text_len + 4 + 4 + 1 + (size_t)e->ngifts * 3;
+        size_t id_len = strlen(e->id), title_len = strlen(e->title), text_len = strlen(e->text), code_len = strlen(e->code);
+        size_t need = 2 + 1 + 1 + code_len + 1 + id_len + 1 + title_len + 2 + text_len + 4 + 4 + 1 + (size_t)e->ngifts * 3;
         if (pos + need > sizeof buf) return;
+        put_u16(buf + pos, e->number); pos += 2;
+        buf[pos++] = e->quiet;
+        buf[pos++] = (uint8_t)code_len;
+        memcpy(buf + pos, e->code, code_len); pos += code_len;
         buf[pos++] = (uint8_t)id_len;
         memcpy(buf + pos, e->id, id_len); pos += id_len;
         buf[pos++] = (uint8_t)title_len;
@@ -272,7 +278,7 @@ static void cache_load(void) {
     int rr = read_file_bounded(path, (char *)buf, CACHE_MAX_BYTES, &n);
     if (rr == -1) return; /* no kept file yet */
     if (rr == -2 || n < CACHE_HDR_LEN) { logf_line(MT_LOG_WARN, "feed: ignoring damaged kept events file"); return; }
-    if (memcmp(buf, CACHE_MAGIC, 4) != 0 || get_u32(buf + 4) != (uint32_t)EV_FORMAT) {
+    if (memcmp(buf, CACHE_MAGIC, 4) != 0 || get_u32(buf + 4) != CACHE_VERSION) {
         logf_line(MT_LOG_WARN, "feed: ignoring incompatible kept events file");
         return;
     }
@@ -288,6 +294,13 @@ static void cache_load(void) {
     size_t pos = CACHE_HDR_LEN;
     for (uint32_t i = 0; i < count; i++) {
         Event *e = &tmp[i];
+        if (pos + 4 > n) goto bad;
+        e->number = get_u16(buf + pos); pos += 2;
+        e->quiet = buf[pos++];
+        size_t code_len = buf[pos++];
+        if (e->number < EV_MIN_NUMBER || e->number > EV_MAX_NUMBER || e->quiet > 1 || code_len >= sizeof e->code || pos + code_len > n) goto bad;
+        memcpy(e->code, buf + pos, code_len); pos += code_len;   /* tmp is zeroed: the text ends there */
+
         if (pos >= n) goto bad;
         size_t id_len = buf[pos++];
         if (id_len == 0 || id_len >= sizeof e->id || pos + id_len > n) goto bad;
@@ -328,6 +341,7 @@ static void cache_load(void) {
 
     if (count) memcpy(g_events, tmp, count * sizeof g_events[0]);
     g_nevents = (int)count;
+    g_known = 1;
     return;
 
 bad:
@@ -353,6 +367,7 @@ static void finish_round_ok(void) {
     g_expect = next_seq();
     if (g_stage_n > 0) memcpy(g_events, g_stage, (size_t)g_stage_n * sizeof g_events[0]);
     g_nevents = g_stage_n;
+    g_known = 1;
     cache_save();
     schedule_next(FEED_OK_S);
 }
@@ -497,6 +512,7 @@ static void load_local(void) {
     g_last_local_err[0] = '\0';
     if (sn > 0) memcpy(g_events, stage, (size_t)sn * sizeof g_events[0]);
     g_nevents = sn;
+    g_known = 1;
 }
 
 /* ---------------------------------------------------------------- public interface */
@@ -506,6 +522,7 @@ void feed_start(const MtHost *h, MtMod *mod) {
     g_mod = mod;
     memset(g_events, 0, sizeof g_events);
     g_nevents = 0;
+    g_known = 0;
     memset(&g_idx, 0, sizeof g_idx);
     memset(g_stage, 0, sizeof g_stage);
     g_stage_n = 0;
@@ -580,6 +597,8 @@ void feed_tick(uint64_t now_s) {
     if (!g_due_known) { g_next_due = now_s + g_wait_s; g_due_known = 1; return; }
     if (now_s >= g_next_due) start_round();
 }
+
+int feed_known(void) { return g_known; }
 
 int feed_events(const Event **out) {
     if (out) *out = g_events;

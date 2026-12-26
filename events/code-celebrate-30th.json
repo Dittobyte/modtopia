@@ -1,0 +1,18 @@
+{
+  "format": 2,
+  "id": "code-celebrate-30th",
+  "number": 1026,
+  "code": "CELEBRATE30TH",
+  "title": "30th Celebration Gift",
+  "text": "One of the game's own free codes, on its own dates.",
+  "starts": "2026-11-12",
+  "ends": "2027-01-07",
+  "gifts": [
+    { "item": 1513, "name": "antique chest", "count": 1 },
+    { "item": 1657, "name": "cute bed", "count": 1 },
+    { "item": 1664, "name": "cute dresser", "count": 1 },
+    { "item": 1795, "name": "stylish stool", "count": 1 },
+    { "item": 1806, "name": "lace rug", "count": 1 },
+    { "item": 2064, "name": "tea set", "count": 1 }
+  ]
+}

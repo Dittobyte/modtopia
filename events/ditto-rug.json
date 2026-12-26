@@ -1,0 +1,13 @@
+{
+  "format": 2,
+  "id": "ditto-rug",
+  "number": 1031,
+  "quiet": true,
+  "title": "Ditto Rug Gift",
+  "text": "One of the game's own free gifts, on its own dates.",
+  "starts": "2026-03-05",
+  "ends": "2027-01-31",
+  "gifts": [
+    { "item": 1643, "name": "Ditto rug", "count": 1 }
+  ]
+}

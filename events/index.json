@@ -2,6 +2,15 @@
   "format": 1,
   "events": [
     "christmas-2026.json",
-    "new-year-2027.json"
+    "new-year-2027.json",
+    "ditto-rug.json",
+    "beginner-set-1.json",
+    "beginner-set-2.json",
+    "beginner-set-3.json",
+    "code-celebrate-30th.json",
+    "code-enjoy-holidays.json",
+    "code-meet-pikachu.json",
+    "code-dive-in-the-sea.json",
+    "code-pokopia-gardens.json"
   ]
 }

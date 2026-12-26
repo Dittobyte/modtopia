@@ -1,0 +1,18 @@
+{
+  "format": 2,
+  "id": "code-enjoy-holidays",
+  "number": 1027,
+  "code": "ENJ0YH0L1DAYS",
+  "title": "Holiday Furniture Gift",
+  "text": "One of the game's own free codes, on its own dates.",
+  "starts": "2026-12-10",
+  "ends": "2027-02-04",
+  "gifts": [
+    { "item": 1500, "name": "antique chair", "count": 1 },
+    { "item": 1513, "name": "antique chest", "count": 1 },
+    { "item": 1501, "name": "antique table", "count": 1 },
+    { "item": 1699, "name": "humidifier", "count": 1 },
+    { "item": 1723, "name": "stone fireplace", "count": 1 },
+    { "item": 1911, "name": "stained-glass window (middle)", "count": 10 }
+  ]
+}
