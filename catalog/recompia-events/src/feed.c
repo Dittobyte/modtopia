@@ -450,6 +450,16 @@ static void log_local_err(const char *msg) {
     }
 }
 
+/* The folder is read every 5 seconds: a skipped file is logged once for each reason, not at every read */
+static uint32_t g_skipped[EV_MAX_EVENTS];   /* for each place in the index, the checksum of the line logged last; 0: not skipped */
+static void say_skip(int i, const char *file, const char *why) {
+    char line[320];
+    snprintf(line, sizeof line, "feed: skipping local %s: %s", file, why);
+    uint32_t sum = ev_crc32((const uint8_t *)line, strlen(line));
+    if (g_skipped[i] == sum) return;
+    g_skipped[i] = sum;
+    logf_line(MT_LOG_WARN, "%s", line);
+}
 static void load_local(void) {
     char path[2304], buf[EV_MAX_FILE + 1], why[192], msg[256];
     size_t n = 0;
@@ -475,16 +485,13 @@ static void load_local(void) {
             log_local_err(msg);
             return;
         }
-        if (rr == -2) { logf_line(MT_LOG_INFO, "feed: skipping local %s: over %d bytes", idx.file[i], EV_MAX_FILE); continue; }
+        if (rr == -2) { say_skip(i, idx.file[i], "too big"); continue; }
         Event ev;
         int r = ev_parse_event(buf, n, idx.file[i], &ev, why, sizeof why);
         if (r == EV_OK) {
+            g_skipped[i] = 0;
             if (sn < EV_MAX_EVENTS) stage[sn++] = ev;
-        } else if (r == EV_NEWER) {
-            logf_line(MT_LOG_INFO, "feed: skipping local %s: %s", idx.file[i], why);
-        } else {
-            logf_line(MT_LOG_WARN, "feed: skipping local %s: %s", idx.file[i], why);
-        }
+        } else say_skip(i, idx.file[i], why);
     }
 
     g_last_local_err[0] = '\0';
@@ -515,6 +522,7 @@ void feed_start(const MtHost *h, MtMod *mod) {
     g_local_mode = 0;
     g_local_dir[0] = '\0';
     g_last_local_err[0] = '\0';
+    memset(g_skipped, 0, sizeof g_skipped);
 
     if (!H) return;
 
