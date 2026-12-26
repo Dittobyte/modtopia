@@ -1,7 +1,11 @@
 {
  "schema": 1,
- "generated": "2026-12-26T18:23:35Z",
+ "generated": "2026-12-26T18:49:55Z",
  "mods": {
+  "AlphaRyz3__RecompiaLegendaryTracker": {
+   "up": 1,
+   "down": 0
+  },
   "Dittobyte__modtopia__auto-run-v": {
    "up": 7,
    "down": 11
