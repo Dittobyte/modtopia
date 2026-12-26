@@ -11,7 +11,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define EV_FORMAT 1             /* the newest event format this version understands */
+#define EV_FORMAT 2             /* the newest event format this version understands */
 #define EV_MAX_EVENTS 32        /* in the index */
 #define EV_MAX_GIFTS 6          /* in one event: a Mystery Gift has six places */
 #define EV_MIN_NUMBER 1024      /* gift numbers: the game's save has 0 to 2047; from here on one for each of the
@@ -19,6 +19,7 @@
 #define EV_MAX_NUMBER 1262
 #define EV_MAX_COUNT 99         /* of one gift */
 #define EV_MAX_ITEM 5999        /* the highest item id of any game version; mod.c checks the running game's own */
+#define EV_MAX_CODE 16           /* letters and digits: what the game's code screen takes */
 #define EV_MAX_FILE 16384       /* bytes of one JSON file */
 
 typedef struct { uint16_t item; uint8_t count; } EvGift;
@@ -27,6 +28,8 @@ typedef struct {
     uint16_t number;            /* the gift's number in the game's save, where "received" is kept: never reused */
     char title[96];             /* UTF-8 */
     char text[256];             /* UTF-8, shown with the gift */
+    char code[EV_MAX_CODE + 1]; /* A-Z, 0-9: the gift is for whoever types it (Get with Code/Password); "": Get via Internet lists it */
+    uint8_t quiet;              /* no message about it; always so for a gift with a code */
     int32_t starts, ends;       /* yyyymmdd, the first and the last day (both included), the player's own date */
     int ngifts;
     EvGift gifts[EV_MAX_GIFTS];
@@ -42,5 +45,6 @@ int ev_parse_event(const char *json, size_t n, const char *file, Event *out, cha
 /* feed.c: on the game's thread only. The set changes only as a whole, so an event is never half there. */
 void feed_start(const MtHost *h, MtMod *mod);                      /* loads the kept set and asks for the newest */
 void feed_tick(uint64_t now_s);                                    /* once a second or so; now_s a clock that only goes forward */
+int feed_known(void);                                              /* 0: no set yet (no kept one, and GitHub was not reached so far) */
 int feed_events(const Event **out);                                /* how many, and the current set (valid until the next feed_tick) */
 #endif

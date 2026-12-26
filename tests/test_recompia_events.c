@@ -163,22 +163,52 @@ static void test_parse_good(void) {
     CHECK(parse_idx_exact(dup_unk, strlen(dup_unk), &idx, why, sizeof why) == EV_OK);
 }
 
+static void test_parse_code(void) {
+    static const struct { int format; const char *extra; int result, quiet; const char *code; } k[] = {
+        {2, "", EV_OK, 0, ""},
+        {2, "\"code\":\"ABCDEFGH12345678\",", EV_OK, 1, "ABCDEFGH12345678"},
+        {2, "\"code\":\"A\",\"quiet\":false,", EV_OK, 1, "A"},
+        {2, "\"quiet\":true,", EV_OK, 1, ""},
+        {2, "\"quiet\":false,", EV_OK, 0, ""},
+        {1, "\"code\":\"A\",", EV_BAD, 0, ""},
+        {1, "\"quiet\":true,", EV_BAD, 0, ""},
+        {2, "\"code\":\"\",", EV_BAD, 0, ""},
+        {2, "\"code\":\"ABCDEFGH123456789\",", EV_BAD, 0, ""},
+        {2, "\"code\":\"abc\",", EV_BAD, 0, ""},
+        {2, "\"code\":\"A B\",", EV_BAD, 0, ""},
+        {2, "\"code\":5,", EV_BAD, 0, ""},
+        {2, "\"code\":\"A\",\"code\":\"A\",", EV_BAD, 0, ""},
+        {2, "\"quiet\":1,", EV_BAD, 0, ""},
+        {2, "\"quiet\":\"true\",", EV_BAD, 0, ""},
+        {2, "\"quiet\":true,\"quiet\":true,", EV_BAD, 0, ""},
+    };
+    for (size_t i = 0; i < sizeof k / sizeof k[0]; i++) {
+        char json[512], why[192];
+        Event ev;
+        int n = snprintf(json, sizeof json, "{\"format\":%d,\"id\":\"ev\",%s\"number\":1100,\"title\":\"T\",\"text\":\"X\",\"starts\":\"2026-01-01\","
+                         "\"ends\":\"2026-01-01\",\"gifts\":[{\"item\":1,\"count\":1}]}", k[i].format, k[i].extra);
+        int r = parse_ev_exact(json, (size_t)n, "ev.json", &ev, why, sizeof why);
+        CHECK(r == k[i].result);
+        if (r == EV_OK) { CHECK(ev.quiet == k[i].quiet); CHECKS(ev.code, k[i].code); }
+    }
+}
+
 static void test_parse_newer(void) {
     char why[192];
     EvIndex idx;
     Event ev;
 
     /* Format > EV_FORMAT gives EV_NEWER even when format is last and other parts are unknown */
-    const char *newer_idx = "{\"future\":[{\"a\":1.5}],\"format\":2}";
+    const char *newer_idx = "{\"future\":[{\"a\":1.5}],\"format\":3}";
     CHECK(parse_idx_exact(newer_idx, strlen(newer_idx), &idx, why, sizeof why) == EV_NEWER);
 
     const char *newer_ev = "{\"quests\":[{\"goal\":10}],\"id\":12345,\"format\":99}";
     CHECK(parse_ev_exact(newer_ev, strlen(newer_ev), "q.json", &ev, why, sizeof why) == EV_NEWER);
 
     /* Format > EV_FORMAT with invalid JSON or duplicate format is still EV_BAD */
-    const char *bad_newer1 = "{\"format\":2,\"broken\":";
+    const char *bad_newer1 = "{\"format\":3,\"broken\":";
     CHECK(parse_ev_exact(bad_newer1, strlen(bad_newer1), "q.json", &ev, why, sizeof why) == EV_BAD);
-    const char *bad_newer2 = "{\"format\":2,\"format\":2}";
+    const char *bad_newer2 = "{\"format\":3,\"format\":3}";
     CHECK(parse_ev_exact(bad_newer2, strlen(bad_newer2), "q.json", &ev, why, sizeof why) == EV_BAD);
 }
 
@@ -504,9 +534,9 @@ static MtHost make_host(void) {
 static const char k_ev1[] =
     "{\"format\":1,\"id\":\"ev-one\",\"number\":1100,\"title\":\"One\",\"text\":\"First gift\",\"starts\":\"2026-12-01\",\"ends\":\"2026-12-31\",\"gifts\":[{\"item\":10,\"name\":\"Potion\",\"count\":2}]}";
 static const char k_ev2[] =
-    "{\"format\":1,\"id\":\"ev-two\",\"number\":1100,\"title\":\"Two\",\"text\":\"Second gift\",\"starts\":\"2027-01-01\",\"ends\":\"2027-01-31\",\"gifts\":[{\"item\":20,\"name\":\"Berry\",\"count\":5}]}";
+    "{\"format\":2,\"id\":\"ev-two\",\"code\":\"TW0\",\"number\":1101,\"title\":\"Two\",\"text\":\"Second gift\",\"starts\":\"2027-01-01\",\"ends\":\"2027-01-31\",\"gifts\":[{\"item\":20,\"name\":\"Berry\",\"count\":5}]}";
 static const char k_ev_bad[] = "{\"format\":1,\"id\":\"ev-bad\",\"number\":1100,\"title\":\"Broken\",\"starts\":\"2026-02-29\"}";
-static const char k_ev_newer[] = "{\"format\":2,\"id\":\"ev-newer\",\"number\":1100,\"quests\":[]}";
+static const char k_ev_newer[] = "{\"format\":3,\"id\":\"ev-newer\",\"number\":1100,\"quests\":[]}";
 
 static void test_feed(void) {
     SETENV("RECOMPIA_EVENTS_DIR", "");
@@ -631,6 +661,10 @@ static void test_feed(void) {
     CHECK(feed_events(&evs) == 2);
     CHECKS(evs[0].id, "ev-one");
     CHECKS(evs[1].id, "ev-two");
+    CHECK(feed_known());
+    CHECK(evs[0].number == 1100 && !evs[0].quiet && !evs[0].code[0]);
+    CHECK(evs[1].number == 1101 && evs[1].quiet);
+    CHECKS(evs[1].code, "TW0");
     fake_answer(0, 0, "", 0);
     CHECK(feed_events(&evs) == 2);
 
@@ -688,6 +722,7 @@ static void test_feed(void) {
     fake_reset(work_data);
     feed_start(&no_net, mod);
     CHECK(feed_events(&evs) == 0);
+    CHECK(!feed_known());
     CHECK(logs_contain("damaged"));
 
     /* Restore valid 1-event cache for subsequent tests */
@@ -798,6 +833,7 @@ static int cli_check(int argc, char **argv) {
 int main(int argc, char **argv) {
     if (argc > 1) return cli_check(argc, argv);
     test_parse_good();
+    test_parse_code();
     test_parse_newer();
     test_parse_bad_and_hostile();
     test_parse_truncation_and_fuzz();

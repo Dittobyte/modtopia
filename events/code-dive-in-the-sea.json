@@ -1,0 +1,17 @@
+{
+  "format": 2,
+  "id": "code-dive-in-the-sea",
+  "number": 1029,
+  "code": "D1VE1NTHESEA",
+  "title": "Resort Furniture Gift",
+  "text": "One of the game's own free codes, on its own dates.",
+  "starts": "2026-10-06",
+  "ends": "2028-02-29",
+  "gifts": [
+    { "item": 1344, "name": "resort sofa", "count": 1 },
+    { "item": 1345, "name": "resort table", "count": 1 },
+    { "item": 1341, "name": "resort hammock", "count": 1 },
+    { "item": 1342, "name": "resort stool", "count": 1 },
+    { "item": 1532, "name": "twisted potted plant", "count": 1 }
+  ]
+}

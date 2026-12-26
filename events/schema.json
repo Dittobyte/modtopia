@@ -2,15 +2,24 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Dittobyte/modtopia/main/events/schema.json",
   "title": "Recompia Event",
-  "description": "One event file in events/<id>.json for the Recompia Events mod (format 1: item gifts).",
+  "description": "One event file in events/<id>.json for the Recompia Events mod (format 1: item gifts; format 2: also code and quiet).",
   "type": "object",
   "required": ["format", "id", "number", "title", "text", "starts", "ends", "gifts"],
   "additionalProperties": true,
   "properties": {
     "format": {
       "type": "integer",
-      "const": 1,
-      "description": "Event format version understood by the mod."
+      "enum": [1, 2],
+      "description": "Event format version understood by the mod. 2 when the event has code or quiet."
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{1,16}$",
+      "description": "The code a player types under Get with Code/Password. Such a gift is not listed and not announced. Needs format 2."
+    },
+    "quiet": {
+      "type": "boolean",
+      "description": "true: listed under Get via Internet, but the player gets no message about it. Needs format 2."
     },
     "id": {
       "type": "string",

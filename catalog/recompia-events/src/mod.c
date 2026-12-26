@@ -1,9 +1,9 @@
-/* Recompia Events: what happens in the game. The events come from feed.c (GitHub's events/ folder); this file hands the running ones to the
-   game's own Mystery Gifts (PC > Get Items > Mystery Gifts > Get via Internet).
+/* Recompia Events: what happens in the game. The events come from feed.c (GitHub's events/ folder); this file hands them to the game's own
+   Mystery Gifts (PC > Get Items > Mystery Gifts): the running ones under Get via Internet, one with a code when the player types it.
    That menu asks for a delivery: it files a request, signs in to Nintendo's online system, and a worker loads the gift files. Here the mod
    answers the request at the start of the next frame, before the game acts on it: it puts the gifts where the worker would, lets the game's
    own code read them, and marks the request as done. From there on everything is the game's: the list, "received before", a full bag, the
-   past gifts, the save. Nothing is hooked and no server is asked.
+   past gifts, the save, the messages about a code. Nothing is hooked and no server is asked, also not for a code this mod does not know.
    Who got what is a bit for each gift number in the game's own save, so the mod keeps no list.
    A gift names its title by a number in the game's text table. That table has 239 empty places: an event's title goes into one of them, in
    memory only. The past gifts show it too, so the titles are kept in a file (titles.tsv) for when an event is over. MIT. */
@@ -23,18 +23,24 @@ typedef struct { uint32_t at, off, word; } Fn;
 static const struct {
     uint32_t net, save_root, game_mgr;          /* pointers to the three */
     Fn clear, parse, alloc, busy;               /* empties the delivery, reads its files into gifts, malloc, Event::IsGlobalEventBusy */
-    uint32_t delivery, kind, step;              /* in net */
+    uint32_t delivery, kind, typed, step;       /* in net; typed: the code, 16 characters and a 0 */
+    uint32_t code, status;                      /* in the delivery: the code of what is in it; how the request ended, and a byte */
     uint32_t received, play_time;               /* in the save: 2048 bits; the seconds played (a double) */
     uint32_t online, top_item;                  /* in game_mgr: bit 0 = in Link Play; the highest item id */
     uint32_t texts, tables, titles;             /* pointer to the text tables' place; in them: how many are loaded, the gift titles */
     uint32_t loaded;                            /* the titles are there once more tables than this are loaded */
 } G = {
     0x36e3f68, 0x36e3e78, 0x36e3c50, {0x5aa740, 0x18, 0x5288e508}, {0x5ea720, 4, 0xd101c3ff}, {0x128a830, 0xc, 0xd0012e48}, {0x127630, 0, 0x9001ade8},
-    0xb1110, 0xb667c, 0xb6db8, 0x75ed08, 0x4b1d38, 0xb0, 0x176f, 0x35fa4c0, 0x2e50, 0x20f0, 0x41c,
+    0xb1110, 0xb667c, 0xb6da4, 0xb6db8, 0x532c, 0x53b0, 0x75ed08, 0x4b1d38, 0xb0, 0x176f, 0x35fa4c0, 0x2e50, 0x20f0, 0x41c,
 };
-#define KIND_INTERNET 0x10u     /* the request "Get via Internet"; codes are 0x11 and 0x12 and are left alone */
+#define KIND_INTERNET 0x10u     /* the request "Get via Internet" */
+#define KIND_CODE 0x11u         /* a typed code: is it good, and its gift */
+#define KIND_USED 0x12u         /* tells the server that a code's gift was taken */
 #define STEP_NEW 0u
 #define STEP_DONE 3u
+#define STEP_FAILED 4u
+enum { OK = 0, WRONG = 0xb, NOT_YET = 0xd, OVER = 0xe, CANNOT = 0xf, HAS_IT = 0x11, NO_ANSWER = 2000 };   /* status: the game has a message for
+                                   each. WRONG counts in the save, ten lock codes for a day: the game's own rule. NO_ANSWER: "communication error" */
 #define FILES 0x260u            /* in the delivery: {address, size} of each file, and how many */
 #define NFILES 0x8a0u
 #define GIFT 0x38u              /* one gift, as the game's files have it */
@@ -67,11 +73,11 @@ static int today(void) {
     struct tm *d = localtime(&t);
     return d ? (d->tm_year + 1900) * 10000 + (d->tm_mon + 1) * 100 + d->tm_mday : 0;
 }
-static int runs(const Event *e, int day) {
-    if (day < e->starts || day > e->ends) return 0;
-    for (int i = 0; i < e->ngifts; i++) if (e->gifts[i].item > G.top_item) return 0;   /* an item of a newer game version */
+static int known_items(const Event *e) {   /* 0: it has an item of a newer game version */
+    for (int i = 0; i < e->ngifts; i++) if (e->gifts[i].item > G.top_item) return 0;
     return 1;
 }
+static int runs(const Event *e, int day) { return day >= e->starts && day <= e->ends && known_items(e); }
 static uint64_t pointer_at(uint64_t at) {
     uint64_t p = 0;
     return H->mem_read(at, &p, 8) == MT_OK ? p : 0;
@@ -158,9 +164,9 @@ static void write_gift(const Event *e, int titled, uint8_t out[GIFT]) {
     out[2] = ONCE, out[3] = ITEMS, out[6] = 1, out[7] = (uint8_t)(titled ? TITLE_FIRST + title_of(e) : TITLE_SET);
     for (int i = 0; i < e->ngifts; i++) put16(out + 0xc + 6 * i, e->gifts[i].item), out[0xc + 6 * i + 2] = e->gifts[i].count;
 }
-/* The running events' gifts, one file each, read by the game's own code. The files are the mod's memory: taken out again before the game
+/* The gift of one event, or (only: NULL) of each running one without a code: one file each, read by the game's own code. The files are the mod's memory: taken out again before the game
    could free them. */
-static int deliver(MtMod *mod, uint64_t delivery) {
+static int deliver(MtMod *mod, uint64_t delivery, const Event *only) {
     const Event *list = NULL;
     uint8_t gift[GIFT];
     uint32_t files = 0, none = 0;
@@ -168,7 +174,7 @@ static int deliver(MtMod *mod, uint64_t delivery) {
     if (!g_files && (!call(g_alloc, (uint64_t)EV_MAX_EVENTS * GIFT, &g_files) || (g_files & 7))) g_files = 0;
     if (!g_files || !call(g_clear, delivery, NULL)) return -1;
     for (int i = 0; i < n && files < EV_MAX_EVENTS; i++) {
-        if (!runs(&list[i], day)) continue;
+        if (only ? &list[i] != only : list[i].code[0] || !runs(&list[i], day)) continue;
         uint64_t file[2] = {g_files + (uint64_t)files * GIFT, GIFT};
         write_gift(&list[i], titled, gift);
         if (H->mem_write(file[0], gift, GIFT) != MT_OK || H->mem_write(delivery + FILES + 16 * files, file, 16) != MT_OK) return -1;
@@ -182,22 +188,62 @@ static int deliver(MtMod *mod, uint64_t delivery) {
     }
     return ok ? (int)files : -1;
 }
-static void answer(MtMod *mod) {
-    uint64_t net = pointer_at(g_net);
-    uint32_t kind = 0, step = 0, done = STEP_DONE;
-    if (!net || H->mem_read(net + G.kind, &kind, 4) != MT_OK || kind != KIND_INTERNET) return;
-    if (H->mem_read(net + G.step, &step, 4) != MT_OK || step != STEP_NEW) return;
-    int n = deliver(mod, net + G.delivery);
-    if (n < 0) { mt_logf(H, mod, MT_LOG_ERROR, "the gifts could not be handed to the game; it asks its own server"); return; }
-    H->mem_write(net + G.step, &done, 4);
-    mt_logf(H, mod, MT_LOG_INFO, "Mystery Gifts: %d handed to the game", n);
-}
-
-/* ---- telling the player */
 static int received(uint64_t save, const Event *e) {
     uint8_t b = 0;
     return H->mem_read(save + G.received + (e->number >> 3), &b, 1) != MT_OK || (b >> (e->number & 7) & 1);
 }
+/* A typed code: its event, or NULL. Letters of either case, as the game's own server takes them */
+static const Event *event_of(const char *typed) {
+    const Event *list = NULL;
+    int n = feed_events(&list);
+    for (int i = 0; i < n; i++) {
+        const char *a = list[i].code, *b = typed;
+        while (*a && *a == (*b >= 'a' && *b <= 'z' ? *b - 32 : *b)) a++, b++;
+        if (list[i].code[0] && !*a && !*b) return &list[i];
+    }
+    return NULL;
+}
+static uint32_t check_code(const char *typed, const Event **gift) {
+    const Event *e = event_of(typed);
+    uint64_t save = pointer_at(g_save);
+    int day = today();
+    if (!save || !feed_known()) return NO_ANSWER;
+    if (!e) return WRONG;
+    if (received(save, e)) return HAS_IT;
+    if (day < e->starts) return NOT_YET;
+    if (day > e->ends) return OVER;
+    if (!known_items(e)) return CANNOT;
+    *gift = e;
+    return OK;
+}
+static void answer(MtMod *mod) {
+    uint64_t net = pointer_at(g_net), delivery = net + G.delivery;
+    uint32_t kind = 0, step = 0;
+    if (!net || H->mem_read(net + G.kind, &kind, 4) != MT_OK || (kind != KIND_INTERNET && kind != KIND_CODE && kind != KIND_USED)) return;
+    if (H->mem_read(net + G.step, &step, 4) != MT_OK || step != STEP_NEW) return;
+    char typed[EV_MAX_CODE + 1] = {0};
+    const Event *gift = NULL;
+    uint32_t status = OK;
+    uint8_t none = 0;
+    int n = 0;
+    if (kind == KIND_CODE) {
+        if (H->mem_read(net + G.typed, typed, EV_MAX_CODE) != MT_OK) typed[0] = 0;
+        status = check_code(typed, &gift);
+    }
+    if (kind == KIND_INTERNET || gift) n = deliver(mod, delivery, gift);
+    if (n < 0) status = NO_ANSWER;
+    /* after the delivery, whose clearing resets these. The game reports a gift as taken only when the delivery has a code */
+    if (n > 0 && gift) H->mem_write(delivery + G.code, typed, sizeof typed);
+    H->mem_write(delivery + G.status, &status, 4), H->mem_write(delivery + G.status + 4, &none, 1);
+    step = status == OK ? STEP_DONE : STEP_FAILED;
+    H->mem_write(net + G.step, &step, 4);
+    if (n < 0) mt_logf(H, mod, MT_LOG_ERROR, "the gifts could not be handed to the game");
+    else if (kind == KIND_INTERNET) mt_logf(H, mod, MT_LOG_INFO, "Mystery Gifts: %d handed to the game", n);
+    else if (kind == KIND_CODE) mt_logf(H, mod, MT_LOG_INFO, "Mystery Gifts: a code, %s (%u)", gift ? gift->id : "no gift", status);
+    else mt_logf(H, mod, MT_LOG_INFO, "Mystery Gifts: a code's gift was taken");
+}
+
+/* ---- telling the player */
 static int told(const char *id) {
     for (int i = 0; i < g_ntold; i++) if (!strcmp(g_told[i], id)) return 1;
     return 0;
@@ -221,7 +267,7 @@ static void tell(MtMod *mod, uint64_t frame) {
     int n = feed_events(&list), day = today();
     if (!save) return;
     for (int i = 0; i < n && g_ntold < EV_MAX_EVENTS; i++) {
-        if (!runs(&list[i], day) || told(list[i].id) || received(save, &list[i])) continue;
+        if (list[i].quiet || !runs(&list[i], day) || told(list[i].id) || received(save, &list[i])) continue;
         if (!calm()) return;
         snprintf(g_told[g_ntold++], sizeof g_told[0], "%s", list[i].id);
         mt_logf(H, mod, MT_LOG_INFO, "%s: gift %u waits at a PC", list[i].id, list[i].number);

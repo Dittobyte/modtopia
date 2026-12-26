@@ -1,0 +1,13 @@
+{
+  "format": 2,
+  "id": "code-pokopia-gardens",
+  "number": 1030,
+  "code": "P0K0P1AGARDENS",
+  "title": "Chansey Plant Gift",
+  "text": "One of the game's own free codes, on its own dates.",
+  "starts": "2026-03-31",
+  "ends": "2026-10-07",
+  "gifts": [
+    { "item": 1576, "name": "Chansey plant", "count": 1 }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "format": 2,
+  "id": "code-meet-pikachu",
+  "number": 1028,
+  "code": "MEETP1KACHU",
+  "title": "Picnic Basket Gift",
+  "text": "One of the game's own free codes, on its own dates.",
+  "starts": "2026-12-10",
+  "ends": "2027-02-04",
+  "gifts": [
+    { "item": 1370, "name": "picnic basket", "count": 1 }
+  ]
+}
