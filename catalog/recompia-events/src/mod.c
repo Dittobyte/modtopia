@@ -23,14 +23,16 @@
 MT_DECLARE_MOD()
 
 /* What differs between the game's versions. player: the local player's place in the player manager, read in the give action itself;
-   top_item: the highest item id that action takes */
-typedef struct { const char *version; uint32_t area, permissions, online, autosave, player, top_item; } Game;
+   top_item: the highest item id that action takes; play_time: in the save, the seconds played (a double) */
+typedef struct { const char *version; uint32_t area, permissions, online, autosave, player, top_item, play_time; } Game;
 static const Game k_games[] = {
-    {"2.0.1", 0x30, 0x8c, 0x90, 0x3bb5e0, 0x30, 0x11f7},
-    {"3.0.0", 0x30, 0xac, 0xb0, 0x43c3c0, 0x38, 0x176f},
+    {"2.0.1", 0x30, 0x8c, 0x90, 0x3bb5e0, 0x30, 0x11f7, 0x4a5418},
+    {"3.0.0", 0x30, 0xac, 0xb0, 0x43c3c0, 0x38, 0x176f, 0x4b1d38},
 };
 #define ACT_GIVE_ITEM 0xbeau    /* the action's record: u32 this, u16 item at +4, u8 count at +8 */
 #define SETTLE 900              /* frames from the save's load to the first gift: the world is up, the first scenes are queued */
+#define PLAYED 900.0            /* seconds played before the first gift: SaveLoaded also comes on a new game's language screen, and the opening
+                                   scenes are no place for one */
 #define SPACING 720             /* frames between two events' gifts, so that each message can be read */
 #define MAX_CLAIMS 512
 
@@ -38,7 +40,7 @@ typedef struct { char id[48]; long long when; int saved; } Claim;
 
 static const MtHost *H;
 static const Game *G;
-static uint64_t g_game_mgr, g_player_mgr, g_give, g_busy, g_action;
+static uint64_t g_game_mgr, g_player_mgr, g_save, g_give, g_busy, g_action;
 static uint64_t g_ready_at;                     /* the frame gifts may start from; 0: no save is loaded */
 static char g_dir[1024];                        /* the player's folder; empty: not known yet, nothing is given */
 static Claim g_claims[MAX_CLAIMS];
@@ -116,7 +118,8 @@ static int bind(MtMod *mod) {
 /* ---- the game */
 /* The player's own world is up and calm: not in Link Play, no save on its way (it could have been taken before the gift), no story scene */
 static int calm(void) {
-    uint64_t gm = 0, pm = 0, player = 0;
+    uint64_t gm = 0, pm = 0, player = 0, save = 0;
+    double played = 0;
     uint32_t permissions = 0, autosave = 0;
     uint8_t area = 0, online = 0;
     if (H->mem_read(g_game_mgr, &gm, 8) != MT_OK || !gm || H->mem_read(g_player_mgr, &pm, 8) != MT_OK || !pm) return 0;
@@ -125,6 +128,7 @@ static int calm(void) {
     if (H->mem_read(gm + G->online, &online, 1) != MT_OK || (online & 1)) return 0;
     if (H->mem_read(gm + G->autosave, &autosave, 4) != MT_OK || (autosave >= 1 && autosave <= 5)) return 0;
     if (H->mem_read(pm + G->player, &player, 8) != MT_OK || !player) return 0;
+    if (H->mem_read(g_save, &save, 8) != MT_OK || !save || H->mem_read(save + G->play_time, &played, 8) != MT_OK || !(played >= PLAYED)) return 0;
     MtCall c;
     memset(&c, 0, sizeof c);
     return H->call_guest(g_busy, &c) == MT_OK && !(c.x[0] & 1);
@@ -207,9 +211,9 @@ MT_EXPORT int mod_init(const MtHost *host, MtMod *mod) {
     for (size_t i = 0; i < sizeof k_games / sizeof k_games[0]; i++) if (!strcmp(host->game_version, k_games[i].version)) G = &k_games[i];
     if (!G) { mt_logf(host, mod, MT_LOG_WARN, "game version %s is not known to this mod", host->game_version); return MT_ERR; }
     if (!CAN(data_dir) || !CAN(guest_alloc) || !CAN(time_ns)) { mt_logf(host, mod, MT_LOG_WARN, "this game build is too old for events (Modtopia API 0.11)"); return MT_ERR; }
-    g_game_mgr = host->resolve(mod, "GameMgr"), g_player_mgr = host->resolve(mod, "PlayerMgr");
+    g_game_mgr = host->resolve(mod, "GameMgr"), g_player_mgr = host->resolve(mod, "PlayerMgr"), g_save = host->resolve(mod, "SaveRoot");
     g_give = host->resolve(mod, "Contents::ActGiveItemBEA"), g_busy = host->resolve(mod, "Event::IsGlobalEventBusy");
-    if (!g_game_mgr || !g_player_mgr || !g_give || !g_busy) { mt_logf(host, mod, MT_LOG_WARN, "the game's functions for gifts are not in the mappings"); return MT_ERR; }
+    if (!g_game_mgr || !g_player_mgr || !g_save || !g_give || !g_busy) { mt_logf(host, mod, MT_LOG_WARN, "the game's functions for gifts are not in the mappings"); return MT_ERR; }
     host->subscribe(mod, "SaveLoaded", MT_PRIORITY_NORMAL, on_loaded, NULL);
     host->subscribe(mod, "SaveWritten", MT_PRIORITY_NORMAL, on_saved, NULL);
     host->subscribe(mod, "FrameStart", MT_PRIORITY_NORMAL, on_frame, NULL);
