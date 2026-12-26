@@ -406,7 +406,7 @@ static void test_parse_truncation_and_fuzz(void) {
 }
 
 /* ---------------------------------------------------------------- fake MtHost for feed tests */
-#define MAX_PENDING 16
+#define MAX_PENDING 32
 #define MAX_LOGS    64
 
 typedef struct {
@@ -468,6 +468,8 @@ static int fake_net_request(MtMod *mod, const char *method, const char *url, con
 }
 
 static void fake_answer(int idx, int status, const char *body, size_t n) {
+    CHECK(idx < F.req_count);
+    if (idx >= F.req_count) return;
     FakeReq *r = &F.reqs[idx];
     if (!r->answered) { r->answered = 1; F.inflight_now--; }
     r->done(r->mod, status, body, n, r->user);
@@ -590,6 +592,29 @@ static void test_feed(void) {
     CHECKS(evs[1].id, "ev-two");
     CHECK(logs_contain("ev-bad.json"));
     CHECK(logs_contain("ev-newer.json"));
+
+    /* 3b. An event over EV_MAX_FILE (a later version's big file) is skipped, first or last in the list: it must not stop the others */
+    {
+        const char *idx_big = "{\"format\":1,\"events\":[\"ev-big.json\",\"ev-one.json\",\"ev-two.json\",\"ev-huge.json\"]}";
+        char *big = (char *)malloc(EV_MAX_FILE + 1);
+        memset(big, ' ', EV_MAX_FILE + 1);
+        F.nlogs = 0;
+        feed_tick(2800 + 1800);
+        CHECK(F.req_count == 14);
+        fake_answer(13, 200, idx_big, strlen(idx_big));
+        fake_answer(14, 200, big, EV_MAX_FILE + 1);
+        fake_answer(15, 200, k_ev1, strlen(k_ev1));
+        fake_answer(16, 200, k_ev2, strlen(k_ev2));
+        fake_answer(17, 200, big, EV_MAX_FILE + 1);
+        free(big);
+        CHECK(F.req_count == 18);
+        CHECK(feed_events(&evs) == 2);
+        CHECKS(evs[0].id, "ev-one");
+        CHECK(logs_contain("ev-big.json"));
+        CHECK(logs_contain("ev-huge.json"));
+        feed_tick(4600 + 1799);
+        CHECK(F.req_count == 18);   /* a good round: the next one after 30 minutes */
+    }
 
     /* 4. Offline start: kept set loaded from data_dir even when net fails immediately */
     fake_reset(work_data);

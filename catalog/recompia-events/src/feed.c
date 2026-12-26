@@ -397,6 +397,14 @@ static void on_net(MtMod *mod, int status, const char *body, size_t n, void *use
         finish_round_fail(msg);
         return;
     }
+    /* An event too big for this version is skipped like one of a newer format: failing the round would leave this version without
+       any new event for as long as that file is listed */
+    if (g_step >= 0 && n > EV_MAX_FILE) {
+        logf_line(MT_LOG_INFO, "feed: skipping %s: %zu bytes", what, n);
+        if (++g_step < g_idx.n) send_get(g_idx.file[g_step]);
+        else finish_round_ok();
+        return;
+    }
     if (n > EV_MAX_FILE || (n > 0 && !body)) {
         char msg[128];
         snprintf(msg, sizeof msg, "%s exceeds max file size (%zu bytes)", what, n);
@@ -467,11 +475,7 @@ static void load_local(void) {
             log_local_err(msg);
             return;
         }
-        if (rr == -2) {
-            snprintf(msg, sizeof msg, "local %s exceeds EV_MAX_FILE", idx.file[i]);
-            log_local_err(msg);
-            return;
-        }
+        if (rr == -2) { logf_line(MT_LOG_INFO, "feed: skipping local %s: over %d bytes", idx.file[i], EV_MAX_FILE); continue; }
         Event ev;
         int r = ev_parse_event(buf, n, idx.file[i], &ev, why, sizeof why);
         if (r == EV_OK) {
