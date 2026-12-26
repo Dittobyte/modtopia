@@ -25,6 +25,7 @@ Mods made by the Modtopia project, published as separate downloads (a `.pkmod` p
 | [Bigger Stacks](bigger-stacks/) | up to 255 of an item in one slot (2.0.1) | gameplay | the game's number is changed (99 to 255, read back); a slot filled past 99 not yet seen |
 | [Skip Movies](skip-movies/) | the two story movies become one second of black (a data mod) | looks only | its files take the game's place (seen in the log); a movie at a story event not yet reached |
 | [Discord Status](discord-status/) | your area and Link Play state as your Discord activity (it comes with the project's Discord application; your own ID can go in its settings) | looks only | it connects to Discord; the profile itself was not looked at |
+| [Recompia Events](recompia-events/) | seasonal and community events: while one runs, its gifts come to your bag, once for each player, in your own world offline. New events come from this repository's [events](../events/) folder, no update needed | gameplay | yes (2.0.1 and 3.0.0: the gift in the bag, kept after a save, not given twice) |
 
 Not a mod but a tool: the [Fan Translation Kit](../translation-kit/) turns a translation of the game's text into a mod of patches
 (seen in the game: a translated table in place of the English one).
