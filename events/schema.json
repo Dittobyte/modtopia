@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Dittobyte/modtopia/main/events/schema.json",
+  "title": "Recompia Event",
+  "description": "One event file in events/<id>.json for the Recompia Events mod (format 1: item gifts).",
+  "type": "object",
+  "required": ["format", "id", "number", "title", "text", "starts", "ends", "gifts"],
+  "additionalProperties": true,
+  "properties": {
+    "format": {
+      "type": "integer",
+      "const": 1,
+      "description": "Event format version understood by the mod."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,47}$",
+      "description": "Unique event id matching the filename without .json. Never reused."
+    },
+    "number": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 1262,
+      "description": "The gift's number in the player's save, where 'received' is kept. Never reused."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 95,
+      "description": "Short title shown to the player (1 to 95 UTF-8 bytes, no control characters)."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "description": "Message shown with the gift (1 to 255 UTF-8 bytes, no control characters)."
+    },
+    "starts": {
+      "$ref": "#/$defs/date",
+      "description": "First active day (YYYY-MM-DD, inclusive, player's local date)."
+    },
+    "ends": {
+      "$ref": "#/$defs/date",
+      "description": "Last active day (YYYY-MM-DD, inclusive, must be on or after starts)."
+    },
+    "gifts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/gift"
+      }
+    }
+  },
+  "$defs": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "gift": {
+      "type": "object",
+      "required": ["item", "name", "count"],
+      "additionalProperties": true,
+      "properties": {
+        "item": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5999
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 95,
+          "description": "Human-readable item name (required for review; optional to the mod parser)."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        }
+      }
+    },
+    "index": {
+      "title": "Recompia Events Index",
+      "type": "object",
+      "required": ["format", "events"],
+      "additionalProperties": true,
+      "properties": {
+        "format": {
+          "type": "integer",
+          "const": 1
+        },
+        "events": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,47}\\.json$"
+          }
+        }
+      }
+    }
+  }
+}
