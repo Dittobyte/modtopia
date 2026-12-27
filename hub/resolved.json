@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-26T22:39:04Z",
+  "generated": "2026-12-27T06:25:32Z",
   "mods": [
     {
       "repo": "AlphaRyz3/RecompiaLegendaryTracker",
@@ -1309,6 +1309,49 @@
       "warnings": [
         "native_code",
         "replaces_functions",
+        "new_repo"
+      ],
+      "status": "ok"
+    },
+    {
+      "repo": "masonchengggg/pokopia-live-tools",
+      "key": "masonchengggg__pokopia-live-tools",
+      "id": "pokopia_live_tools",
+      "name": "Pokopia Live Tools",
+      "version": "1.3.1",
+      "description": "Offline only. F6: +1000 Life Coins. F7: refill stacks of 2 or more to 99. F8: materials panel (Chinese UI). Windows x64.",
+      "authors": [
+        "masonchengggg"
+      ],
+      "license": "MIT",
+      "game": [
+        "2.0.1"
+      ],
+      "needs": ">=0.12.0 <1.0.0",
+      "scope": "all",
+      "tags": [
+        "inventory",
+        "economy"
+      ],
+      "affects": "gameplay",
+      "platforms": [
+        "windows-x64"
+      ],
+      "network": [],
+      "conflicts": [],
+      "tag": "v1.3.1",
+      "published": "2026-12-27T06:23:35Z",
+      "download": {
+        "url": "https://github.com/masonchengggg/pokopia-live-tools/releases/download/v1.3.1/pokopia_live_tools-1.3.1.pkmod",
+        "file": "pokopia_live_tools-1.3.1.pkmod",
+        "size": 12933,
+        "sha256": "b51ed966ab00e9ace7878e31592eb53b878d0d6773cbf7cf771fc9715b3f8c2e"
+      },
+      "source": "https://github.com/masonchengggg/pokopia-live-tools",
+      "page": "https://github.com/masonchengggg/pokopia-live-tools/releases/tag/v1.3.1",
+      "warnings": [
+        "native_code",
+        "no_source",
         "new_repo"
       ],
       "status": "ok"
