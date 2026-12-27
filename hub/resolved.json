@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-27T14:41:13Z",
+  "generated": "2026-12-27T23:56:23Z",
   "mods": [
     {
       "repo": "AlphaRyz3/RecompiaLegendaryTracker",
@@ -77,16 +77,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.16.0",
-      "published": "2026-12-27T12:51:32Z",
+      "tag": "v1.17.0",
+      "published": "2026-12-27T22:45:37Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.16.0/recompia_battle_stadium-0.1.2.pkmod",
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.17.0/recompia_battle_stadium-0.1.2.pkmod",
         "file": "recompia_battle_stadium-0.1.2.pkmod",
         "size": 4961721,
         "sha256": "89dd3d783a78f68ecfd806703d7cbdf333cdeb7a828d4c0397abc37b3d3df9d5"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.16.0",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.17.0",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -123,16 +123,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.16.0",
-      "published": "2026-12-27T12:51:32Z",
+      "tag": "v1.17.0",
+      "published": "2026-12-27T22:45:37Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.16.0/recompia_play_as_pokemon-1.9.11.pkmod",
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.17.0/recompia_play_as_pokemon-1.9.11.pkmod",
         "file": "recompia_play_as_pokemon-1.9.11.pkmod",
         "size": 425875,
         "sha256": "b10d50320e18f5ba47c61f4ea5c5e2c164a57b9939e04985aacfc9d1c0001d6a"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.16.0",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.17.0",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -169,16 +169,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.16.0",
-      "published": "2026-12-27T12:51:32Z",
+      "tag": "v1.17.0",
+      "published": "2026-12-27T22:45:37Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.16.0/recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.17.0/recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
         "file": "recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
         "size": 160986,
         "sha256": "e8166639acb8fabf279a156eb8b82e6254bc82c5f2c120e70e97f7b22d788e88"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.16.0",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.17.0",
       "warnings": [
         "native_code",
         "replaces_functions"
