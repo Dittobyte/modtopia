@@ -1,13 +1,13 @@
 {
   "schema": 2,
-  "generated": "2026-12-27T23:56:23Z",
+  "generated": "2026-12-28T17:51:11Z",
   "mods": [
     {
       "repo": "AlphaRyz3/RecompiaLegendaryTracker",
       "key": "AlphaRyz3__RecompiaLegendaryTracker",
       "id": "legendary_tracker",
       "name": "Legendary Tracker",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "description": "Tells you when a legendary Pokemon will be on a Dream Island, before you fly: which doll to use and how many flights are left. It draws a small panel over the game. It only reads the game's memory, never changes it, and does not use the internet.",
       "authors": [
         "AlphaRyz3"
@@ -31,16 +31,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.1.1",
-      "published": "2026-12-26T16:58:47Z",
+      "tag": "v1.2.0",
+      "published": "2026-12-28T16:29:38Z",
       "download": {
-        "url": "https://github.com/AlphaRyz3/RecompiaLegendaryTracker/releases/download/v1.1.1/legendary_tracker-1.1.1.pkmod",
-        "file": "legendary_tracker-1.1.1.pkmod",
-        "size": 215239,
-        "sha256": "c056554e7e77c188822121594f40e572c4b36c3a68333d8e6cbe81761c839b5e"
+        "url": "https://github.com/AlphaRyz3/RecompiaLegendaryTracker/releases/download/v1.2.0/legendary_tracker-1.2.0.pkmod",
+        "file": "legendary_tracker-1.2.0.pkmod",
+        "size": 228146,
+        "sha256": "d80d15f31fdc4da0e634ac62e47fb533ebf66b0a30f0d8f1cb2ee6c6a6de8f47"
       },
       "source": "https://github.com/AlphaRyz3/RecompiaLegendaryTracker",
-      "page": "https://github.com/AlphaRyz3/RecompiaLegendaryTracker/releases/tag/v1.1.1",
+      "page": "https://github.com/AlphaRyz3/RecompiaLegendaryTracker/releases/tag/v1.2.0",
       "warnings": [
         "native_code",
         "new_repo"
