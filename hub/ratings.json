@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-27T16:36:52Z",
+ "generated": "2026-12-28T00:19:12Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 4,
@@ -107,7 +107,7 @@
    "down": 1
   },
   "cycalo__Pokopia-Editor__recompia_battle_stadium": {
-   "up": 8,
+   "up": 9,
    "down": 0
   },
   "cycalo__Pokopia-Editor__recompia_play_as_pokemon": {
