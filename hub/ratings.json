@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-28T01:04:24Z",
+ "generated": "2026-12-28T01:20:30Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 5,
@@ -87,7 +87,7 @@
    "down": 0
   },
   "LeinHeart__Personal-Cheat": {
-   "up": 3,
+   "up": 4,
    "down": 12
   },
   "LeinHeart__pokocraft": {
