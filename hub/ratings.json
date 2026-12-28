@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-28T02:36:11Z",
+ "generated": "2026-12-28T05:44:04Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 5,
@@ -64,7 +64,7 @@
   },
   "Dittobyte__modtopia__run-speed-v": {
    "up": 8,
-   "down": 1
+   "down": 2
   },
   "Dittobyte__modtopia__save-backups-v": {
    "up": 3,
