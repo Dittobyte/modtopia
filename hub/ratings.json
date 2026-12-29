@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-29T02:35:00Z",
+ "generated": "2026-12-29T05:02:40Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 6,
@@ -15,7 +15,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__build-camera-v": {
-   "up": 7,
+   "up": 8,
    "down": 0
   },
   "Dittobyte__modtopia__camera-distance-v": {
