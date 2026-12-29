@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-29T18:02:38Z",
+  "generated": "2026-12-29T23:40:12Z",
   "mods": [
     {
       "repo": "AlphaRyz3/RecompiaLegendaryTracker",
@@ -1439,8 +1439,7 @@
       "page": "https://github.com/omarbenjdida97/bigger_portal_pod/releases/tag/v2.0.3",
       "warnings": [
         "native_code",
-        "replaces_functions",
-        "new_repo"
+        "replaces_functions"
       ],
       "status": "ok"
     },
