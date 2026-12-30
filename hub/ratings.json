@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-30T18:30:00Z",
+ "generated": "2026-12-30T19:58:37Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 6,
@@ -133,6 +133,10 @@
   "omarbenjdida97__bigger_stacks": {
    "up": 11,
    "down": 2
+  },
+  "stickybombz__pokopia-habitat-alerts": {
+   "up": 1,
+   "down": 0
   },
   "tenn6871__poch": {
    "up": 10,
