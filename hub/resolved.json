@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-29T23:40:12Z",
+  "generated": "2026-12-30T19:53:29Z",
   "mods": [
     {
       "repo": "AlphaRyz3/RecompiaLegendaryTracker",
@@ -77,16 +77,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.18.1",
-      "published": "2026-12-29T15:56:05Z",
+      "tag": "v1.18.2",
+      "published": "2026-12-30T17:56:51Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.18.1/recompia_battle_stadium-0.1.2.pkmod",
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.18.2/recompia_battle_stadium-0.1.2.pkmod",
         "file": "recompia_battle_stadium-0.1.2.pkmod",
         "size": 4961721,
         "sha256": "89dd3d783a78f68ecfd806703d7cbdf333cdeb7a828d4c0397abc37b3d3df9d5"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.18.1",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.18.2",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -123,16 +123,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.18.1",
-      "published": "2026-12-29T15:56:05Z",
+      "tag": "v1.18.2",
+      "published": "2026-12-30T17:56:51Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.18.1/recompia_play_as_pokemon-1.9.11.pkmod",
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.18.2/recompia_play_as_pokemon-1.9.11.pkmod",
         "file": "recompia_play_as_pokemon-1.9.11.pkmod",
         "size": 425875,
         "sha256": "b10d50320e18f5ba47c61f4ea5c5e2c164a57b9939e04985aacfc9d1c0001d6a"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.18.1",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.18.2",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -169,16 +169,16 @@
       ],
       "network": [],
       "conflicts": [],
-      "tag": "v1.18.1",
-      "published": "2026-12-29T15:56:05Z",
+      "tag": "v1.18.2",
+      "published": "2026-12-30T17:56:51Z",
       "download": {
-        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.18.1/recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
+        "url": "https://github.com/cycalo/Pokopia-Editor/releases/download/v1.18.2/recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
         "file": "recompia_unlimited_crafting_storage_range-1.4.0.pkmod",
         "size": 160986,
         "sha256": "e8166639acb8fabf279a156eb8b82e6254bc82c5f2c120e70e97f7b22d788e88"
       },
       "source": "https://github.com/cycalo/Pokopia-Editor",
-      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.18.1",
+      "page": "https://github.com/cycalo/Pokopia-Editor/releases/tag/v1.18.2",
       "warnings": [
         "native_code",
         "replaces_functions"
@@ -1484,6 +1484,48 @@
       "warnings": [
         "native_code",
         "replaces_functions",
+        "new_repo"
+      ],
+      "status": "ok"
+    },
+    {
+      "repo": "stickybombz/pokopia-habitat-alerts",
+      "key": "stickybombz__pokopia-habitat-alerts",
+      "id": "habitat_alerts",
+      "name": "Habitat Alerts",
+      "version": "1.1.4",
+      "description": "When a habitat you built produces a Pokemon you have not befriended yet, shows an alert with the Pokemon and the area where it appeared, and keeps a panel (hotkey, default F6) listing every waiting Pokemon with its area and habitat. Rows clear themselves once you befriend the Pokemon, or you can clear them by hand. Reads the save in memory only; never changes the game.",
+      "authors": [
+        "Sticky"
+      ],
+      "license": "MIT",
+      "game": [
+        "3.0.0"
+      ],
+      "needs": ">=0.10.0 <1.0.0",
+      "scope": "client",
+      "tags": [
+        "hud",
+        "progress"
+      ],
+      "affects": "visual",
+      "platforms": [
+        "windows-x64"
+      ],
+      "network": [],
+      "conflicts": [],
+      "tag": "v1.1.4",
+      "published": "2026-12-30T19:46:55Z",
+      "download": {
+        "url": "https://github.com/stickybombz/pokopia-habitat-alerts/releases/download/v1.1.4/habitat_alerts-1.1.4.pkmod",
+        "file": "habitat_alerts-1.1.4.pkmod",
+        "size": 142932,
+        "sha256": "d6ae45485a53d5b8e0cee642c96b8aca901cbcacb2a454394e2565a5ba1c7c4b"
+      },
+      "source": "https://github.com/stickybombz/pokopia-habitat-alerts",
+      "page": "https://github.com/stickybombz/pokopia-habitat-alerts/releases/tag/v1.1.4",
+      "warnings": [
+        "native_code",
         "new_repo"
       ],
       "status": "ok"
