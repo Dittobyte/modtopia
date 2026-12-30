@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-30T15:41:20Z",
+ "generated": "2026-12-30T18:29:39Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 6,
@@ -63,7 +63,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__run-speed-v": {
-   "up": 8,
+   "up": 7,
    "down": 2
   },
   "Dittobyte__modtopia__save-backups-v": {
@@ -83,7 +83,7 @@
    "down": 0
   },
   "John1740__modtopia-minimap": {
-   "up": 8,
+   "up": 9,
    "down": 0
   },
   "LeinHeart__Personal-Cheat": {
