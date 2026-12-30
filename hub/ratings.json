@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-30T19:58:37Z",
+ "generated": "2026-12-30T20:06:29Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 6,
@@ -115,7 +115,7 @@
    "down": 3
   },
   "cycalo__Pokopia-Editor__recompia_unlimited_crafting_storage_range": {
-   "up": 50,
+   "up": 49,
    "down": 6
   },
   "imhlq__pokopia-block-lens": {
