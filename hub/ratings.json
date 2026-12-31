@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-31T04:56:18Z",
+ "generated": "2026-12-31T10:44:45Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 6,
@@ -23,7 +23,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__color-presets-v": {
-   "up": 3,
+   "up": 4,
    "down": 0
   },
   "Dittobyte__modtopia__colorblind-assist-v": {
