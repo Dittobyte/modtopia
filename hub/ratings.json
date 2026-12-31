@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-31T10:44:45Z",
+ "generated": "2026-12-31T14:20:45Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 6,
@@ -80,7 +80,7 @@
   },
   "Dittobyte__modtopia__weather-control-v": {
    "up": 4,
-   "down": 1
+   "down": 2
   },
   "Dittobyte__modtopia__your-own-music-v": {
    "up": 1,
