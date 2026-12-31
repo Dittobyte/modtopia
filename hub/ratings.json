@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-31T14:20:45Z",
+ "generated": "2026-12-31T16:11:41Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 6,
@@ -88,7 +88,7 @@
   },
   "John1740__modtopia-minimap": {
    "up": 9,
-   "down": 0
+   "down": 1
   },
   "LeinHeart__Personal-Cheat": {
    "up": 4,
