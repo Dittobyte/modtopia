@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2027-01-01T16:47:44Z",
+ "generated": "2027-01-01T16:48:19Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 7,
@@ -91,7 +91,7 @@
    "down": 0
   },
   "LeinHeart__Personal-Cheat": {
-   "up": 5,
+   "up": 4,
    "down": 13
   },
   "LeinHeart__pokocraft": {
@@ -139,7 +139,7 @@
    "down": 2
   },
   "stickybombz__pokopia-habitat-alerts": {
-   "up": 1,
+   "up": 2,
    "down": 0
   },
   "tenn6871__poch": {
