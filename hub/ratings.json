@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2027-01-01T02:06:17Z",
+ "generated": "2027-01-01T07:12:06Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 6,
@@ -55,7 +55,7 @@
    "down": 0
   },
   "Dittobyte__modtopia__mods-v__recompia_events": {
-   "up": 1,
+   "up": 2,
    "down": 0
   },
   "Dittobyte__modtopia__photo-mode-v": {
