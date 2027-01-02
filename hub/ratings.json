@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2027-01-01T16:48:19Z",
+ "generated": "2027-01-02T15:15:11Z",
  "mods": {
   "AlphaRyz3__RecompiaLegendaryTracker": {
    "up": 7,
@@ -131,7 +131,7 @@
    "down": 0
   },
   "omarbenjdida97__bigger_portal_pod": {
-   "up": 26,
+   "up": 27,
    "down": 5
   },
   "omarbenjdida97__bigger_stacks": {
